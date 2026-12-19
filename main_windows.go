@@ -31,7 +31,7 @@ const (
 	iconResource = 1 // First icon group produced by rsrc.
 	wmTray       = 0x8001
 	wmOpened     = 0x8002
-	wmPriceCheck = 0x8003
+	wmShortcut   = 0x8003
 	wmMovedAway  = 0x8005
 	timerCopy    = 1
 )
@@ -88,8 +88,12 @@ type application struct {
 	keyHook                   uintptr
 	approachHook              uintptr
 	copyOrigin                point
-	shortcut                  priceShortcut
-	copyQueued, pending, demo bool
+	shortcut                  keyShortcut
+	commands                  commandKeys
+	commandShortcuts          [len(chatCommands)]keyShortcut
+	chatLikelyOpen            bool
+	queuedKey                 uint32
+	pending, demo             bool
 	ui                        overlay
 	leagues                   leaguePrefs
 	leaguePath                string
@@ -128,6 +132,7 @@ func main() {
 				app.cfg.ListingsURL = defaultListingsURL
 			}
 			app.leaguePath = filepath.Join(dir, "GoOrb", "leagues.json")
+			app.commands = loadCommandKeys(app.commandPath())
 			app.clientLanguage = loadLanguage(filepath.Join(dir, "GoOrb", "client.json"))
 			app.leagues = loadLeagues(app.leaguePath, app.cfg.Leagues)
 			logFile, e := os.OpenFile(filepath.Join(dir, "GoOrb", "goorb.log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
@@ -253,7 +258,7 @@ func (a *application) about() {
 	if a.offerClient != nil {
 		source = tr("Hover sends the league and selected filters to ", "При наведении лига и фильтры отправляются на ") + a.cfg.ListingsURL
 	}
-	intro := tr("GoOrb reads one copied item per hotkey. ", "При нажатии горячей клавиши GoOrb читает один предмет из буфера. ")
+	intro := tr("A price check reads one item from the clipboard. ", "При проверке цены GoOrb читает один предмет из буфера. ")
 	details := tr("PoE2Scout provides leagues and estimates. Hover sends the league, category and unique or currency name.", "PoE2Scout предоставляет список лиг и оценку цены. При наведении передаются лига, категория и название уникального предмета или валюты.")
 	credits := tr("EN and RU data adapted from Exiled Exchange 2.", "Данные для английского и русского клиентов адаптированы из Exiled Exchange 2.")
 	windows.MessageBox(0, wide(intro+source+"\n"+details+"\nThis product isn't affiliated with or endorsed by Grinding Gear Games in any way.\n\n"+credits+"\nMontserrat · SIL Open Font License 1.1\n\n"+item.License), wide("GoOrb "+version.Number), 0)
@@ -274,11 +279,8 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 			a.marketResult(r)
 		default:
 		}
-	case wmPriceCheck:
-		if a.copyQueued && w == a.keyHook {
-			a.copyQueued = false
-			a.copyItem()
-		}
+	case wmShortcut:
+		a.dispatchShortcut(w, uint32(l))
 	case wmMovedAway:
 		if w == a.generation && a.approachHook != 0 {
 			a.hide()

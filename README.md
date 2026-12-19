@@ -52,6 +52,19 @@
 | See more listings | Click **Collapse** to hide the filters. Scroll down for more results. |
 | Open the trade site | Click **Trade ↗** to open the same search in your browser. |
 
+## Chat shortcuts
+
+| Key | Command | In game |
+| --- | --- | --- |
+| <kbd>F5</kbd> | `/hideout` | Travel to your hideout when the area allows it. |
+| <kbd>F6</kbd> | `/remaining` | Check how many monsters remain in the area. |
+| <kbd>F7</kbd> | `/deaths` | See your character’s death count. |
+| <kbd>F8</kbd> | `/played` | See time played on this character. |
+
+**Close chat first.** If you opened chat with the mouse, the shortcut could send an unfinished message. Holding a key won’t repeat the command.
+
+Right-click GoOrb in the system tray and choose **Chat commands**. Pick a command and assign **F1–F12** or **Off**. GoOrb saves your changes automatically.
+
 ## Common questions
 
 <details>

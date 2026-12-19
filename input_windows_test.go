@@ -92,7 +92,7 @@ func TestPriceShortcut(t *testing.T) {
 		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			s := priceShortcut{key: tc.key}
+			s := keyShortcut{key: tc.key}
 			for i, step := range tc.steps {
 				consume, trigger := s.handle(&keyboardEvent{vk: step.key, flags: step.flags}, step.ctrlOnly)
 				if consume != step.consume || trigger != step.trigger {
@@ -107,9 +107,9 @@ func TestPriceShortcut(t *testing.T) {
 }
 
 func TestUnbindCancelsQueuedCheck(t *testing.T) {
-	a := application{shortcut: priceShortcut{key: 'D', held: true, consumed: true}, copyQueued: true}
+	a := application{shortcut: keyShortcut{key: 'D', held: true, consumed: true}, queuedKey: 'D'}
 	a.unbind()
-	if a.copyQueued || a.shortcut != (priceShortcut{}) {
+	if a.queuedKey != 0 || a.shortcut != (keyShortcut{}) {
 		t.Fatal("shortcut state survived focus change")
 	}
 }
@@ -121,12 +121,12 @@ func TestNativeShortcut(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	// No game is selected and no keys are generated.
-	app = application{cfg: config{Hotkey: "CTRL+D"}}
+	app = application{cfg: config{Hotkey: "CTRL+D"}, commands: commandKeys{5, 6, 7, 8}}
 	if err := app.bindShortcut(); err != nil {
 		t.Fatal(err)
 	}
 	defer app.unbind()
-	if app.keyHook == 0 || app.shortcut.key != 'D' {
+	if app.keyHook == 0 || app.shortcut.key != 'D' || app.shortcutFor(0x74) != &app.commandShortcuts[0] || app.shortcutFor(0x77) != &app.commandShortcuts[3] {
 		t.Fatal("shortcut not installed")
 	}
 }

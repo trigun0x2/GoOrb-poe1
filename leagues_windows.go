@@ -115,6 +115,12 @@ func (a *application) applyLeagues(p leaguePrefs) {
 	}
 }
 
+func addMenuItem(menu, flags, id uintptr, label string) bool {
+	label = strings.ReplaceAll(label, "&", "&&")
+	ok, _, _ := appendMenu.Call(menu, flags, id, uintptr(unsafe.Pointer(wide(label))))
+	return ok != 0
+}
+
 // Take a snapshot before TrackPopupMenu starts its nested Windows message loop.
 func (a *application) menu() {
 	tr := a.language().Text
@@ -126,12 +132,14 @@ func (a *application) menu() {
 	}
 	defer destroyMenu.Call(menu)
 	add := func(flags, id uintptr, label string) {
-		label = strings.ReplaceAll(label, "&", "&&")
-		appendMenu.Call(menu, flags, id, uintptr(unsafe.Pointer(wide(label))))
+		addMenuItem(menu, flags, id, label)
 	}
-	const firstLeague = 10
+	const firstLeague = endCommands
 	add(1, 0, "GoOrb    "+a.cfg.Hotkey)
 	add(1, 0, tr("Game client · EN", "Клиент игры · RU"))
+	if !a.demo {
+		a.addCommandMenu(menu)
+	}
 	add(0x800, 0, "")
 	add(1, 0, tr("Trade league", "Лига торговли"))
 	for i, name := range names {
@@ -139,7 +147,7 @@ func (a *application) menu() {
 		if name == a.leagueName() {
 			flags = 8
 		}
-		add(flags, uintptr(firstLeague+i), name)
+		add(flags, firstLeague+uintptr(i), name)
 	}
 	if a.refreshing {
 		add(1, 0, tr("Updating leagues…", "Обновление лиг…"))
@@ -164,6 +172,10 @@ func (a *application) menu() {
 	setForeground.Call(a.hwnd)
 	id, _, _ := trackMenu.Call(menu, 0x102, uintptr(p.x), uintptr(p.y), 0, a.hwnd, 0)
 	postMessage.Call(a.hwnd, 0, 0, 0)
+	if !a.demo && id >= firstCommand && id < endCommands {
+		a.selectCommand(id)
+		return
+	}
 	if id >= firstLeague && id < firstLeague+uintptr(len(names)) {
 		prefs := a.leagues
 		prefs.Selected = names[id-firstLeague]

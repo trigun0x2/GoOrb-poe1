@@ -47,12 +47,12 @@ func isGame(h uintptr) bool {
 
 // Decide ownership on the first keydown. Releasing Ctrl early must not turn
 // a consumed repeat into movement, nor should Ctrl interrupt an existing move.
-type priceShortcut struct {
+type keyShortcut struct {
 	key            uint32
 	held, consumed bool
 }
 
-func (s *priceShortcut) handle(event *keyboardEvent, ctrlOnly bool) (consume, trigger bool) {
+func (s *keyShortcut) handle(event *keyboardEvent, modifiersMatch bool) (consume, trigger bool) {
 	const injected, keyUp = 0x10, 0x80
 	if event.vk != s.key || event.flags&injected != 0 {
 		return false, false
@@ -65,30 +65,69 @@ func (s *priceShortcut) handle(event *keyboardEvent, ctrlOnly bool) (consume, tr
 	if s.held {
 		return s.consumed, false
 	}
-	s.held, s.consumed = true, ctrlOnly
-	return ctrlOnly, ctrlOnly
+	s.held, s.consumed = true, modifiersMatch
+	return modifiersMatch, modifiersMatch
 }
 
-func ctrlOnly() bool {
-	return pressed(0x11) && !pressed(0x10) && !pressed(0x12) && !pressed(0x5b) && !pressed(0x5c)
+func modifiersMatch(ctrl bool) bool {
+	return pressed(0x11) == ctrl && !pressed(0x10) && !pressed(0x12) && !pressed(0x5b) && !pressed(0x5c)
+}
+
+func (a *application) shortcutFor(key uint32) *keyShortcut {
+	if key == 0 {
+		return nil
+	}
+	if key == a.shortcut.key {
+		return &a.shortcut
+	}
+	for i := range a.commandShortcuts {
+		if a.commandShortcuts[i].key == key {
+			return &a.commandShortcuts[i]
+		}
+	}
+	return nil
 }
 
 // WH_KEYBOARD_LL runs on our message thread. Keep clipboard and rendering
 // work out of the callback, and never send the shortcut key back to the game.
 func onShortcut(code int32, msg uintptr, event *keyboardEvent) uintptr {
 	a := &app
-	if code == 0 && a.keyHook != 0 && event.vk == a.shortcut.key && foreground() == a.game {
-		consume, trigger := a.shortcut.handle(event, !a.shortcut.held && ctrlOnly())
-		if trigger && !a.pending && !a.copyQueued {
-			ok, _, _ := postMessage.Call(a.hwnd, wmPriceCheck, a.keyHook, 0)
-			a.copyQueued = ok != 0
+	if code == 0 && a.keyHook != 0 && a.game != 0 {
+		if (event.vk == 13 || event.vk == 27) && foreground() == a.game {
+			// A low-level hook runs before Windows updates the key state.
+			a.observeChatKey(event, pressed(uintptr(event.vk)))
 		}
-		if consume {
-			return 1
+		if s := a.shortcutFor(event.vk); s != nil && foreground() == a.game {
+			consume, trigger := s.handle(event, !s.held && modifiersMatch(s == &a.shortcut))
+			if trigger && !a.pending && a.queuedKey == 0 {
+				if ok, _, _ := postMessage.Call(a.hwnd, wmShortcut, a.keyHook, uintptr(event.vk)); ok != 0 {
+					a.queuedKey = event.vk
+				}
+			}
+			if consume {
+				return 1
+			}
 		}
 	}
 	result, _, _ := nextHook.Call(0, uintptr(code), msg, uintptr(unsafe.Pointer(event)))
 	return result
+}
+
+func (a *application) dispatchShortcut(hook uintptr, key uint32) {
+	if hook == 0 || hook != a.keyHook || key == 0 || key != a.queuedKey {
+		return
+	}
+	a.queuedKey = 0
+	if key == a.shortcut.key {
+		a.copyItem()
+		return
+	}
+	for i, s := range a.commandShortcuts {
+		if s.key == key {
+			a.sendCommand(chatCommands[i])
+			return
+		}
+	}
 }
 
 func (a *application) unbind() {
@@ -96,8 +135,9 @@ func (a *application) unbind() {
 		removeHook.Call(a.keyHook)
 		a.keyHook = 0
 	}
-	a.copyQueued = false
-	a.shortcut = priceShortcut{}
+	a.queuedKey = 0
+	a.shortcut = keyShortcut{}
+	a.commandShortcuts = [len(chatCommands)]keyShortcut{}
 }
 
 func installInputHook(kind, callback uintptr) (uintptr, error) {
@@ -115,7 +155,8 @@ func installInputHook(kind, callback uintptr) (uintptr, error) {
 func (a *application) bindShortcut() error {
 	const whKeyboardLL = 13
 	key := a.cfg.Hotkey[5]
-	a.shortcut = priceShortcut{key: uint32(key), held: pressed(uintptr(key))}
+	a.shortcut = keyShortcut{key: uint32(key), held: pressed(uintptr(key))}
+	a.bindCommands()
 	hook, err := installInputHook(whKeyboardLL, windows.NewCallback(onShortcut))
 	if err != nil {
 		return err
@@ -163,7 +204,7 @@ func (a *application) copyItem() {
 		return
 	}
 	a.hide()
-	if !ctrlOnly() {
+	if !modifiersMatch(true) {
 		return
 	}
 	if ok, _, _ := clipboardWatch.Call(a.hwnd); ok == 0 {
@@ -180,7 +221,7 @@ func (a *application) copyItem() {
 	}
 	// Ctrl is physically down. Do not release or synthesize the user's modifiers.
 	keys := [2]keyInput{{kind: 1, vk: 'C'}, {kind: 1, vk: 'C', flags: 2}}
-	if foreground() != a.game || !ctrlOnly() {
+	if foreground() != a.game || !modifiersMatch(true) {
 		a.cancelCopy()
 		return
 	}
