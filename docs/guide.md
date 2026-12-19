@@ -1,4 +1,4 @@
-[← GoOrb](../README.md) · [Замеры и сборка](benchmarks.md)
+[← GoOrb](../README.ru.md) · [Замеры и сборка](benchmarks.md)
 
 # Управление и настройки
 

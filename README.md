@@ -1,87 +1,90 @@
 <p align="center">
-  <img src="assets/goorb.png" width="104" height="104" alt="">
-</p>
-<h1 align="center">GoOrb</h1>
-<p align="center">
-  <strong>Проверка цен в Path of Exile 2 по Ctrl+D</strong><br>
-  Windows 10/11 x64 · Русский и английский · Один EXE на 10,67 МиБ
-</p>
-<p align="center">
-  <a href="https://github.com/ward-sentry/GoOrb/releases/latest/download/GoOrb.exe"><strong>Скачать для Windows</strong></a> ·
-  <a href="#start">Быстрый старт</a> ·
-  <a href="#compare">Сравнение с Exiled Exchange 2</a> ·
-  <a href="#exchange">Обмен валюты</a> ·
-  <a href="docs/guide.md">Настройки</a>
+  <strong>English</strong> &nbsp;·&nbsp; <a href="README.ru.md">Русский</a>
 </p>
 
-Наведите курсор на предмет и нажмите <kbd>Ctrl</kbd> + <kbd>D</kbd>. GoOrb покажет тиры и диапазоны свойств рядом с инвентарём. Отметьте важные моды, поправьте границы ползунками и откройте готовый поиск на официальном трейде.
+<h1 align="center">
+  <img src="assets/goorb.png" width="76" alt=""><br>
+  GoOrb
+</h1>
 
 <p align="center">
-  <a href="docs/filters-ru.png"><img src="docs/filters-ru.png" width="46%" alt="Русский клиент. Двуручный меч, общий DPS и тиры свойств"></a>
-  &nbsp;
-  <a href="docs/overlay.png"><img src="docs/overlay.png" width="46%" alt="Английский клиент. Кольцо с фильтрами здоровья и сопротивлений"></a>
+  Check item prices and compare currency rates in <strong>Path of Exile 2</strong>.<br>
+  Press <kbd>Ctrl</kbd> + <kbd>D</kbd> to open the price panel beside your inventory.
 </p>
-
-<p align="center"><em>Окна GoOrb с тестовыми предметами. Цены и продавцы в примере импорта вымышлены.</em></p>
-
-<a name="start"></a>
-## Быстрый старт
-
-1. Запустите `GoOrb.exe`. Шрифты Montserrat и справочники уже внутри. Если у вас исходники, [соберите EXE](#build).
-2. Нажмите правой кнопкой на значок GoOrb в трее и выберите лигу.
-3. В PoE 2 включите оконный режим без рамки. Наведите мышь на предмет и нажмите **Ctrl+D**. Удерживайте **Ctrl**, пока курсор не войдёт в панель.
-4. Отметьте нужные свойства. Нажмите на порог справа, чтобы открыть ползунок. **±10%** задаёт допуск, **Точно / Exact** фиксирует значение. Ползунок притягивается к значению предмета. Правый клик очищает границу.
-5. Задержите курсор над таблицей цен на 0,4 секунды. GoOrb запросит объявления по выбранным фильтрам. Кнопка **Трейд ↗** откроет тот же поиск в браузере.
-
-**Откуда берутся цены?** Начиная с 1.0.1 поиск лотов на торговом сайте PoE 2 включён по умолчанию. При наведении GoOrb отправляет лигу и параметры поиска. Доступ зависит от правил и ограничений сайта. Для поддерживаемых уникальных предметов отдельно доступна сводная оценка PoE2Scout. [Настройка источника, отключение поиска и импорт JSON](docs/guide.md#listings).
-
-<a name="compare"></a>
-## GoOrb и Exiled Exchange 2
-
-GoOrb рисует окно через Win32 и GDI. Для разбора предмета и настройки фильтров ему не нужны Electron, установленный EE2 или ответ торгового сайта. Язык интерфейса переключается по тексту предмета, в том числе когда в русском клиенте встречаются английские названия.
-
-| Что измерили | GoOrb | Exiled Exchange 2 | Разница |
-|---|---:|---:|---:|
-| Файлы программы на диске | **10,67 МиБ** | 393,97 МиБ | в 37 раз компактнее |
-| Разбор [кольца EN](internal/item/example.txt) | **22,54 мкс** | 54,03 мкс | в 2,40 раза быстрее |
-| Разбор [меча RU](internal/item/testdata/sword-ru.txt) | **42,20 мкс** | 79,85 мкс | в 1,89 раза быстрее |
-
-На тестовом ПК повторный показ панели GoOrb занял **6,52 мс** по медиане, рабочий набор в простое составил **27,70 МиБ**.
-
-Размер измерили для установленного EE2 1.0.104. Скорость сравнили на двух текстах с парсером EE2 из ревизии `a025aeb` под Node.js. На кольце GoOrb выделил шесть свойств, EE2 — пять. Время от нажатия клавиш до появления цен, FPS и скорость сети не сравнивали. [Методика, исходные результаты и повтор теста →](docs/benchmarks.md)
-
-<a name="exchange"></a>
-## Обмен валюты
-
-Для валюты **Ctrl+D** открывает компактное окно. GoOrb сравнивает покупку и продажу за Exalted, Chaos и Divine и отмечает зелёным самый выгодный вариант с учётом пересчёта.
 
 <p align="center">
-  <img src="docs/exchange.png" width="460" alt="Пример обмена одной Божественной сферы. Выгоднее продать за сферы возвышения и купить за сферы хаоса">
+  <a href="https://github.com/ward-sentry/GoOrb/releases/latest/download/GoOrb.exe"><img src="docs/download-en.svg" width="268" alt="Download GoOrb.exe for Windows"></a><br>
+  Windows 10 / 11 x64 &nbsp;·&nbsp; No installation required &nbsp;·&nbsp; <a href="https://github.com/ward-sentry/GoOrb/releases/latest">Release notes &amp; ZIP</a>
 </p>
 
-В примере вручную заданы тестовые курсы. Если один хаос стоит 3,1 сферы возвышения, покупка за 100 хаосов обойдётся в **310** вместо **314** сфер возвышения.
+## Your first price check
 
-По умолчанию используется средний курс сделок за завершённый час. Текущие заявки можно [ввести из игры](docs/guide.md#exchange) на 30 минут. Расчёт не учитывает комиссию в золоте.
+1. Run **GoOrb.exe**. Right-click the GoOrb icon in the Windows system tray and select your **league**.
+2. Set PoE 2 to **Windowed Fullscreen**. Hover over an item and press **Ctrl+D**. Hold **Ctrl** until your cursor reaches the panel.
+3. Select the mods that matter to you. Hover over the price table for **0.4 seconds** to load matching listings. Click a listing to compare its rolls with yours.
 
-<a name="build"></a>
-## Сборка из исходников
+<table>
+  <tr>
+    <th width="50%">Item prices</th>
+    <th width="50%">Currency exchange</th>
+  </tr>
+  <tr>
+    <td valign="top">
+      <a href="docs/overlay.png"><img src="docs/overlay.png" width="100%" alt="Ruby Ring with life and resistance filters, a 25 Ex minimum and a 27 Ex median"></a>
+    </td>
+    <td valign="top">
+      <a href="docs/exchange-en.png"><img src="docs/exchange-en.png" width="100%" alt="Divine Orb rates with the best sale in Exalted Orbs and the cheapest purchase in Chaos Orbs"></a>
+      <p><strong>Which currency should I pay with?</strong></p>
+      <p>GoOrb highlights the best rate in green. Here, 100 Chaos is worth 310 Exalted. Paying in Chaos instead of spending 314 Exalted saves you <strong>4 Exalted</strong> per Divine.</p>
+    </td>
+  </tr>
+</table>
 
-Установите [Go 1.27.5](https://go.dev/dl/) или новее для Windows x64. Откройте PowerShell в корне проекта.
+<p align="center"><em>Sample prices and sellers. Click either screenshot to enlarge it.</em></p>
 
-```powershell
-$env:CGO_ENABLED = '0'
-go build -buildvcs=false -trimpath -ldflags "-s -w -H=windowsgui" -o GoOrb.exe .
-.\GoOrb.exe -demo
-```
+## Adjust your search
 
-Деморежим показывает кольцо без игры, чтения буфера и сетевых запросов. Для игры закройте деморежим через трей и запустите EXE без параметров.
+| Goal | Action |
+| --- | --- |
+| Change a roll’s range | Click the value on the right. Drag the slider or type a minimum and maximum. |
+| Match your exact rolls | Select **Exact**. Switch back to **±10%** for a wider range. |
+| Clear mod filters | Select **All**. |
+| See more listings | Click **Collapse** to hide the filters. Scroll down for more results. |
+| Open the trade site | Click **Trade ↗** to open the same search in your browser. |
 
-[Управление и данные](docs/guide.md) · [Тесты и обновление ресурсов](docs/benchmarks.md#development) · [Исходники Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2)
+## Common questions
+
+<details>
+<summary><strong>How are prices calculated?</strong></summary>
+
+The minimum and median use loaded listings in the first listing’s currency. The number beside **Median** tells you how many prices were included.
+
+For currency, **Ctrl+D** shows hourly averages from completed trades. Click a price to enter a current in-game rate and press **Enter**. Manual rates last 30 minutes. Comparisons exclude gold fees.
+
+</details>
+
+<details>
+<summary><strong>What if the panel closes or no listings appear?</strong></summary>
+
+Hold **Ctrl** as you move into the panel. If nothing opens, check that the game is in focus and no other app uses **Ctrl+D**.
+
+If the table is empty, check your league, try **All**, or click **Trade ↗** to search in your browser.
+
+</details>
+
+<details>
+<summary><strong>What does GoOrb read and send?</strong></summary>
+
+When you press **Ctrl+D**, the game replaces your clipboard contents with the item description. GoOrb reads it once and switches to English or Russian to match the item text. It uses PoE2Scout for leagues and supported price estimates, and GGG for hourly exchange rates.
+
+Hovering over the table sends your league and search filters to the trade site by default. Listing search uses `trade2`, which is outside GGG’s [public API](https://www.pathofexile.com/developer/docs#gettingstarted). GGG has not confirmed permission for this use. See the [terms of use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy).
+
+To disable listing requests, exit GoOrb from the tray, set `"listingsURL": ""` in `%APPDATA%\GoOrb\config.json`, then restart GoOrb. **Trade ↗** still works.
+
+</details>
 
 ---
 
-Справочники адаптированы из Exiled Exchange 2 под [MIT](internal/item/EE2-LICENSE.txt). Montserrat распространяется под [SIL OFL 1.1](assets/montserrat/OFL.txt). Данные рынка предоставляют [PoE2Scout](https://api.poe2scout.com/swagger) и [GGG Currency Exchange](https://www.pathofexile.com/developer/docs/reference#currencyexchange).
-
-[Иконки валют](assets/currency) © Grinding Gear Games. Изображения с официального CDN GGG встроены в EXE. Для отображения цен GoOrb не скачивает картинки во время игры.
+[Report a problem](https://github.com/ward-sentry/GoOrb/issues) · [Exiled Exchange 2 data](internal/item/EE2-LICENSE.txt) · [Montserrat](assets/montserrat/OFL.txt) · Currency icons © Grinding Gear Games
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
