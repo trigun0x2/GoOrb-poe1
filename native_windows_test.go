@@ -1,0 +1,177 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"testing"
+	"time"
+	"unsafe"
+
+	"github.com/ward-sentry/GoOrb/internal/item"
+	"github.com/ward-sentry/GoOrb/internal/trade"
+	"golang.org/x/sys/windows"
+)
+
+func TestConfig(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "GoOrb", "config.json")
+	c, err := loadConfig(path)
+	if err != nil || c.Hotkey != "CTRL+D" || c.Leagues[0] != "Standard" {
+		t.Fatal(c, err)
+	}
+	for _, s := range []string{`{"hotkey":"Ctrl+C"}`, `{"leagues":[]}`, `{"leagues":["../A"]}`, `{}` + "!"} {
+		if err := os.WriteFile(path, []byte(s), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := loadConfig(path); err == nil {
+			t.Fatal(s)
+		}
+	}
+}
+func TestIconResource(t *testing.T) {
+	var module windows.Handle
+	if err := windows.GetModuleHandleEx(2, nil, &module); err != nil {
+		t.Fatal(err)
+	}
+	for _, size := range []uintptr{16, 20, 24, 32, 48, 256} {
+		icon, _, err := loadImage.Call(uintptr(module), iconResource, 1, size, size, 0)
+		if icon == 0 {
+			t.Fatalf("load %dpx icon: %v", size, err)
+		}
+		destroyIcon.Call(icon)
+	}
+}
+
+func TestWindowsABI(t *testing.T) {
+	if unsafe.Sizeof(keyInput{}) != 40 || unsafe.Sizeof(wndClass{}) != 72 || unsafe.Sizeof(message{}) != 48 || unsafe.Sizeof(paintStruct{}) != 72 || unsafe.Sizeof(notifyIcon{}) != 976 {
+		t.Fatalf("unexpected Win64 structure sizes: %d %d %d %d %d", unsafe.Sizeof(keyInput{}), unsafe.Sizeof(wndClass{}), unsafe.Sizeof(message{}), unsafe.Sizeof(paintStruct{}), unsafe.Sizeof(notifyIcon{}))
+	}
+}
+func TestLayout(t *testing.T) {
+	u := overlay{search: trade.Search{Item: item.Item{Base: "Ruby Ring"}, Rows: make([]trade.Row, 25)}, showHidden: true}
+	defer u.release()
+	for _, area := range []rect{{Left: -1920, Top: 0, Right: 0, Bottom: 1040}, {Left: 0, Top: -720, Right: 1280, Bottom: 0}, {Right: 640, Bottom: 480}} {
+		for _, dpi := range []int{96, 120, 144, 192, 240} {
+			for _, p := range []point{{area.Left, area.Top}, {area.Right - 1, area.Bottom - 1}} {
+				u.layout(p, area, dpi)
+				b := u.box
+				if b.Left < area.Left || b.Top != area.Top || b.Right > area.Right || b.Bottom != area.Bottom || b.Right-b.Left != int32(u.px(width)) {
+					t.Fatal(area, dpi, p, b)
+				}
+				if u.bufferHeight != int(area.Bottom-area.Top) || len(u.lines) < 1 || u.px(u.controlsTop()+footer) > u.bufferHeight {
+					t.Fatal("filter area or footer clipped", area, dpi, u.lines)
+				}
+			}
+		}
+	}
+}
+
+func TestNativeOverlay(t *testing.T) {
+	if os.Getenv("GOORB_UI_TEST") != "1" {
+		t.Skip("requires interactive desktop")
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	windows.EnumWindows(windows.NewCallback(func(h, _ uintptr) uintptr {
+		if isGame(h) {
+			t.Log("Recognized a running PoE 2 client")
+			return 0
+		}
+		return 1
+	}), nil)
+	app = application{cfg: config{Hotkey: "CTRL+D", Leagues: []string{"Standard", "Hardcore"}}}
+	if err := app.createOverlay(); err != nil {
+		t.Fatal(err)
+	}
+	defer app.destroyOverlay()
+	resources := user.NewProc("GetGuiResources")
+	count := func() uintptr { v, _, _ := resources.Call(uintptr(windows.CurrentProcess()), 0); return v }
+	before := foreground()
+	start := time.Now()
+	app.present(example)
+	first := time.Since(start)
+	u := &app.ui
+	if u.dc == 0 || u.bmp == 0 || !u.visible || (!u.tracking && app.approachHook == 0) || len(u.search.Rows) != 8 {
+		t.Fatalf("paint failure: %+v", u)
+	}
+	if before != foreground() {
+		t.Fatal("overlay took focus")
+	}
+	initial := count()
+	app.track(app.hwnd)
+	if u.tracking {
+		t.Fatal("rearmed mouse tracking from the same leave event")
+	}
+	var samples []time.Duration
+	for range 60 {
+		app.hide()
+		if len(u.search.Rows) > 0 || app.approachHook != 0 {
+			t.Fatal("retained old filters")
+		}
+		var bounds rect
+		user.NewProc("GetClientRect").Call(app.hwnd, uintptr(unsafe.Pointer(&bounds)))
+		if bounds.Right != 0 || bounds.Bottom != 0 {
+			t.Fatal("popup did not collapse", bounds)
+		}
+		start = time.Now()
+		app.present(example)
+		samples = append(samples, time.Since(start))
+		if !u.visible {
+			t.Fatal("cursor left overlay during test")
+		}
+	}
+	slices.Sort(samples)
+	t.Logf("first %v, median %v, p95 %v, GDI %d -> %d, DPI %d", first, samples[30], samples[56], initial, count(), u.dpi)
+	if count() > initial+1 {
+		t.Fatal("GDI growth")
+	}
+	app.click(u.px(200), u.px(16))
+	app.click(u.px(margin+modeWidth+8), u.px(modeTop+15))
+	if app.leagueName() != "Standard" || !u.search.Exact {
+		t.Fatal("league or mode")
+	}
+	app.click(u.px(modsLeft+20), u.px(u.controlsTop()+12))
+	app.click(u.px(sliderCenter), u.px(header+sliderY))
+	if u.drag.row != &u.search.Rows[0] {
+		t.Fatal("slider did not capture first row")
+	}
+	app.moveDrag(u.px(sliderLeft))
+	updateWindow.Call(app.hwnd)
+	if u.search.Rows[0].Min != "14" || u.search.Rows[0].Max != "28" {
+		t.Fatal("wrong bound moved", u.search.Rows[0])
+	}
+	app.moveDrag(u.px(sliderCenter - 4))
+	app.endDrag()
+	if u.drag.row != nil || u.search.Rows[0].Min != "28" || foreground() != before {
+		t.Fatal("snap, release or focus")
+	}
+	app.click(u.px(fieldMin+12), u.px(header+15))
+	if u.edit == 0 {
+		t.Fatal("edit unavailable")
+	}
+	sendMessage.Call(u.edit, 0xc, 0, uintptr(unsafe.Pointer(wide("12"))))
+	u.finishEdit(true)
+	if u.search.Rows[0].Min != "12" {
+		t.Fatal("edit commit")
+	}
+	app.present("invalid")
+	if u.search.Item.Base != "" || len(u.search.Rows) != 0 {
+		t.Fatal("stale item")
+	}
+	app.hide()
+}
+
+func BenchmarkLocalSearch(b *testing.B) {
+	b.ReportAllocs()
+	for b.Loop() {
+		it, err := item.Parse(example)
+		if err != nil {
+			b.Fatal(err)
+		}
+		s := trade.New(it)
+		if _, err := s.URL("Standard"); err != nil {
+			b.Fatal(err)
+		}
+	}
+}

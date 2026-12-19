@@ -1,0 +1,184 @@
+package main
+
+import (
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"runtime"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+	"unsafe"
+
+	"github.com/ward-sentry/GoOrb/internal/item"
+	"github.com/ward-sentry/GoOrb/internal/market"
+	"github.com/ward-sentry/GoOrb/internal/trade"
+)
+
+func TestListingStatus(t *testing.T) {
+	a := application{clientLanguage: item.Russian}
+	a.prices.hover = true
+	a.prices.loading = true // PoE2Scout is independent of the listing source.
+	if s := a.listingStatus(); s.badge != "Поиск выключен" || s.color != listingAmber {
+		t.Fatal(s)
+	}
+	a.offerClient = market.New()
+	a.prices.link = "test"
+	a.prices.offers.Fetched = time.Now()
+	if s := a.listingStatus(); s.badge != "Нет лотов" {
+		t.Fatal(s)
+	}
+	for err, want := range map[error]string{market.ErrDenied: "Нет доступа", market.ErrLimited: "Лимит запросов"} {
+		a.prices.offerError = err
+		if s := a.listingStatus(); s.badge != want {
+			t.Fatal(s)
+		}
+	}
+	a.clearOffers()
+	a.prices.hover = false
+	if s := a.listingStatus(); s.badge != "Готов к поиску" {
+		t.Fatal(s)
+	}
+}
+
+func TestListingsHoverEndToEnd(t *testing.T) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	h, _, err := createWindow.Call(0, uintptr(unsafe.Pointer(wide("STATIC"))), 0, 0x80000000, 0, 0, 0, 0, 0, 0, 0, 0)
+	if h == 0 {
+		t.Fatal(err)
+	}
+	defer destroyWindow.Call(h)
+	var calls, connections atomic.Int32
+	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if len(r.Cookies()) != 0 || r.Header.Get("Authorization") != "" {
+			t.Error("unexpected credentials")
+		}
+		switch n := calls.Add(1); n {
+		case 1:
+			b, _ := io.ReadAll(r.Body)
+			if r.Method != "POST" || r.URL.Path != "/api/trade2/search/poe2/HC Season" || !strings.Contains(string(b), `"min":90`) || !strings.Contains(string(b), `"price":"asc"`) || strings.Contains(string(b), "Private Name") {
+				t.Errorf("%v %s", r.URL, b)
+			}
+			io.WriteString(w, `{"id":"a+b/c=","result":["1","2","3","4","5","6","7","8","9","10","11"]}`)
+		case 2, 3:
+			ids := "1,2,3,4,5,6,7,8,9,10"
+			if n == 3 {
+				ids = "11"
+			}
+			if r.Method != "GET" || r.URL.Path != "/api/trade2/fetch/"+ids || r.URL.Query().Get("query") != "a+b/c=" || r.URL.Query().Get("realm") != "poe2" {
+				t.Errorf("fetch %s", r.URL)
+			}
+			rows := strings.Split(ids, ",")
+			for i, id := range rows {
+				rows[i] = fmt.Sprintf(`{"id":"%s","listing":{"price":{"amount":%s,"currency":"exalted"},"indexed":"2026-01-01T10:00:00Z","account":{"name":"Fixture%s"}}}`, id, id, id)
+			}
+			if n == 2 {
+				rows[0], rows[1] = rows[1], rows[0]
+			}
+			fmt.Fprintf(w, `{"result":[%s]}`, strings.Join(rows, ","))
+		default:
+			t.Errorf("unexpected request %d", n)
+		}
+	}))
+	server.Config.ConnState = func(_ net.Conn, s http.ConnState) {
+		if s == http.StateNew {
+			connections.Add(1)
+		}
+	}
+	server.Start()
+	defer server.Close()
+	it, e := item.Parse("Item Class: Rings\nRarity: Rare\nPrivate Name\nRuby Ring\n--------\n+100 to maximum Life")
+	if e != nil {
+		t.Fatal(e)
+	}
+	a := application{hwnd: h, cfg: config{ListingsURL: server.URL + "/api/trade2"}, offerClient: market.New(), marketContext: t.Context(), inbox: make(chan marketResult, 4), leagues: leaguePrefs{Selected: "HC Season"}}
+	defer a.resetPrices()
+	a.ui = overlay{visible: true, dpi: 96, box: rect{Right: width, Bottom: 850}, search: trade.New(it)}
+	a.ui.arrangeFilters()
+	y := a.ui.tradeTop() + barHeight + 10
+	receive := func() {
+		t.Helper()
+		select {
+		case r := <-a.inbox:
+			if r.err != nil {
+				t.Fatal(r.err)
+			}
+			a.marketResult(r)
+		case <-time.After(4 * time.Second):
+			t.Fatal("no reply")
+		}
+	}
+	a.priceHover(100, y)
+	a.priceHover(100, header)
+	a.startPrice()
+	if calls.Load() != 0 || a.cancelOffers != nil {
+		t.Fatal("short hover made request")
+	}
+	a.priceHover(100, y)
+	if s := a.listingStatus(); s.badge != "Starting soon" {
+		t.Fatal(s)
+	}
+	a.startPrice()
+	a.startPrice()
+	if s := a.listingStatus(); !strings.HasPrefix(s.badge, "Searching ·") {
+		t.Fatal(s)
+	}
+	receive()
+	if s := a.listingStatus(); a.prices.fetchCount != 10 || !strings.HasPrefix(s.badge, "Loading ·") {
+		t.Fatal(s)
+	}
+	receive()
+	if s := a.listingStatus(); s.badge != "Loaded · 10" {
+		t.Fatal(s)
+	}
+	if len(a.prices.hits) != 10 || calls.Load() != 2 || a.prices.hits[0].Seller != "Fixture1" || a.prices.hits[0].Indexed.IsZero() {
+		t.Fatal(a.prices.hits, calls.Load())
+	}
+	old := a.offerSeq
+	a.scroll(-1)
+	if s := a.listingStatus(); a.prices.fetchCount != 1 || !strings.HasPrefix(s.badge, "Loading ·") {
+		t.Fatal(s)
+	}
+	receive()
+	if len(a.prices.hits) != 11 || calls.Load() != 3 || connections.Load() != 1 {
+		t.Fatal(len(a.prices.hits), calls.Load(), connections.Load())
+	}
+	a.resetPrices()
+	a.priceHover(100, y)
+	if s := a.listingStatus(); s.badge != "Cached · 11" {
+		t.Fatal(s)
+	}
+	if len(a.prices.hits) != 11 {
+		t.Fatal("no immediate cached rows")
+	}
+	a.startPrice()
+	if a.cancelOffers != nil || calls.Load() != 3 {
+		t.Fatal("cache miss")
+	}
+	a.priceHover(100, header)
+	a.click(margin+1, header+1)
+	a.priceHover(100, y)
+	if len(a.prices.hits) != 0 || !a.needsOffers() {
+		t.Fatal("filters reused stale hits")
+	}
+	a.startPrice()
+	if a.cancelOffers == nil {
+		t.Fatal("no request after filter change")
+	}
+	a.marketResult(marketResult{offerSeq: old, offers: market.Offers{Rows: []trade.Listing{{Seller: "Stale"}}}})
+	if len(a.prices.hits) != 0 {
+		t.Fatal("stale response displayed")
+	}
+	a.resetPrices()
+	if a.cancelOffers != nil {
+		t.Fatal("worker not cancelled")
+	}
+	a.snapshot = []trade.Listing{{Seller: "Import"}}
+	if a.remoteOffers() {
+		t.Fatal("manual import should take precedence")
+	}
+}

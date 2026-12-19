@@ -1,0 +1,23 @@
+Item Class: Rings
+Rarity: Rare
+Ember Loop
+Ruby Ring
+--------
+Quality: +20% (augmented)
+--------
+Requires: Level 55
+--------
+Item Level: 82
+--------
++28% to Fire Resistance (implicit)
+--------
+{ Prefix Modifier "Vigorous" (Tier: 3) — Life }
++94(90-99) to maximum Life
+{ Prefix Modifier "Azure" (Tier: 4) — Mana }
++62(60-69) to maximum Mana
+{ Suffix Modifier "of the Titan" (Tier: 2) — Attribute }
++32(30-34) to Strength
+{ Suffix Modifier "of the Ice" (Tier: 2) — Cold }
++35(31-35)% to Cold Resistance
+{ Suffix Modifier "of the Storm" (Tier: 1) — Lightning }
++39(36-40)% to Lightning Resistance

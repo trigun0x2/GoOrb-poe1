@@ -1,0 +1,164 @@
+package main
+
+import (
+	"github.com/ward-sentry/GoOrb/internal/item"
+	"github.com/ward-sentry/GoOrb/internal/trade"
+	"net/url"
+	"runtime"
+	"strings"
+	"testing"
+	"unsafe"
+)
+
+const heartOfTheWell = `Item Class: Jewels
+Rarity: Unique
+Heart of the Well
+Diamond
+--------
+Gain 12(7-13)% of Damage as Extra Chaos Damage
+Gain 9(7-13)% of Damage as Extra Cold Damage
+Gain 1 Rage on Melee Hit
++1% to Maximum Cold Resistance`
+
+func TestTradeButtonAndFilters(t *testing.T) {
+	it, err := item.Parse(heartOfTheWell)
+	if err != nil {
+		t.Fatal(err)
+	}
+	u := overlay{search: trade.New(it), dpi: 96, box: rect{Bottom: 900, Right: width}}
+	u.arrangeFilters()
+	if len(u.search.Rows) != 4 || len(u.lines) != 4 || u.tradeTop() != header+2*rowHeight+2*taggedRow+controlsHeight {
+		t.Fatal(u.search.Rows)
+	}
+	first := &u.search.Rows[0]
+	scale := scaleFor(*first)
+	if !first.Variant || first.Min != "11" || first.Max != "" || scale.low != 7 || scale.high != 13 || scale.pixel(12) <= sliderCenter {
+		t.Fatal(first, scale)
+	}
+	drag := newDrag(first, scale.pixel(11), header)
+	drag.move(scale.pixel(12) + 4)
+	if first.Min != "12" || first.Max != "" {
+		t.Fatal("slider did not snap to actual roll", first)
+	}
+	u.collapsed = true
+	u.arrangeFilters()
+	if u.tradeTop() != header+controlsHeight {
+		t.Fatal("collapsed modifiers take up space")
+	}
+	u.collapsed = false
+	for _, rows := range []int{1, 3, 4, 12} {
+		u.box.Bottom = int32(header + footer + rows*rowHeight)
+		u.arrangeFilters()
+		y := header + min(2, rows)*rowHeight + min(2, max(0, rows-2))*taggedRow + controlsHeight
+		if !u.tradeHit(tradeLeft+1, y+10) || u.tradeHit(tradeLeft-1, y+10) || u.tradeHit(width/2, y+10) || u.tradeHit(tradeLeft, y+barHeight) {
+			t.Fatal(rows)
+		}
+	}
+	u.search.SetExact(true)
+	for i, id := range []string{"3398787959", "2505884597", "2709367754", "3676141501"} {
+		r := &u.search.Rows[i]
+		if !r.Numeric() || r.Enabled {
+			t.Fatal(i, r)
+		}
+		r.Enabled = true
+		link, err := u.search.URL("Conquerors of Wraeclast")
+		if err != nil {
+			t.Fatal(err)
+		}
+		parsed, err := url.Parse(link)
+		if err != nil {
+			t.Fatal(err)
+		}
+		q := parsed.Query().Get("q")
+		if !strings.Contains(q, `"id":"explicit.stat_`+id+`"`) || !strings.Contains(q, `"name":"Heart of the Well"`) || strings.Count(q, `"id":`) != 1 || !strings.Contains(q, `"min":`+r.Min) || !strings.Contains(q, `"max":`+r.Max) {
+			t.Fatal(i, q)
+		}
+		r.Enabled = false
+	}
+}
+
+func TestCompactFilterControls(t *testing.T) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	hwnd, _, e := createWindow.Call(0, uintptr(unsafe.Pointer(wide("STATIC"))), 0, 0x80000000, 0, 0, 0, 0, 0, 0, 0, 0)
+	if hwnd == 0 {
+		t.Fatal(e)
+	}
+	defer destroyWindow.Call(hwnd)
+	it, err := item.Parse(swordRU)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, dpi := range []int{96, 120, 144, 192} {
+		a := application{hwnd: hwnd}
+		u := &a.ui
+		u.visible = true
+		u.search = trade.New(it)
+		u.dpi = dpi
+		track := u.area(sliderLeft, sliderY-10, sliderRight-sliderLeft, 20)
+		maxInput := u.area(fieldMax, 8, fieldWidth, 22)
+		if track.Right != maxInput.Right || track.Top < maxInput.Bottom || track.Left <= int32(u.px(labelLeft+160)) {
+			t.Fatal("incorrect slider layout", dpi, track, maxInput)
+		}
+		u.box = rect{Bottom: int32(u.px(840)), Right: int32(u.px(width))}
+		u.arrangeFilters()
+		if len(u.lines) != 6 || !u.extra || u.lines[0].height != compactRow || u.lines[1].fields || !u.lines[2].slider || u.lines[2].index != 3 {
+			t.Fatalf("bad default layout %+v", u.lines)
+		}
+		if u.search.Rows[2].Min != "100" || u.search.Rows[2].Max != "100" {
+			t.Fatal("fixed modifier was widened")
+		}
+		for _, l := range u.lines {
+			if u.lineAt(l.top).index != l.index || u.lineAt(l.top+l.height-1).index != l.index {
+				t.Fatal("hit region", l)
+			}
+		}
+		a.prices.link = "cached"
+		toggle := func(x int) { a.click(u.px(x), u.px(u.controlsTop()+12)) }
+		toggle(collapseEnd + 20)
+		if !u.showHidden || len(u.lines) != 8 || a.prices.link != "cached" {
+			t.Fatal("hidden toggle changed search")
+		}
+		toggle(modsLeft + 20)
+		if !u.showMods || !u.lines[0].slider || u.lines[2].slider || u.lines[3].tier.label != "Ур 3" || !strings.Contains(u.search.Rows[3].SourceText, "28(21-32)") {
+			t.Fatal(u.lines)
+		}
+		toggle(margin + 10)
+		if !u.collapsed || len(u.lines) != 0 || a.prices.link != "cached" {
+			t.Fatal("collapse changed filters")
+		}
+		toggle(margin + 10)
+		a.click(u.px(margin+6), u.px(u.lines[1].top+14))
+		if !u.search.Rows[1].Enabled || a.prices.link != "" {
+			t.Fatal("incorrect row toggled")
+		}
+		toggle(collapseEnd + 20)
+		if u.lines[1].index != 1 {
+			t.Fatal("active secondary filter became invisible")
+		}
+		u.search.SetExact(true)
+		l := u.lines[3]
+		a.clickFilter(fieldMax+3, l.top+14, true)
+		r := u.search.Rows[l.index]
+		if r.Min != "33.5" || r.Max != "" {
+			t.Fatal("clear wrong bound", r)
+		}
+		u.box.Bottom = int32(u.px(header + footer + 2*rowHeight))
+		u.arrangeFilters()
+		if !u.more || len(u.lines) != 2 {
+			t.Fatal("bad page size", u.lines)
+		}
+		for n := 0; n < 10 && u.more; n++ {
+			a.scroll(-120)
+		}
+		if u.more || u.lines[len(u.lines)-1].index != 6 {
+			t.Fatal("last page unreachable", u.lines)
+		}
+		for u.offset > 0 {
+			a.scroll(120)
+		}
+		if u.lines[0].index != 0 {
+			t.Fatal("cannot return to start")
+		}
+	}
+}

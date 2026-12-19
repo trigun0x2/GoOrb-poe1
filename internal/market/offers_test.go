@@ -1,0 +1,97 @@
+package market
+
+import (
+	"context"
+	"errors"
+	"io"
+	"net/http"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestOffersLimits(t *testing.T) {
+	for _, base := range []string{"", "https://user:pass@somewhere.invalid", "http://example.org", "https://example.org?q=x", "file:///tmp"} {
+		if ValidateSource(base) == nil {
+			t.Errorf("accepted %q", base)
+		}
+	}
+	for _, raw := range []string{"{}", `{"result":null}`, `{"id":"a","result":["../secret"]}`, `{"result":["one"]}`, `{"id":"x","result":[123]}`} {
+		if _, err := stub(raw, nil).SearchOffers(t.Context(), "https://example.invalid", "Standard", nil, nil); err == nil {
+			t.Errorf("accepted %s", raw)
+		}
+	}
+	for _, tc := range []struct {
+		status int
+		want   error
+	}{{403, ErrDenied}, {401, ErrDenied}, {429, ErrLimited}, {200, ErrLimited}} {
+		c := New()
+		calls := 0
+		c.http.Transport = roundTrip(func(req *http.Request) (*http.Response, error) {
+			calls++
+			h := http.Header{}
+			h.Set("Retry-After", "30")
+			if tc.status == 200 {
+				h.Set("X-Rate-Limit-Rules", "Account,Ip")
+				h.Set("X-Rate-Limit-Ip", "3:10:20,6:60:120")
+				h.Set("X-Rate-Limit-Ip-State", "2:10:0,6:60:0")
+			}
+			return &http.Response{StatusCode: tc.status, Header: h, Body: io.NopCloser(strings.NewReader(`{"id":"abc","result":["x"]}`))}, nil
+		})
+		o, err := c.SearchOffers(t.Context(), "https://example.invalid", "Standard", nil, nil)
+		if !errors.Is(err, tc.want) || calls != 1 {
+			t.Errorf("HTTP %d: %v, %d calls", tc.status, err, calls)
+		}
+		if tc.status == 200 && (!o.Pending() || time.Until(c.retry) < 59*time.Second) {
+			t.Fatal("did not preserve ids or respect window")
+		}
+		if tc.status == 429 && time.Until(c.retry) < 29*time.Second {
+			t.Fatal("missing backoff")
+		}
+	}
+}
+
+func TestOffersRetryFetch(t *testing.T) {
+	c := New()
+	calls := 0
+	c.http.Transport = roundTrip(func(req *http.Request) (*http.Response, error) {
+		calls++
+		code, raw := 200, `{"id":"a","result":["x","y"]}`
+		if calls > 1 {
+			if req.Method != "GET" || req.URL.Path != "/fetch/x,y" {
+				t.Errorf("repeated search: %s", req.URL)
+			}
+			if calls == 2 {
+				code = 503
+			}
+			raw = `{"result":[{"id":"x","gone":true},{"id":"y","item":{"league":"Hardcore"},"listing":{"price":{"amount":1,"currency":"divine"},"account":{"name":"Fixture"}}}]}`
+		}
+		return &http.Response{StatusCode: code, Body: io.NopCloser(strings.NewReader(raw))}, nil
+	})
+	o, err := c.SearchOffers(t.Context(), "https://example.invalid", "Standard", nil, nil)
+	if err == nil || !o.Pending() {
+		t.Fatal(o, err)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, err = c.NextOffers(ctx, "https://example.invalid", "Standard", o); !errors.Is(err, context.Canceled) || calls != 2 {
+		t.Fatal(err, calls)
+	}
+	c.nextRequest = time.Time{}
+	o, err = c.NextOffers(t.Context(), "https://example.invalid", "Standard", o)
+	if err != nil || len(o.Rows) != 0 || o.More() || calls != 3 {
+		t.Fatal(o, err, calls)
+	}
+}
+
+func TestDirectOfferRows(t *testing.T) {
+	c := stub(`{"result":[{"id":"x","listing":{"price":{"amount":7,"currency":"exalted"},"account":{"name":"Fixture"}}}]}`, func(req *http.Request) {
+		if req.Method != "POST" {
+			t.Fatal(req.Method)
+		}
+	})
+	o, err := c.SearchOffers(t.Context(), "https://example.invalid", "Standard", nil, nil)
+	if err != nil || len(o.Rows) != 1 || o.Rows[0].Amount != 7 || o.More() {
+		t.Fatal(o, err)
+	}
+}

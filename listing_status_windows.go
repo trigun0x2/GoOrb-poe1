@@ -1,0 +1,73 @@
+package main
+
+import (
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/ward-sentry/GoOrb/internal/market"
+)
+
+const (
+	listingAmber = 0xffc475
+	listingBlue  = 0x85cbff
+	listingGreen = 0x86dfbb
+)
+
+type listingStatus struct {
+	badge, title, hint string
+	color              uintptr
+}
+
+func (a *application) listingStatus() listingStatus {
+	p := &a.prices
+	tr := a.language().Text
+	switch {
+	case !a.ui.search.Item.HasTradeName():
+		return listingStatus{tr("Unknown name", "Нет перевода"), tr("Item name not found in the catalogue", "Название не найдено в справочнике"), tr("Copy the item from the English client to search.", "Для поиска скопируй предмет из английского клиента"), listingAmber}
+	case a.ui.status != "":
+		return listingStatus{"GoOrb", a.ui.status, "", white}
+	case p.filterError != "":
+		return listingStatus{tr("Check filters", "Проверь фильтры"), p.filterError, tr("Correct the value and hover again.", "Исправь значение и наведи курсор снова"), red}
+	case a.demo:
+		return listingStatus{tr("Demo", "Демо"), tr("Search is disabled in demo mode", "Поиск в деморежиме отключён"), tr("Sample item · no network requests", "Демонстрационный предмет · без сетевых запросов"), dim}
+	case len(a.snapshot) > 0:
+		if p.link == "" {
+			return listingStatus{tr("Imported", "Импорт"), tr("Imported listings", "Сохранённые лоты"), tr("Hover here to filter the imported listings.", "Наведи курсор сюда, чтобы применить фильтры"), dim}
+		}
+		return listingStatus{fmt.Sprintf(tr("Imported · %d", "Импорт · %d"), len(p.hits)), tr("No matching imported listings", "В импорте нет совпадений"), tr("Adjust the filters or open Trade ↗", "Измени фильтры или открой трейд ↗"), dim}
+	case !a.remoteOffers():
+		return listingStatus{tr("Search off", "Поиск выключен"), tr("Seller prices are unavailable", "Цены продавцов не загружаются"), tr("No listing source configured. Open Trade ↗ in your browser.", "Источник не задан. Открой лоты в браузере через «Трейд» ↗"), listingAmber}
+	case a.cancelOffers != nil:
+		seconds := time.Since(p.offerStarted).Seconds()
+		if p.fetchCount > 0 {
+			return listingStatus{fmt.Sprintf(tr("Loading · %.1f s", "Загрузка · %.1f с"), seconds), tr("Loading seller prices", "Загружаем цены продавцов"), fmt.Sprintf(tr("Listings requested · %d", "Лотов в запросе · %d"), p.fetchCount), listingBlue}
+		}
+		return listingStatus{fmt.Sprintf(tr("Searching · %.1f s", "Поиск · %.1f с"), seconds), tr("Searching with selected filters", "Ищем лоты по фильтрам"), tr("Waiting for the trade service.", "Ждём ответ торгового сервиса"), listingBlue}
+	case p.offerError != nil:
+		switch {
+		case errors.Is(p.offerError, market.ErrLimited):
+			return listingStatus{tr("Rate limited", "Лимит запросов"), tr("Search paused", "Поиск временно приостановлен"), tr("Request limit reached. Try again later.", "Сервис ограничил частоту запросов. Повтори позже."), listingAmber}
+		case errors.Is(p.offerError, market.ErrDenied):
+			return listingStatus{tr("Access denied", "Нет доступа"), tr("The trade service denied the request", "Сервис отклонил запрос"), tr("Open Trade ↗ in your browser.", "Открой лоты в браузере через «Трейд» ↗"), red}
+		}
+		if p.offers.More() && !p.offers.Pending() {
+			return listingStatus{tr("Loading failed", "Ошибка загрузки"), tr("Could not load prices", "Не удалось загрузить цены"), tr("Scroll down to retry.", "Прокрути вниз, чтобы повторить"), red}
+		}
+		return listingStatus{tr("Loading failed", "Ошибка загрузки"), tr("Could not load listings", "Не удалось получить лоты"), tr("Move the cursor away and hover again to retry.", "Уведи курсор и наведи снова для повтора"), red}
+	case p.link == "":
+		if p.hover {
+			return listingStatus{tr("Starting soon", "Перед поиском"), tr("Keep the cursor here to search", "Курсор в зоне поиска"), tr("Search starts after 0.4 seconds.", "Через 0,4 с начнётся поиск лотов"), listingBlue}
+		}
+		return listingStatus{tr("Ready", "Готов к поиску"), tr("Hover here to search", "Наведи курсор сюда для поиска"), tr("After 0.4 seconds, GoOrb will search using your filters.", "Через 0,4 с запросим лоты по выбранным свойствам"), dim}
+	case len(p.hits) == 0 && p.offers.More():
+		return listingStatus{tr("Unavailable", "Лоты сняты"), tr("These listings are no longer available", "Эти объявления уже недоступны"), tr("Scroll down to load more.", "Прокрути вниз для загрузки следующих"), listingAmber}
+	}
+	if p.cached || time.Since(p.offers.Fetched) >= market.OfferTTL {
+		return listingStatus{fmt.Sprintf(tr("Cached · %d", "Кеш · %d"), len(p.hits)), tr("No matches in the cache", "В кеше нет совпадений"), tr("Last search at ", "Последний поиск в ") + p.offers.Fetched.Local().Format("15:04:05"), dim}
+	}
+	if len(p.hits) == 0 {
+		return listingStatus{tr("No listings", "Нет лотов"), tr("No matching listings found", "Поиск завершён, совпадений нет"), tr("Try a wider range or remove a filter.", "Попробуй расширить диапазон или снять фильтр"), dim}
+	}
+	return listingStatus{fmt.Sprintf(tr("Loaded · %d", "Загружено · %d"), len(p.hits)), "", "", listingGreen}
+}

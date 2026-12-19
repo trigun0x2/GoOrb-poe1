@@ -1,0 +1,23 @@
+/.idea/
+/.vscode/
+/*.exe
+*.test.exe
+*.prof
+*.log
+*.tmp
+/coverage.out
+/bin/
+/dist/
+/bench-results/
+
+# Local settings and credentials
+/config.json
+/client.json
+/exchange.json
+/leagues.json
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key

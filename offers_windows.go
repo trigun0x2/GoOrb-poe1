@@ -1,0 +1,144 @@
+package main
+
+import (
+	"context"
+	"time"
+
+	"github.com/ward-sentry/GoOrb/internal/market"
+)
+
+// An explicit tray import overrides the configured source until cleared.
+func (a *application) remoteOffers() bool {
+	return !a.demo && a.offerClient != nil && len(a.snapshot) == 0
+}
+
+func (a *application) stopOffers() {
+	if a.cancelOffers != nil {
+		a.cancelOffers()
+		a.cancelOffers = nil
+		killTimer.Call(a.hwnd, timerOffers)
+	}
+}
+
+func (a *application) clearOffers() {
+	a.stopOffers()
+	a.offerSeq++
+	p := &a.prices
+	p.offers = market.Offers{}
+	p.link, p.filterError, p.offerError = "", "", nil
+	p.cached = false
+	p.hits = nil
+	p.scroll = 0
+}
+
+func (a *application) needsOffers() bool {
+	o := a.prices.offers
+	return a.remoteOffers() && a.cancelOffers == nil && (time.Since(o.Fetched) >= market.OfferTTL || o.Pending())
+}
+
+func (a *application) showCachedOffers() {
+	p := &a.prices
+	if !a.remoteOffers() || p.link != "" || a.ui.edit != 0 {
+		return
+	}
+	link, err := a.ui.search.URL(a.leagueName())
+	if err != nil {
+		return
+	}
+	if o, ok := a.offerCache[link]; ok && time.Since(o.Fetched) < 5*market.OfferTTL {
+		p.link = link
+		p.offers = o
+		p.hits = o.Rows
+		p.cached = true
+	}
+}
+
+func (a *application) requestOffers(next bool) {
+	p := &a.prices
+	if !a.remoteOffers() || !p.hover || p.link == "" || a.cancelOffers != nil {
+		return
+	}
+	payload, err := a.ui.search.Payload()
+	if err != nil {
+		p.filterError = err.Error()
+		return
+	}
+	a.offerSeq++
+	seq, league, base := a.offerSeq, a.leagueName(), a.cfg.ListingsURL
+	client, inbox, h := a.offerClient, a.inbox, a.hwnd
+	o := p.offers
+	if time.Since(o.Fetched) >= market.OfferTTL {
+		next = false
+	} else if o.Pending() {
+		next = true
+	}
+	p.offerError = nil
+	p.offerStarted = time.Now()
+	p.fetchCount = 0
+	if next {
+		p.fetchCount = o.PageSize()
+	}
+	ctx, cancel := context.WithCancel(a.marketContext)
+	a.cancelOffers = cancel
+	setTimer.Call(a.hwnd, timerOffers, 250, 0)
+	go func() {
+		send := func(r marketResult) {
+			if ctx.Err() != nil {
+				return
+			}
+			select {
+			case inbox <- r:
+				postMessage.Call(h, wmMarket, 0, 0)
+			case <-ctx.Done():
+			}
+		}
+		r := marketResult{offerSeq: seq}
+		if next {
+			r.offers, r.err = client.NextOffers(ctx, base, league, o)
+		} else {
+			r.offers, r.err = client.SearchOffers(ctx, base, league, payload, func(n int) {
+				send(marketResult{offerSeq: seq, fetchCount: n})
+			})
+		}
+		send(r)
+	}()
+}
+
+func (a *application) receiveOffers(r marketResult) {
+	if r.offerSeq != a.offerSeq || !a.ui.visible || a.cancelOffers == nil {
+		return
+	}
+	defer a.redraw()
+	p := &a.prices
+	if r.fetchCount > 0 {
+		p.fetchCount = r.fetchCount
+		return
+	}
+	a.stopOffers()
+	p.offerError = r.err
+	if r.err != nil {
+		if r.offers.Pending() && len(p.hits) == 0 {
+			p.offers = r.offers
+		}
+		return
+	}
+	p.cached = false
+	if p.offers.Fetched != r.offers.Fetched {
+		p.scroll = 0
+	}
+	p.offers = r.offers
+	p.hits = r.offers.Rows
+	if a.offerCache == nil {
+		a.offerCache = make(map[string]market.Offers)
+	}
+	if len(a.offerCache) >= 32 {
+		var oldestKey string
+		for k, o := range a.offerCache {
+			if oldestKey == "" || o.Fetched.Before(a.offerCache[oldestKey].Fetched) {
+				oldestKey = k
+			}
+		}
+		delete(a.offerCache, oldestKey)
+	}
+	a.offerCache[p.link] = r.offers
+}

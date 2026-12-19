@@ -1,0 +1,386 @@
+package main
+
+import (
+	"context"
+	_ "embed"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"log/slog"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"time"
+	"unsafe"
+
+	"github.com/ward-sentry/GoOrb/internal/item"
+	"github.com/ward-sentry/GoOrb/internal/market"
+	"github.com/ward-sentry/GoOrb/internal/trade"
+	"golang.org/x/sys/windows"
+)
+
+//go:embed internal/item/example.txt
+var example string
+
+const (
+	iconResource = 1 // First icon group produced by rsrc.
+	wmTray       = 0x8001
+	wmOpened     = 0x8002
+	wmPriceCheck = 0x8003
+	wmMovedAway  = 0x8005
+	timerCopy    = 1
+)
+
+type config struct {
+	Hotkey      string   `json:"hotkey"`
+	Leagues     []string `json:"leagues"`
+	ListingsURL string   `json:"listingsURL,omitempty"`
+}
+
+func loadConfig(path string) (config, error) {
+	c := config{Hotkey: "Ctrl+D", Leagues: []string{"Standard", "Hardcore"}}
+	data, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		if err = os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+			return c, err
+		}
+		data, _ = json.MarshalIndent(c, "", "  ")
+		err = os.WriteFile(path, data, 0600)
+	}
+	if err != nil {
+		return c, err
+	}
+	if err = json.Unmarshal(data, &c); err != nil {
+		return c, err
+	}
+	c.Hotkey = strings.ToUpper(c.Hotkey)
+	if len(c.Hotkey) != 6 || !strings.HasPrefix(c.Hotkey, "CTRL+") || c.Hotkey[5] < 'A' || c.Hotkey[5] > 'Z' || c.Hotkey[5] == 'C' {
+		return c, errors.New("hotkey must be Ctrl+A through Ctrl+Z, except Ctrl+C")
+	}
+	if len(c.Leagues) == 0 {
+		return c, errors.New("leagues cannot be empty")
+	}
+	if c.ListingsURL != "" {
+		if err := market.ValidateSource(c.ListingsURL); err != nil {
+			return c, err
+		}
+	}
+	for _, league := range c.Leagues {
+		if err := trade.ValidateLeague(league); err != nil {
+			return c, err
+		}
+	}
+	return c, nil
+}
+
+type application struct {
+	cfg                       config
+	clientLanguage            item.Language
+	hwnd, taskbar             uintptr
+	tray                      notifyIcon
+	game, sequence            uintptr
+	keyHook                   uintptr
+	approachHook              uintptr
+	copyOrigin                point
+	shortcut                  priceShortcut
+	copyQueued, pending, demo bool
+	ui                        overlay
+	leagues                   leaguePrefs
+	leaguePath                string
+	refreshing, leagueOffline bool
+	retryLeagues              time.Time
+	marketClient              *market.Client
+	offerClient               *market.Client
+	offerCache                map[string]market.Offers
+	cancelOffers              context.CancelFunc
+	offerSeq                  uint64
+	marketContext             context.Context
+	cancelPrice               context.CancelFunc
+	inbox                     chan marketResult
+	prices                    pricesPanel
+	exchange                  exchangePanel
+	snapshot                  []trade.Listing
+	importing                 bool
+	quotes                    map[market.Query]market.Quote
+	generation                uintptr
+	opening                   bool
+}
+
+var app application // Accessed only from the locked message thread.
+
+func main() {
+	runtime.LockOSThread()
+	demo := flag.Bool("demo", false, "Open a sample without reading the clipboard")
+	tradeTest := flag.Bool("trade-test", false, "Use direct PoE 2 listing requests for an authorized test session only")
+	flag.Parse()
+	dir, err := os.UserConfigDir()
+	if err == nil {
+		path := filepath.Join(dir, "GoOrb", "config.json")
+		app.cfg, err = loadConfig(path)
+		if err == nil {
+			if *tradeTest && !*demo {
+				app.cfg.ListingsURL = "https://www.pathofexile.com/api/trade2"
+			}
+			app.leaguePath = filepath.Join(dir, "GoOrb", "leagues.json")
+			app.clientLanguage = loadLanguage(filepath.Join(dir, "GoOrb", "client.json"))
+			app.leagues = loadLeagues(app.leaguePath, app.cfg.Leagues)
+			logFile, e := os.OpenFile(filepath.Join(dir, "GoOrb", "goorb.log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
+			if e == nil {
+				defer logFile.Close()
+				slog.SetDefault(slog.New(slog.NewJSONHandler(logFile, nil)))
+			}
+			err = app.run(*demo)
+		}
+	}
+	if err != nil {
+		slog.Error("startup", "error", err)
+		windows.MessageBox(0, wide(err.Error()), wide("GoOrb"), 0x10)
+	}
+}
+
+func (a *application) createOverlay() error {
+	if setDPI.Find() == nil {
+		setDPI.Call(^uintptr(3))
+	} // Per-monitor aware v2
+	var module windows.Handle
+	if err := windows.GetModuleHandleEx(2, nil, &module); err != nil {
+		return err
+	}
+	icon, _, err := loadIcon.Call(uintptr(module), iconResource)
+	if icon == 0 {
+		return fmt.Errorf("load GoOrb icon: %w", err)
+	}
+	cursor, _, _ := loadCursor.Call(0, 32512)
+	wc := wndClass{callback: windows.NewCallback(wndProc), instance: uintptr(module), icon: icon, cursor: cursor, name: wide("GoOrbOverlay")}
+	if ok, _, err := registerClass.Call(uintptr(unsafe.Pointer(&wc))); ok == 0 {
+		return fmt.Errorf("register window: %w", err)
+	}
+	h, _, err := createWindow.Call(0x88, uintptr(unsafe.Pointer(wc.name)), uintptr(unsafe.Pointer(wide("GoOrb"))), 0x82000000, 0, 0, 1, 1, 0, 0, wc.instance, 0)
+	if h == 0 {
+		return fmt.Errorf("create window: %w", err)
+	}
+	// Load the matching small icon directly instead of scaling the window icon.
+	cx, _, _ := systemMetrics.Call(49) // SM_CXSMICON
+	cy, _, _ := systemMetrics.Call(50) // SM_CYSMICON
+	small, _, err := loadImage.Call(uintptr(module), iconResource, 1, cx, cy, 0)
+	if small == 0 {
+		destroyWindow.Call(h)
+		return fmt.Errorf("load tray icon: %w", err)
+	}
+	a.hwnd = h
+	a.warmUp()
+	a.taskbar, _, _ = registerMessage.Call(uintptr(unsafe.Pointer(wide("TaskbarCreated"))))
+	a.tray = notifyIcon{size: uint32(unsafe.Sizeof(a.tray)), hwnd: h, id: 1, flags: 7, callback: wmTray, icon: small}
+	a.tooltip(a.language().Text("Price Check • ", "Проверка цены • ") + a.cfg.Hotkey)
+	return nil
+}
+
+func (a *application) destroyOverlay() {
+	a.stopApproach()
+	a.ui.release()
+	destroyWindow.Call(a.hwnd)
+	// LoadIconW returns a shared class icon. Only the LoadImageW icon is ours.
+	destroyIcon.Call(a.tray.icon)
+}
+
+func (a *application) run(demo bool) error {
+	a.demo = demo
+	if err := a.createOverlay(); err != nil {
+		return err
+	}
+	defer a.destroyOverlay()
+	if ok, _, e := trayIcon.Call(0, uintptr(unsafe.Pointer(&a.tray))); ok == 0 {
+		return fmt.Errorf("create tray icon: %w", e)
+	}
+	defer trayIcon.Call(2, uintptr(unsafe.Pointer(&a.tray)))
+	if demo {
+		a.present(example)
+	} else {
+		stop := a.startMarket()
+		defer stop()
+		hook, _, e := hookEvent.Call(3, 3, 0, windows.NewCallback(onForeground), 0, 0, 0)
+		if hook == 0 {
+			return fmt.Errorf("foreground events: %w", e)
+		}
+		defer unhookEvent.Call(hook)
+		a.focusChanged()
+		defer a.cancelCopy()
+		defer a.unbind()
+	}
+	slog.Info("ready", "demo", demo)
+	var msg message
+	for {
+		result, _, e := getMessage.Call(uintptr(unsafe.Pointer(&msg)), 0, 0, 0)
+		if int32(result) == -1 {
+			return e
+		}
+		if result == 0 {
+			return nil
+		}
+		if a.ui.edit != 0 && msg.hwnd == a.ui.edit {
+			if msg.msg == 0x2a3 {
+				a.track(msg.hwnd)
+			}
+			if msg.msg == 0x200 && !a.ui.tracking {
+				a.track(0)
+			}
+		}
+		if a.ui.edit != 0 && msg.hwnd == a.ui.edit && msg.msg == 0x100 && (msg.w == 13 || msg.w == 27 || msg.w == 9) {
+			a.finishEdit(msg.w != 27)
+			if a.prices.hover {
+				a.startPrice()
+			}
+			a.redraw()
+			continue
+		}
+		translateMessage.Call(uintptr(unsafe.Pointer(&msg)))
+		dispatchMessage.Call(uintptr(unsafe.Pointer(&msg)))
+	}
+}
+
+func (a *application) tooltip(label string) {
+	copy(a.tray.tip[:], windows.StringToUTF16("GoOrb  •  "+label))
+}
+func (a *application) about() {
+	tr := a.language().Text
+	source := tr("Seller listings open on the official website.", "Объявления открываются на официальном сайте.")
+	if a.offerClient != nil {
+		source = tr("Hover sends the league and selected filters to ", "При наведении лига и фильтры отправляются на ") + a.cfg.ListingsURL
+	}
+	intro := tr("GoOrb reads one copied item per hotkey. ", "При нажатии горячей клавиши GoOrb читает один предмет из буфера. ")
+	details := tr("PoE2Scout provides leagues and estimates. Hover sends the league, category and unique or currency name.", "PoE2Scout предоставляет список лиг и оценку цены. При наведении передаются лига, категория и название уникального предмета или валюты.")
+	credits := tr("EN and RU data adapted from Exiled Exchange 2.", "Данные для английского и русского клиентов адаптированы из Exiled Exchange 2.")
+	windows.MessageBox(0, wide(intro+source+"\n"+details+"\nThis product isn't affiliated with or endorsed by Grinding Gear Games in any way.\n\n"+credits+"\nMontserrat · SIL Open Font License 1.1\n\n"+item.License), wide("GoOrb"), 0)
+}
+
+func wndProc(h, msg, w, l uintptr) uintptr {
+	a := &app
+	switch msg {
+	case 0x10: // WM_CLOSE
+		postQuit.Call(0)
+	case wmTray:
+		if l == 0x205 {
+			a.menu()
+		}
+	case wmMarket:
+		select {
+		case r := <-a.inbox:
+			a.marketResult(r)
+		default:
+		}
+	case wmPriceCheck:
+		if a.copyQueued && w == a.keyHook {
+			a.copyQueued = false
+			a.copyItem()
+		}
+	case wmMovedAway:
+		if w == a.generation && a.approachHook != 0 {
+			a.hide()
+		}
+	case 0x31d:
+		a.received()
+	case 0x113:
+		if w == timerHover {
+			a.startPrice()
+		}
+		if w == timerOffers && a.cancelOffers != nil {
+			a.redraw()
+		}
+		if w == timerCopy && a.pending {
+			a.cancelCopy()
+			a.showError(a.language().Text("No item copied • Hover an item and retry", "Наведи курсор на предмет и повтори попытку"))
+		}
+	case 0xf:
+		a.paint(h)
+	case 0x14:
+		return 1
+	case 0x21:
+		return 3 // MA_NOACTIVATE. Only a deliberate number edit takes focus.
+	case 0x200:
+		a.priceHover(int(int16(l)), int(int16(l>>16)))
+		a.hoverFilter(int(int16(l)), int(int16(l>>16)))
+		if a.ui.drag.row != nil {
+			if w&1 == 0 {
+				a.endDrag()
+			} else {
+				a.moveDrag(int(int16(l)))
+			}
+		} else if !a.ui.tracking {
+			a.track(0)
+		}
+	case 0x2a3:
+		a.track(h)
+	case 0x201:
+		a.click(int(int16(l)), int(int16(l>>16)))
+	case 0x204: // WM_RBUTTONDOWN
+		if u := &a.ui; u.visible && u.exchange == "" && u.drag.row == nil {
+			a.clickFilter(int(int16(l))*96/u.dpi, int(int16(l>>16))*96/u.dpi, true)
+		}
+	case 0x202: // WM_LBUTTONUP
+		if a.ui.drag.row != nil {
+			a.moveDrag(int(int16(l)))
+			a.endDrag()
+		}
+	case 0x1f, 0x215: // WM_CANCELMODE, WM_CAPTURECHANGED
+		a.endDrag()
+	case 0x20a:
+		a.scroll(int(int16(w >> 16)))
+	case 0x111:
+		if l != 0 && l == a.ui.edit && w>>16 == 0x200 {
+			a.finishEdit(true)
+			a.redraw()
+		}
+	case 0x100:
+		if w == 27 {
+			a.hide()
+		}
+	case wmOpened:
+		a.opening = false
+		if w == a.generation && l != 0 {
+			a.ui.status = a.language().Text("Could not open browser", "Не удалось открыть браузер")
+			a.redraw()
+		} else if w == a.generation {
+			a.hide()
+		}
+	default:
+		if msg == a.taskbar && msg != 0 {
+			trayIcon.Call(0, uintptr(unsafe.Pointer(&a.tray)))
+			return 0
+		}
+		r, _, _ := defWindowProc.Call(h, msg, w, l)
+		return r
+	}
+	return 0
+}
+
+func (a *application) openTrade() {
+	if a.opening {
+		return
+	}
+	link := a.prices.link
+	if link == "" {
+		var err error
+		link, err = a.ui.search.URL(a.leagueName())
+		if err != nil {
+			a.ui.status = err.Error()
+			a.redraw()
+			return
+		}
+	}
+	a.ui.status = a.language().Text("Opening official trade…", "Открываем сайт торговли…")
+	a.opening = true
+	a.redraw()
+	go func(h, generation uintptr) {
+		start := time.Now()
+		err := windows.ShellExecute(0, wide("open"), wide(link), nil, nil, 1)
+		var failed uintptr
+		if err != nil {
+			failed = 1
+			slog.Warn("open trade", "error", err)
+		}
+		slog.Debug("browser launch", "duration", time.Since(start))
+		postMessage.Call(h, wmOpened, generation, failed)
+	}(a.hwnd, a.generation)
+}

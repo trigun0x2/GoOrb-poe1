@@ -1,0 +1,247 @@
+package main
+
+import (
+	"errors"
+	"log/slog"
+	"path/filepath"
+	"strings"
+	"unsafe"
+
+	"github.com/ward-sentry/GoOrb/internal/item"
+	"golang.org/x/sys/windows"
+)
+
+func onForeground(_, _, _, _, _, _, _ uintptr) uintptr {
+	app.focusChanged()
+	return 0
+}
+
+func pid(h uintptr) uint32 {
+	var id uint32
+	windows.GetWindowThreadProcessId(windows.HWND(h), &id)
+	return id
+}
+
+func isGame(h uintptr) bool {
+	var title [128]uint16
+	getText.Call(h, uintptr(unsafe.Pointer(&title[0])), uintptr(len(title)))
+	if windows.UTF16ToString(title[:]) != "Path of Exile 2" {
+		return false
+	}
+	process, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid(h))
+	if err != nil {
+		return false
+	}
+	defer windows.CloseHandle(process)
+	var buf [1024]uint16
+	n := uint32(len(buf))
+	if windows.QueryFullProcessImageName(process, 0, &buf[0], &n) != nil {
+		return false
+	}
+	switch strings.ToLower(filepath.Base(windows.UTF16ToString(buf[:n]))) {
+	case "pathofexile.exe", "pathofexile_x64.exe", "pathofexilesteam.exe", "pathofexile_x64steam.exe", "pathofexile2.exe", "pathofexile2steam.exe", "pathofexileegs.exe", "pathofexile_x64egs.exe":
+		return true
+	}
+	return false
+}
+
+// Decide ownership on the first keydown. Releasing Ctrl early must not turn
+// a consumed repeat into movement, nor should Ctrl interrupt an existing move.
+type priceShortcut struct {
+	key            uint32
+	held, consumed bool
+}
+
+func (s *priceShortcut) handle(event *keyboardEvent, ctrlOnly bool) (consume, trigger bool) {
+	const injected, keyUp = 0x10, 0x80
+	if event.vk != s.key || event.flags&injected != 0 {
+		return false, false
+	}
+	if event.flags&keyUp != 0 {
+		consume = s.consumed
+		s.held, s.consumed = false, false
+		return consume, false
+	}
+	if s.held {
+		return s.consumed, false
+	}
+	s.held, s.consumed = true, ctrlOnly
+	return ctrlOnly, ctrlOnly
+}
+
+func ctrlOnly() bool {
+	return pressed(0x11) && !pressed(0x10) && !pressed(0x12) && !pressed(0x5b) && !pressed(0x5c)
+}
+
+// WH_KEYBOARD_LL runs on our message thread. Keep clipboard and rendering
+// work out of the callback, and never send the shortcut key back to the game.
+func onShortcut(code int32, msg uintptr, event *keyboardEvent) uintptr {
+	a := &app
+	if code == 0 && a.keyHook != 0 && event.vk == a.shortcut.key && foreground() == a.game {
+		consume, trigger := a.shortcut.handle(event, !a.shortcut.held && ctrlOnly())
+		if trigger && !a.pending && !a.copyQueued {
+			ok, _, _ := postMessage.Call(a.hwnd, wmPriceCheck, a.keyHook, 0)
+			a.copyQueued = ok != 0
+		}
+		if consume {
+			return 1
+		}
+	}
+	result, _, _ := nextHook.Call(0, uintptr(code), msg, uintptr(unsafe.Pointer(event)))
+	return result
+}
+
+func (a *application) unbind() {
+	if a.keyHook != 0 {
+		removeHook.Call(a.keyHook)
+		a.keyHook = 0
+	}
+	a.copyQueued = false
+	a.shortcut = priceShortcut{}
+}
+
+func installInputHook(kind, callback uintptr) (uintptr, error) {
+	var module windows.Handle
+	if err := windows.GetModuleHandleEx(2, nil, &module); err != nil {
+		return 0, err
+	}
+	hook, _, err := setWindowsHook.Call(kind, callback, uintptr(module), 0)
+	if hook == 0 {
+		return 0, err
+	}
+	return hook, nil
+}
+
+func (a *application) bindShortcut() error {
+	const whKeyboardLL = 13
+	key := a.cfg.Hotkey[5]
+	a.shortcut = priceShortcut{key: uint32(key), held: pressed(uintptr(key))}
+	hook, err := installInputHook(whKeyboardLL, windows.NewCallback(onShortcut))
+	if err != nil {
+		return err
+	}
+	a.keyHook = hook
+	return nil
+}
+
+func (a *application) focusChanged() {
+	h := foreground()
+	if h != a.game {
+		a.cancelCopy()
+		a.unbind()
+		a.game = 0
+		if h == a.hwnd {
+			return // The user is editing a filter.
+		}
+		a.hide()
+	}
+	if h == 0 || a.keyHook != 0 || !isGame(h) {
+		return
+	}
+	a.game = h
+	a.tooltip(a.language().Text("Price Check • ", "Проверка цены • ") + a.cfg.Hotkey)
+	if err := a.bindShortcut(); err != nil {
+		slog.Warn("hotkey unavailable", "error", err)
+		a.tooltip(a.language().Text("Hotkey unavailable • ", "Комбинация недоступна • ") + a.cfg.Hotkey)
+		a.showError(a.language().Text("Hotkey unavailable • Check game privileges", "Проверь права игры и доступность сочетания клавиш"))
+	}
+	trayIcon.Call(1, uintptr(unsafe.Pointer(&a.tray)))
+}
+
+func (a *application) cancelCopy() {
+	if !a.pending {
+		return
+	}
+	a.pending = false
+	killTimer.Call(a.hwnd, timerCopy)
+	clipboardUnwatch.Call(a.hwnd)
+}
+
+func pressed(key uintptr) bool { v, _, _ := keyState.Call(key); return v&0x8000 != 0 }
+func (a *application) copyItem() {
+	if a.pending || a.keyHook == 0 || a.game == 0 || foreground() != a.game || !isGame(a.game) {
+		return
+	}
+	a.hide()
+	if !ctrlOnly() {
+		return
+	}
+	if ok, _, _ := clipboardWatch.Call(a.hwnd); ok == 0 {
+		a.showError(a.language().Text("Clipboard notifications unavailable", "Нет уведомлений об изменении буфера обмена"))
+		return
+	}
+	a.pending = true
+	a.copyOrigin = cursor()
+	a.sequence, _, _ = clipboardSeq.Call()
+	if t, _, _ := setTimer.Call(a.hwnd, timerCopy, 850, 0); t == 0 {
+		a.cancelCopy()
+		a.showError(a.language().Text("Copy timer unavailable", "Не удалось запустить таймер копирования"))
+		return
+	}
+	// Ctrl is physically down. Do not release or synthesize the user's modifiers.
+	keys := [2]keyInput{{kind: 1, vk: 'C'}, {kind: 1, vk: 'C', flags: 2}}
+	if foreground() != a.game || !ctrlOnly() {
+		a.cancelCopy()
+		return
+	}
+	if sent, _, _ := sendInput.Call(2, uintptr(unsafe.Pointer(&keys[0])), unsafe.Sizeof(keys[0])); sent != 2 {
+		a.cancelCopy()
+		a.showError(a.language().Text("Copy blocked • Check game privileges", "Копирование заблокировано. Проверь права игры"))
+	}
+}
+
+func (a *application) received() {
+	if !a.pending {
+		return
+	}
+	seq, _, _ := clipboardSeq.Call()
+	if seq == a.sequence {
+		return
+	}
+	game := a.game
+	a.cancelCopy()
+	if game == 0 || foreground() != game || !isGame(game) {
+		return
+	}
+	text, err := readClipboard(a.hwnd, seq, 131074, a.language())
+	if foreground() != game || a.game != game {
+		return
+	}
+	if err != nil {
+		a.showError(err.Error())
+		return
+	}
+	a.present(text)
+}
+
+// A clipboard owner may be NULL or a clipboard manager. Check freshness
+// under the clipboard lock and let the item parser validate the payload.
+func readClipboard(h, sequence, limit uintptr, lang item.Language) (string, error) {
+	if ok, _, _ := openClipboard.Call(h); ok == 0 {
+		return "", errors.New(lang.Text("Clipboard busy • Retry", "Буфер обмена занят. Повтори попытку"))
+	}
+	defer closeClipboard.Call()
+	if current, _, _ := clipboardSeq.Call(); current != sequence {
+		return "", errors.New(lang.Text("Clipboard changed again • Retry", "Буфер обмена изменился. Повтори попытку"))
+	}
+	mem, _, _ := clipboardData.Call(13) // CF_UNICODETEXT
+	if mem == 0 {
+		return "", errors.New(lang.Text("No Unicode item text", "В буфере обмена нет текста"))
+	}
+	return unicodeText(mem, limit, lang)
+}
+
+func unicodeText(mem, limit uintptr, lang item.Language) (string, error) {
+	size, _, _ := globalSize.Call(mem)
+	if size < 2 || size > limit {
+		return "", errors.New(lang.Text("Invalid item size", "Недопустимый размер текста"))
+	}
+	p, _, _ := globalLock.Call(mem)
+	if p == 0 {
+		return "", errors.New(lang.Text("Unable to read item", "Не удалось прочитать буфер обмена"))
+	}
+	defer globalUnlock.Call(mem)
+	buf := make([]uint16, size/2)
+	moveMemory.Call(uintptr(unsafe.Pointer(&buf[0])), p, uintptr(len(buf)*2))
+	return windows.UTF16ToString(buf), nil
+}

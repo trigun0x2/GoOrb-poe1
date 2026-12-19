@@ -1,0 +1,71 @@
+package trade
+
+import (
+	"github.com/ward-sentry/GoOrb/internal/item"
+	"strings"
+	"testing"
+)
+
+func TestImportedOffers(t *testing.T) {
+	const result = `{"id":"one","item":{"league":"Standard","rarity":"Rare","ilvl":80,"baseType":"Ruby Ring","explicitMods":[{"description":"+94 to maximum Life","hash":"explicit.stat_3299347043"}]},"listing":{"indexed":"2026-12-19T13:02:05Z","price":{"amount":10,"currency":"chaos"},"account":{"name":"Fixture","online":{}}}}`
+	second := strings.NewReplacer("one", "two", "+94", "+84", "Fixture", "Second", `"indexed":`, `"fee":1,"indexed":`).Replace(result)
+	data := `{"result":[null,` + result + "," + second + "," + result + "," + strings.Replace(result, `"one"`, `"gone","gone":true`, 1) + "]}"
+	rows, err := ParseListings(data, "Standard")
+	if err != nil || len(rows) != 2 || rows[0].Seller != "Fixture" || rows[0].Amount != 10 || rows[0].Indexed.IsZero() {
+		t.Fatal(rows, err)
+	}
+	it, err := item.Parse("Item Class: Rings\nRarity: Rare\nName\nRuby Ring\n--------\n+100 to maximum Life")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := New(it)
+	if got := s.Match(rows); len(got) != 1 || got[0].Seller != "Fixture" {
+		t.Fatal(got)
+	}
+	s.Rows[0].Enabled = false
+	if got := s.Match(rows); len(got) != 2 {
+		t.Fatal(got)
+	}
+	s.Instant = true
+	if got := s.Match(rows); len(got) != 1 || got[0].Seller != "Second" {
+		t.Fatal(got)
+	}
+	s.Item.Base = "Other Ring"
+	if got := s.Match(rows); len(got) != 0 {
+		t.Fatal(got)
+	}
+	for _, bad := range []string{"not JSON", "{}", "https://www.pathofexile.com/", data, strings.Repeat("x", 2<<20+1)} {
+		if _, err := ParseListings(bad, "Hardcore"); err == nil {
+			t.Error("wrong league or malformed import accepted")
+		}
+	}
+}
+
+func TestDirectionalDefaults(t *testing.T) {
+	for _, tc := range []struct{ rarity, text, lo, hi string }{
+		{"Rare", "+94(90-99) to maximum Life", "90", ""},
+		{"Rare", "+94 to maximum Life", "84", ""},
+		{"Rare", "20% increased Attribute Requirements", "", "22"},
+		{"Rare", "20% reduced Attribute Requirements", "18", ""},
+		{"Unique", "Gain 12(7-13)% of Damage as Extra Chaos Damage", "11", ""},
+		{"Unique", "Gain 13(7-13)% of Damage as Extra Chaos Damage", "13", ""},
+		{"Unique", "Gain 1 Rage on Melee Hit", "1", ""},
+		{"Unique", "Gain 9% of Damage as Extra Cold Damage", "9", ""},
+	} {
+		m := item.ParseMod(tc.text, item.Mod{Kind: "explicit"})
+		s := New(item.Item{Rarity: tc.rarity, Name: "Heart of the Well", Base: "Diamond", Mods: []item.Mod{m}})
+		r := s.Rows[0]
+		if !r.Numeric() || r.Min != tc.lo || r.Max != tc.hi {
+			t.Errorf("%s got %q .. %q", tc.text, r.Min, r.Max)
+		}
+		if tc.rarity == "Unique" && !r.Variant {
+			t.Error("missing variant")
+		}
+		if strings.Contains(tc.text, "reduced") {
+			b, _ := r.bounds(item.English)
+			if b["max"] != -18.0 {
+				t.Fatal(b)
+			}
+		}
+	}
+}
