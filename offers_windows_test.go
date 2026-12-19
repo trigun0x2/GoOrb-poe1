@@ -6,6 +6,8 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"sync/atomic"
@@ -17,6 +19,47 @@ import (
 	"github.com/ward-sentry/GoOrb/internal/market"
 	"github.com/ward-sentry/GoOrb/internal/trade"
 )
+
+func TestListingSourceOnStartup(t *testing.T) {
+	const official = "https://www.pathofexile.com/api/trade2"
+	for _, tc := range []struct{ name, data, want string }{
+		{"fresh", "", official},
+		{"upgrade", `{"hotkey":"Ctrl+G","leagues":["Standard","Hardcore"]}`, official},
+		{"custom", `{"listingsURL":"https://trade.example/api"}`, "https://trade.example/api"},
+		{"disabled", `{"listingsURL":""}`, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			path := filepath.Join(dir, "config.json")
+			if tc.data != "" {
+				if err := os.WriteFile(path, []byte(tc.data), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			cfg, err := loadConfig(path)
+			if err != nil || cfg.ListingsURL != tc.want {
+				t.Fatal(cfg, err)
+			}
+			if data, err := os.ReadFile(path); err != nil || tc.data != "" && string(data) != tc.data {
+				t.Fatal("unexpected config change", string(data), err)
+			}
+			// A fresh league cache keeps this startup check offline.
+			a := application{cfg: cfg, leaguePath: filepath.Join(dir, "leagues.json"), leagues: leaguePrefs{Updated: time.Now()}}
+			stop := a.startMarket()
+			defer stop()
+			if a.remoteOffers() != (tc.want != "") || a.cancelOffers != nil {
+				t.Fatal(a.listingStatus())
+			}
+			if status := a.listingStatus(); tc.want == official && (status.badge != "Ready" || !strings.Contains(status.hint, "pathofexile.com")) {
+				t.Fatal(status)
+			}
+			a.demo = true
+			if a.remoteOffers() {
+				t.Fatal("demo must stay offline")
+			}
+		})
+	}
+}
 
 func TestListingStatus(t *testing.T) {
 	a := application{clientLanguage: item.Russian}

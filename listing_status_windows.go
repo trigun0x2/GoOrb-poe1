@@ -59,7 +59,11 @@ func (a *application) listingStatus() listingStatus {
 		if p.hover {
 			return listingStatus{tr("Starting soon", "Перед поиском"), tr("Keep the cursor here to search", "Курсор в зоне поиска"), tr("Search starts after 0.4 seconds.", "Через 0,4 с начнётся поиск лотов"), listingBlue}
 		}
-		return listingStatus{tr("Ready", "Готов к поиску"), tr("Hover here to search", "Наведи курсор сюда для поиска"), tr("After 0.4 seconds, GoOrb will search using your filters.", "Через 0,4 с запросим лоты по выбранным свойствам"), dim}
+		hint := tr("After 0.4 seconds, GoOrb will search using your filters.", "Через 0,4 с запросим лоты по выбранным свойствам")
+		if a.cfg.ListingsURL == defaultListingsURL {
+			hint = tr("After 0.4 s, filters are sent to pathofexile.com", "Через 0,4 с отправим фильтры на pathofexile.com")
+		}
+		return listingStatus{tr("Ready", "Готов к поиску"), tr("Hover here to search", "Наведи курсор сюда для поиска"), hint, dim}
 	case len(p.hits) == 0 && p.offers.More():
 		return listingStatus{tr("Unavailable", "Лоты сняты"), tr("These listings are no longer available", "Эти объявления уже недоступны"), tr("Scroll down to load more.", "Прокрути вниз для загрузки следующих"), listingAmber}
 	}

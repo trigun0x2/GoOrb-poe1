@@ -69,8 +69,7 @@ func ValidateSource(base string) error {
 var offerID = regexp.MustCompile("^[a-zA-Z0-9_-]{1,128}$")
 var errOffers = errors.New("invalid listing response")
 
-// SearchOffers is enabled only for an explicitly configured provider.
-// The configured service may return priced rows directly or ordered IDs.
+// SearchOffers accepts priced rows directly or ordered IDs for a follow-up fetch.
 func (c *Client) SearchOffers(ctx context.Context, base, league string, payload []byte, onFetch func(int)) (Offers, error) {
 	if err := ValidateSource(base); err != nil {
 		return Offers{}, err

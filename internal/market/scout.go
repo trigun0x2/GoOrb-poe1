@@ -70,7 +70,7 @@ func (c *Client) do(req *http.Request, throttle bool, limit int64, target any) e
 		c.nextRequest = now.Add(time.Second)
 	}
 	c.mu.Unlock()
-	req.Header.Set("User-Agent", "GoOrb/0.1 (+https://github.com/ward-sentry/GoOrb)")
+	req.Header.Set("User-Agent", "GoOrb/1.0.1 (+https://github.com/ward-sentry/GoOrb)")
 	req.Header.Set("Accept", "application/json")
 	resp, err := c.http.Do(req)
 	if err != nil {

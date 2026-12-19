@@ -24,6 +24,8 @@ import (
 //go:embed internal/item/example.txt
 var example string
 
+const defaultListingsURL = "https://www.pathofexile.com/api/trade2"
+
 const (
 	iconResource = 1 // First icon group produced by rsrc.
 	wmTray       = 0x8001
@@ -36,11 +38,12 @@ const (
 type config struct {
 	Hotkey      string   `json:"hotkey"`
 	Leagues     []string `json:"leagues"`
-	ListingsURL string   `json:"listingsURL,omitempty"`
+	ListingsURL string   `json:"listingsURL"`
 }
 
 func loadConfig(path string) (config, error) {
-	c := config{Hotkey: "Ctrl+D", Leagues: []string{"Standard", "Hardcore"}}
+	// v1.0.0 omitted listingsURL. An explicit empty string disables online listings.
+	c := config{Hotkey: "Ctrl+D", Leagues: []string{"Standard", "Hardcore"}, ListingsURL: defaultListingsURL}
 	data, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
 		if err = os.MkdirAll(filepath.Dir(path), 0700); err != nil {
@@ -113,7 +116,7 @@ var app application // Accessed only from the locked message thread.
 func main() {
 	runtime.LockOSThread()
 	demo := flag.Bool("demo", false, "Open a sample without reading the clipboard")
-	tradeTest := flag.Bool("trade-test", false, "Use direct PoE 2 listing requests for an authorized test session only")
+	tradeTest := flag.Bool("trade-test", false, "Use the default PoE 2 listing source for this session")
 	flag.Parse()
 	dir, err := os.UserConfigDir()
 	if err == nil {
@@ -121,7 +124,7 @@ func main() {
 		app.cfg, err = loadConfig(path)
 		if err == nil {
 			if *tradeTest && !*demo {
-				app.cfg.ListingsURL = "https://www.pathofexile.com/api/trade2"
+				app.cfg.ListingsURL = defaultListingsURL
 			}
 			app.leaguePath = filepath.Join(dir, "GoOrb", "leagues.json")
 			app.clientLanguage = loadLanguage(filepath.Join(dir, "GoOrb", "client.json"))
