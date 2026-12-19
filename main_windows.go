@@ -18,6 +18,7 @@ import (
 	"github.com/ward-sentry/GoOrb/internal/item"
 	"github.com/ward-sentry/GoOrb/internal/market"
 	"github.com/ward-sentry/GoOrb/internal/trade"
+	"github.com/ward-sentry/GoOrb/internal/version"
 	"golang.org/x/sys/windows"
 )
 
@@ -212,7 +213,7 @@ func (a *application) run(demo bool) error {
 		defer a.cancelCopy()
 		defer a.unbind()
 	}
-	slog.Info("ready", "demo", demo)
+	slog.Info("ready", "demo", demo, "version", version.Number)
 	var msg message
 	for {
 		result, _, e := getMessage.Call(uintptr(unsafe.Pointer(&msg)), 0, 0, 0)
@@ -244,7 +245,7 @@ func (a *application) run(demo bool) error {
 }
 
 func (a *application) tooltip(label string) {
-	copy(a.tray.tip[:], windows.StringToUTF16("GoOrb  •  "+label))
+	copy(a.tray.tip[:], windows.StringToUTF16("GoOrb "+version.Number+"  •  "+label))
 }
 func (a *application) about() {
 	tr := a.language().Text
@@ -255,7 +256,7 @@ func (a *application) about() {
 	intro := tr("GoOrb reads one copied item per hotkey. ", "При нажатии горячей клавиши GoOrb читает один предмет из буфера. ")
 	details := tr("PoE2Scout provides leagues and estimates. Hover sends the league, category and unique or currency name.", "PoE2Scout предоставляет список лиг и оценку цены. При наведении передаются лига, категория и название уникального предмета или валюты.")
 	credits := tr("EN and RU data adapted from Exiled Exchange 2.", "Данные для английского и русского клиентов адаптированы из Exiled Exchange 2.")
-	windows.MessageBox(0, wide(intro+source+"\n"+details+"\nThis product isn't affiliated with or endorsed by Grinding Gear Games in any way.\n\n"+credits+"\nMontserrat · SIL Open Font License 1.1\n\n"+item.License), wide("GoOrb"), 0)
+	windows.MessageBox(0, wide(intro+source+"\n"+details+"\nThis product isn't affiliated with or endorsed by Grinding Gear Games in any way.\n\n"+credits+"\nMontserrat · SIL Open Font License 1.1\n\n"+item.License), wide("GoOrb "+version.Number), 0)
 }
 
 func wndProc(h, msg, w, l uintptr) uintptr {

@@ -69,3 +69,23 @@ func TestDirectionalDefaults(t *testing.T) {
 		}
 	}
 }
+func TestOnlineRoll(t *testing.T) {
+	var l OfferDetails
+	l.Price.Amount, l.Price.Currency, l.Account.Name = 2, "exalted", "A"
+	it, err := item.Parse("Item Class: Rings\nRarity: Rare\nName\nRuby Ring\n--------\n+100 to maximum Life")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := New(it).Rows[0]
+	const raw = `{"league":"Standard","explicitMods":["+94 to maximum Life"]}`
+	x, ok := l.OnlineOffer([]byte(raw), "Standard")
+	if v, found := x.Roll(r); !ok || !found || v != 94 {
+		t.Fatal(x, ok, v, found)
+	}
+	if _, ok := l.OnlineOffer([]byte(raw), "Hardcore"); ok {
+		t.Fatal("wrong league")
+	}
+	if x, ok := l.OnlineOffer([]byte(`{"league":"Standard","explicitMods":42}`), "Standard"); !ok || x.Amount != 2 {
+		t.Fatal("lost price")
+	}
+}

@@ -173,7 +173,7 @@ func readOffers(raw []json.RawMessage, league string, ids []string) ([]trade.Lis
 		var v struct {
 			ID      string
 			Gone    bool
-			Item    struct{ League string }
+			Item    json.RawMessage
 			Listing trade.OfferDetails
 		}
 		if string(b) == "null" {
@@ -182,10 +182,10 @@ func readOffers(raw []json.RawMessage, league string, ids []string) ([]trade.Lis
 		if json.Unmarshal(b, &v) != nil || !offerID.MatchString(v.ID) {
 			return nil, errOffers
 		}
-		if v.Gone || v.Item.League != "" && v.Item.League != league {
+		if v.Gone {
 			continue
 		}
-		row, ok := v.Listing.Offer()
+		row, ok := v.Listing.OnlineOffer(v.Item, league)
 		if !ok {
 			continue
 		}

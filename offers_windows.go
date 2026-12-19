@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/ward-sentry/GoOrb/internal/market"
+	"github.com/ward-sentry/GoOrb/internal/trade"
 )
 
 // An explicit tray import overrides the configured source until cleared.
@@ -27,8 +28,37 @@ func (a *application) clearOffers() {
 	p.offers = market.Offers{}
 	p.link, p.filterError, p.offerError = "", "", nil
 	p.cached = false
-	p.hits = nil
+	a.setHits(nil)
 	p.scroll = 0
+}
+
+// Compare only with an existing result for this exact item and purchase mode.
+// Changing a filter must never start another search in the background.
+func (a *application) setHits(rows []trade.Listing) {
+	a.ui.compared = nil
+	p := &a.prices
+	p.hits, p.unfiltered = rows, 0
+	if len(rows) == 0 {
+		return
+	}
+	s := a.ui.search
+	s.Rows = nil
+	link, err := s.URL(a.leagueName())
+	if err != nil || link == p.link {
+		return
+	}
+	var all []trade.Listing
+	if len(a.snapshot) != 0 {
+		all = s.Match(a.snapshot)
+	} else if cached, ok := a.offerCache[link]; ok && time.Since(cached.Fetched) < market.OfferTTL {
+		all = cached.Rows
+	}
+	unit := currencyFor(rows[0].Currency)
+	for _, lot := range all {
+		if currencyFor(lot.Currency) == unit && (p.unfiltered == 0 || lot.Amount < p.unfiltered) {
+			p.unfiltered = lot.Amount
+		}
+	}
 }
 
 func (a *application) needsOffers() bool {
@@ -48,7 +78,7 @@ func (a *application) showCachedOffers() {
 	if o, ok := a.offerCache[link]; ok && time.Since(o.Fetched) < 5*market.OfferTTL {
 		p.link = link
 		p.offers = o
-		p.hits = o.Rows
+		a.setHits(o.Rows)
 		p.cached = true
 	}
 }
@@ -127,7 +157,7 @@ func (a *application) receiveOffers(r marketResult) {
 		p.scroll = 0
 	}
 	p.offers = r.offers
-	p.hits = r.offers.Rows
+	a.setHits(r.offers.Rows)
 	if a.offerCache == nil {
 		a.offerCache = make(map[string]market.Offers)
 	}

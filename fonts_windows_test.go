@@ -25,8 +25,8 @@ func TestEmbeddedMontserrat(t *testing.T) {
 	u.dc = dc
 	defer func() { u.dc = 0 }()
 	const label = "28% increased Cooldown Recovery Rate for Grenade Skills"
-	first, tail := u.splitLabel(label, fieldMin-labelLeft-6)
-	if first+" "+tail != label || tail == "" || u.textWidth(5, tail)+u.textWidth(6, "implicit")+16 > sliderLeft-labelLeft {
+	first, tail := u.splitLabel(label, thresholdLeft-labelLeft-6)
+	if first+" "+tail != label || tail == "" || u.textWidth(5, tail)+u.textWidth(6, "implicit")+16 > thresholdLeft-labelLeft {
 		t.Fatal("modifier does not fit", first, tail)
 	}
 	for style, want := range map[int]string{5: "Montserrat", 3: "Montserrat SemiBold"} {

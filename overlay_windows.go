@@ -3,28 +3,32 @@ package main
 import (
 	"fmt"
 	"log/slog"
+	"slices"
 	"time"
 	"unsafe"
 
 	"github.com/ward-sentry/GoOrb/internal/item"
 	"github.com/ward-sentry/GoOrb/internal/market"
 	"github.com/ward-sentry/GoOrb/internal/trade"
+	"github.com/ward-sentry/GoOrb/internal/version"
 	"golang.org/x/sys/windows"
 )
 
 const (
-	width       = 460 // EE2 price window, 28.75rem at 16px
-	header      = 126
-	rowHeight   = 60
-	footer      = 172
+	width       = 466
+	header      = 148
+	rowHeight   = compactRow + 68
+	footer      = 204
 	margin      = 16
-	fieldMin    = fieldMax - fieldWidth - 1
-	fieldMax    = width - margin - fieldWidth
-	fieldWidth  = 48
-	modeTop     = 94
-	modeHeight  = 24
-	modeWidth   = 64
-	leagueLeft  = 100
+	fieldMin    = margin + 8
+	fieldMax    = width - margin - fieldWidth - 8
+	fieldWidth  = 64
+	fieldY      = compactRow + 25
+	modeTop     = header - 36
+	modeLeft    = width - margin - 2*modeWidth
+	modeHeight  = 26
+	modeWidth   = 57
+	leagueLeft  = 166
 	closeLeft   = width - 38
 	tradeWidth  = 72
 	statusWidth = 82
@@ -44,6 +48,8 @@ type overlay struct {
 	lines                           []filterLine
 	extra, more                     bool
 	hovered                         int
+	expanded                        *trade.Row
+	compared                        *trade.Listing
 	dpi, offset                     int
 	bufferHeight                    int
 	drag                            sliderDrag
@@ -51,6 +57,7 @@ type overlay struct {
 	edit                            uintptr
 	field                           *string
 	fonts                           [symbolFont + 1]uintptr
+	currencyIcons                   map[iconKey]uintptr
 	dc, bmp, old                    uintptr
 }
 
@@ -132,6 +139,7 @@ func (a *application) display(s trade.Search, status string) {
 	u.cancelDrag()
 	u.finishEdit(false)
 	a.generation++
+	u.expanded = nil
 	u.search = s
 	u.exchange = market.ExchangeItem(s.Item)
 	if u.exchange != "" {
@@ -176,6 +184,7 @@ func (a *application) hide() {
 	u.cancelDrag()
 	u.finishEdit(false)
 	u.tracking = false
+	u.expanded, u.compared = nil, nil
 	u.search = trade.Search{}
 	u.lines = u.lines[:0]
 	u.exchange = ""
@@ -281,13 +290,38 @@ func (a *application) click(x, y int) {
 	top := u.tradeTop()
 	u.status = idleStatus
 	statusHit := x >= margin && x < margin+statusWidth && y >= top+7 && y < top+barHeight-7
-	modeHit := y >= modeTop && y < modeTop+modeHeight && x >= margin && x < margin+modeWidth*2
+	modeHit := y >= modeTop && y < modeTop+modeHeight && x >= modeLeft-modeWidth && x < modeLeft+modeWidth*2
 	if modeHit || statusHit {
 		a.clearOffers()
 	}
 	switch {
+	case u.compared != nil && x < modeLeft-modeWidth && y >= modeTop && y < modeTop+modeHeight:
+		u.compared = nil
 	case modeHit:
-		u.search.SetExact(x >= margin+modeWidth)
+		if x < modeLeft {
+			for i := range u.search.Rows {
+				u.search.Rows[i].Enabled = false
+			}
+			u.offset = 0
+			u.expanded = nil
+			u.arrangeFilters()
+		} else {
+			u.search.SetExact(x >= modeLeft+modeWidth)
+		}
+	case y >= top+barHeight+27 && a.prices.filterError == "":
+		i := (y - top - barHeight - 27) / listingHeight
+		idx := i + a.prices.scroll
+		if i < u.listingRows() && idx < len(a.prices.hits) {
+			lot := &a.prices.hits[idx]
+			if u.compared == lot {
+				u.compared = nil
+			} else {
+				u.compared = lot
+				u.collapsed = false
+				u.expanded = nil
+				u.arrangeFilters()
+			}
+		}
 	case y >= header && y < u.controlsTop():
 		a.clickFilter(x, y, false)
 	case y >= u.controlsTop() && y < top && x >= margin && x < width-margin:
@@ -319,33 +353,31 @@ func (a *application) click(x, y int) {
 	}
 }
 
-const listingHeight = 23
+const listingHeight = 40
 
 func (u *overlay) listingRows() int {
 	return max(1, (u.height()-u.tradeTop()-barHeight-52)/listingHeight)
 }
 func (a *application) drawPrices(y int, status listingStatus) {
 	u, p := &a.ui, &a.prices
-	const listed = 154
-	const seller = 245
+	const listed = 294
+	const seller = 152
 	lang := u.search.Item.Language
+	bg := uintptr(panel)
 	if p.hover {
-		u.fill(margin, y, width-2*margin, 25, 0x354054)
+		bg = selected
 	}
-	u.text(margin+6, y, listed-margin-6, 25, 5, white, lang.Text("Price", "Цена"), false)
-	u.text(listed, y, seller-listed, 25, 5, white, lang.Text("Listed", "Выставлен"), false)
-	u.text(seller, y, width-margin-seller, 25, 5, white, lang.Text("Seller", "Продавец"), false)
+	u.fill(1, y, width-2, 26, bg)
+	u.text(margin, y, seller-margin, 25, 2, dim, lang.Text("Price", "Цена"), false)
+	u.text(seller, y, listed-seller, 25, 2, dim, lang.Text("Seller", "Продавец"), false)
+	u.text(listed, y, 92, 25, 2, dim, lang.Text("Listed", "Давность"), false)
+	u.text(382, y, 74, 25, 6, dim, lang.Text("Compare", "Сравнить"), true)
 	u.fill(margin, y+25, width-2*margin, 1, lineColor)
 	if len(p.hits) == 0 || u.status != "" || p.filterError != "" {
-		for i := 0; i < u.listingRows(); i += 2 {
-			u.fill(margin, y+27+i*listingHeight, width-2*margin, listingHeight, 0x354053)
-		}
-		top := y + 27
-		if status.hint != "" {
-			u.fill(margin, top, width-2*margin, 2*listingHeight, 0x354053)
-			u.text(margin+6, top+listingHeight, width-2*margin-12, listingHeight, 6, dim, status.hint, false)
-		}
-		u.text(margin+6, top, width-2*margin-12, listingHeight, 5, status.color, status.title, false)
+		top := y + 34
+		u.rounded(margin, top, width-2*margin, 64, bg)
+		u.text(margin+6, top+4, width-2*margin-12, 28, 3, status.color, status.title, true)
+		u.text(margin+6, top+30, width-2*margin-12, 24, 2, dim, status.hint, true)
 		return
 	}
 	for i, lot := range p.hits[p.scroll:] {
@@ -353,11 +385,14 @@ func (a *application) drawPrices(y int, status listingStatus) {
 			break
 		}
 		top := y + 27 + i*listingHeight
-		if i%2 == 0 {
-			u.fill(margin, top, width-2*margin, listingHeight, 0x343e50)
+		mark, tint := "›", uintptr(dim)
+		if u.compared == &p.hits[p.scroll+i] {
+			u.fill(1, top, width-2, listingHeight, selected)
+			mark, tint = "✓", mint
 		}
-		price := fmt.Sprintf("%g %s", lot.Amount, lot.Currency)
-		u.text(margin+4, top, listed-margin-5, listingHeight, 5, white, price, false)
+		u.fill(1, top+listingHeight-1, width-2, 1, lineColor)
+		u.text(382, top, 74, listingHeight, symbolFont, tint, mark, true)
+		u.drawPrice(margin, top, seller-margin-5, listingHeight, fmt.Sprintf("%g", lot.Amount), lot.Currency, white)
 		age := "—"
 		if !lot.Indexed.IsZero() {
 			d := max(0, time.Since(lot.Indexed))
@@ -372,8 +407,8 @@ func (a *application) drawPrices(y int, status listingStatus) {
 				age = lot.Indexed.Local().Format(lang.Text("02 Jan 06", "02.01.06"))
 			}
 		}
-		u.text(listed, top, seller-listed, listingHeight, 0, dim, age, false)
-		u.text(seller, top, width-margin-seller, listingHeight, 0, white, lot.Seller, false)
+		u.text(listed, top, 90, listingHeight, 2, dim, age, false)
+		u.text(seller, top, listed-seller-8, listingHeight, 5, white, lot.Seller, false)
 	}
 	end := min(p.scroll+u.listingRows(), len(p.hits))
 	source := lang.Text("Imported listings", "Из сохранённых лотов")
@@ -394,6 +429,24 @@ func (a *application) drawPrices(y int, status listingStatus) {
 	u.text(margin, y+28+(end-p.scroll)*listingHeight, width-margin*2, 22, 2, tint, fmt.Sprintf(lang.Text("%d–%d of %d  ·  %s", "%d–%d из %d  ·  %s"), p.scroll+1, end, len(p.hits), source), false)
 }
 
+// The first offer determines the unit. Never order raw numbers across currencies.
+func priceStats(rows []trade.Listing) (unit string, low, median float64, count int) {
+	if len(rows) == 0 {
+		return
+	}
+	unit = rows[0].Currency
+	symbol := currencyFor(unit)
+	amounts := make([]float64, 0, len(rows))
+	for _, lot := range rows {
+		if currencyFor(lot.Currency) == symbol {
+			amounts = append(amounts, lot.Amount)
+		}
+	}
+	slices.Sort(amounts)
+	n := len(amounts)
+	return unit, amounts[0], amounts[(n-1)/2]/2 + amounts[n/2]/2, n
+}
+
 func (a *application) drawEstimate() {
 	u, p := &a.ui, &a.prices
 	lang := u.search.Item.Language
@@ -408,11 +461,11 @@ func (a *application) drawEstimate() {
 		if note == "" {
 			note = lang.Text("Hover listings for PoE2Scout estimate", "Оценка PoE2Scout при наведении на лоты")
 		}
-		u.text(150, modeTop, width-150-margin, 24, 6, dim, note, true)
+		u.text(margin, 84, width-2*margin, 18, 6, dim, note, true)
 		return
 	}
-	u.text(150, modeTop, 91, 24, 4, 0xffdf80, fmt.Sprintf("%.5g ex", p.quote.Price), false)
-	u.text(241, modeTop, 75, 24, 2, dim, "PoE2Scout", false)
+	u.drawPrice(margin, 84, 108, 18, fmt.Sprintf("%.5g", p.quote.Price), "exalted", 0xffdf80)
+	u.text(margin+108, 84, 80, 18, 2, dim, "PoE2Scout", false)
 	if len(p.quote.History) > 0 {
 		prev := p.quote.History[0]
 		change := (p.quote.Price/prev.Price - 1) * 100
@@ -420,7 +473,7 @@ func (a *application) drawEstimate() {
 		if change < 0 {
 			color = red
 		}
-		u.text(width-margin-101, modeTop, 101, 24, 2, color, fmt.Sprintf("%+.1f%% · %s", change, prev.Time.Format("02.01")), false)
+		u.text(margin+190, 84, 125, 18, 2, color, fmt.Sprintf("%+.1f%% · %s", change, prev.Time.Format("02.01")), false)
 	}
 }
 
@@ -462,6 +515,12 @@ func (u *overlay) finishEdit(commit bool) {
 }
 
 func (u *overlay) release() {
+	for _, icon := range u.currencyIcons {
+		if icon != 0 {
+			destroyIcon.Call(icon)
+		}
+	}
+	u.currencyIcons = nil
 	if u.dc != 0 {
 		selectObject.Call(u.dc, u.old)
 		deleteObject.Call(u.bmp)
@@ -541,12 +600,15 @@ func (a *application) paint(h uintptr) {
 }
 
 const (
-	white     = 0xedf2f7
-	dim       = 0xcbd5e0
+	white     = 0xf1f3f5
+	dim       = 0xabb6c3
 	red       = 0xff6368
-	dark      = 0x2d3748
-	panel     = 0x1a202c
-	lineColor = 0x4a5568
+	dark      = 0x14191f
+	panel     = 0x1c222b
+	lineColor = 0x333e49
+	mint      = 0x77e3c2
+	gold      = 0xf4c783
+	selected  = 0x1a2a29
 )
 
 func color(rgb uintptr) uintptr { return rgb>>16 | rgb&0xff00 | (rgb&255)<<16 }
@@ -579,6 +641,7 @@ func (a *application) draw() {
 	iconSize := uintptr(u.px(20))
 	drawIcon.Call(u.dc, uintptr(u.px(12)), uintptr(u.px(7)), a.tray.icon, iconSize, iconSize, 0, 0, 3)
 	u.text(39, 0, 62, 34, 4, white, "GoOrb", false)
+	u.text(96, 0, 72, 34, 6, dim, version.Number, false)
 	u.text(closeLeft, 0, 38, 34, 1, dim, "×", true)
 	if it.Base == "" {
 		u.text(margin, 44, width-2*margin, 34, 1, white, a.clientLanguage.Text("Copy unavailable", "Не удалось прочитать предмет"), false)
@@ -592,6 +655,26 @@ func (a *application) draw() {
 		return
 	}
 	a.drawFilters()
+	unit, low, median, count := priceStats(a.prices.hits)
+	tr := it.Language.Text
+	u.text(318, 38, 132, 22, 2, dim, tr("Min. price", "Мин. цена"), true)
+	if count > 0 {
+		symbol := currencyFor(unit)
+		if base := a.prices.unfiltered; base > 0 {
+			u.text(330, 84, 130, 18, 6, dim, fmt.Sprintf(tr("All · %g %s", "Все · %g %s"), base, symbol.label), true)
+		}
+		label := fmt.Sprintf("%g %s", low, symbol.label)
+		w := u.textWidth(1, label)
+		if w <= 100 {
+			x := 318 + (132-w-29)/2
+			x += u.drawCurrencyIcon(symbol, x, 57, 30, 24)
+			u.text(x, 57, 450-x, 30, 1, white, label, false)
+		} else {
+			u.drawPrice(318, 57, 132, 30, fmt.Sprintf("%g", low), unit, white)
+		}
+	} else {
+		u.text(318, 57, 132, 30, 1, dim, "—", true)
+	}
 	top := u.tradeTop()
 	u.fill(margin, top, width-2*margin, 1, lineColor)
 	listingType := it.Language.Text("Online", "Онлайн")
@@ -602,8 +685,13 @@ func (a *application) draw() {
 	u.text(margin+20, top+7, statusWidth-20, barHeight-14, 5, dim, listingType, false)
 	status := a.listingStatus()
 	left := margin + statusWidth + 10
-	u.fill(left, top+17, 6, 6, status.color)
-	u.text(left+12, top, scrollLeft-left-12, barHeight, 5, status.color, status.badge, false)
+	if count > 0 && a.cancelOffers == nil && a.prices.offerError == nil && !u.scrollable() {
+		u.text(left, top, 105, barHeight, 2, dim, fmt.Sprintf(tr("Median · %d", "Медиана · %d"), count), false)
+		u.drawPrice(left+105, top, tradeLeft-left-108, barHeight, fmt.Sprintf("%.6g", median), unit, white)
+	} else {
+		u.fill(left, top+17, 6, 6, status.color)
+		u.text(left+12, top, scrollLeft-left-12, barHeight, 5, status.color, status.badge, false)
+	}
 	if u.scrollable() {
 		for i, label := range []string{"↑", "↓"} {
 			x := scrollLeft + i*scrollWidth

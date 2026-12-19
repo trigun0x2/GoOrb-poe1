@@ -127,11 +127,12 @@ func TestNativeOverlay(t *testing.T) {
 		t.Fatal("GDI growth")
 	}
 	app.click(u.px(200), u.px(16))
-	app.click(u.px(margin+modeWidth+8), u.px(modeTop+15))
+	app.click(u.px(modeLeft+modeWidth+8), u.px(modeTop+15))
 	if app.leagueName() != "Standard" || !u.search.Exact {
 		t.Fatal("league or mode")
 	}
 	app.click(u.px(modsLeft+20), u.px(u.controlsTop()+12))
+	app.click(u.px(thresholdLeft+10), u.px(header+15))
 	app.click(u.px(sliderCenter), u.px(header+sliderY))
 	if u.drag.row != &u.search.Rows[0] {
 		t.Fatal("slider did not capture first row")
@@ -146,7 +147,7 @@ func TestNativeOverlay(t *testing.T) {
 	if u.drag.row != nil || u.search.Rows[0].Min != "28" || foreground() != before {
 		t.Fatal("snap, release or focus")
 	}
-	app.click(u.px(fieldMin+12), u.px(header+15))
+	app.click(u.px(fieldMin+12), u.px(header+fieldY+15))
 	if u.edit == 0 {
 		t.Fatal("edit unavailable")
 	}

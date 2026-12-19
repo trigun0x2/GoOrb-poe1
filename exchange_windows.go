@@ -178,7 +178,8 @@ func (a *application) drawExchange() {
 	if name == "" {
 		name = u.exchange
 	}
-	u.text(margin, 37, tradeLeft-margin-6, 34, 1, 0xffdf80, "1 × "+name, false)
+	left := margin + u.drawCurrencyIcon(currencyFor(u.exchange), margin, 37, 34, 30)
+	u.text(left, 37, tradeLeft-left-6, 34, 1, 0xffdf80, "1 × "+name, false)
 	u.fill(tradeLeft, 41, tradeWidth, 28, 0x45536b)
 	u.text(tradeLeft, 41, tradeWidth, 28, 4, white, tr("Trade ↗", "Трейд ↗"), true)
 	info, tint := "", uintptr(listingAmber)
@@ -232,7 +233,9 @@ func (a *application) drawExchange() {
 				fg = listingGreen
 			}
 			label := tr(name, [3]string{"Сфера возвышения", "Сфера хаоса", "Божественная сфера"}[i])
-			u.text(margin+9, top, exchangeField-82-(margin+9), exchangeRow, 3, fg, label, false)
+			left := margin + 7
+			left += u.drawCurrencyIcon(currencyFor(name), left, top, exchangeRow, 24)
+			u.text(left, top, exchangeField-82-left, exchangeRow, 3, fg, label, false)
 			if r.Via != "" {
 				for j, via := range market.Units {
 					if r.Via == via {

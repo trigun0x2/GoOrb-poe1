@@ -41,6 +41,7 @@ type pricesPanel struct {
 	fetchCount     int
 	cached         bool
 	hits           []trade.Listing
+	unfiltered     float64
 	scroll         int
 	filterError    string
 	hover, loading bool
@@ -259,7 +260,7 @@ func (a *application) startPrice() {
 			a.requestOffers(false)
 		}
 	} else {
-		p.hits = a.ui.search.Match(a.snapshot)
+		a.setHits(a.ui.search.Match(a.snapshot))
 		p.scroll = 0
 	}
 	q := a.priceQuery()

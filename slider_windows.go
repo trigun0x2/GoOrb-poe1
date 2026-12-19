@@ -9,11 +9,11 @@ import (
 )
 
 const (
-	sliderRight  = fieldMax + fieldWidth
-	sliderLeft   = sliderRight - 200
+	sliderRight  = fieldMax - 24
+	sliderLeft   = fieldMin + fieldWidth + 24
 	sliderCenter = (sliderLeft + sliderRight) / 2
 	sliderRadius = (sliderRight - sliderLeft) / 2
-	sliderY      = 41
+	sliderY      = fieldY + 14
 	snapDistance = 7
 )
 
@@ -80,7 +80,11 @@ func newDrag(r *trade.Row, x, top int) sliderDrag {
 	if r.Min != "" && r.Max != "" && lo == hi && x >= lo-snapDistance && x <= hi+snapDistance {
 		return d
 	}
-	if (r.Min == "") != (r.Max == "") {
+	if r.Max == "" && x >= sliderRight-5 && lo < sliderRight-10 {
+		d.handle = 1
+	} else if r.Min == "" && x <= sliderLeft+5 && hi > sliderLeft+10 {
+		d.handle = -1
+	} else if (r.Min == "") != (r.Max == "") {
 		d.handle = 1
 		if r.Max == "" {
 			d.handle = -1

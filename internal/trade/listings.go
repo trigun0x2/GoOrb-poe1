@@ -33,18 +33,19 @@ func (m *modLine) UnmarshalJSON(b []byte) error {
 }
 
 type savedResult struct {
-	ID   string
-	Gone bool
-	Item struct {
-		Name, BaseType, TypeLine, League, Rarity                                                      string
-		FrameType                                                                                     *int
-		Corrupted, Fractured                                                                          bool
-		Ilvl                                                                                          int
-		Sockets                                                                                       []json.RawMessage
-		ExplicitMods, ImplicitMods, RuneMods, FracturedMods, DesecratedMods, EnchantMods, CraftedMods []modLine
-		Extended                                                                                      struct{ Dps, Pdps, Edps, Ar, Ev, Es float64 }
-	}
+	ID      string
+	Gone    bool
+	Item    offerItem
 	Listing OfferDetails
+}
+type offerItem struct {
+	Name, BaseType, TypeLine, League, Rarity                                                      string
+	FrameType                                                                                     *int
+	Corrupted, Fractured                                                                          bool
+	Ilvl                                                                                          int
+	Sockets                                                                                       []json.RawMessage
+	ExplicitMods, ImplicitMods, RuneMods, FracturedMods, DesecratedMods, EnchantMods, CraftedMods []modLine
+	Extended                                                                                      struct{ Dps, Pdps, Edps, Ar, Ev, Es float64 }
 }
 
 type OfferDetails struct {
@@ -61,7 +62,7 @@ type OfferDetails struct {
 }
 
 // Offer returns just the fields used in the overlay. Online searches have
-// already been filtered by the provider and don't need local modifier parsing.
+// already been filtered by the provider.
 func (l OfferDetails) Offer() (Listing, bool) {
 	if l.Price.Amount <= 0 || !labelOK(l.Price.Currency) || !labelOK(l.Account.Name) {
 		return Listing{}, false
@@ -97,51 +98,9 @@ func ParseListings(data string, league string) ([]Listing, error) {
 		if !ok || it.League != "" && it.League != league {
 			continue
 		}
-		if it.BaseType == "" {
-			it.BaseType = it.TypeLine
-		}
-		if it.Rarity == "" && it.FrameType != nil && *it.FrameType >= 0 && *it.FrameType <= 5 {
-			it.Rarity = []string{"Normal", "Magic", "Rare", "Unique", "Gem", "Currency"}[*it.FrameType]
-		}
-		if !labelOK(it.BaseType) || it.Rarity == "" {
+		x.setItem(it)
+		if !labelOK(x.base) || x.rarity == "" {
 			continue
-		}
-		x.name, x.base, x.rarity = it.Name, it.BaseType, it.Rarity
-		x.corrupted, x.fractured = it.Corrupted, it.Fractured || len(it.FracturedMods) > 0
-		x.values = map[string]*float64{}
-		e := it.Extended
-		for k, v := range map[string]float64{"ilvl": float64(it.Ilvl), "rune_sockets": float64(len(it.Sockets)), "ar": e.Ar, "ev": e.Ev, "es": e.Es, "dps": e.Dps, "pdps": e.Pdps, "edps": e.Edps} {
-			if v > 0 {
-				x.values[k] = new(v)
-			}
-		}
-		for kind, lines := range map[string][]modLine{
-			"explicit": it.ExplicitMods, "implicit": it.ImplicitMods, "rune": it.RuneMods,
-			"fractured": it.FracturedMods, "desecrated": it.DesecratedMods,
-			"enchant": it.EnchantMods, "crafted": it.CraftedMods,
-		} {
-			if len(lines) > 128 {
-				continue
-			}
-			for _, line := range lines {
-				if len(line.Description) > 1024 {
-					continue
-				}
-				m := item.ParseMod(strings.TrimSpace(line.Description), item.Mod{Kind: kind})
-				for _, id := range m.IDs {
-					if line.Hash != "" && id != line.Hash {
-						continue
-					}
-					v := m.Value
-					if v != nil && m.Invert {
-						v = new(-*v)
-					}
-					if old, ok := x.values[id]; ok && old != nil && v != nil {
-						v = new(*old + *v)
-					}
-					x.values[id] = v
-				}
-			}
 		}
 		seen[row.ID] = true
 		out = append(out, x)
@@ -150,6 +109,90 @@ func ParseListings(data string, league string) ([]Listing, error) {
 		return nil, fmt.Errorf("No priced listings for %s in this response", league)
 	}
 	return out, nil
+}
+
+// Online results are already filtered. Missing or unsupported modifier data
+// must not discard a valid price, but a different league must still be rejected.
+func (l OfferDetails) OnlineOffer(raw json.RawMessage, league string) (Listing, bool) {
+	x, ok := l.Offer()
+	if !ok || len(raw) == 0 {
+		return x, ok
+	}
+	var it offerItem
+	if json.Unmarshal(raw, &it) != nil {
+		var meta struct{ League string }
+		return x, json.Unmarshal(raw, &meta) == nil && (meta.League == "" || meta.League == league)
+	}
+	if it.League != "" && it.League != league {
+		return Listing{}, false
+	}
+	x.setItem(it)
+	return x, true
+}
+
+func (x *Listing) setItem(it offerItem) {
+	if it.BaseType == "" {
+		it.BaseType = it.TypeLine
+	}
+	if it.Rarity == "" && it.FrameType != nil && *it.FrameType >= 0 && *it.FrameType <= 5 {
+		it.Rarity = []string{"Normal", "Magic", "Rare", "Unique", "Gem", "Currency"}[*it.FrameType]
+	}
+	x.name, x.base, x.rarity = it.Name, it.BaseType, it.Rarity
+	x.corrupted, x.fractured = it.Corrupted, it.Fractured || len(it.FracturedMods) > 0
+	x.values = map[string]*float64{}
+	e := it.Extended
+	for k, v := range map[string]float64{"ilvl": float64(it.Ilvl), "rune_sockets": float64(len(it.Sockets)), "ar": e.Ar, "ev": e.Ev, "es": e.Es, "dps": e.Dps, "pdps": e.Pdps, "edps": e.Edps} {
+		if v > 0 {
+			x.values[k] = new(v)
+		}
+	}
+	for kind, lines := range map[string][]modLine{
+		"explicit": it.ExplicitMods, "implicit": it.ImplicitMods, "rune": it.RuneMods,
+		"fractured": it.FracturedMods, "desecrated": it.DesecratedMods,
+		"enchant": it.EnchantMods, "crafted": it.CraftedMods,
+	} {
+		if len(lines) > 128 {
+			continue
+		}
+		for _, line := range lines {
+			if len(line.Description) > 1024 {
+				continue
+			}
+			m := item.ParseMod(strings.TrimSpace(line.Description), item.Mod{Kind: kind})
+			for _, id := range m.IDs {
+				if line.Hash != "" && id != line.Hash {
+					continue
+				}
+				v := m.Value
+				if v != nil && m.Invert {
+					v = new(-*v)
+				}
+				if old, ok := x.values[id]; ok && old != nil && v != nil {
+					v = new(*old + *v)
+				}
+				x.values[id] = v
+			}
+		}
+	}
+}
+
+func (x Listing) Roll(r Row) (float64, bool) {
+	if !r.Numeric() {
+		return 0, false
+	}
+	ids := r.ids
+	if r.key != "" {
+		ids = []string{r.key}
+	}
+	for _, id := range ids {
+		if v := x.values[id]; v != nil {
+			if r.Invert {
+				return -*v, true
+			}
+			return *v, true
+		}
+	}
+	return 0, false
 }
 
 // Match applies the current UI bounds to an imported batch, preserving the site's order.

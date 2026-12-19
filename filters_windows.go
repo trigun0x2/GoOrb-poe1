@@ -12,11 +12,11 @@ import (
 
 const (
 	compactRow     = 40
-	taggedRow      = 52
+	thresholdLeft  = width - margin - 88
 	controlsHeight = 34
 	collapseEnd    = margin + 160
 	modsLeft       = width - margin - 100
-	labelLeft      = margin + 20
+	labelLeft      = margin + 28
 )
 
 // A filter's measured position is shared by drawing, hit testing and scrolling.
@@ -55,11 +55,9 @@ func (u *overlay) arrangeFilters() {
 		}
 		line := filterLine{index: i, top: y, height: compactRow, tag: sourceBadge(u.search.Item, r), tier: tierBadge(u.search.Item, r)}
 		line.fields = r.Numeric() && !r.Fixed
-		line.slider = line.fields && (r.Range != nil && r.Range[0] < r.Range[1] || r.Range == nil && u.showMods && u.search.Item.Rarity != "Unique")
-		if line.slider {
+		if line.fields && u.expanded == r {
 			line.height = rowHeight
-		} else if line.tag.label != "" || line.tier.label != "" {
-			line.height = taggedRow
+			line.slider = r.Range == nil || r.Range[0] < r.Range[1]
 		}
 		if y+line.height > limit && len(u.lines) > 0 {
 			u.more = true
@@ -109,7 +107,7 @@ func (a *application) clickFilter(x, y int, clear bool) {
 	if !onSlider && x >= width-margin {
 		return
 	}
-	input := l.fields && x >= fieldMin && dy >= 7 && dy < 31
+	input := u.expanded == r && dy >= fieldY && dy < fieldY+28 && (x >= fieldMin && x < fieldMin+fieldWidth || x >= fieldMax && x < fieldMax+fieldWidth)
 	if clear && !input {
 		return
 	}
@@ -120,6 +118,28 @@ func (a *application) clickFilter(x, y int, clear bool) {
 	if clear {
 		a.finishEdit(true)
 		u.status = idleStatus
+	}
+	u.compared = nil
+	if l.fields && x >= thresholdLeft && dy < compactRow {
+		if u.expanded == r {
+			u.expanded = nil
+		} else {
+			u.expanded = r
+			// Keep the opened editor visible even on the last row of a short screen.
+			before := 0
+			for _, line := range u.lines {
+				if line.index == l.index {
+					break
+				}
+				before++
+			}
+			u.offset += max(0, before-(u.height()-footer-header-rowHeight)/compactRow)
+		}
+		u.arrangeFilters()
+		return
+	}
+	if dy >= compactRow && !input && !onSlider {
+		return
 	}
 	a.clearOffers()
 	u.hovered = -1
@@ -135,7 +155,7 @@ func (a *application) clickFilter(x, y int, clear bool) {
 			return
 		}
 		r.Enabled = true
-		a.startEdit(field, left, l.top+5, r.Default(x >= fieldMax))
+		a.startEdit(field, left, l.top+fieldY, r.Default(x >= fieldMax))
 	case onSlider:
 		r.Enabled = true
 		u.drag = newDrag(r, x, l.top)
@@ -153,7 +173,7 @@ func (a *application) hoverFilter(x, y int) {
 	}
 	x, y = x*96/u.dpi, y*96/u.dpi
 	next := -1
-	if l := u.lineAt(y); l != nil && x >= labelLeft && (x < fieldMin || !l.fields) && (y-l.top < 31 || !l.slider || x < sliderLeft) {
+	if l := u.lineAt(y); l != nil && x >= labelLeft && (x < thresholdLeft || !l.fields) && y-l.top < compactRow {
 		next = l.index
 	}
 	if next != u.hovered {
@@ -176,33 +196,42 @@ func (a *application) drawFilters() {
 			base = it.Class
 		}
 	}
-	state, tint := lang.Text("Not corrupted", "Не осквернено"), uintptr(dim)
-	if it.Corrupted {
-		state, tint = lang.Text("Corrupted", "Осквернено"), red
-	}
-	u.rounded(margin, 41, width-2*margin, 23, panel)
-	u.text(margin+7, 41, 278, 23, 7, white, title, false)
-	u.text(width-margin-116, 41, 116, 23, 6, tint, state, true)
-	u.text(margin+7, 65, 299, 23, 5, dim, base, false)
 	if it.Level > 0 {
-		u.text(width-margin-85, 65, 85, 23, 6, dim, fmt.Sprintf(lang.Text("iLvl  %d", "Ур.  %d"), it.Level), true)
+		base += fmt.Sprintf(lang.Text("  ·  iLvl %d", "  ·  Ур. %d"), it.Level)
 	}
-	for i, label := range []string{"±10%", lang.Text("Exact", "Точно")} {
-		x := margin + i*modeWidth
-		fg := uintptr(dim)
-		u.rounded(x, modeTop, modeWidth-3, modeHeight, panel)
-		if (i == 1) == u.search.Exact {
-			fg = white
-			u.rounded(x, modeTop, modeWidth-3, modeHeight, 0x9caec6)
-			u.rounded(x+1, modeTop+1, modeWidth-5, modeHeight-2, panel)
-		}
-		style := 5
-		if i == 0 {
-			style = 0
-		}
-		u.text(x, modeTop, modeWidth-3, modeHeight, style, fg, label, true)
+	u.text(margin, 40, 290, 30, 1, gold, title, false)
+	baseWidth := 290
+	if it.Corrupted {
+		baseWidth -= 100
+		u.text(margin+baseWidth, 67, 100, 21, 6, red, lang.Text("Corrupted", "Осквернено"), true)
 	}
+	u.text(margin, 67, baseWidth, 21, 2, dim, base, false)
 	a.drawEstimate()
+	u.fill(1, modeTop-10, width-2, 1, lineColor)
+	if u.compared != nil {
+		u.text(margin, modeTop, 252, modeHeight, 3, mint, "×  "+lang.Text("Comparing · ", "Сравнение · ")+u.compared.Seller, false)
+	} else {
+		u.text(margin, modeTop, 170, modeHeight, 3, white, lang.Text("Properties", "Свойства"), false)
+	}
+	active := false
+	for _, r := range u.search.Rows {
+		if r.Enabled {
+			active = true
+			break
+		}
+	}
+	for i, label := range []string{lang.Text("All", "Все"), "±10%", lang.Text("Exact", "Точно")} {
+		x := modeLeft + (i-1)*modeWidth
+		bg, fg := uintptr(panel), uintptr(dim)
+		if i == 0 && !active {
+			fg = mint
+		}
+		if i > 0 && (i == 2) == u.search.Exact {
+			bg, fg = white, dark
+		}
+		u.rounded(x, modeTop, modeWidth-2, modeHeight, bg)
+		u.text(x, modeTop, modeWidth-2, modeHeight, 6, fg, label, true)
+	}
 	for _, l := range u.lines {
 		u.drawRow(l)
 	}
@@ -214,7 +243,7 @@ func (a *application) drawFilters() {
 	if u.collapsed {
 		caption = lang.Text("Expand", "Развернуть")
 	}
-	u.fill(margin, y, collapseEnd-margin, 27, 0x4a5568)
+	u.rounded(margin, y+3, collapseEnd-margin, 23, panel)
 	u.text(margin, y, collapseEnd-margin-12, 27, 5, dim, caption, true)
 	arrow := "⌃"
 	if u.collapsed {
@@ -242,57 +271,89 @@ func (u *overlay) drawToggle(x, y int, label string, on bool) {
 	u.text(x+26, y, 97, 27, 5, c, label, false)
 }
 
-func (u *overlay) drawRow(l filterLine) {
-	r := &u.search.Rows[l.index]
-	y := l.top
-	u.fill(margin, y+l.height-1, width-2*margin, 1, lineColor)
-	c := uintptr(white)
-	if !r.Available() {
-		c = dim
-		u.text(margin, y+7, 12, 24, 0, dim, "–", true)
-	} else if r.Enabled {
-		c = white
-		u.fill(margin, y+13, 12, 12, white)
-		u.text(margin-2, y+7, 16, 24, symbolFont, panel, "✓", true)
-	} else {
-		u.fill(margin, y+13, 12, 12, 0xa0aec0)
-		u.fill(margin+2, y+15, 8, 8, dark)
-	}
-	labelEnd := width - margin
-	if l.fields {
-		labelEnd = fieldMin - 6
-		for i, val := range []string{r.Min, r.Max} {
-			x := fieldMin + i*(fieldWidth+1)
-			u.rounded(x, y+8, fieldWidth, 22, panel)
-			if i == 0 {
-				u.fill(x+fieldWidth-4, y+8, 4, 22, panel)
-			} else {
-				u.fill(x, y+8, 4, 22, panel)
-			}
-			fg := uintptr(0xe2e8f0)
-			style := 3
-			if val == "" {
-				val = u.search.Item.Language.Text([]string{"MIN", "MAX"}[i], []string{"МИН", "МАКС"}[i])
-				fg, style = 0x8593a9, 6
-			} else if len(val) > 5 {
-				style = 6
-			}
-			u.text(x+1, y+8, fieldWidth-2, 22, style, fg, val, true)
-		}
-	}
-	first, tail := r.Label, ""
-	if l.height > compactRow {
-		first, tail = u.splitLabel(r.Label, labelEnd-labelLeft)
-	}
-	u.modifierText(y, labelEnd, first, c)
-	u.drawBadges(l, tail)
-	if l.slider {
-		u.drawSlider(r, y+sliderY)
+func threshold(r *trade.Row, fallback string) string {
+	switch {
+	case !r.Enabled || r.Min == "" && r.Max == "":
+		return fallback
+	case r.Min == r.Max:
+		return "= " + r.Min
+	case r.Max == "":
+		return "≥ " + r.Min
+	case r.Min == "":
+		return "≤ " + r.Max
+	default:
+		return r.Min + "–" + r.Max
 	}
 }
 
-// Fill the first line up to the input fields, then continue on the left
-// of the slider. Keep the row height and all pointer targets stable.
+func (u *overlay) drawRow(l filterLine) {
+	r := &u.search.Rows[l.index]
+	y := l.top
+	bg, fg := uintptr(dark), uintptr(white)
+	if r.Enabled {
+		bg = selected
+	}
+	u.fill(margin-4, y, width-2*margin+8, compactRow, bg)
+	x := margin + 5
+	switch {
+	case !r.Available():
+		fg = dim
+		u.text(x, y, 15, compactRow, 3, dim, "–", true)
+	case r.Enabled:
+		u.rounded(x, y+12, 15, 15, mint)
+		u.text(x, y, 15, compactRow, symbolFont, dark, "✓", true)
+	default:
+		u.rounded(x, y+12, 15, 15, dim)
+		u.rounded(x+1, y+13, 13, 13, bg)
+	}
+	end := width - margin
+	if u.compared != nil && r.Numeric() {
+		end = thresholdLeft
+		value := "—"
+		if v, ok := u.compared.Roll(*r); ok {
+			value = fmt.Sprintf("%g", v)
+		}
+		u.text(end, y, 88, compactRow, 3, mint, value, true)
+	} else if l.fields {
+		end = thresholdLeft
+		tint, arrow := uintptr(dim), "⌄"
+		if r.Enabled {
+			tint = mint
+		}
+		if u.expanded == r {
+			arrow = "⌃"
+		}
+		u.text(end, y, 70, compactRow, 2, tint, threshold(r, u.search.Item.Language.Text("Range", "Порог")), true)
+		u.text(end+70, y, 16, compactRow, symbolFont, tint, arrow, true)
+	}
+	end = u.drawBadges(l, end)
+	first, tail := u.splitLabel(r.Label, end-labelLeft)
+	if tail == "" {
+		u.modifierText(y+1, end, first, fg)
+	} else {
+		u.modifierText(y-7, end, first, fg)
+		u.modifierText(y+9, end, tail, fg)
+	}
+	if u.expanded == r {
+		u.fill(margin-4, y+compactRow, width-2*margin+8, rowHeight-compactRow, panel)
+		for i, val := range []string{r.Min, r.Max} {
+			x := []int{fieldMin, fieldMax}[i]
+			label := u.search.Item.Language.Text([]string{"Min", "Max"}[i], []string{"Мин.", "Макс."}[i])
+			u.text(x, y+compactRow+3, fieldWidth, 21, 2, dim, label, false)
+			u.rounded(x, y+fieldY, fieldWidth, 28, lineColor)
+			u.rounded(x+1, y+fieldY+1, fieldWidth-2, 26, dark)
+			if val == "" {
+				val = "—"
+			}
+			u.text(x+1, y+fieldY, fieldWidth-2, 28, 3, white, val, true)
+		}
+		if l.slider {
+			u.drawSlider(r, y+sliderY)
+		}
+	}
+	u.fill(margin-4, y+l.height-1, width-2*margin+8, 1, lineColor)
+}
+
 func (u *overlay) splitLabel(label string, available int) (string, string) {
 	if u.textWidth(5, label) <= available-6 {
 		return label, ""
@@ -316,7 +377,7 @@ func (u *overlay) drawFullLabel(l filterLine) {
 	r := &u.search.Rows[l.index]
 	end := width - margin
 	if l.fields {
-		end = fieldMin - 6
+		end = thresholdLeft - 6
 	}
 	box := u.area(labelLeft, l.top+5, end-labelLeft, 20)
 	selectObject.Call(u.dc, u.fonts[5])
@@ -335,7 +396,7 @@ func (u *overlay) drawFullLabel(l filterLine) {
 	s := wide(label)
 	const wrap = 0x810 // DT_NOPREFIX | DT_WORDBREAK
 	drawText.Call(u.dc, uintptr(unsafe.Pointer(s)), ^uintptr(0), uintptr(unsafe.Pointer(&box)), wrap|0x400)
-	if !source && box.Bottom-box.Top <= int32(u.px(21)) && box.Right <= int32(u.px(end)) {
+	if !source && box.Bottom-box.Top <= int32(u.px(33)) && box.Right <= int32(u.px(end)) {
 		return
 	}
 	h := min(88, int(box.Bottom-box.Top)*96/u.dpi+6)
@@ -346,70 +407,23 @@ func (u *overlay) drawFullLabel(l filterLine) {
 	drawText.Call(u.dc, uintptr(unsafe.Pointer(s)), ^uintptr(0), uintptr(unsafe.Pointer(&box)), wrap|0x8000)
 }
 
-// The gradient points towards the open end. A two-sided range has a solid fill.
 func (u *overlay) drawSlider(r *trade.Row, y int) {
 	s := scaleFor(*r)
 	if u.drag.row == r {
 		s = u.drag.scale
 	}
 	lo, hi := s.position(r.Min, sliderLeft), s.position(r.Max, sliderRight)
-	mark := s.pixel(s.origin)
-	const track = 0x4a5568
-	const bright = 0xcbd5e0
-	u.rounded(sliderLeft, y-10, sliderRight-sliderLeft, 20, track)
-	if lo < hi && (r.Min != "" || r.Max != "") {
-		a, b := uintptr(bright), uintptr(bright)
-		if r.Max == "" {
-			a = 0x727f94
-		}
-		if r.Min == "" {
-			b = 0x727f94
-		}
-		u.gradient(lo, y-8, hi-lo, 16, a, b)
+	u.fill(sliderLeft, y-2, sliderRight-sliderLeft, 4, lineColor)
+	if lo < hi {
+		u.fill(lo, y-2, hi-lo, 4, mint)
 	}
-	u.fill(mark-1, y-9, 2, 4, panel)
-	u.fill(mark-1, y+5, 2, 4, panel)
-	for i, x := range []int{lo, hi} {
-		if i == 0 && r.Min == "" || i == 1 && r.Max == "" {
-			continue
-		}
-		fg := uintptr(white)
-		if x == mark {
-			fg = 0xffac78
-		}
-		if r.Range != nil && (x < sliderLeft+37 || x > sliderRight-37) {
-			u.fill(x-1, y-9, 2, 4, fg)
-			u.fill(x-1, y+5, 2, 4, fg)
-		} else {
-			u.fill(x-1, y-9, 2, 18, fg)
-		}
+	for _, x := range []int{lo, hi} {
+		u.rounded(x-7, y-7, 14, 14, dark)
+		u.rounded(x-5, y-5, 10, 10, mint)
 	}
-	if r.Range != nil {
-		for i, v := range r.Range {
-			label := fmt.Sprintf("%g", v)
-			w := min(72, u.textWidth(5, label)+4)
-			x := sliderLeft + 3
-			if i == 1 {
-				x = sliderRight - w - 3
-			}
-			fg := uintptr(0xa0aec0)
-			if x+w/2 >= lo && x+w/2 <= hi && (r.Min != "" || r.Max != "") {
-				fg = panel
-			}
-			u.text(x, y-9, w, 18, 5, fg, label, true)
-		}
+	u.fill(s.pixel(s.origin)-1, y-9, 2, 18, gold)
+	u.text(sliderCenter-58, y-36, 116, 22, 6, gold, fmt.Sprintf(u.search.Item.Language.Text("Roll %g", "Ролл %g"), s.origin), true)
+	for i, v := range []float64{s.low, s.high} {
+		u.text([]int{sliderLeft - 30, sliderRight - 30}[i], y-36, 60, 22, 2, dim, fmt.Sprintf("%.5g", v), true)
 	}
-}
-
-func (u *overlay) gradient(x, y, w, h int, left, right uintptr) {
-	type vertex struct {
-		x, y                    int32
-		red, green, blue, alpha uint16
-	}
-	makeVertex := func(x, y int, c uintptr) vertex {
-		return vertex{int32(u.px(x)), int32(u.px(y)), uint16(c>>16) << 8, uint16(c>>8) << 8, uint16(c) << 8, 0}
-	}
-	vertices := [2]vertex{makeVertex(x, y, left), makeVertex(x+w, y+h, right)}
-	indices := [2]uint32{0, 1}
-	gradientFill.Call(u.dc, uintptr(unsafe.Pointer(&vertices)), 2, uintptr(unsafe.Pointer(&indices)), 1, 0)
 }

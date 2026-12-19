@@ -120,7 +120,7 @@ func TestHover(t *testing.T) {
 	}
 	old := a.prices.link
 	a.priceHover(150, modeTop+1)
-	a.click(margin+modeWidth+5, modeTop+1)
+	a.click(modeLeft+modeWidth+5, modeTop+1)
 	if a.prices.link != "" {
 		t.Fatal("stale link after mode change")
 	}

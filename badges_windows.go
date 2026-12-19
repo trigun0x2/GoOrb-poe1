@@ -7,7 +7,7 @@ import (
 	"github.com/ward-sentry/GoOrb/internal/trade"
 )
 
-const tierGold = 0xecc94b
+const tierGold = gold
 
 type badge struct {
 	label          string
@@ -64,10 +64,6 @@ func sourceBadge(it item.Item, r *trade.Row) badge {
 	switch r.Kind {
 	case "implicit":
 		return badge{tr("implicit", "собственное"), dark, 0x718096, dark}
-	case "explicit":
-		if it.Rarity != "Unique" {
-			return badge{tr("explicit", "свойство"), dark, 0x718096, dark}
-		}
 	case "desecrated":
 		return badge{tr("Desecrated", "Очернённый"), 0x22543d, 0xf0fff4, 0x22543d}
 	case "crafted":
@@ -95,43 +91,22 @@ func (u *overlay) rounded(x, y, w, h int, rgb uintptr) {
 	selectObject.Call(u.dc, oldBrush)
 }
 
-func (u *overlay) drawBadges(l filterLine, continuation string) {
-	x, y := labelLeft, l.top+31
-	tierWidth := 0
-	if l.tier.label != "" {
-		tierWidth = u.textWidth(6, l.tier.label) + 8
-	}
-	w := u.textWidth(6, l.tag.label)
-	if w > 0 && l.tag.bg != dark {
-		w += 8
-	}
-	if continuation != "" {
-		right := sliderLeft - 8
-		if !l.slider {
-			right = width - margin
+func (u *overlay) drawBadges(l filterLine, end int) int {
+	for _, b := range []badge{l.tier, l.tag} {
+		if b.label == "" {
+			continue
 		}
-		if tierWidth > 0 {
-			right -= tierWidth + 8
+		if b.fg == 0 && b.bg != tierGold {
+			b.fg = dim
 		}
-		if w > 0 {
-			right -= w + 8
-		}
-		u.modifierText(l.top+21, right, continuation, white)
-		x = right + 8
-		y += 4
-	}
-	if b := l.tag; b.label != "" {
-		if b.bg != dark {
-			u.rounded(x, y, w, 12, b.bg)
-		}
-		u.text(x, y-2, w, 16, 6, b.fg, b.label, true)
-		x += w + 8
-	}
-	if b := l.tier; tierWidth > 0 {
+		w := u.textWidth(6, b.label) + 8
+		end -= w + 6
+		y := l.top + 12
 		if b.border != b.bg {
-			u.rounded(x-1, y-1, tierWidth+2, 14, b.border)
+			u.rounded(end-1, y-1, w+2, 18, b.border)
 		}
-		u.rounded(x, y, tierWidth, 12, b.bg)
-		u.text(x, y-2, tierWidth, 16, 6, b.fg, b.label, true)
+		u.rounded(end, y, w, 16, b.bg)
+		u.text(end, y, w, 16, 6, b.fg, b.label, true)
 	}
+	return end - 4
 }
