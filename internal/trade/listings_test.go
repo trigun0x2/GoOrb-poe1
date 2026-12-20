@@ -131,6 +131,35 @@ func TestOnlineRoll(t *testing.T) {
 	}
 }
 
+func TestTrade2ModHashes(t *testing.T) {
+	var offer OfferDetails
+	offer.Price.Amount, offer.Price.Currency, offer.Account.Name = 450, "divine", "Fixture"
+	const raw = `{"implicitMods":[{"description":"Has 2 [Charm] Slots","hash":"stat.implicit.stat_1416292992"}],
+		"explicitMods":[
+			{"description":"Legacy of [LegacyOfSilver|Silver]","hash":"stat.explicit.stat_264262054|11"},
+			{"description":"Legacy of [LegacyOfSilver|Silver]","hash":"stat.explicit.stat_264262054|11"},
+			{"description":"Legacy of [LegacyOfSulphur|Sulphur]","hash":"stat.explicit.stat_264262054|13"},
+			{"description":"Legacy of [LegacyOfQuicksilver|Quicksilver]","hash":"stat.explicit.stat_264262054|8"},
+			{"description":"All [MagesLegacy|Mage's Legacies] have 26% increased effect per duplicate [MagesLegacy|Mage's Legacy] you have","hash":"stat.explicit.stat_3874491706"},
+			{"description":"+84 to maximum [Life]","hash":"stat.explicit.stat_999999"}
+		]}`
+	x, ok := offer.OnlineOffer([]byte(raw), "Standard")
+	if !ok {
+		t.Fatal("missing listing")
+	}
+	for id, want := range map[string]float64{
+		"implicit.stat_1416292992": 2, "explicit.stat_3874491706": 26,
+		legacyPrefix + "11": 2, legacyPrefix + "13": 1, legacyPrefix + "8": 1, duplicatesKey: 1,
+	} {
+		if got := x.values[id]; got == nil || *got != want {
+			t.Errorf("%s: got %v, want %v", id, got, want)
+		}
+	}
+	if x.values["explicit.stat_3299347043"] != nil {
+		t.Fatal("accepted a conflicting hash")
+	}
+}
+
 func TestCompareTradeMarkup(t *testing.T) {
 	var offer OfferDetails
 	offer.Price.Amount, offer.Price.Currency, offer.Account.Name = 3, "chaos", "Seller"

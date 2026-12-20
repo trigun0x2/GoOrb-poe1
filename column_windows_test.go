@@ -48,7 +48,10 @@ func TestListingColumn(t *testing.T) {
 	var offer trade.OfferDetails
 	offer.Price.Currency, offer.Price.Amount, offer.Account.Name = "divine", 450, "Example"
 	for _, value := range []int{25, 32, 46, 0} {
-		lot, ok := offer.OnlineOffer([]byte(fmt.Sprintf(`{"explicitMods":["All Mage's Legacies have %d%% increased effect per duplicate Mage's Legacy you have"]}`, value)), "")
+		lot, ok := offer.OnlineOffer([]byte(fmt.Sprintf(`{"explicitMods":[{
+			"description":"All [MagesLegacy|Mage's Legacies] have %d%% increased effect per duplicate [MagesLegacy|Mage's Legacy] you have",
+			"domain":"explicit","hash":"stat.explicit.stat_3874491706","mods":[{"magnitudes":[{"min":"25","max":"50"}]}]
+		}]}`, value)), "")
 		if !ok {
 			t.Fatal("missing listing")
 		}

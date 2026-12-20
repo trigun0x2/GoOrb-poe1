@@ -216,6 +216,9 @@ func (x *Listing) setItem(it offerItem) {
 			}
 			x.Details = append(x.Details, ListingLine{block.kind, text})
 			m := item.ParseMod(text, item.Mod{Kind: block.kind})
+			// Trade2 prefixes mod hashes with "stat." (e.g. stat.explicit.stat_123).
+			// Keep the domain and any option suffix when matching catalog IDs.
+			line.Hash = strings.TrimPrefix(line.Hash, "stat.")
 			if strings.HasPrefix(line.Hash, "stat_") {
 				line.Hash = block.kind + "." + line.Hash
 			}
