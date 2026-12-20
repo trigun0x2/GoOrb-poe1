@@ -31,16 +31,32 @@ func (o Offers) More() bool    { return len(o.remaining) > 0 }
 func (o Offers) Pending() bool { return o.More() && !o.pageLoaded }
 func (o Offers) PageSize() int { return min(10, len(o.remaining)) }
 
-// All price windows share a client. Reserve the next search/page under the
-// same lock as the check so concurrent refreshes never take the same slot.
-func (c *Client) waitOffer(ctx context.Context) error {
+// A slow response may be the first indication of a shared IP limit. Wait
+// for its headers before starting a second search or page from another pin.
+func (c *Client) beginOffer(ctx context.Context, endpoint RateEndpoint) error {
+	select {
+	case c.offerSlot <- struct{}{}:
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+	if err := c.waitOffer(ctx, endpoint); err != nil {
+		c.endOffer()
+		return err
+	}
+	return nil
+}
+
+func (c *Client) endOffer() { <-c.offerSlot }
+
+func (c *Client) waitOffer(ctx context.Context, endpoint RateEndpoint) error {
 	for {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
 		c.mu.Lock()
 		now := time.Now()
-		if now.Before(c.retry) {
+		c.updateRetry(now)
+		if !c.requestLimit(endpoint).Until.IsZero() {
 			c.mu.Unlock()
 			return ErrLimited
 		}
@@ -76,15 +92,6 @@ var errOffers = errors.New("invalid listing response")
 
 // SearchOffers accepts priced rows directly or ordered IDs for a follow-up fetch.
 func (c *Client) SearchOffers(ctx context.Context, base, league string, payload []byte, onFetch func(int)) (Offers, error) {
-	return c.searchOffers(ctx, base, league, payload, onFetch, autoSearch)
-}
-
-// SearchOffersNow is reserved for explicit clicks. Server cooldowns still apply.
-func (c *Client) SearchOffersNow(ctx context.Context, base, league string, payload []byte, onFetch func(int)) (Offers, error) {
-	return c.searchOffers(ctx, base, league, payload, onFetch, normalRequest)
-}
-
-func (c *Client) searchOffers(ctx context.Context, base, league string, payload []byte, onFetch func(int), policy requestPolicy) (Offers, error) {
 	if err := ValidateSource(base); err != nil {
 		return Offers{}, err
 	}
@@ -100,10 +107,11 @@ func (c *Client) searchOffers(ctx context.Context, base, league string, payload 
 		ID     string
 		Result []json.RawMessage
 	}
-	if err := c.waitOffer(ctx); err != nil {
+	if err := c.beginOffer(ctx, RateSearch); err != nil {
 		return Offers{}, err
 	}
-	if err := c.do(req, RateSearch, policy, 2<<20, &data); err != nil {
+	defer c.endOffer()
+	if err := c.do(req, RateSearch, normalRequest, 2<<20, &data); err != nil {
 		return Offers{}, err
 	}
 	if data.Result == nil || len(data.Result) > 100 {
@@ -139,11 +147,7 @@ func (c *Client) searchOffers(ctx context.Context, base, league string, payload 
 	if onFetch != nil {
 		onFetch(o.PageSize())
 	}
-	pagePolicy := normalRequest
-	if policy == normalRequest {
-		pagePolicy = manualFirstPage
-	}
-	return c.fetch(ctx, base, league, o, pagePolicy)
+	return c.fetch(ctx, base, league, o)
 }
 
 func (c *Client) NextOffers(ctx context.Context, base, league string, o Offers) (Offers, error) {
@@ -153,13 +157,14 @@ func (c *Client) NextOffers(ctx context.Context, base, league string, o Offers) 
 	if err := ValidateSource(base); err != nil {
 		return o, err
 	}
-	if err := c.waitOffer(ctx); err != nil {
+	if err := c.beginOffer(ctx, RateFetch); err != nil {
 		return o, err
 	}
-	return c.fetch(ctx, base, league, o, normalRequest)
+	defer c.endOffer()
+	return c.fetch(ctx, base, league, o)
 }
 
-func (c *Client) fetch(ctx context.Context, base, league string, o Offers, policy requestPolicy) (Offers, error) {
+func (c *Client) fetch(ctx context.Context, base, league string, o Offers) (Offers, error) {
 	ids := o.remaining[:o.PageSize()]
 	target := strings.TrimRight(base, "/") + "/fetch/" + strings.Join(ids, ",") + "?realm=poe2&query=" + url.QueryEscape(o.token)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
@@ -167,7 +172,7 @@ func (c *Client) fetch(ctx context.Context, base, league string, o Offers, polic
 		return o, err
 	}
 	var page struct{ Result []json.RawMessage }
-	if err := c.do(req, RateFetch, policy, 2<<20, &page); err != nil {
+	if err := c.do(req, RateFetch, normalRequest, 2<<20, &page); err != nil {
 		return o, err
 	}
 	if page.Result == nil || len(page.Result) > len(ids) {

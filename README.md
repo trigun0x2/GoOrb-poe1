@@ -49,7 +49,7 @@ Implicit modifiers such as belt charm slots start unchecked. Select them manuall
 
 Request limits appear in a compact bar at the bottom of the price panel. Hover for counts and time windows. Enable **Show rate limit** in the tray to show the details alongside the panel every time you press **Ctrl+D**. Both parts move and close together.
 
-When one search remains, a yellow banner pauses automatic searches. Click **Search now** to use it or keep hovering until another slot opens. A red countdown blocks new searches, including manual refreshes. You can still compare loaded items.
+When one search remains, GoOrb keeps it in reserve and pauses new searches for **at least 30 seconds**. The countdown also applies to **Refresh** and pinned windows. A red timer means a limit is full or the server has requested a pause. You can still compare loaded items. Once the timer ends, hover over the list again or click **Refresh**.
 
 If you see frequent rate limit warnings, try increasing **Extra time to prevent spurious rate limiting** in the tray. The default **2 s** extends a 10-second window to 12 seconds.
 

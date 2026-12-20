@@ -25,20 +25,20 @@ import (
 const endpoint = "https://api.poe2scout.com/poe2/Leagues"
 
 var ErrLimited = errors.New("market rate limit")
-var ErrLastSearch = errors.New("last search reserved for manual use")
 var ErrDenied = errors.New("market access denied")
 var ErrNoPrice = errors.New("no matching market price")
 
 type Client struct {
-	http               http.Client
-	mu                 sync.Mutex
-	nextRequest, retry time.Time
-	limits             [rateEndpoints]rateState
-	limitExtra         time.Duration
+	http                            http.Client
+	offerSlot                       chan struct{}
+	mu                              sync.Mutex
+	nextRequest, retry, searchPause time.Time
+	limits                          [rateEndpoints]rateState
+	limitExtra                      time.Duration
 }
 
 func New() *Client {
-	return &Client{limitExtra: DefaultLimitExtra, http: http.Client{
+	return &Client{offerSlot: make(chan struct{}, 1), limitExtra: DefaultLimitExtra, http: http.Client{
 		Timeout:       8 * time.Second,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}}
@@ -51,7 +51,7 @@ func retryDelay(s string) time.Duration {
 	if when, err := http.ParseTime(s); err == nil {
 		return max(time.Second, time.Until(when))
 	}
-	return time.Minute
+	return 0
 }
 func (c *Client) get(ctx context.Context, path string, target any) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint+path, nil)
@@ -70,8 +70,6 @@ type requestPolicy uint8
 const (
 	normalRequest requestPolicy = iota
 	throttledRequest
-	autoSearch
-	manualFirstPage
 )
 
 // Each provider has its own client and rate limit. Allow the first page
@@ -80,21 +78,11 @@ func (c *Client) do(req *http.Request, endpoint RateEndpoint, policy requestPoli
 	c.mu.Lock()
 	now := time.Now()
 	c.updateRetry(now)
-	blocked := now.Before(c.retry)
-	if blocked && policy == manualFirstPage && endpoint == RateFetch {
-		// Finishing an explicitly requested search spends no further search
-		// slot. Never skip a server penalty or a full fetch window.
-		blocked = now.Before(c.limits[RateSearch].penalty) || now.Before(c.limits[RateFetch].retryUntil)
-	}
-	if blocked || policy == throttledRequest && now.Before(c.nextRequest) {
+	// Recheck under the reservation lock after waitOffer. Hover, Refresh
+	// and pins must all obey the same limits, even when racing each other.
+	if !c.requestLimit(endpoint).Until.IsZero() || policy == throttledRequest && now.Before(c.nextRequest) {
 		c.mu.Unlock()
 		return ErrLimited
-	}
-	// Recheck after waitOffer under the same lock as the reservation. A pin
-	// may have consumed the penultimate slot while this request was waiting.
-	if policy == autoSearch && c.searchLimit().Last {
-		c.mu.Unlock()
-		return ErrLastSearch
 	}
 	if policy == throttledRequest {
 		c.nextRequest = now.Add(time.Second)

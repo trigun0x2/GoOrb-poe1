@@ -87,7 +87,7 @@ func TestListingStatus(t *testing.T) {
 	}
 }
 
-func TestLastSearchButton(t *testing.T) {
+func TestSearchPauseAcrossWindows(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	h, _, err := createWindow.Call(0, uintptr(unsafe.Pointer(wide("STATIC"))), 0, 0x80000000, 0, 0, 0, 0, 0, 0, 0, 0)
@@ -125,22 +125,30 @@ func TestLastSearchButton(t *testing.T) {
 	y := a.ui.tradeTop() + barHeight + 10
 	a.priceHover(100, y)
 	a.startPrice()
-	if !a.prices.waitingSearch || a.cancelOffers != nil || calls.Load() != 1 || !a.searchButtonHit(width-50, y) || a.searchButtonHit(80, y) || a.listingStatus().color != listingAmber {
+	if !a.prices.blockedHover || a.cancelOffers != nil || calls.Load() != 1 || a.listingStatus().color != listingAmber {
 		t.Fatal("automatic search consumed last slot", a.listingStatus(), calls.Load())
-	}
-	a.priceHover(-1, -1)
-	if a.prices.waitingSearch {
-		t.Fatal("hover remained armed after leaving")
 	}
 	pin := application{parent: &a, hwnd: h, cfg: a.cfg, leagues: a.leagues, ui: a.ui, offerClient: a.offerClient, marketContext: t.Context()}
 	pin.loadListings(false)
-	if pin.cancelOffers != nil || !pin.searchButtonHit(width-50, titleHeight+10) || pin.prices.waitingSearch {
-		t.Fatal("pin did not protect last slot")
-	}
+	pin.prices.hits = []trade.Listing{{Seller: "Cached"}}
 	a.click(width-50, y)
-	if a.cancelOffers == nil {
-		t.Fatal("manual click ignored")
+	a.refreshPrices()
+	pin.refreshPrices()
+	if a.cancelOffers != nil || pin.cancelOffers != nil || calls.Load() != 1 || len(pin.prices.hits) != 1 || pin.listingStatus().color != listingAmber {
+		t.Fatal("manual refresh bypassed cooldown or lost cached rows", calls.Load())
 	}
+	// Simulate countdown expiry before a queued hover timer fires.
+	a.offerClient = market.New()
+	a.startPrice()
+	if !a.prices.blockedHover || a.cancelOffers != nil || a.listingStatus().badge != "Ready" {
+		t.Fatal("stationary cursor replayed a search", a.listingStatus())
+	}
+	a.priceHover(-1, -1)
+	if a.prices.blockedHover {
+		t.Fatal("leaving did not reset the hover")
+	}
+	a.priceHover(100, y)
+	a.startPrice()
 	select {
 	case r := <-a.inbox:
 		if r.err != market.ErrLimited {
@@ -148,12 +156,13 @@ func TestLastSearchButton(t *testing.T) {
 		}
 		a.marketResult(r)
 	case <-time.After(4 * time.Second):
-		t.Fatal("no reply")
+		t.Fatal("fresh hover did not start a search")
 	}
+	pin.offerClient = a.offerClient
 	a.refreshPrices()
 	pin.refreshPrices()
-	if a.cancelOffers != nil || pin.cancelOffers != nil || a.searchButtonHit(width-50, y) || a.listingStatus().color != red || pin.listingStatus().color != red || calls.Load() != 2 {
-		t.Fatal("manual refresh bypassed cooldown", calls.Load())
+	if a.cancelOffers != nil || pin.cancelOffers != nil || a.listingStatus().color != red || pin.listingStatus().color != red || calls.Load() != 2 {
+		t.Fatal("manual refresh bypassed server cooldown", calls.Load())
 	}
 	a.snapshot = []trade.Listing{{Seller: "Local"}}
 	if a.offerLimit() != (market.SearchLimit{}) {

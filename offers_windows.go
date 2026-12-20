@@ -27,7 +27,7 @@ func (a *application) clearOffers() {
 	a.offerSeq = 0
 	p := &a.prices
 	p.offers = market.Offers{}
-	p.waitingSearch = false
+	p.blockedHover = false
 	p.link, p.filterError, p.offerError = "", "", nil
 	p.cached = false
 	a.setHits(nil)
@@ -95,21 +95,9 @@ func (a *application) offerLimit() market.SearchLimit {
 	return a.offerClient.SearchLimit()
 }
 
-// Resume only a hover that was actually held back and is still active.
-// Never replay a failed request or an unattended pinned search.
+// Countdown ticks repaint pins only. Expiry never schedules a request.
 func (a *application) tickOfferLimit() {
-	if !a.ui.visible {
-		return
-	}
-	p := &a.prices
-	active := !a.offerLimit().Until.IsZero()
-	if !active && p.waitingSearch {
-		p.waitingSearch = false
-		if p.hover && a.parent == nil && a.needsOffers() {
-			setTimer.Call(a.hwnd, timerHover, hoverDelay, 0)
-		}
-	}
-	if a.parent != nil && (active || p.limitShown) {
+	if a.parent != nil && a.ui.visible && (a.prices.limitShown || !a.offerLimit().Until.IsZero()) {
 		a.redraw()
 	}
 }
@@ -141,15 +129,14 @@ func (a *application) requestOffers(action offerAction) {
 	} else if action == loadNextPage {
 		action = searchOnHover
 	}
-	gate := a.offerLimit()
-	if !gate.Until.IsZero() && (!gate.Last || action == searchOnHover) {
-		p.waitingSearch = action == searchOnHover && p.hover && a.parent == nil
+	if action != loadNextPage && (!a.offerLimit().Until.IsZero() || action == searchOnHover && p.blockedHover) {
+		p.blockedHover = p.hover && a.parent == nil
 		if p.offers.Fetched.IsZero() {
 			p.link = ""
 		}
 		return
 	}
-	p.waitingSearch = false
+	p.blockedHover = false
 	// A search can move between an editable window and a pin mid-request.
 	root := a.root()
 	root.nextOfferSeq++
@@ -180,11 +167,7 @@ func (a *application) requestOffers(action offerAction) {
 		if action == loadNextPage {
 			r.offers, r.err = client.NextOffers(ctx, base, league, o)
 		} else {
-			search := client.SearchOffers
-			if action == searchOnClick && gate.Last {
-				search = client.SearchOffersNow
-			}
-			r.offers, r.err = search(ctx, base, league, payload, func(n int) {
+			r.offers, r.err = client.SearchOffers(ctx, base, league, payload, func(n int) {
 				send(marketResult{offerSeq: seq, fetchCount: n})
 			})
 		}
@@ -205,9 +188,8 @@ func (a *application) receiveOffers(r marketResult) {
 	a.stopOffers()
 	p.offerError = r.err
 	if r.err != nil {
-		if errors.Is(r.err, market.ErrLastSearch) {
-			p.offerError = nil
-			p.waitingSearch = p.hover && a.parent == nil
+		if errors.Is(r.err, market.ErrLimited) {
+			p.blockedHover = p.hover && a.parent == nil
 			if p.offers.Fetched.IsZero() {
 				p.link = ""
 			}

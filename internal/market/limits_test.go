@@ -1,7 +1,10 @@
 package market
 
 import (
+	"bytes"
+	"encoding/json"
 	"io"
+	"log/slog"
 	"net/http"
 	"strings"
 	"testing"
@@ -52,6 +55,8 @@ func TestLimitPenaltiesAndInvalidHeaders(t *testing.T) {
 		{200, "1:10:30", "", 30 * time.Second, 1},
 		{429, "1:10:30", "45", 45 * time.Second, 1},
 		{429, "", "12", 12 * time.Second, 0},
+		{429, "", "", time.Minute, 0},
+		{429, "", "invalid", time.Minute, 0},
 		{503, "broken", "17", 17 * time.Second, 0},
 		{200, "1:60:0", "", 0, 0},
 		{200, "bad:10:0", "", 0, 0},
@@ -74,45 +79,32 @@ func TestLimitPenaltiesAndInvalidHeaders(t *testing.T) {
 func TestRollingLimitExtra(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		c := New()
-		calls := 0
-		c.http.Transport = roundTrip(func(req *http.Request) (*http.Response, error) {
-			calls++
-			h := http.Header{}
-			h.Set("X-Rate-Limit-Rules", "Ip")
-			h.Set("X-Rate-Limit-Ip", "2:10:30,5:60:120")
-			// A stale count must not release a slot reserved at send time.
-			h.Set("X-Rate-Limit-Ip-State", "1:10:0,1:60:0")
-			return &http.Response{StatusCode: 200, Header: h, Body: io.NopCloser(strings.NewReader(`{"result":[]}`))}, nil
-		})
-		search := func(want error) {
-			t.Helper()
-			_, err := c.SearchOffersNow(t.Context(), "https://example.invalid", "Standard", nil, nil)
-			if err != want {
-				t.Fatalf("search error %v, want %v", err, want)
-			}
-		}
+		h := http.Header{}
+		h.Set("X-Rate-Limit-Rules", "Ip")
+		h.Set("X-Rate-Limit-Ip", "3:10:30,5:60:120")
+		h.Set("X-Rate-Limit-Ip-State", "1:10:0,1:60:0")
 		start := time.Now()
-		search(nil)
+		c.recordLimits(RateFetch, &http.Response{StatusCode: 200, Header: h}, start)
 		time.Sleep(4 * time.Second)
-		search(nil)
-		if !c.retry.Equal(start.Add(12*time.Second)) || time.Since(start) != 4*time.Second {
-			t.Fatal("buffer must apply to the oldest slot only when full", c.retry)
+		c.reserveLimits(RateFetch, time.Now())
+		// A stale count must not release a slot reserved at send time.
+		c.recordLimits(RateFetch, &http.Response{StatusCode: 200, Header: h}, time.Now())
+		if g := c.SearchLimit(); !g.Safety || !g.Until.Equal(start.Add(12*time.Second)) {
+			t.Fatal("fetch reserve must hold back new searches", g)
 		}
 		c.SetLimitExtra(MaxLimitExtra)
-		if !c.retry.Equal(start.Add(20 * time.Second)) {
-			t.Fatal(c.retry)
+		if !c.SearchLimit().Until.Equal(start.Add(20 * time.Second)) {
+			t.Fatal(c.SearchLimit())
 		}
 		c.SetLimitExtra(MinLimitExtra)
-		time.Sleep(6 * time.Second)
-		search(ErrLimited)
-		time.Sleep(500 * time.Millisecond)
-		s := c.Limits(RateSearch)
-		if s.Windows[0].Used != 1 || s.Windows[1].Used != 2 || !s.RetryUntil.IsZero() || calls != 2 {
-			t.Fatal(s, calls)
+		time.Sleep(6500 * time.Millisecond)
+		s := c.Limits(RateFetch)
+		if s.Windows[0].Used != 1 || s.Windows[1].Used != 2 || c.SearchLimit() != (SearchLimit{}) {
+			t.Fatal(s)
 		}
-		search(nil)
-		if calls != 3 || time.Until(c.retry) != 4*time.Second {
-			t.Fatal("second slot did not keep its original timestamp", calls, c.retry)
+		c.reserveLimits(RateFetch, time.Now())
+		if time.Until(c.SearchLimit().Until) != 4*time.Second {
+			t.Fatal("second slot did not keep its original timestamp")
 		}
 	})
 }
@@ -146,18 +138,18 @@ func TestLastSearchExpiry(t *testing.T) {
 		h.Set("X-Rate-Limit-Rules", "Ip,Account")
 		h.Set("X-Rate-Limit-Ip", "5:10:30,15:60:120")
 		h.Set("X-Rate-Limit-Ip-State", "4:10:0,13:60:0")
-		h.Set("X-Rate-Limit-Account", "3:15:60")
-		h.Set("X-Rate-Limit-Account-State", "2:15:0")
+		h.Set("X-Rate-Limit-Account", "3:45:60")
+		h.Set("X-Rate-Limit-Account-State", "2:45:0")
 		c.recordLimits(RateSearch, &http.Response{StatusCode: 200, Header: h}, time.Now())
-		if g := c.SearchLimit(); !g.Last || time.Until(g.Until) != 17*time.Second {
+		if g := c.SearchLimit(); !g.Safety || time.Until(g.Until) != 47*time.Second {
 			t.Fatal(g)
 		}
 		c.SetLimitExtra(500 * time.Millisecond)
 		time.Sleep(11 * time.Second)
-		if g := c.SearchLimit(); !g.Last || time.Until(g.Until) != 4500*time.Millisecond {
+		if g := c.SearchLimit(); !g.Safety || time.Until(g.Until) != 34500*time.Millisecond {
 			t.Fatal(g)
 		}
-		time.Sleep(4500 * time.Millisecond)
+		time.Sleep(34500 * time.Millisecond)
 		if g := c.SearchLimit(); g != (SearchLimit{}) {
 			t.Fatal(g)
 		}
@@ -170,8 +162,8 @@ func TestConcurrentWindowsShareLastSearch(t *testing.T) {
 		h := http.Header{}
 		h.Set("X-Rate-Limit-Rules", "Ip")
 		h.Set("X-Rate-Limit-Ip", "5:10:30")
-		h.Set("X-Rate-Limit-Ip-State", "3:10:0")
-		c.recordLimits(RateSearch, &http.Response{StatusCode: 200, Header: h}, time.Now())
+		// No known limits until the first slow response reaches the client.
+		h.Set("X-Rate-Limit-Ip-State", "4:10:0")
 		sent := make(chan struct{}, 2)
 		c.http.Transport = roundTrip(func(req *http.Request) (*http.Response, error) {
 			sent <- struct{}{}
@@ -186,64 +178,59 @@ func TestConcurrentWindowsShareLastSearch(t *testing.T) {
 			}()
 		}
 		first, second := <-done, <-done
-		if len(sent) != 1 || first != ErrLastSearch || second != nil || !c.SearchLimit().Last {
+		if len(sent) != 1 || !(first == ErrLimited && second == nil || first == nil && second == ErrLimited) || !c.SearchLimit().Safety {
 			t.Fatal("two windows spent the final slot", len(sent), first, second)
 		}
 	})
 }
 
-func TestReservedSearchAndManualFetch(t *testing.T) {
+func TestSearchPauseSurvivesOldestSlotExpiry(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		c := New()
-		const base = "https://example.invalid"
+		h := http.Header{}
+		h.Set("X-Rate-Limit-Rules", "Ip")
+		h.Set("X-Rate-Limit-Ip", "5:10:30")
+		h.Set("X-Rate-Limit-Ip-State", "3:10:0")
+		c.recordLimits(RateSearch, &http.Response{StatusCode: 200, Header: h}, time.Now())
+		time.Sleep(11 * time.Second)
 		calls := 0
 		c.http.Transport = roundTrip(func(req *http.Request) (*http.Response, error) {
 			calls++
-			h := http.Header{}
-			h.Set("X-Rate-Limit-Rules", "Ip")
-			h.Set("X-Rate-Limit-Ip", "5:10:30")
-			h.Set("X-Rate-Limit-Ip-State", "4:10:0")
-			data := `{"result":[]}`
-			switch calls {
-			case 1:
-			case 2:
-				h.Set("X-Rate-Limit-Ip-State", "5:10:0")
-				data = `{"id":"q","result":["one"]}`
-			case 3:
-				if req.Method != "GET" {
-					t.Fatal(req.Method)
-				}
-				h.Set("X-Rate-Limit-Ip-State", "1:10:0")
-				data = `{"result":[{"id":"one","listing":{"account":{"name":"Item"},"price":{"amount":1,"currency":"divine"}}}]}`
-			default:
-				t.Fatal("unexpected request", calls)
+			body := `{"id":"q","result":["one"]}`
+			headers := h.Clone()
+			headers.Set("X-Rate-Limit-Ip-State", "4:10:0")
+			if req.Method == "GET" {
+				headers.Set("X-Rate-Limit-Ip-State", "1:10:0")
+				body = `{"result":[]}`
 			}
-			return &http.Response{StatusCode: 200, Header: h, Body: io.NopCloser(strings.NewReader(data))}, nil
+			return &http.Response{StatusCode: 200, Header: headers, Body: io.NopCloser(strings.NewReader(body))}, nil
 		})
-		if _, err := c.SearchOffers(t.Context(), base, "Standard", nil, nil); err != nil {
-			t.Fatal(err)
+		const base = "https://example.invalid"
+		if _, err := c.SearchOffers(t.Context(), base, "Standard", nil, nil); err != nil || calls != 2 {
+			t.Fatal("first fetch should complete", err, calls)
 		}
-		if _, err := c.SearchOffers(t.Context(), base, "Standard", nil, nil); err != ErrLastSearch || calls != 1 {
+		deadline := time.Now().Add(30 * time.Second)
+		for range 29 {
+			time.Sleep(time.Second)
+			if g := c.SearchLimit(); !g.Safety || !g.Until.Equal(deadline) {
+				t.Fatal("unstable countdown", g)
+			}
+			if _, err := c.SearchOffers(t.Context(), base, "Standard", nil, nil); err != ErrLimited || calls != 2 {
+				t.Fatal("last search was spent", err, calls)
+			}
+			c.SetLimitExtra(MinLimitExtra)
+		}
+		time.Sleep(time.Second)
+		if c.SearchLimit() != (SearchLimit{}) || calls != 2 {
+			t.Fatal(c.SearchLimit(), calls)
+		}
+		if _, err := c.SearchOffers(t.Context(), base, "Standard", nil, nil); err != nil || calls != 4 {
 			t.Fatal(err, calls)
-		}
-		o, err := c.SearchOffersNow(t.Context(), base, "Standard", nil, nil)
-		if err != nil || len(o.Rows) != 1 || calls != 3 {
-			t.Fatal(err, o, calls)
-		}
-		if g := c.SearchLimit(); g.Last || g.Until.IsZero() {
-			t.Fatal(g)
-		}
-		if _, err = c.SearchOffersNow(t.Context(), base, "Standard", nil, nil); err != ErrLimited || calls != 3 {
-			t.Fatal(err, calls)
-		}
-		time.Sleep(12 * time.Second)
-		if g := c.SearchLimit(); g != (SearchLimit{}) {
-			t.Fatal(g)
 		}
 	})
 }
 
-func TestManualSearchHonorsServerCooldown(t *testing.T) {
+func TestSearchHonorsServerCooldown(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		c := New()
 		calls := 0
@@ -256,23 +243,118 @@ func TestManualSearchHonorsServerCooldown(t *testing.T) {
 			return &http.Response{StatusCode: 200, Header: h, Body: io.NopCloser(strings.NewReader(`{"id":"q","result":["one"]}`))}, nil
 		})
 		const base = "https://example.invalid"
-		o, err := c.SearchOffersNow(t.Context(), base, "Standard", nil, nil)
+		o, err := c.SearchOffers(t.Context(), base, "Standard", nil, nil)
 		if err != ErrLimited || !o.Pending() || calls != 1 {
 			t.Fatal(o, err, calls)
 		}
 		h := http.Header{"Retry-After": {"45"}}
 		c.recordLimits(RateFetch, &http.Response{StatusCode: 429, Header: h}, time.Now())
-		if g := c.SearchLimit(); g.Last || time.Until(g.Until) != 45*time.Second {
+		if g := c.SearchLimit(); g.Safety || time.Until(g.Until) != 45*time.Second {
 			t.Fatal(g)
 		}
 		time.Sleep(30 * time.Second)
-		if _, err = c.SearchOffersNow(t.Context(), base, "Standard", nil, nil); err != ErrLimited || calls != 1 {
+		if _, err = c.SearchOffers(t.Context(), base, "Standard", nil, nil); err != ErrLimited || calls != 1 {
 			t.Fatal(err, calls)
 		}
 		if _, err = c.NextOffers(t.Context(), base, "Standard", o); err != ErrLimited || calls != 1 {
 			t.Fatal(err, calls)
 		}
 		time.Sleep(15 * time.Second)
+		if g := c.SearchLimit(); g != (SearchLimit{}) {
+			t.Fatal(g)
+		}
+	})
+}
+
+func TestTradeLimitsLogAndPenalty(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		var buf bytes.Buffer
+		prev := slog.Default()
+		defer slog.SetDefault(prev)
+		slog.SetDefault(slog.New(slog.NewJSONHandler(&buf, nil)))
+		c := New()
+		h := http.Header{}
+		h.Set("X-Rate-Limit-Rules", "Ip,Account")
+		h.Set("X-Rate-Limit-Ip", "5:10:30,15:60:600")
+		h.Set("X-Rate-Limit-Ip-State", "3:10:0,9:60:0")
+		h.Set("X-Rate-Limit-Account", "8:10:30")
+		h.Set("X-Rate-Limit-Account-State", "1:10:0")
+		h.Set("Set-Cookie", "private")
+		c.recordLimits(RateSearch, &http.Response{StatusCode: 200, Header: h}, time.Now())
+		c.reserveLimits(RateSearch, time.Now())
+		h.Set("X-Rate-Limit-Ip-State", "3:10:0,16:60:600")
+		h.Set("Retry-After", "300")
+		c.recordLimits(RateSearch, &http.Response{StatusCode: 429, Header: h}, time.Now())
+		if strings.Contains(buf.String(), "private") {
+			t.Fatal("logged private header")
+		}
+		dec := json.NewDecoder(&buf)
+		for _, status := range []int{200, 429} {
+			var entry struct {
+				Status   int
+				Endpoint string
+				Windows  []rateLogWindow
+				Retry    int `json:"retry_after_s"`
+				Pause    int `json:"pause_seconds"`
+			}
+			if err := dec.Decode(&entry); err != nil || entry.Status != status || entry.Endpoint != "search" || len(entry.Windows) != 3 || entry.Windows[2].Rule != "ACCOUNT" {
+				t.Fatal(entry, err)
+			}
+			if status == 429 && (entry.Retry != 300 || entry.Pause != 600 || entry.Windows[0].Local != 4 || entry.Windows[1] != (rateLogWindow{"IP", 60, 15, 16, 15, 600, 600})) {
+				t.Fatal(entry)
+			}
+		}
+		c.SetLimitExtra(MinLimitExtra)
+		time.Sleep(599 * time.Second)
+		if g := c.SearchLimit(); g.Safety || time.Until(g.Until) != time.Second {
+			t.Fatal(g)
+		}
+		time.Sleep(time.Second)
+		if g := c.SearchLimit(); g != (SearchLimit{}) {
+			t.Fatal(g)
+		}
+	})
+}
+
+func TestFetchGuardBlocksPagesAndNewSearch(t *testing.T) {
+	c := New()
+	h := http.Header{}
+	h.Set("X-Rate-Limit-Rules", "Ip")
+	h.Set("X-Rate-Limit-Ip", "3:10:30")
+	h.Set("X-Rate-Limit-Ip-State", "2:10:0")
+	c.recordLimits(RateFetch, &http.Response{StatusCode: 200, Header: h}, time.Now())
+	c.http.Transport = roundTrip(func(*http.Request) (*http.Response, error) { t.Fatal("unsafe request sent"); return nil, nil })
+	const base = "https://example.invalid"
+	if _, err := c.NextOffers(t.Context(), base, "Standard", Offers{remaining: []string{"a"}}); err != ErrLimited {
+		t.Fatal(err)
+	}
+	if _, err := c.SearchOffers(t.Context(), base, "Standard", nil, nil); err != ErrLimited {
+		t.Fatal(err)
+	}
+}
+
+func TestFullWindowNeedsTwoSlotsAndSingleCallRuleRecovers(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		c := New()
+		h := http.Header{}
+		h.Set("X-Rate-Limit-Rules", "Ip")
+		h.Set("X-Rate-Limit-Ip", "3:60:600,1:10:30")
+		h.Set("X-Rate-Limit-Ip-State", "1:60:0,1:10:0")
+		c.recordLimits(RateSearch, &http.Response{StatusCode: 200, Header: h}, time.Now())
+		time.Sleep(12 * time.Second)
+		if g := c.SearchLimit(); g != (SearchLimit{}) {
+			t.Fatal("one-call rule never recovers", g)
+		}
+		h.Set("X-Rate-Limit-Ip-State", "3:60:0,1:10:0")
+		c.recordLimits(RateSearch, &http.Response{StatusCode: 200, Header: h}, time.Now())
+		if g := c.SearchLimit(); g.Safety || time.Until(g.Until) != 62*time.Second {
+			t.Fatal(g)
+		}
+		time.Sleep(50 * time.Second)
+		if g := c.SearchLimit(); !g.Safety || time.Until(g.Until) != 12*time.Second {
+			t.Fatal(g)
+		}
+		time.Sleep(12 * time.Second)
 		if g := c.SearchLimit(); g != (SearchLimit{}) {
 			t.Fatal(g)
 		}

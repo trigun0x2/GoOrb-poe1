@@ -35,21 +35,21 @@ type marketResult struct {
 	err          error
 }
 type pricesPanel struct {
-	offers                    market.Offers
-	offerError                error
-	offerStarted              time.Time
-	fetchCount                int
-	cached                    bool
-	hits                      []trade.Listing
-	unfiltered                float64
-	scroll                    int
-	filterError               string
-	hover, loading            bool
-	waitingSearch, limitShown bool
-	note, link                string
-	quote                     market.Quote
-	origin                    point
-	moved                     bool
+	offers                   market.Offers
+	offerError               error
+	offerStarted             time.Time
+	fetchCount               int
+	cached                   bool
+	hits                     []trade.Listing
+	unfiltered               float64
+	scroll                   int
+	filterError              string
+	hover, loading           bool
+	blockedHover, limitShown bool
+	note, link               string
+	quote                    market.Quote
+	origin                   point
+	moved                    bool
 }
 
 // This is an explicit tray command. The normal price check never reads a trade response.
@@ -247,10 +247,11 @@ func (a *application) priceHover(x, y int) {
 	}
 	a.prices.hover = inside
 	if !inside {
-		a.prices.waitingSearch = false
+		a.prices.blockedHover = false
 		killTimer.Call(a.hwnd, timerHover)
 	} else {
 		a.showCachedOffers()
+		a.prices.blockedHover = !a.offerLimit().Until.IsZero()
 		if a.prices.link == "" || a.needsOffers() || (!a.prices.loading && a.priceQuery() != (market.Query{}) && time.Since(a.prices.quote.Fetched) >= quoteTTL) {
 			setTimer.Call(a.hwnd, timerHover, hoverDelay, 0)
 		}

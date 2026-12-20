@@ -405,10 +405,6 @@ func (a *application) click(x, y int) {
 		}
 		return
 	}
-	if u.exchange == "" && a.searchButtonHit(x, y) {
-		a.refreshPrices()
-		return
-	}
 	if a.parent != nil {
 		return
 	}

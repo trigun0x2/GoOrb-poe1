@@ -427,7 +427,6 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 			a.updateFocus(foreground(), true)
 		}
 		if w == timerClient && !a.demo && a.parent == nil {
-			a.tickOfferLimit()
 			for _, pin := range a.pins {
 				pin.tickOfferLimit()
 			}

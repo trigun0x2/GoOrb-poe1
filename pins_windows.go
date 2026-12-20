@@ -165,6 +165,8 @@ func (a *application) drawTitle() {
 	tint := uintptr(mint)
 	if a.cancelOffers != nil || u.exchange != "" && a.root().exchange.loading {
 		tint = listingBlue
+	} else if !a.offerLimit().Until.IsZero() {
+		tint = dim
 	}
 	u.text(refreshLeft, 0, 34, titleHeight, actionFont, tint, "\ue72c", true)
 	a.drawPinButton(pinLeft)
