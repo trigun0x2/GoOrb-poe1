@@ -34,7 +34,7 @@ func (u *overlay) arrangeFilters() {
 	if u.collapsed || u.exchange != "" || len(u.search.Rows) == 0 {
 		return
 	}
-	limit := u.height() - footer
+	limit := u.height() - footer - u.limitBar
 	y := header
 	skip := u.offset
 	hasPrimary := false
@@ -492,19 +492,28 @@ func (u *overlay) drawBounds(l *filterLine, r *trade.Row) {
 	if u.drag.row == r {
 		s = u.drag.scale
 	}
-	lo, hi := s.position(r.Min, sliderLeft), s.position(r.Max, sliderRight)
+	loText, hiText := r.Min, r.Max
+	if u.edit != 0 {
+		switch u.field {
+		case &r.Min:
+			loText = u.boundText()
+		case &r.Max:
+			hiText = u.boundText()
+		}
+	}
+	lo, hi := s.position(loText, sliderLeft), s.position(hiText, sliderRight)
 	u.fill(sliderLeft, y-1, sliderRight-sliderLeft, 3, lineColor)
-	if lo < hi && (r.Min != "" || r.Max != "") {
+	if lo < hi && (loText != "" || hiText != "") {
 		u.fill(lo, y-1, hi-lo, 3, track)
 	}
 	if s.tierLow != 0 {
 		u.fill(tierStart, y-4, 1, 9, dim)
 	}
 	u.fill(s.pixel(s.origin)-1, y-7, 2, 14, gold)
-	if r.Min != "" || r.Max == "" {
+	if loText != "" || hiText == "" {
 		u.rounded(lo-5, y-5, 10, 10, track)
 	}
-	if r.Max != "" || r.Min == "" {
+	if hiText != "" || loText == "" {
 		u.rounded(hi-5, y-5, 10, 10, track)
 	}
 }

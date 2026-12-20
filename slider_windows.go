@@ -25,6 +25,45 @@ type sliderScale struct {
 	decimal           bool
 }
 
+// Keep wheel edits in the native control until commit, so Esc still restores
+// the original bound. Precision follows EE2 FilterModifier.changeStep.
+func (u *overlay) stepBound(delta int) bool {
+	if u.edit == 0 || u.exchange != "" || u.field == nil {
+		return false
+	}
+	for i := range u.search.Rows {
+		r := &u.search.Rows[i]
+		if u.field != &r.Min && u.field != &r.Max {
+			continue
+		}
+		u.wheelDelta += delta
+		steps := u.wheelDelta / 120
+		u.wheelDelta %= 120
+		if steps == 0 {
+			return true
+		}
+		raw := u.boundText()
+		v := bound(raw, bound(r.Default(u.field == &r.Max), r.Original()))
+		step := 1.0
+		if r.Decimal {
+			step = 0.01
+		}
+		v = math.Round((v+float64(steps)*step)*100) / 100
+		if r.AllowZeroMin {
+			v = max(0, v)
+		}
+		if lo, hi, ok := r.Limits(); ok && u.search.Item.Rarity == "Unique" {
+			v = max(lo, min(hi, v))
+		}
+		v = min(1e9, max(-1e9, v))
+		value := strconv.FormatFloat(v, 'f', -1, 64)
+		sendMessage.Call(u.edit, 0xc, 0, uintptr(unsafe.Pointer(wide(value))))
+		sendMessage.Call(u.edit, 0xb1, 0, ^uintptr(0))
+		return true
+	}
+	return false
+}
+
 func bound(text string, fallback float64) float64 {
 	v, err := strconv.ParseFloat(text, 64)
 	if err != nil || math.IsNaN(v) || math.Abs(v) > 1e9 {

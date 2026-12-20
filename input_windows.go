@@ -45,10 +45,6 @@ func (s *keyShortcut) handle(event *keyboardEvent, modifiersMatch bool) (consume
 	return modifiersMatch, modifiersMatch
 }
 
-func modifiersMatch(ctrl, shift bool) bool {
-	return pressed(0x11) == ctrl && pressed(0x10) == shift && !pressed(0x12) && !pressed(0x5b) && !pressed(0x5c)
-}
-
 func (a *application) shortcutFor(key uint32) *keyShortcut {
 	if key == 0 {
 		return nil
@@ -64,7 +60,28 @@ func (a *application) shortcutFor(key uint32) *keyShortcut {
 			return &a.commandShortcuts[i]
 		}
 	}
-	return nil
+	return a.customKeys[key]
+}
+
+func (a *application) shortcutAction(key uint32, mods uint8) (string, bool) {
+	if key == a.shortcut.key && mods == modCtrl {
+		return "", true
+	}
+	if a.chatLikelyOpen {
+		return "", false
+	}
+	if key == a.stashShortcut.key && mods == modShift {
+		return "", true
+	}
+	if mods == 0 {
+		for i, s := range a.commandShortcuts {
+			if key == s.key {
+				return chatCommands[i], true
+			}
+		}
+	}
+	cmd, ok := a.customActions[chord{key, mods}]
+	return cmd, ok
 }
 
 // WH_KEYBOARD_LL runs on our message thread. Keep clipboard and rendering
@@ -72,16 +89,24 @@ func (a *application) shortcutFor(key uint32) *keyShortcut {
 func onShortcut(code int32, msg uintptr, event *keyboardEvent) uintptr {
 	a := &app
 	if code == 0 && a.keyHook != 0 && a.game != 0 {
+		if a.queuedCommand != "" && event.flags&0x90 == 0 && event.vk != a.queuedKey {
+			a.clearQueuedCommand()
+		}
 		if (event.vk == 13 || event.vk == 27) && foreground() == a.game {
 			// A low-level hook runs before Windows updates the key state.
 			a.observeChatKey(event, pressed(uintptr(event.vk)))
 		}
 		if s := a.shortcutFor(event.vk); s != nil && foreground() == a.game {
-			stash := s == &a.stashShortcut
-			consume, trigger := s.handle(event, !s.held && (!stash || !a.chatLikelyOpen) && modifiersMatch(s == &a.shortcut, stash))
+			var command string
+			var match bool
+			if !s.held && event.flags&0x90 == 0 {
+				command, match = a.shortcutAction(event.vk, activeModifiers())
+			}
+			consume, trigger := s.handle(event, match)
 			if trigger && !a.pending && a.queuedKey == 0 {
 				if ok, _, _ := postMessage.Call(a.hwnd, wmShortcut, a.keyHook, uintptr(event.vk)); ok != 0 {
 					a.queuedKey = event.vk
+					a.queuedCommand = command
 				}
 			}
 			if consume {
@@ -97,8 +122,12 @@ func (a *application) dispatchShortcut(hook uintptr, key uint32) {
 	if hook == 0 || hook != a.keyHook || key == 0 || key != a.queuedKey {
 		return
 	}
-	a.queuedKey = 0
 	a.recordClient(clientCheck{a.lastClient.exe, clientReceived})
+	if a.queuedCommand != "" {
+		a.runQueuedCommand()
+		return
+	}
+	a.queuedKey = 0
 	if key == a.shortcut.key {
 		a.copyItem()
 		return
@@ -107,12 +136,6 @@ func (a *application) dispatchShortcut(hook uintptr, key uint32) {
 		a.toggleStash()
 		return
 	}
-	for i, s := range a.commandShortcuts {
-		if s.key == key {
-			a.sendCommand(chatCommands[i])
-			return
-		}
-	}
 }
 
 func (a *application) unbind() {
@@ -120,7 +143,8 @@ func (a *application) unbind() {
 		removeHook.Call(a.keyHook)
 		a.keyHook = 0
 	}
-	a.queuedKey = 0
+	a.clearQueuedCommand()
+	a.customKeys, a.customActions = nil, nil
 	a.shortcut = keyShortcut{}
 	a.stashShortcut = keyShortcut{}
 	a.commandShortcuts = [len(chatCommands)]keyShortcut{}
@@ -224,7 +248,7 @@ func (a *application) copyItem() {
 	if a.pending || a.keyHook == 0 || a.game == 0 || foreground() != a.game || !isGame(a.game) {
 		return
 	}
-	if !modifiersMatch(true, false) {
+	if activeModifiers() != modCtrl {
 		return
 	}
 	a.hide()
@@ -245,7 +269,7 @@ func (a *application) copyItem() {
 	}
 	// Ctrl is physically down. Do not release or synthesize the user's modifiers.
 	keys := [2]keyInput{{kind: 1, vk: 'C'}, {kind: 1, vk: 'C', flags: 2}}
-	if foreground() != a.game || !modifiersMatch(true, false) {
+	if foreground() != a.game || activeModifiers() != modCtrl {
 		a.cancelCopy()
 		return
 	}

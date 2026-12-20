@@ -48,7 +48,7 @@ func (u *overlay) pinMinimum() point {
 // HTLEFT through HTBOTTOMRIGHT let Windows handle capture, cursors and sizing.
 func (u *overlay) resizeHit(p point) uintptr {
 	b := u.box
-	if !containsPoint(b, p) {
+	if u.stash != nil || !containsPoint(b, p) {
 		return 0
 	}
 	d := int32(u.px(5))
@@ -121,15 +121,21 @@ func (a *application) drawTitle() {
 	it := u.search.Item
 	refreshLeft, pinLeft, closeLeft := u.titleButtons()
 	u.text(closeLeft, 0, 38, titleHeight, 1, dim, "×", true)
+	if u.stash != nil {
+		u.text(margin, 0, 92, titleHeight, 4, white, "GoOrb", false)
+		u.text(102, 0, refreshLeft-106, titleHeight, 5, dim, "Shift + Space", true)
+		if u.stash.fields[0] == 0 {
+			a.drawPinButton(pinLeft)
+		}
+		return
+	}
 	if a.parent == nil {
 		size := uintptr(u.px(20))
 		drawIcon.Call(u.dc, uintptr(u.px(12)), uintptr(u.px(7)), a.tray.icon, size, size, 0, 0, 3)
 		u.text(39, 0, 62, titleHeight, 4, white, "GoOrb", false)
-		if u.stash != nil {
-			u.text(102, 0, refreshLeft-106, titleHeight, 5, dim, "Shift + Space", true)
-			return
+		if u.binding == nil {
+			u.text(102, 0, refreshLeft-106, titleHeight, 5, dim, a.leagueName(), true)
 		}
-		u.text(102, 0, refreshLeft-106, titleHeight, 5, dim, a.leagueName(), true)
 	} else {
 		// Drag grip, item name and the league captured when the window was pinned.
 		for x := 11; x <= 16; x += 5 {
@@ -161,6 +167,11 @@ func (a *application) drawTitle() {
 		tint = listingBlue
 	}
 	u.text(refreshLeft, 0, 34, titleHeight, actionFont, tint, "\ue72c", true)
+	a.drawPinButton(pinLeft)
+}
+
+func (a *application) drawPinButton(pinLeft int) {
+	u := &a.ui
 	if a.parent != nil {
 		u.rounded(pinLeft+3, 4, 27, 25, mint)
 		u.text(pinLeft, 0, 34, titleHeight, actionFont, dark, "\ue77a", true)
@@ -232,7 +243,7 @@ func (a *application) moveListingsTo(dst *application) {
 
 func (a *application) pin() {
 	u := &a.ui
-	if u.exchange == "" {
+	if u.stash == nil && u.exchange == "" {
 		if _, err := u.search.URL(a.leagueName()); err != nil {
 			a.prices.filterError = err.Error()
 			return
@@ -245,7 +256,11 @@ func (a *application) pin() {
 		return
 	}
 	// WS_THICKFRAME provides native sizing. The entire popup stays client area.
-	h, _, e := createWindow.Call(0x08000088, uintptr(unsafe.Pointer(wide("GoOrbOverlay"))), uintptr(unsafe.Pointer(wide("GoOrb · Pin"))), 0x82040000, 0, 0, 1, 1, 0, 0, uintptr(module), 0)
+	style := uintptr(0x82040000)
+	if u.stash != nil {
+		style = 0x82000000
+	}
+	h, _, e := createWindow.Call(0x08000088, uintptr(unsafe.Pointer(wide("GoOrbOverlay"))), uintptr(unsafe.Pointer(wide("GoOrb · Pin"))), style, 0, 0, 1, 1, 0, 0, uintptr(module), 0)
 	if h == 0 {
 		slog.Error("create pin", "error", e)
 		return
@@ -253,10 +268,12 @@ func (a *application) pin() {
 	p := &application{
 		parent: a, hwnd: h, cfg: a.cfg, demo: a.demo, leagues: leaguePrefs{Selected: a.leagueName()},
 		offerClient: a.offerClient, marketContext: a.marketContext, snapshot: a.snapshot, copyOrigin: a.copyOrigin,
-		ui: overlay{search: u.search, exchange: u.exchange, box: u.box, visible: true, hovered: -1},
+		ui: overlay{search: u.search, exchange: u.exchange, stash: u.stash, box: u.box, visible: true, hovered: -1},
 	}
 	pw, ph := u.px(width), u.px(pinHeight(len(a.prices.hits)))
-	if u.exchange != "" {
+	if u.stash != nil {
+		ph = u.px(stashHeight)
+	} else if u.exchange != "" {
 		pw, ph = u.px(exchangePinWidth), u.px(exchangePinHeight)
 	}
 	p.ui.prepare(u.dpi, ph)
@@ -274,9 +291,13 @@ func (a *application) pin() {
 		p.closePin()
 		return
 	}
-	a.moveListingsTo(p)
+	if u.stash != nil {
+		u.stash = nil
+	} else {
+		a.moveListingsTo(p)
+	}
 	a.hide()
-	if p.ui.exchange == "" && p.prices.link == "" {
+	if p.ui.stash == nil && p.ui.exchange == "" && p.prices.link == "" {
 		p.showCachedOffers()
 		p.loadListings(false)
 	}
@@ -285,6 +306,9 @@ func (a *application) pin() {
 
 func (p *application) closePin() {
 	p.ui.visible = false
+	if p.ui.stash != nil {
+		p.ui.stash.closeEditors()
+	}
 	p.resetPrices()
 	p.ui.release()
 	destroyWindow.Call(p.hwnd)
@@ -294,6 +318,14 @@ func (p *application) closePin() {
 func (p *application) unpin() {
 	a := p.parent
 	delete(a.pins, p.hwnd)
+	if p.ui.stash != nil {
+		a.hide()
+		a.ui.stash, p.ui.stash = p.ui.stash, nil
+		a.generation++
+		a.showPanel(cursor())
+		p.closePin()
+		return
+	}
 	a.copyOrigin = p.copyOrigin
 	a.display(p.ui.search, idleStatus)
 	if a.ui.visible && a.leagueName() == p.leagueName() && len(a.snapshot) == 0 && len(p.snapshot) == 0 {

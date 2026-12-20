@@ -4,18 +4,131 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
+	"strings"
 	"testing"
+	"unsafe"
 )
+
+func TestCommandMigration(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "commands.json")
+	for raw, want := range map[string]commandKeys{
+		"[3,0,9,10]":  {3, 0, 9, 10, 0},
+		"[0,6,7,8]":   {0, 6, 7, 8, 3},
+		"[5,6,7,8,0]": {5, 6, 7, 8, 0},
+	} {
+		if err := os.WriteFile(path, []byte(raw), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if got := loadCommandKeys(path); got != want {
+			t.Fatal(raw, got)
+		}
+	}
+}
+
+func TestCustomBindings(t *testing.T) {
+	a := application{cfg: config{Hotkey: "CTRL+D"}, leaguePath: filepath.Join(t.TempDir(), "leagues.json"), commands: commandKeys{5, 6, 7, 8, 3}}
+	a.loadBindings()
+	if a.customInvalid {
+		t.Fatal("missing file")
+	}
+	for _, s := range []string{"", "/", "/ help", "/help\n/clear", "/clear\x00", "text", "/" + strings.Repeat("x", 255)} {
+		if validCommand(s) {
+			t.Fatal("accepted", s)
+		}
+	}
+	for _, c := range []chord{{'D', modCtrl}, {'C', modCtrl}, {0x20, modShift}, {vkF1 + 2, 0}, {vkF1 + 3, modAlt}, {'A', modWin}, {13, 0}} {
+		if a.chordError(c, -1) == "" {
+			t.Fatal(c)
+		}
+	}
+	want := []commandBinding{
+		{chord{vkF1 + 4, modCtrl}, "/help"},
+		{chord{'D', modShift}, "/played"},
+		{chord{vkF1 + 9, 0}, "/whois Имя"},
+		{chord{'T', modCtrl | modShift}, "/remaining"},
+	}
+	if err := saveJSON(a.bindingPath(), want); err != nil {
+		t.Fatal(err)
+	}
+	a.loadBindings()
+	if !slices.Equal(a.custom, want) || a.commandAvailable(0, 10) || a.chordError(want[0].chord, -1) == "" || a.chordError(want[0].chord, 0) != "" {
+		t.Fatal(a.custom)
+	}
+	a.shortcut.key = 'D'
+	a.bindCommands()
+	for _, b := range append(want, commandBinding{chord{vkF1 + 2, 0}, "/clear"}, commandBinding{chord{vkF1 + 4, 0}, "/hideout"}, commandBinding{chord{'D', modCtrl}, ""}) {
+		if cmd, ok := a.shortcutAction(b.Key, b.Mods); !ok || cmd != b.Command || a.shortcutFor(b.Key) == nil {
+			t.Fatal(b, cmd)
+		}
+	}
+	a.chatLikelyOpen = true
+	if _, ok := a.shortcutAction('D', modShift); ok {
+		t.Fatal("command when chat open")
+	}
+	a.queuedCommand = "/clear"
+	a.queuedKey = vkF1 + 2
+	a.unbind()
+	if a.queuedCommand != "" || a.queuedKey != 0 || a.shortcutFor('T') != nil {
+		t.Fatal("unbind failed")
+	}
+	if err := saveJSON(a.bindingPath(), append(want, want[0])); err != nil {
+		t.Fatal(err)
+	}
+	a.loadBindings()
+	if !a.customInvalid || len(a.custom) != 0 {
+		t.Fatal("duplicate key loaded")
+	}
+}
+
+func checkCommandEditor(t *testing.T) {
+	t.Helper()
+	app.commands = commandKeys{5, 6, 7, 8, 3}
+	app.leaguePath = filepath.Join(t.TempDir(), "leagues.json")
+	u := &app.ui
+	app.openBinding(-1)
+	e := u.binding
+	if !u.visible || e == nil || e.field == 0 {
+		t.Fatal("missing command editor")
+	}
+	sendMessage.Call(e.field, 0xc, 0, uintptr(unsafe.Pointer(wide("/whois Имя"))))
+	app.click(u.px(margin+12), u.px(bindingKeysY+10))
+	if !e.recording || !app.bindingKey(app.hwnd, 0x20) || e.err == "" {
+		t.Fatal("invalid binding accepted")
+	}
+	app.bindingKey(app.hwnd, vkF1+9)
+	if e.recording || e.keys.Key != vkF1+9 {
+		t.Fatal("failed to capture", e)
+	}
+	app.click(u.px(stashAction+8), u.px(bindingButtons+8))
+	app.loadBindings()
+	if u.visible || len(app.custom) != 1 || app.custom[0].Command != "/whois Имя" || app.custom[0].chord != e.keys {
+		t.Fatal(app.custom, e)
+	}
+	app.openBinding(0)
+	if editorText(u.binding.field) != "/whois Имя" {
+		t.Fatal("lost text")
+	}
+	app.click(u.px(margin+8), u.px(bindingButtons+8))
+	if !u.visible || !u.binding.confirmDelete {
+		t.Fatal("no delete confirmation")
+	}
+	app.click(u.px(margin+8), u.px(bindingButtons+8))
+	app.loadBindings()
+	if u.visible || app.customInvalid || len(app.custom) != 0 {
+		t.Fatal("delete failed")
+	}
+}
 
 func TestCommandKeys(t *testing.T) {
 	a := application{leaguePath: filepath.Join(t.TempDir(), "leagues.json")}
 	a.commands = loadCommandKeys(a.commandPath())
-	if a.commands != (commandKeys{5, 6, 7, 8}) {
+	if a.commands != (commandKeys{5, 6, 7, 8, 3}) {
 		t.Fatal(a.commands)
 	}
 	a.bindCommands()
-	for i, want := range []string{"/hideout", "/remaining", "/deaths", "/played"} {
-		key := uint32(0x74 + i)
+	for i, want := range []string{"/hideout", "/remaining", "/deaths", "/played", "/clear"} {
+		key := vkF1 + uint32(a.commands[i]) - 1
 		s := a.shortcutFor(key)
 		if s != &a.commandShortcuts[i] || chatCommands[i] != want {
 			t.Fatal(key, s, chatCommands[i])
@@ -107,7 +220,7 @@ func TestCommandInput(t *testing.T) {
 func TestCommandTray(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	a := application{leaguePath: filepath.Join(t.TempDir(), "leagues.json"), commands: commandKeys{5, 6, 7, 8}}
+	a := application{leaguePath: filepath.Join(t.TempDir(), "leagues.json"), commands: commandKeys{5, 6, 7, 8, 3}}
 	root, _, err := createMenu.Call()
 	if root == 0 {
 		t.Fatal(err)
@@ -135,19 +248,19 @@ func TestCommandTray(t *testing.T) {
 	}
 	a.selectCommand(firstCommand + 6) // F6 already in use
 	a.selectCommand(endCommands)      // first league
-	if a.commands != (commandKeys{5, 6, 7, 8}) {
+	if a.commands != (commandKeys{5, 6, 7, 8, 3}) {
 		t.Fatal(a.commands)
 	}
 	a.selectCommand(firstCommand)                       // disable /hideout
 	a.selectCommand(firstCommand + commandChoices + 12) // F12 for /remaining
-	if got := loadCommandKeys(a.commandPath()); got != (commandKeys{0, 12, 7, 8}) {
+	if got := loadCommandKeys(a.commandPath()); got != (commandKeys{0, 12, 7, 8, 3}) {
 		t.Fatal(got)
 	}
 	a.bindCommands()
 	if a.shortcutFor(0x74) != nil || a.shortcutFor(0x75) != nil || a.shortcutFor(0x7b) != &a.commandShortcuts[1] {
 		t.Fatal("wrong mapping after edit")
 	}
-	for _, raw := range []string{"[]", "[1,1,7,8]", "[13,6,7,8]", "[5,6,7,8,9]", "invalid"} {
+	for _, raw := range []string{"[]", "[1,1,7,8]", "[13,6,7,8]", "[5,6,7,8,9,10]", "invalid"} {
 		if err := os.WriteFile(a.commandPath(), []byte(raw), 0600); err != nil {
 			t.Fatal(err)
 		}

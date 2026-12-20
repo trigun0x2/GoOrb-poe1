@@ -11,8 +11,6 @@ import (
 	"unicode"
 	"unicode/utf16"
 	"unsafe"
-
-	"golang.org/x/sys/windows"
 )
 
 const (
@@ -54,7 +52,16 @@ type stashPanel struct {
 }
 
 func (a *application) stashPath() string {
-	return filepath.Join(filepath.Dir(a.leaguePath), "regex.json")
+	return filepath.Join(filepath.Dir(a.root().leaguePath), "regex.json")
+}
+
+func (a *application) stashPin() *application {
+	for _, p := range a.pins {
+		if p.ui.stash != nil {
+			return p
+		}
+	}
+	return nil
 }
 
 func loadStash(path string) ([]stashEntry, error) {
@@ -79,6 +86,10 @@ func loadStash(path string) ([]stashEntry, error) {
 
 func (a *application) toggleStash() {
 	if a.demo || a.pending || a.game == 0 || foreground() != a.game || !isGame(a.game) {
+		return
+	}
+	if p := a.stashPin(); p != nil {
+		setWindowPos.Call(p.hwnd, ^uintptr(0), 0, 0, 0, 0, 0x53)
 		return
 	}
 	if a.ui.stash != nil {
@@ -124,16 +135,17 @@ func stashInput(text string) []keyInput {
 
 func (a *application) applyStash(e stashEntry) {
 	p := a.ui.stash
-	if p == nil || p.fields[0] != 0 || a.demo || a.pending || !e.valid() {
+	root := a.root()
+	if p == nil || p.fields[0] != 0 || root.demo || root.pending || !e.valid() {
 		return
 	}
 	tr := a.language().Text
 	keys := stashInput(e.Regex)
-	if a.chatLikelyOpen || p.game == 0 || p.game != a.game || !isGame(p.game) || foreground() != p.game {
+	if root.chatLikelyOpen || p.game == 0 || p.game != root.game || !isGame(p.game) || foreground() != p.game {
 		p.err = tr("Focus PoE 2 and close chat first", "Вернись в PoE 2 и закрой чат")
 		return
 	}
-	if !modifiersMatch(false, false) || pressed(13) {
+	if activeModifiers() != 0 || pressed(13) {
 		p.err = tr("Release modifier keys and try again", "Отпусти клавиши и повтори выбор")
 		return
 	}
@@ -141,7 +153,9 @@ func (a *application) applyStash(e stashEntry) {
 		p.err = tr("Could not enter the search", "Не удалось ввести строку поиска")
 		return
 	}
-	a.hide()
+	if a.parent == nil {
+		a.hide()
+	}
 }
 
 func (p *stashPanel) closeEditors() {
@@ -165,16 +179,13 @@ func (a *application) editStash(index int) {
 	}
 	setForeground.Call(a.hwnd)
 	for i, value := range []string{e.Title, e.Regex} {
-		h, _, _ := createWindow.Call(0, uintptr(unsafe.Pointer(wide("EDIT"))), uintptr(unsafe.Pointer(wide(value))),
-			0x50000080, uintptr(u.px(margin+9)), uintptr(u.px(124+i*80)), uintptr(u.px(width-2*margin-18)), uintptr(u.px(23)), a.hwnd, 0, 0, 0)
+		h := a.textField(value, 124+i*80, 4096)
 		if h == 0 {
 			p.closeEditors()
 			p.err = a.language().Text("Editor unavailable", "Не удалось открыть редактор")
 			return
 		}
 		p.fields[i] = h
-		sendMessage.Call(h, 0x30, u.fonts[0], 1)
-		sendMessage.Call(h, 0xc5, 4096, 0)
 	}
 	setFocus.Call(p.fields[1])
 }
@@ -202,12 +213,7 @@ func (a *application) saveStash(remove bool) {
 		}
 		next = slices.Delete(next, p.index, p.index+1)
 	} else {
-		read := func(h uintptr) string {
-			var b [4097]uint16
-			getText.Call(h, uintptr(unsafe.Pointer(&b[0])), uintptr(len(b)))
-			return windows.UTF16ToString(b[:])
-		}
-		e := stashEntry{Title: strings.TrimSpace(read(p.fields[0])), Regex: read(p.fields[1])}
+		e := stashEntry{Title: strings.TrimSpace(editorText(p.fields[0])), Regex: editorText(p.fields[1])}
 		if !e.valid() {
 			p.err = tr("Enter a regex (1–2048) and a title up to 128 characters", "Введи regex (1–2048), название до 128 знаков")
 			a.redraw()

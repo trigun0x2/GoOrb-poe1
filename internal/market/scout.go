@@ -32,6 +32,7 @@ type Client struct {
 	http               http.Client
 	mu                 sync.Mutex
 	nextRequest, retry time.Time
+	limits             [rateEndpoints]RateSnapshot
 }
 
 func New() *Client {
@@ -55,12 +56,12 @@ func (c *Client) get(ctx context.Context, path string, target any) error {
 	if err != nil {
 		return err
 	}
-	return c.do(req, path != "", 1<<20, target)
+	return c.do(req, scout, path != "", 1<<20, target)
 }
 
 // Each provider has its own client and rate limit. Allow the first page
 // immediately after a search while still respecting Retry-After.
-func (c *Client) do(req *http.Request, throttle bool, limit int64, target any) error {
+func (c *Client) do(req *http.Request, endpoint RateEndpoint, throttle bool, limit int64, target any) error {
 	c.mu.Lock()
 	now := time.Now()
 	if now.Before(c.retry) || throttle && now.Before(c.nextRequest) {
@@ -78,18 +79,7 @@ func (c *Client) do(req *http.Request, throttle bool, limit int64, target any) e
 		return err
 	}
 	defer resp.Body.Close()
-	delay := limitDelay(resp.Header)
-	if resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode == http.StatusServiceUnavailable && resp.Header.Get("Retry-After") != "" {
-		delay = max(delay, retryDelay(resp.Header.Get("Retry-After")))
-	}
-	if delay > 0 {
-		c.mu.Lock()
-		until := time.Now().Add(delay)
-		if until.After(c.retry) {
-			c.retry = until
-		}
-		c.mu.Unlock()
-	}
+	c.recordLimits(endpoint, resp, time.Now())
 	if resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden {
 		return ErrDenied
 	}
@@ -107,32 +97,6 @@ func (c *Client) do(req *http.Request, throttle bool, limit int64, target any) e
 		return errors.New("market response too large")
 	}
 	return json.Unmarshal(data, target)
-}
-
-// A full window blocks the next call even if this response succeeded.
-func limitDelay(h http.Header) time.Duration {
-	var delay time.Duration
-	for _, name := range strings.Split(h.Get("X-Rate-Limit-Rules"), ",") {
-		if name == "" {
-			continue
-		}
-		key := "X-Rate-Limit-" + strings.TrimSpace(name)
-		limits := strings.Split(h.Get(key), ",")
-		for i, raw := range strings.Split(h.Get(key+"-State"), ",") {
-			var count, window, blocked, allowed, period, penalty uint32
-			if n, _ := fmt.Sscanf(strings.TrimSpace(raw), "%d:%d:%d", &count, &window, &blocked); n != 3 {
-				continue
-			}
-			delay = max(delay, time.Duration(blocked)*time.Second)
-			if i >= len(limits) {
-				continue
-			}
-			if n, _ := fmt.Sscanf(strings.TrimSpace(limits[i]), "%d:%d:%d", &allowed, &period, &penalty); n == 3 && window == period && allowed > 0 && count >= allowed {
-				delay = max(delay, time.Duration(window)*time.Second)
-			}
-		}
-	}
-	return delay
 }
 
 func (c *Client) Current(ctx context.Context) ([]string, error) {

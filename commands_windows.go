@@ -13,14 +13,15 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// Only the key assignments are configurable. Each press sends one fixed command.
-var chatCommands = [...]string{"/hideout", "/remaining", "/deaths", "/played"}
+// Keep the order of the four original entries in commands.json.
+var chatCommands = [...]string{"/hideout", "/remaining", "/deaths", "/played", "/clear"}
 
 const (
-	vkF1           = 0x70
-	commandChoices = 13 // Off, F1 through F12
-	firstCommand   = 10
-	endCommands    = uintptr(firstCommand + len(chatCommands)*commandChoices)
+	vkF1              = 0x70
+	commandChoices    = 13 // Off, F1 through F12
+	firstCommand      = 10
+	endCommands       = uintptr(firstCommand + len(chatCommands)*commandChoices)
+	customCommandMenu = 10000
 )
 
 type commandKeys [len(chatCommands)]uint8
@@ -32,14 +33,18 @@ func (a *application) commandPath() string {
 func loadCommandKeys(path string) commandKeys {
 	data, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
-		return commandKeys{5, 6, 7, 8}
+		return commandKeys{5, 6, 7, 8, 3}
 	}
 	var keys []uint8
-	if err != nil || json.Unmarshal(data, &keys) != nil || len(keys) != len(chatCommands) {
+	if err != nil || json.Unmarshal(data, &keys) != nil || len(keys) != 4 && len(keys) != len(chatCommands) {
 		slog.Warn("cannot load commands.json, chat shortcuts disabled")
 		return commandKeys{}
 	}
-	bindings := commandKeys(keys)
+	var bindings commandKeys
+	copy(bindings[:], keys)
+	if len(keys) == 4 && bindings.available(4, 3) {
+		bindings[4] = 3
+	}
 	for i, k := range bindings {
 		if !bindings.available(i, k) {
 			slog.Warn("invalid commands.json, chat shortcuts disabled")
@@ -57,6 +62,12 @@ func (a *application) bindCommands() {
 			s.held = pressed(uintptr(s.key))
 		}
 		a.commandShortcuts[i] = s
+	}
+	a.customKeys = make(map[uint32]*keyShortcut)
+	a.customActions = make(map[chord]string)
+	for _, b := range a.custom {
+		a.customKeys[b.Key] = &keyShortcut{key: b.Key, held: pressed(uintptr(b.Key))}
+		a.customActions[b.chord] = b.Command
 	}
 }
 
@@ -104,7 +115,7 @@ func (a *application) sendCommand(command string) {
 		return
 	}
 	keys := commandInput(command)
-	if a.game != game || !modifiersMatch(false, false) || pressed(13) || foreground() != game {
+	if a.game != game || activeModifiers() != 0 || pressed(13) || foreground() != game {
 		return
 	}
 	if n, _, err := sendInput.Call(uintptr(len(keys)), uintptr(unsafe.Pointer(&keys[0])), unsafe.Sizeof(keys[0])); n != uintptr(len(keys)) {
@@ -124,6 +135,18 @@ func (keys commandKeys) available(index int, key uint8) bool {
 		}
 	}
 	return true
+}
+
+func (a *application) commandAvailable(index int, key uint8) bool {
+	if key == 0 {
+		return true
+	}
+	for _, b := range a.custom {
+		if b.Mods == 0 && b.Key == vkF1+uint32(key)-1 {
+			return false
+		}
+	}
+	return a.commands.available(index, key)
 }
 
 func (a *application) addCommandMenu(parent uintptr) {
@@ -157,12 +180,21 @@ func (a *application) addCommandMenu(parent uintptr) {
 			var flags uintptr
 			if a.commands[i] == k {
 				flags = 8
-			} else if !a.commands.available(i, k) {
+			} else if !a.commandAvailable(i, k) {
 				flags = 1
 			}
 			addMenuItem(sub, flags, uintptr(firstCommand+i*commandChoices+int(k)), label(k))
 		}
 	}
+	addMenuItem(menu, 0x800, 0, "")
+	if a.customInvalid {
+		addMenuItem(menu, 1, 0, tr("Check bindings.json", "Проверь bindings.json"))
+		return
+	}
+	for i, b := range a.custom {
+		addMenuItem(menu, 0, customCommandMenu+1+uintptr(i), b.Command+"\t"+b.chord.String())
+	}
+	addMenuItem(menu, 0, customCommandMenu, tr("+ Add command…", "+ Добавить команду…"))
 }
 
 func (a *application) selectCommand(id uintptr) {
@@ -170,7 +202,7 @@ func (a *application) selectCommand(id uintptr) {
 		return
 	}
 	i, k := (id-firstCommand)/commandChoices, uint8((id-firstCommand)%commandChoices)
-	if a.commands[i] == k || !a.commands.available(int(i), k) {
+	if a.commands[i] == k || !a.commandAvailable(int(i), k) {
 		return
 	}
 	next := a.commands
@@ -182,7 +214,7 @@ func (a *application) selectCommand(id uintptr) {
 	}
 	a.commands = next
 	if a.keyHook != 0 {
-		a.queuedKey = 0
+		a.clearQueuedCommand()
 		a.bindCommands()
 	}
 }

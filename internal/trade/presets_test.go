@@ -23,7 +23,7 @@ func TestMageblood(t *testing.T) {
 		t.Fatal(err)
 	}
 	q := string(data)
-	for _, part := range []string{`"name":"Mageblood"`, `"type":"Utility Belt"`, `"type":"count","value":{"min":1}`, `"implicit.stat_1416292992","value":{"min":2}`, `"explicit.stat_3874491706","value":{"min":25}`} {
+	for _, part := range []string{`"name":"Mageblood"`, `"type":"Utility Belt"`, `"type":"count","value":{"min":1}`, `"explicit.stat_3874491706","value":{"min":25}`} {
 		if !strings.Contains(q, part) {
 			t.Fatalf("missing %s in %s", part, q)
 		}
@@ -33,9 +33,15 @@ func TestMageblood(t *testing.T) {
 			t.Fatal(q)
 		}
 	}
-	if strings.Contains(q, "ilvl") || strings.Contains(q, "450") || strings.Contains(q, "(...)") {
+	if strings.Contains(q, "implicit.") || strings.Contains(q, "ilvl") || strings.Contains(q, "450") || strings.Contains(q, "(...)") {
 		t.Fatal(q)
 	}
+	s.Rows[1].Enabled = true
+	manual, err := s.Payload()
+	if err != nil || !strings.Contains(string(manual), `"implicit.stat_1416292992","value":{"min":2}`) {
+		t.Fatal("manual charm filter", string(manual), err)
+	}
+	s.Rows[1].Enabled = false
 	var dup, silver *Row
 	for i := range s.Rows {
 		r := &s.Rows[i]
@@ -128,6 +134,33 @@ func TestEquipmentScope(t *testing.T) {
 	}
 }
 
+func TestImplicitOptIn(t *testing.T) {
+	for _, it := range []item.Item{
+		{Class: "Belts", Rarity: "Rare"},
+		{Class: "Belts", Rarity: "Unique", Name: "Example"},
+		{Class: "Belts", Rarity: "Normal"},
+		{Class: "Relics", Rarity: "Magic"},
+		{Class: "Tablets", Rarity: "Rare"},
+	} {
+		it.Base = "Test Base"
+		it.Mods = []item.Mod{item.ParseMod("Has 2(1-2) Charm Slots", item.Mod{Kind: "implicit"}), item.ParseMod("+25(20-28)% to Fire Resistance", item.Mod{Kind: "implicit"})}
+		s := New(it)
+		for _, exact := range []bool{false, true} {
+			s.SetExact(exact)
+			body, err := s.Payload()
+			if err != nil || len(s.Rows) != 2 || s.Rows[0].Enabled || s.Rows[1].Enabled || strings.Contains(string(body), "implicit.") || strings.Contains(string(body), totalElemental) {
+				t.Fatal(it.Class, it.Rarity, s.Rows, string(body), err)
+			}
+		}
+		s.Rows[0].Enabled = true
+		s.SetExact(false)
+		body, err := s.Payload()
+		if err != nil || !strings.Contains(string(body), "implicit.stat_1416292992") {
+			t.Fatal("manual choice lost", string(body), err)
+		}
+	}
+}
+
 func TestInitialTotals(t *testing.T) {
 	it, err := item.Parse("Item Class: Rings\nRarity: Rare\nName\nGold Ring\n--------\n+100 to maximum Life\n+20 to Strength\n+10% to all Elemental Resistances\n+20% to Fire Resistance\n+30% to Chaos Resistance")
 	if err != nil {
@@ -158,7 +191,7 @@ func TestTierTotals(t *testing.T) {
 	want := map[string][3]string{
 		totalLife:      {"158", "150", "167"}, // life + 2 * strength
 		totalMana:      {"62", "60", "69"},
-		totalElemental: {"102", "95", "103"},
+		totalElemental: {"74", "67", "75"}, // ignore the 28% implicit on this base
 		totalStrength:  {"32", "30", "34"},
 	}
 	for _, r := range s.Rows {

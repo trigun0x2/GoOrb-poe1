@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log/slog"
 	"slices"
+	"strings"
 	"time"
 	"unsafe"
 
@@ -44,9 +45,12 @@ const (
 type overlay struct {
 	search                          trade.Search
 	stash                           *stashPanel
+	binding                         *bindingEditor
 	exchange                        string
 	status                          string
 	visible, tracking               bool
+	limitBar, limitOffset           int
+	limitHover                      bool
 	collapsed, showHidden, showMods bool
 	lines                           []filterLine
 	extra, more                     bool
@@ -58,6 +62,7 @@ type overlay struct {
 	drag                            sliderDrag
 	box                             rect
 	edit                            uintptr
+	wheelDelta                      int
 	field                           *string
 	fonts                           [actionFont + 1]uintptr
 	currencyIcons                   map[iconKey]uintptr
@@ -96,28 +101,34 @@ func (u *overlay) tradeHit(x, y int) bool {
 
 func (u *overlay) layout(p point, area rect, dpi int) {
 	w, h := int(area.Right-area.Left), int(area.Bottom-area.Top)
-	dpi = max(1, min(dpi, w*96/width, h*96/(header+footer+rowHeight)))
+	dpi = max(1, min(dpi, w*96/width, h*96/(header+footer+rowHeight+u.limitBar)))
 	if u.exchange != "" {
-		dpi = max(1, min(dpi, h*96/exchangeHeight))
+		dpi = max(1, min(dpi, h*96/(exchangeHeight+u.limitBar)))
 	}
 	u.prepare(dpi, h)
 
 	pw := int32(u.px(width))
-	x := panelX(area, p, pw)
+	anchor := p
+	if u.stash != nil {
+		anchor.x = area.Left
+	}
+	x := panelX(area, anchor, pw)
 	u.box = rect{Left: x, Top: area.Top, Right: x + pw, Bottom: area.Bottom}
 	u.arrangeFilters()
 	if u.search.Item.Base == "" || u.exchange != "" {
 		height := 190
-		if u.stash != nil {
+		if u.binding != nil {
+			height = bindingHeight
+		} else if u.stash != nil {
 			height = stashHeight
 		} else if u.exchange != "" {
-			height = exchangeHeight
+			height = exchangeHeight + u.limitBar
 		}
 		ph := int32(u.px(height))
 		u.box.Top = max(area.Top, min(p.y-int32(u.px(32)), area.Bottom-ph))
 		u.box.Bottom = u.box.Top + ph
 	}
-	if u.search.Item.Base == "" {
+	if u.search.Item.Base == "" && u.stash == nil {
 		u.placeAtCursor(p, area)
 	}
 }
@@ -146,7 +157,7 @@ func (a *application) showError(message string) {
 }
 func (a *application) display(s trade.Search, status string) {
 	u := &a.ui
-	if u.stash != nil {
+	if u.stash != nil || u.binding != nil {
 		a.hide()
 	}
 	u.tracking = false
@@ -171,6 +182,10 @@ func (a *application) display(s trade.Search, status string) {
 
 func (a *application) showPanel(p point) {
 	u := &a.ui
+	u.limitBar, u.limitOffset, u.limitHover = 0, 0, false
+	if a.leagues.ShowRateLimit && u.search.Item.Base != "" {
+		u.limitBar = limitBarHeight
+	}
 	a.prices.origin = p
 	bounds, dpi := screen(p)
 	bounds = gameArea(a.game, bounds, p)
@@ -197,6 +212,12 @@ func (a *application) hide() {
 		return
 	}
 	u.visible = false
+	if u.binding != nil {
+		if u.binding.field != 0 {
+			destroyWindow.Call(u.binding.field)
+		}
+		u.binding = nil
+	}
 	if u.stash != nil {
 		u.stash.closeEditors()
 		u.stash = nil
@@ -227,6 +248,19 @@ func (a *application) redraw() {
 }
 func (a *application) scroll(delta int) {
 	u := &a.ui
+	if u.visible && u.stepBound(delta) {
+		a.redraw()
+		return
+	}
+	if u.visible && u.limitHover {
+		if delta > 0 {
+			u.limitOffset = max(0, u.limitOffset-1)
+		} else {
+			u.limitOffset++
+		}
+		a.redraw()
+		return
+	}
 	if !u.visible || u.drag.row != nil || u.exchange != "" {
 		return
 	}
@@ -265,6 +299,9 @@ func (a *application) click(x, y int) {
 		return
 	}
 	x, y = x*96/u.dpi, y*96/u.dpi
+	if u.limitBar > 0 && y >= u.height()-u.limitBar {
+		return
+	}
 	refreshLeft, pinLeft, closeLeft := u.titleButtons()
 	a.finishEdit(true)
 	defer a.redraw()
@@ -278,7 +315,19 @@ func (a *application) click(x, y int) {
 		}
 		return
 	}
+	if u.binding != nil {
+		a.clickBinding(x, y)
+		return
+	}
 	if u.stash != nil {
+		if y < titleHeight && x >= pinLeft && u.stash.fields[0] == 0 {
+			if a.parent == nil {
+				a.pin()
+			} else {
+				a.unpin()
+			}
+			return
+		}
 		a.clickStash(x, y)
 		return
 	}
@@ -381,7 +430,7 @@ func (a *application) listingRows() int {
 		return max(1, (a.ui.height()-pinChrome)/listingHeight)
 	}
 	u := &a.ui
-	return max(1, (u.height()-u.tradeTop()-barHeight-52)/listingHeight)
+	return max(1, (u.height()-u.limitBar-u.tradeTop()-barHeight-52)/listingHeight)
 }
 func (a *application) drawPrices(y int, status listingStatus) {
 	u, p := &a.ui, &a.prices
@@ -547,22 +596,46 @@ func (a *application) startEdit(field *string, x, y int, fallback string) {
 		return
 	}
 	u.edit, u.field = edit, field
+	u.wheelDelta = 0
 	sendMessage.Call(edit, 0x30, u.fonts[3], 1)
 	sendMessage.Call(edit, 0xc5, 12, 0)
 	setFocus.Call(edit)
 	sendMessage.Call(edit, 0xb1, 0, ^uintptr(0))
 }
+func (a *application) textField(value string, y int, limit uintptr) uintptr {
+	u := &a.ui
+	h, _, _ := createWindow.Call(0, uintptr(unsafe.Pointer(wide("EDIT"))), uintptr(unsafe.Pointer(wide(value))),
+		0x50000080, uintptr(u.px(margin+9)), uintptr(u.px(y)), uintptr(u.px(width-2*margin-18)), uintptr(u.px(23)), a.hwnd, 0, 0, 0)
+	if h != 0 {
+		sendMessage.Call(h, 0x30, u.fonts[0], 1)
+		sendMessage.Call(h, 0xc5, limit, 0)
+	}
+	return h
+}
+
+func editorText(h uintptr) string {
+	var b [4097]uint16
+	getText.Call(h, uintptr(unsafe.Pointer(&b[0])), uintptr(len(b)))
+	return windows.UTF16ToString(b[:])
+}
+
+func (u *overlay) boundText() string {
+	return strings.ReplaceAll(strings.TrimSpace(editorText(u.edit)), ",", ".")
+}
+
 func (u *overlay) finishEdit(commit bool) {
 	if u.edit == 0 {
 		return
 	}
 	edit := u.edit
-	u.edit = 0
 	if commit {
-		var buf [16]uint16
-		getText.Call(edit, uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
-		*u.field = windows.UTF16ToString(buf[:])
+		if u.exchange == "" {
+			*u.field = u.boundText()
+		} else {
+			*u.field = editorText(edit)
+		}
 	}
+	u.edit = 0
 	u.field = nil
 	destroyWindow.Call(edit)
 }
@@ -702,6 +775,10 @@ func (a *application) draw() {
 	u.fill(1, 1, w-2, h-2, dark)
 	u.fill(1, 1, w-2, 33, panel)
 	a.drawTitle()
+	if u.binding != nil {
+		a.drawBinding()
+		return
+	}
 	if u.stash != nil {
 		a.drawStash()
 		return
@@ -727,6 +804,7 @@ func (a *application) draw() {
 	}
 	if u.exchange != "" {
 		a.drawExchange()
+		a.drawLimits()
 		return
 	}
 	a.drawFilters()
@@ -774,6 +852,7 @@ func (a *application) draw() {
 	u.text(tradeLeft, top+10, tradeWidth-14, barHeight-20, 5, white, it.Language.Text("Trade", "Трейд"), true)
 	u.text(tradeLeft+tradeWidth-20, top+10, 16, barHeight-20, symbolFont, white, "↗", true)
 	a.drawPrices(top+barHeight, status)
+	a.drawLimits()
 	if u.hovered >= 0 {
 		for _, l := range u.lines {
 			if l.index == u.hovered && l.tooltip {

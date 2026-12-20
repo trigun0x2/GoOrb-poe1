@@ -18,6 +18,9 @@ type clientPrefs struct {
 // The first paint happens before we save a newly detected language.
 // Menus and errors without an item use the last valid client language.
 func (a *application) language() item.Language {
+	if a.parent != nil && a.ui.stash != nil {
+		return a.parent.clientLanguage
+	}
 	if lang := a.ui.search.Item.Language; lang != "" {
 		return lang
 	}

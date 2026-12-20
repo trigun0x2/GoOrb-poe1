@@ -178,19 +178,20 @@ func New(it item.Item) Search {
 				r.noTolerance = true
 			}
 		}
-		if it.Rarity == "Unique" {
-			// A fixed implicit or explicit roll cannot distinguish copies.
-			r.covered = !r.Variant && r.Range == nil && (m.Kind == "explicit" || m.Kind == "implicit" && categoryFor(it) != "jewel")
+		if m.Kind == "implicit" {
+			// Keep implicits opt-in, including their contribution to the
+			// initial pseudo thresholds. Listing totals still count all sources.
+			r.covered = it.Rarity == "Unique" && r.Range == nil && categoryFor(it) != "jewel"
+		} else if it.Rarity == "Unique" {
+			r.covered = !r.Variant && r.Range == nil && m.Kind == "explicit"
 		} else if gear && (it.Rarity == "Rare" || it.Rarity == "Magic") {
 			r.covered = totals.add(m)
 		} else if r.Available() && it.MapTier == 0 {
 			switch categoryFor(it) {
-			case "map.tablet":
-				r.Enabled = m.Kind != "implicit"
-			case "sanctum.relic", "flask.charm":
+			case "map.tablet", "sanctum.relic", "flask.charm":
 				r.Enabled = true
 			default:
-				r.Enabled = m.Kind == "implicit" && !it.Fractured || m.Kind == "fractured" ||
+				r.Enabled = m.Kind == "fractured" ||
 					m.Kind == "explicit" && m.Tier > 0 && m.Tier <= 2 && !it.Fractured
 			}
 		}

@@ -15,8 +15,7 @@ const (
 func (s *Search) addLegacies() {
 	for i := range s.Rows {
 		r := &s.Rows[i]
-		// Fixed implicits are identical on every belt.
-		r.Enabled = r.Range != nil && r.Range[0] < r.Range[1]
+		r.Enabled = r.Kind != "implicit" && r.Range != nil && r.Range[0] < r.Range[1]
 	}
 	counts := make(map[string]int)
 	n := 0

@@ -16,10 +16,11 @@ import (
 )
 
 type leaguePrefs struct {
-	Current  []string          `json:"current"`
-	Updated  time.Time         `json:"updated"`
-	Selected string            `json:"selected,omitempty"`
-	Mode     trade.ListingMode `json:"listingMode,omitempty"`
+	Current       []string          `json:"current"`
+	Updated       time.Time         `json:"updated"`
+	Selected      string            `json:"selected,omitempty"`
+	Mode          trade.ListingMode `json:"listingMode,omitempty"`
+	ShowRateLimit bool              `json:"showRateLimit,omitempty"`
 }
 
 func loadLeagues(path string, extra []string) leaguePrefs {
@@ -101,6 +102,7 @@ func (a *application) leagueName() string {
 func (a *application) applyLeagues(p leaguePrefs) {
 	previous := a.leagueName()
 	previousMode := a.leagues.Mode
+	previousLimits := a.leagues.ShowRateLimit
 	p.checkSelection(a.cfg.Leagues)
 	a.leagues = p
 	if previous != a.leagueName() {
@@ -117,6 +119,8 @@ func (a *application) applyLeagues(p leaguePrefs) {
 			windows.MessageBox(0, wide(a.language().Text("League selected for this session. Could not save leagues.json.", "Лига выбрана до выхода из программы. Не удалось сохранить leagues.json.")), wide("GoOrb"), 0x30)
 		} else if previousMode != p.Mode {
 			windows.MessageBox(0, wide(a.language().Text("Could not save the default search mode. It will apply until you exit GoOrb.", "Не удалось сохранить режим поиска. Он будет действовать до выхода из GoOrb.")), wide("GoOrb"), 0x30)
+		} else if previousLimits != p.ShowRateLimit {
+			windows.MessageBox(0, wide(a.language().Text("Rate limit display changed for this session only.", "Отображение лимитов изменено только до выхода из GoOrb.")), wide("GoOrb"), 0x30)
 		}
 	}
 }
@@ -130,8 +134,9 @@ func addMenuItem(menu, flags, id uintptr, label string) bool {
 var listingModes = [...]trade.ListingMode{trade.Online, trade.Instant, trade.Available}
 
 const (
-	firstMode   = endCommands
-	firstLeague = firstMode + uintptr(len(listingModes))
+	rateLimitMenu = endCommands
+	firstMode     = rateLimitMenu + 1
+	firstLeague   = firstMode + uintptr(len(listingModes))
 )
 
 func (a *application) addModeMenu(parent uintptr) {
@@ -182,6 +187,11 @@ func (a *application) menu() {
 			add(1, 0, a.lastClient.label(a.language()))
 		}
 		a.addModeMenu(menu)
+		var checked uintptr
+		if a.leagues.ShowRateLimit {
+			checked = 8
+		}
+		add(checked, rateLimitMenu, tr("Show rate limit", "Показывать лимиты запросов"))
 		a.addCommandMenu(menu)
 	}
 	add(0x800, 0, "")
@@ -228,6 +238,10 @@ func (a *application) menu() {
 	setForeground.Call(a.hwnd)
 	id, _, _ := trackMenu.Call(menu, 0x102, uintptr(p.x), uintptr(p.y), 0, a.hwnd, 0)
 	postMessage.Call(a.hwnd, 0, 0, 0)
+	if !a.demo && id >= customCommandMenu && id <= customCommandMenu+uintptr(len(a.custom)) {
+		a.openBinding(int(id) - customCommandMenu - 1)
+		return
+	}
 	if !a.demo && id >= firstCommand && id < endCommands {
 		a.selectCommand(id)
 		return
@@ -245,6 +259,10 @@ func (a *application) menu() {
 		return
 	}
 	switch id {
+	case rateLimitMenu:
+		prefs := a.leagues
+		prefs.ShowRateLimit = !prefs.ShowRateLimit
+		a.applyLeagues(prefs)
 	case 9:
 		a.showAdminHelp()
 	case 8:

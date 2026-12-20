@@ -67,6 +67,18 @@ func TestLayout(t *testing.T) {
 	}
 }
 
+func TestStashLeftPlacement(t *testing.T) {
+	u := overlay{stash: &stashPanel{}}
+	defer u.release()
+	area := rect{Left: -1920, Right: 0, Bottom: 1080}
+	for _, p := range []point{{-1900, 10}, {-20, 1060}} {
+		u.layout(p, area, 144)
+		if u.box.Left != panelX(area, point{x: area.Left}, int32(u.px(width))) || u.box.Bottom > area.Bottom || u.box.Top < area.Top {
+			t.Fatal(u.box)
+		}
+	}
+}
+
 func TestNativeOverlay(t *testing.T) {
 	if os.Getenv("GOORB_UI_TEST") != "1" {
 		t.Skip("requires interactive desktop")
@@ -186,10 +198,40 @@ func TestNativeOverlay(t *testing.T) {
 		t.Fatal("edit unavailable")
 	}
 	sendMessage.Call(u.edit, 0xc, 0, uintptr(unsafe.Pointer(wide("12"))))
-	u.finishEdit(true)
-	if u.search.Rows[0].Min != "12" {
-		t.Fatal("edit commit")
+	app.scroll(60)
+	if editorText(u.edit) != "12" {
+		t.Fatal("partial wheel tick")
 	}
+	app.scroll(60)
+	if editorText(u.edit) != "13" {
+		t.Fatal("missed wheel tick")
+	}
+	u.finishEdit(false)
+	if u.search.Rows[0].Min != "28" {
+		t.Fatal("wheel cancel")
+	}
+	app.click(u.px(fieldMin+12), u.px(header+fieldY+15))
+	sendMessage.Call(u.edit, 0xc, 0, uintptr(unsafe.Pointer(wide("14"))))
+	app.scroll(-240)
+	app.priceHover(u.px(120), u.px(u.tradeTop()+barHeight+12))
+	if u.edit == 0 || app.prices.link != "" {
+		t.Fatal("lookup before hover delay")
+	}
+	app.startPrice()
+	want, err := u.search.URL(app.leagueName())
+	if err != nil || u.edit != 0 || u.search.Rows[0].Min != "12" || app.prices.filterError != "" || app.prices.link != want {
+		t.Fatal("hover must use last edit without Enter", app.prices.filterError, err)
+	}
+	app.priceHover(-1, -1)
+	u.search.Rows[0].Decimal = true
+	app.click(u.px(fieldMax+12), u.px(header+fieldY+15))
+	sendMessage.Call(u.edit, 0xc, 0, uintptr(unsafe.Pointer(wide("27,99"))))
+	app.scroll(120)
+	if editorText(u.edit) != "28" {
+		t.Fatal("decimal step", editorText(u.edit))
+	}
+	u.finishEdit(true)
+	u.search.Rows[0].Decimal = false
 	checkPinnedWindows(t)
 	app.present("invalid")
 	if u.search.Item.Base != "" || len(u.search.Rows) != 0 {
@@ -200,6 +242,7 @@ func TestNativeOverlay(t *testing.T) {
 		t.Fatal("outside click did not dismiss the panel")
 	}
 	checkStashEditor(t)
+	checkCommandEditor(t)
 }
 
 // Exercise the real window procedure without sending any input to the game.

@@ -45,12 +45,17 @@
 
 ## Adjust your search
 
+Implicit modifiers such as belt charm slots start unchecked. Select them manually when they matter.
+
+To see request limits, right-click the tray icon and enable **Show rate limit**. Hover over the bottom bar for counts and time windows. Green means under 70% used, yellow 70–89%, and red 90% or more. A red countdown shows a pause. A dash means no current data.
+
 Right-click the tray icon and open **Default search mode**. Choose **Online**, **Instant buyout** or **Online + instant buyout**. GoOrb remembers your choice. Click **⇄** above the listings to switch modes for the current item only. **Both** includes online sellers and instant buyouts.
 
 | Goal | Action |
 | --- | --- |
 | Narrow the search | Select **Same base** or **iLvl**. Click **Corrupted** to cycle through the options. |
-| Change a roll’s range | Drag the slider under **Min** and **Max**, or type a bound. The gold mark shows your roll. Right-click a field to clear it. |
+| Change a roll’s range | Drag the slider or click **Min** or **Max** to type or use the mouse wheel. The gold mark shows your roll. Right-click a field to clear it. |
+| Apply a number | Hover over the listings to search with the current value. You can skip Enter. Press Esc while editing to undo. |
 | Match your exact rolls | Select **Exact**. Use the button beside it to restore the suggested bounds, usually **±10%** within the roll range. |
 | Clear mod filters | Select **All**. |
 | Keep prices on screen | Click the pin next to **×**. Drag the title bar to move the window or any edge or corner to resize it. **Ctrl+D** opens a separate check. |
@@ -64,10 +69,13 @@ Open your stash or a vendor with chat closed. Press **Shift+Space** and click **
 
 Click a row to enter it in the game's search box. Use the pencil to edit or delete a search. GoOrb saves your list locally across restarts.
 
+The list opens beside the left inventory panel. Click the pin to keep it open while applying searches or checking items with **Ctrl+D**. Drag the title bar to move it.
+
 ## Chat shortcuts
 
 | Key | Command | In game |
 | --- | --- | --- |
+| <kbd>F3</kbd> | `/clear` | Clear the chat window. |
 | <kbd>F5</kbd> | `/hideout` | Travel to your hideout when the area allows it. |
 | <kbd>F6</kbd> | `/remaining` | Check how many monsters remain in the area. |
 | <kbd>F7</kbd> | `/deaths` | See your character’s death count. |
@@ -76,6 +84,8 @@ Click a row to enter it in the game's search box. Use the pencil to edit or dele
 **Close chat first.** If you opened chat with the mouse, the shortcut could send an unfinished message. Holding a key won’t repeat the command.
 
 Right-click GoOrb in the system tray and choose **Chat commands**. Pick a command and assign **F1–F12** or **Off**. GoOrb saves your changes automatically.
+
+For a custom shortcut, choose **+ Add command**, type one slash command, click the shortcut field and press your keys. Click **Save**. Select the entry in the same menu to edit or delete it. If you already use F3 for another command, GoOrb keeps that assignment.
 
 ## Common questions
 

@@ -83,7 +83,7 @@ func (s *Search) selectUniqueRolls() {
 	var visible []*Row
 	for i := range s.Rows {
 		r := &s.Rows[i]
-		if !r.Available() || r.Kind == "rune" || r.Secondary() && !r.Enabled {
+		if !r.Available() || r.Kind == "implicit" || r.Kind == "rune" || r.Secondary() && !r.Enabled {
 			continue
 		}
 		if r.Variant || r.Range != nil && r.Range[0] < r.Range[1] || r.Enabled {

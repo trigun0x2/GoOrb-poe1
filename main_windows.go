@@ -36,6 +36,7 @@ const (
 	timerCopy      = 1
 	timerClient    = 5
 	timerBlur      = 6
+	timerCommand   = 7
 )
 
 type config struct {
@@ -104,6 +105,12 @@ type application struct {
 	stashShortcut             keyShortcut
 	commands                  commandKeys
 	commandShortcuts          [len(chatCommands)]keyShortcut
+	custom                    []commandBinding
+	customInvalid             bool
+	customKeys                map[uint32]*keyShortcut
+	customActions             map[chord]string
+	queuedCommand             string
+	commandDeadline           time.Time
 	chatLikelyOpen            bool
 	queuedKey                 uint32
 	pending, demo             bool
@@ -147,6 +154,7 @@ func main() {
 			}
 			app.leaguePath = filepath.Join(dir, "GoOrb", "leagues.json")
 			app.commands = loadCommandKeys(app.commandPath())
+			app.loadBindings()
 			app.clientLanguage = loadLanguage(filepath.Join(dir, "GoOrb", "client.json"))
 			app.leagues = loadLeagues(app.leaguePath, app.cfg.Leagues)
 			logFile, e := os.OpenFile(filepath.Join(dir, "GoOrb", "goorb.log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
@@ -265,8 +273,20 @@ func (a *application) run(demo bool) error {
 		if result == 0 {
 			return nil
 		}
-		if a.ui.stash != nil && msg.msg == 0x100 && a.stashEditorKey(msg.hwnd, msg.w) {
+		if a.ui.binding != nil && (msg.msg == 0x100 || msg.msg == 0x104) && a.bindingKey(msg.hwnd, uint32(msg.w)) {
 			continue
+		}
+		if msg.msg == 0x20a && a.ui.edit != 0 && msg.hwnd == a.ui.edit && a.ui.exchange == "" {
+			a.scroll(int(int16(msg.w >> 16)))
+			continue
+		}
+		if msg.msg == 0x100 {
+			if a.ui.stash != nil && a.stashEditorKey(msg.hwnd, msg.w) {
+				continue
+			}
+			if pin := a.stashPin(); pin != nil && pin.stashEditorKey(msg.hwnd, msg.w) {
+				continue
+			}
 		}
 		if a.ui.edit != 0 && msg.hwnd == a.ui.edit && msg.msg == 0x100 && (msg.w == 13 || msg.w == 27 || msg.w == 9) {
 			a.finishEdit(msg.w != 27)
@@ -383,10 +403,16 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 	case 0x31d:
 		a.received()
 	case 0x113:
+		if w == timerCommand && !a.commandDeadline.IsZero() {
+			a.runQueuedCommand()
+		}
 		if w == timerBlur && a.blurPending {
 			a.updateFocus(foreground(), true)
 		}
 		if w == timerClient && !a.demo && a.parent == nil {
+			if a.ui.limitBar > 0 && a.ui.drag.row == nil {
+				a.redraw()
+			}
 			if target := foreground(); target != a.game && (a.game != 0 || nativeGameWindow(target)) {
 				a.focusChanged()
 			}
@@ -443,12 +469,26 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 	case 0x20a:
 		a.scroll(int(int16(w >> 16)))
 	case 0x111:
-		if l != 0 && l == a.ui.edit && w>>16 == 0x200 {
-			a.finishEdit(true)
+		if e := a.ui.binding; e != nil && l != 0 && l == e.field && (w>>16 == 0x100 || w>>16 == 0x300) {
+			e.recording, e.confirmDelete, e.err = false, false, ""
 			a.redraw()
 		}
+		if l != 0 && l == a.ui.edit {
+			switch w >> 16 {
+			case 0x200: // EN_KILLFOCUS
+				a.finishEdit(true)
+				a.redraw()
+			case 0x300: // EN_CHANGE
+				if a.ui.exchange == "" {
+					if a.prices.hover {
+						setTimer.Call(a.hwnd, timerHover, hoverDelay, 0)
+					}
+					a.redraw()
+				}
+			}
+		}
 	case 0x133: // WM_CTLCOLOREDIT
-		if a.ui.stash != nil {
+		if a.ui.stash != nil || a.ui.binding != nil {
 			textColor.Call(w, color(white))
 			editBackground.Call(w, color(panel))
 			brushColor.Call(w, color(panel))

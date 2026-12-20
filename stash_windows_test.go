@@ -116,6 +116,30 @@ func checkStashEditor(t *testing.T) {
 	if p.entries[0].Regex != pattern || p.fields[0] != 0 {
 		t.Fatal("cancel failed")
 	}
+	click(pinLeft+10, 15)
+	pin := app.stashPin()
+	if pin == nil || u.visible || pin.ui.stash != p || pin.prices.link != "" {
+		t.Fatal("stash pin failed")
+	}
+	app.present(example)
+	if !pin.ui.visible || !u.visible || app.stashPin() != pin {
+		t.Fatal("pin lost during check")
+	}
+	app.hide()
+	pin.click(pin.ui.px(stashEdit+8), pin.ui.px(stashTop+8))
+	setTitle := p.fields[0]
+	if setTitle == 0 {
+		t.Fatal("no pinned editor")
+	}
+	sendMessage.Call(setTitle, 0xc, 0, uintptr(unsafe.Pointer(wide("Pinned"))))
+	pin.stashEditorKey(setTitle, 13)
+	if entries, err := loadStash(app.stashPath()); err != nil || len(entries) != 1 || entries[0].Title != "Pinned" {
+		t.Fatal(entries, err)
+	}
+	pin.click(pin.ui.px(pinLeft+10), pin.ui.px(15))
+	if app.stashPin() != nil || u.stash != p || !u.visible {
+		t.Fatal("stash unpin failed")
+	}
 	click(stashEdit+8, stashTop+8)
 	click(margin+8, stashButtons+8)
 	if len(p.entries) != 1 || !p.confirmDelete {

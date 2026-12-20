@@ -94,7 +94,7 @@ func (c *Client) SearchOffers(ctx context.Context, base, league string, payload 
 	if err := c.waitOffer(ctx); err != nil {
 		return Offers{}, err
 	}
-	if err := c.do(req, false, 2<<20, &data); err != nil {
+	if err := c.do(req, RateSearch, false, 2<<20, &data); err != nil {
 		return Offers{}, err
 	}
 	if data.Result == nil || len(data.Result) > 100 {
@@ -154,7 +154,7 @@ func (c *Client) fetch(ctx context.Context, base, league string, o Offers) (Offe
 		return o, err
 	}
 	var page struct{ Result []json.RawMessage }
-	if err := c.do(req, false, 2<<20, &page); err != nil {
+	if err := c.do(req, RateFetch, false, 2<<20, &page); err != nil {
 		return o, err
 	}
 	if page.Result == nil || len(page.Result) > len(ids) {

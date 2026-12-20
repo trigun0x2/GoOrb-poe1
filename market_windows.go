@@ -216,7 +216,16 @@ func (a *application) resetPrices() {
 
 func (a *application) priceHover(x, y int) {
 	u := &a.ui
-	if a.parent != nil || !u.visible || u.search.Item.Base == "" || u.exchange != "" {
+	if a.parent != nil || !u.visible || u.search.Item.Base == "" {
+		return
+	}
+	onLimits := u.limitBar > 0 && x >= 0 && x < u.px(width) && y >= u.px(u.height()-u.limitBar) && y < int(u.box.Bottom-u.box.Top)
+	if u.limitHover != onLimits {
+		u.limitHover = onLimits
+		u.limitOffset = 0
+		a.redraw()
+	}
+	if u.exchange != "" {
 		return
 	}
 	// Showing the popup under a stationary cursor can generate WM_MOUSEMOVE.
@@ -226,7 +235,7 @@ func (a *application) priceHover(x, y int) {
 		}
 		a.prices.moved = true
 	}
-	inside := x >= 0 && x < u.px(width) && y >= u.px(u.tradeTop()+barHeight) && y < int(u.box.Bottom-u.box.Top) && u.drag.row == nil
+	inside := !onLimits && x >= 0 && x < u.px(width) && y >= u.px(u.tradeTop()+barHeight) && y < int(u.box.Bottom-u.box.Top) && u.drag.row == nil
 	if inside == a.prices.hover {
 		return
 	}
@@ -268,8 +277,8 @@ func (a *application) startPrice() {
 	}
 	defer a.redraw()
 	if a.ui.edit != 0 {
-		p.filterError = a.language().Text("Press Enter to confirm the filter first", "Нажми Enter для подтверждения фильтра")
-		return
+		a.finishEdit(true)
+		a.showCachedOffers()
 	}
 	a.loadListings(false)
 	if p.filterError != "" {
