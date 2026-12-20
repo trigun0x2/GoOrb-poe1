@@ -160,7 +160,7 @@ func TestNativeOverlay(t *testing.T) {
 	}
 	app.moveDrag(u.px(sliderLeft))
 	updateWindow.Call(app.hwnd)
-	if u.search.Rows[0].Min != "14" || u.search.Rows[0].Max != "28" {
+	if u.search.Rows[0].Min != "0" || u.search.Rows[0].Max != "28" {
 		t.Fatal("wrong bound moved", u.search.Rows[0])
 	}
 	app.moveDrag(u.px(sliderCenter - 4))

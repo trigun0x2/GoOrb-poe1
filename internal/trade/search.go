@@ -46,6 +46,7 @@ type Row struct {
 	group, key                string
 	ids                       []string
 	Range                     *[2]float64
+	AllowZeroMin              bool
 	Better                    int
 	Invert, Decimal, Variant  bool
 	// Some trade IDs encode a fixed number even though the item has no roll.
@@ -113,6 +114,9 @@ func New(it item.Item) Search {
 		r.SourceText = m.Raw
 		r.Kind, r.Tier = m.Kind, m.Tier
 		r.Fixed = m.Value != nil && len(m.Rolls) == 0 && m.Raw != ""
+		// A tier describes this item's roll, not the lowest searchable tier.
+		// Keep Range intact for presets and for unique items with a fixed pool.
+		r.AllowZeroMin = it.Rarity != "Unique" && r.Numeric() && !r.Fixed && r.Original() > 0
 		if r.Variant {
 			r.Source = "Variant"
 		}

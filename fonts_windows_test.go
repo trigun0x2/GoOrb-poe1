@@ -1,12 +1,57 @@
 package main
 
 import (
-	"golang.org/x/sys/windows"
 	"runtime"
 	"strings"
 	"testing"
 	"unsafe"
+
+	"github.com/ward-sentry/GoOrb/internal/trade"
+	"golang.org/x/sys/windows"
 )
+
+func TestModifierTooltip(t *testing.T) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	dc, _, _ := getDC.Call(0)
+	if dc == 0 {
+		t.Fatal("no DC")
+	}
+	defer releaseDC.Call(0, dc)
+	const bleeding = "Monsters have 15% chance to inflict Bleeding on Hit"
+	u := overlay{}
+	defer u.release()
+	u.search.Rows = []trade.Row{{}}
+	for _, dpi := range []int{96, 120, 144, 192} {
+		u.prepare(dpi, 600)
+		if !u.buffer(dc) {
+			t.Fatal("no drawing buffer")
+		}
+		line := filterLine{top: header, fields: true}
+		if _, tail := u.splitLabel(bleeding, thresholdLeft-4-labelLeft); tail == "" {
+			t.Fatal("expected the waystone modifier to wrap", dpi)
+		}
+		for _, tc := range []struct {
+			label, source string
+			mods, tooltip bool
+		}{
+			{"Waystone tier 15", "", false, false},
+			{bleeding, bleeding, false, false},
+			{"Монстры наносят 19% урона в виде дополнительного урона молнией", "", false, false},
+			{strings.Repeat(bleeding+" ", 4), "", false, true},
+			{strings.Repeat("W", 80), "", false, true},
+			{bleeding, bleeding, true, false},
+			{bleeding, strings.Replace(bleeding, "15%", "15(10-20)%", 1), true, true},
+		} {
+			u.showMods = tc.mods
+			u.search.Rows[0] = trade.Row{Label: tc.label, SourceText: tc.source}
+			u.drawRow(&line)
+			if line.tooltip != tc.tooltip {
+				t.Errorf("DPI %d, %q, mods %t: tooltip = %t", dpi, tc.label, tc.mods, line.tooltip)
+			}
+		}
+	}
+}
 
 func TestEmbeddedMontserrat(t *testing.T) {
 	runtime.LockOSThread()

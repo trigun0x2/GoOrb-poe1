@@ -33,11 +33,23 @@ func bound(text string, fallback float64) float64 {
 
 func scaleFor(r trade.Row) sliderScale {
 	v := r.Original()
-	radius := max(1, math.Abs(v)/2, math.Abs(bound(r.Min, v)-v), math.Abs(bound(r.Max, v)-v))
-	if b := r.Range; b != nil && b[0] < b[1] {
-		return sliderScale{v, b[0], b[1], r.Decimal || v != math.Trunc(v)}
+	decimal := r.Decimal || v != math.Trunc(v)
+	if b := r.Range; b != nil {
+		low := b[0]
+		if r.AllowZeroMin {
+			low = min(0, low)
+		}
+		if low < b[1] {
+			return sliderScale{v, low, b[1], decimal}
+		}
 	}
-	return sliderScale{v, v - radius, v + radius, r.Decimal || v != math.Trunc(v)}
+	radius := max(1, math.Abs(v)/2)
+	if r.AllowZeroMin {
+		// Without tier data keep the roll centred even after selecting zero.
+		radius = v
+	}
+	radius = max(radius, math.Abs(bound(r.Min, v)-v), math.Abs(bound(r.Max, v)-v))
+	return sliderScale{v, v - radius, v + radius, decimal}
 }
 
 func (s sliderScale) position(text string, fallback int) int {
@@ -54,7 +66,8 @@ func (s sliderScale) pixel(v float64) int {
 func (s sliderScale) value(x int) float64 {
 	x = max(sliderLeft, min(x, sliderRight))
 	dx := x - s.pixel(s.origin)
-	if dx >= -snapDistance && dx <= snapDistance {
+	// A roll close to either end must not make the endpoint unreachable.
+	if x != sliderLeft && x != sliderRight && dx >= -snapDistance && dx <= snapDistance {
 		return s.origin
 	}
 	v := s.low + float64(x-sliderLeft)*(s.high-s.low)/(sliderRight-sliderLeft)
@@ -119,7 +132,10 @@ func (d *sliderDrag) move(x int) bool {
 		}
 	}
 	r := d.row
-	v := d.scale.value(x + d.grabOffset)
+	if x > sliderLeft && x < sliderRight {
+		x += d.grabOffset
+	}
+	v := d.scale.value(x)
 	field := &r.Min
 	if d.handle < 0 {
 		v = min(v, bound(r.Max, v))

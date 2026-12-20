@@ -19,13 +19,14 @@ func TestSlider(t *testing.T) {
 	}{
 		{"lower snaps", 100, false, -24, -6, "100", "110"},
 		{"upper snaps", 100, false, 24, 7, "90", "100"},
-		{"upper outside magnet", 100, false, sliderRadius / 5, sliderRadius / 10, "90", "105"},
+		{"upper outside magnet", 100, false, sliderRadius / 5, sliderRadius / 8, "90", "112"},
 		{"lower cannot cross", 100, false, -24, 120, "110", "110"},
 		{"upper cannot cross", 100, false, 24, -120, "90", "90"},
-		{"exact left", 100, true, 0, -sliderRadius / 2, "75", "100"},
-		{"exact right", 100, true, 0, sliderRadius / 2, "100", "125"},
+		{"exact left", 100, true, 0, -sliderRadius / 2, "50", "100"},
+		{"exact right", 100, true, 0, sliderRadius / 2, "100", "150"},
 		{"negative", -20, false, 24, 4, "-22", "-20"},
 		{"decimal", 1.25, false, -15, -4, "1.25", "1.38"},
+		{"fractional minimum", 0.5, true, 0, -sliderRadius, "0", "0.5"},
 		{"zero", 0, true, 0, 120, "0", "1"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -48,6 +49,48 @@ func TestSlider(t *testing.T) {
 				t.Fatal(raw)
 			}
 		})
+	}
+}
+
+func TestSliderSearchBelowTier(t *testing.T) {
+	it, err := item.Parse(`Item Class: Rings
+Rarity: Rare
+Ember Knot
+Ruby Ring
+--------
+{ Crafted Suffix Modifier "of the Hearth" (Tier: 3) — Fire }
++34(31-35)% to Fire Resistance`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := trade.New(it)
+	if len(s.Rows) != 1 {
+		t.Fatal(s.Rows)
+	}
+	r := &s.Rows[0]
+	r.Enabled = true
+	scale := scaleFor(*r)
+	if scale.low != 0 || scale.high != 35 || scale.origin != 34 || r.Min != "31" || r.Max != "" {
+		t.Fatalf("scale %+v, bounds %q..%q", scale, r.Min, r.Max)
+	}
+	if scale.value(scale.pixel(34)-2) != 34 || scale.value(sliderRight) != 35 {
+		t.Fatal("both the roll and the upper endpoint must be selectable")
+	}
+	d := newDrag(r, scale.position(r.Min, sliderLeft)-5, header)
+	if !d.move(sliderLeft) || r.Min != "0" || r.Max != "" {
+		t.Fatal("cannot drag minimum to zero", r)
+	}
+	payload, err := s.Payload()
+	if err != nil || !strings.Contains(string(payload), `"value":{"min":0}`) {
+		t.Fatalf("expected an explicit zero minimum, got %s, %v", payload, err)
+	}
+	s.SetExact(true)
+	if r.Min != "34" || r.Max != "34" {
+		t.Fatal("exact roll changed", r)
+	}
+	s.SetExact(false)
+	if r.Min != "31" || r.Max != "" || r.Range == nil || *r.Range != [2]float64{31, 35} {
+		t.Fatal("tier preset changed", r)
 	}
 }
 

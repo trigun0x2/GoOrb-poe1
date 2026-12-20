@@ -590,7 +590,7 @@ func (a *application) paint(h uintptr) {
 	}
 	if d := u.drag; d.row != nil && ps.area.Top >= int32(u.px(d.top)) && ps.area.Bottom <= int32(u.px(d.top+rowHeight)) {
 		u.fill(margin-4, d.top, width-2*margin+8, rowHeight, dark)
-		u.drawRow(*u.lineAt(d.top))
+		u.drawRow(u.lineAt(d.top))
 	} else {
 		a.draw()
 	}
@@ -698,7 +698,7 @@ func (a *application) draw() {
 	a.drawPrices(top+barHeight, status)
 	if u.hovered >= 0 {
 		for _, l := range u.lines {
-			if l.index == u.hovered {
+			if l.index == u.hovered && l.tooltip {
 				u.drawFullLabel(l)
 				break
 			}

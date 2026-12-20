@@ -62,8 +62,8 @@ func (u *overlay) textWidth(style int, s string) int {
 	return (int(extent.x)*96 + u.dpi - 1) / u.dpi
 }
 
-// Emphasize numeric rolls without switching fonts between alphabets.
-func (u *overlay) modifierText(y, end int, label string, fg uintptr) {
+// Draw a line with emphasized rolls and report whether any text was clipped.
+func (u *overlay) modifierText(y, end int, label string, fg uintptr) bool {
 	box := u.area(labelLeft, y+8, end-labelLeft, 22)
 	start, face := 0, -1
 	run := func(to int) bool {
@@ -92,13 +92,14 @@ func (u *overlay) modifierText(y, end int, label string, fg uintptr) {
 			continue
 		}
 		if pos > 0 && !run(pos) {
-			return
+			return true // Another run remains, but there is no space left.
 		}
 		start, face = pos, next
 	}
 	if face >= 0 {
 		run(len(label))
 	}
+	return box.Left > box.Right
 }
 
 func utf16Len(s string) int {

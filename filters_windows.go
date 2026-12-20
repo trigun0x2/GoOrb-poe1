@@ -21,9 +21,9 @@ const (
 
 // A filter's measured position is shared by drawing, hit testing and scrolling.
 type filterLine struct {
-	index, top, height int
-	tag, tier          badge
-	slider, fields     bool
+	index, top, height      int
+	tag, tier               badge
+	slider, fields, tooltip bool
 }
 
 func (u *overlay) arrangeFilters() {
@@ -57,7 +57,7 @@ func (u *overlay) arrangeFilters() {
 		line.fields = r.Numeric() && !r.Fixed
 		if line.fields && u.expanded == r {
 			line.height = rowHeight
-			line.slider = r.Range == nil || r.Range[0] < r.Range[1]
+			line.slider = r.Range == nil || r.Range[0] < r.Range[1] || r.AllowZeroMin
 		}
 		if y+line.height > limit && len(u.lines) > 0 {
 			u.more = true
@@ -173,7 +173,7 @@ func (a *application) hoverFilter(x, y int) {
 	}
 	x, y = x*96/u.dpi, y*96/u.dpi
 	next := -1
-	if l := u.lineAt(y); l != nil && x >= labelLeft && (x < thresholdLeft || !l.fields) && y-l.top < compactRow {
+	if l := u.lineAt(y); l != nil && l.tooltip && x >= labelLeft && (x < thresholdLeft || !l.fields) && y-l.top < compactRow {
 		next = l.index
 	}
 	if next != u.hovered {
@@ -232,8 +232,8 @@ func (a *application) drawFilters() {
 		u.rounded(x, modeTop, modeWidth-2, modeHeight, bg)
 		u.text(x, modeTop, modeWidth-2, modeHeight, 6, fg, label, true)
 	}
-	for _, l := range u.lines {
-		u.drawRow(l)
+	for i := range u.lines {
+		u.drawRow(&u.lines[i])
 	}
 	if len(u.search.Rows) == 0 {
 		return
@@ -286,7 +286,7 @@ func threshold(r *trade.Row, fallback string) string {
 	}
 }
 
-func (u *overlay) drawRow(l filterLine) {
+func (u *overlay) drawRow(l *filterLine) {
 	r := &u.search.Rows[l.index]
 	y := l.top
 	bg, fg := uintptr(dark), uintptr(white)
@@ -326,13 +326,18 @@ func (u *overlay) drawRow(l filterLine) {
 		u.text(end, y, 70, compactRow, 2, tint, threshold(r, u.search.Item.Language.Text("Range", "Порог")), true)
 		u.text(end+70, y, 16, compactRow, symbolFont, tint, arrow, true)
 	}
-	end = u.drawBadges(l, end)
+	end = u.drawBadges(*l, end)
 	first, tail := u.splitLabel(r.Label, end-labelLeft)
 	if tail == "" {
-		u.modifierText(y+1, end, first, fg)
+		l.tooltip = u.modifierText(y+1, end, first, fg)
 	} else {
-		u.modifierText(y-7, end, first, fg)
-		u.modifierText(y+9, end, tail, fg)
+		firstClipped := u.modifierText(y-7, end, first, fg)
+		tailClipped := u.modifierText(y+9, end, tail, fg)
+		l.tooltip = firstClipped || tailClipped
+	}
+	// Mods can add the original roll ranges or an affix name.
+	if u.showMods && r.SourceText != "" && (r.SourceText != r.Label || r.Source != "" && !r.Variant) {
+		l.tooltip = true
 	}
 	if u.expanded == r {
 		u.fill(margin-4, y+compactRow, width-2*margin+8, rowHeight-compactRow, panel)
@@ -396,9 +401,6 @@ func (u *overlay) drawFullLabel(l filterLine) {
 	s := wide(label)
 	const wrap = 0x810 // DT_NOPREFIX | DT_WORDBREAK
 	drawText.Call(u.dc, uintptr(unsafe.Pointer(s)), ^uintptr(0), uintptr(unsafe.Pointer(&box)), wrap|0x400)
-	if !source && box.Bottom-box.Top <= int32(u.px(33)) && box.Right <= int32(u.px(end)) {
-		return
-	}
 	h := min(88, int(box.Bottom-box.Top)*96/u.dpi+6)
 	top := l.top + 30 - h
 	u.fill(labelLeft-3, top, end-labelLeft+3, h, 0x46546b)
