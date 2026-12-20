@@ -24,6 +24,8 @@
 2. Set PoE 2 to **Windowed Fullscreen**. Hover over an item, press **Ctrl+D** and release both keys. The panel stays open as you move the cursor. Press **Esc**, click **×** or click outside the panel to close it. Pinned windows stay open.
 3. Select the mods that matter to you. Hover over the price table for **0.4 seconds** to load matching listings. Click a listing to see the seller’s item beside yours. Click it again to close the comparison.
 
+Hold **Alt** in the game to hide the price panel and read the item tooltip. Release **Alt** to return to the same filters, listings and scroll position. Pinned windows stay visible.
+
 <table>
   <tr>
     <th width="50%">Item prices</th>

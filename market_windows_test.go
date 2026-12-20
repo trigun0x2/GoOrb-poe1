@@ -135,7 +135,7 @@ func TestHover(t *testing.T) {
 		t.Fatal("trade button triggered prices")
 	}
 	a.resetPrices()
-	a.prices.origin = point{100, int32(y)}
+	a.prices.hoverOrigin = point{100, int32(y)}
 	a.priceHover(100, y)
 	if a.prices.hover {
 		t.Fatal("popup triggered hover")

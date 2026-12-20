@@ -95,6 +95,20 @@ func checkListingComparison(t *testing.T) {
 		if u.compareOffset != 1 || app.prices.scroll != 0 || u.limitOffset != 0 || app.prices.hover {
 			t.Fatal("card scroll leaked")
 		}
+		// Exercise the real HWND without sending any keystrokes to the game.
+		visible := user.NewProc("IsWindowVisible")
+		owner, gen, panel, selected := foreground(), app.generation, u.box, u.compared
+		app.setAltHidden(true)
+		app.setAltHidden(true)
+		if shown, _, _ := visible.Call(app.hwnd); shown != 0 || !u.visible || app.outsideClick(0x201, point{panel.Right + 1, panel.Bottom + 1}) {
+			t.Fatal("inspection must hide the panel without dismissing it")
+		}
+		app.setAltHidden(false)
+		if shown, _, _ := visible.Call(app.hwnd); shown == 0 || app.generation != gen || foreground() != owner ||
+			u.box != panel || u.compared != selected || u.compareOffset != 1 || u.compareSide != r ||
+			(u.limitSide != (rect{})) != limits || app.prices.link != "filtered" || len(app.prices.hits) != 2 {
+			t.Fatal("inspection changed the check, layout or focus")
+		}
 		sendMessage.Call(app.hwnd, 0x201, 0, uintptr(r.Right-12)|uintptr(r.Top+12)<<16)
 		if !u.visible || u.compared != nil || u.compareSide != (rect{}) || (u.limitSide != (rect{})) != limits {
 			t.Fatal("close card", u.limitSide, u.compareSide)
@@ -109,6 +123,11 @@ func checkListingComparison(t *testing.T) {
 		if u.compared != nil || u.compareSide != (rect{}) {
 			t.Fatal("stale comparison")
 		}
+		app.setAltHidden(true)
 		app.hide()
+		app.setAltHidden(false)
+		if shown, _, _ := visible.Call(app.hwnd); shown != 0 || u.visible || u.altHidden {
+			t.Fatal("Alt release reopened a dismissed check")
+		}
 	}
 }

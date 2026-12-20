@@ -147,6 +147,7 @@ func TestNativeOverlay(t *testing.T) {
 	}
 	checkPanelClicks(t)
 	checkItemMarker(t)
+	checkAltHover(t)
 	if u.search.Mode != trade.Instant {
 		t.Fatal("missing tray default", u.search.Mode)
 	}
@@ -270,6 +271,35 @@ func TestNativeOverlay(t *testing.T) {
 	checkListingComparison(t)
 }
 
+func checkAltHover(t *testing.T) {
+	t.Helper()
+	u := &app.ui
+	x, y := u.px(100), u.px(u.tradeTop()+barHeight+10)
+	app.priceHover(x, y)
+	if !app.prices.hover {
+		t.Fatal("expected a pending hover")
+	}
+	anchor, box := app.prices.origin, u.box
+	app.setAltHidden(true)
+	app.startPrice() // A timer already in the message queue must do nothing.
+	app.setAltHidden(false)
+	// Model the restored panel under the cursor without moving the real mouse.
+	p := app.prices.hoverOrigin
+	u.box.Left, u.box.Top = p.x-int32(x), p.y-int32(y)
+	u.box.Right, u.box.Bottom = u.box.Left+(box.Right-box.Left), u.box.Top+(box.Bottom-box.Top)
+	sendMessage.Call(app.hwnd, 0x2a3, 0, 0) // delayed WM_MOUSELEAVE
+	app.priceHover(x, y)
+	if app.prices.origin != anchor || app.prices.hover || app.prices.link != "" || app.prices.loading {
+		t.Fatal("Alt caused a search or moved the panel anchor")
+	}
+	app.priceHover(x+1, y)
+	if !app.prices.hover {
+		t.Fatal("real movement must resume hover")
+	}
+	u.box = box
+	app.priceHover(-1, -1)
+}
+
 func TestMarkerPixel(t *testing.T) {
 	for _, radius := range []float64{7, 10, 15, 40} {
 		if markerPixel(0, radius) != 0xffffdb4c || markerPixel(radius*0.76, radius) != 0xffffdb4c ||
@@ -303,6 +333,12 @@ func checkItemMarker(t *testing.T) {
 	app.copyOrigin = point{area.Left + 40, area.Top + 100}
 	app.present(example)
 	check(app.copyOrigin, int32(app.ui.px(10)))
+	app.setAltHidden(true)
+	if visible() {
+		t.Fatal("marker obscures item during inspection")
+	}
+	app.setAltHidden(false)
+	check(app.copyOrigin, int32(app.ui.px(10)))
 	p := point{area.Right - 40, area.Top + 200}
 	app.marker.show(app.hwnd, p, 15)
 	check(p, 15)
@@ -320,6 +356,8 @@ func checkItemMarker(t *testing.T) {
 	for _, pin := range app.pins {
 		pin.unpin()
 	}
+	app.setAltHidden(true)
+	app.setAltHidden(false)
 	if visible() {
 		t.Fatal("unpin restored a stale marker")
 	}

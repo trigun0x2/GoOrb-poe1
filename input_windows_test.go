@@ -135,6 +135,23 @@ func TestClientStatusSurvivesTrayFocus(t *testing.T) {
 	}
 }
 
+func TestInspectAlt(t *testing.T) {
+	for _, key := range []uint32{vkAlt, vkLAlt, vkRAlt} {
+		if held, ok := inspectAlt(&keyboardEvent{vk: key, flags: 0x20}); !ok || held != 1 {
+			t.Fatal("Alt press ignored", key)
+		}
+		if _, ok := inspectAlt(&keyboardEvent{vk: key, flags: 0x10}); ok {
+			t.Fatal("injected Alt affected inspection")
+		}
+	}
+	if held, ok := inspectAlt(&keyboardEvent{vk: vkAlt, flags: 0x80}); !ok || held != 0 {
+		t.Fatal("Alt release ignored")
+	}
+	if _, ok := inspectAlt(&keyboardEvent{vk: 'D', flags: 0x20}); ok {
+		t.Fatal("unrelated key affected inspection")
+	}
+}
+
 func TestPriceShortcut(t *testing.T) {
 	const up, injected = 0x80, 0x10
 	type step struct {

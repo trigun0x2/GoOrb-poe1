@@ -93,11 +93,35 @@ func (a *application) consumeEscape(event *keyboardEvent) bool {
 	return consume
 }
 
+const (
+	vkAlt  = 0x12
+	vkLAlt = 0xa4
+	vkRAlt = 0xa5
+)
+
+// The low-level hook runs before Windows updates this key's state. On release
+// only the opposite Alt can still be down. Never consume either key.
+func inspectAlt(event *keyboardEvent) (uintptr, bool) {
+	const injected, keyUp = 0x10, 0x80
+	if event.flags&injected != 0 || (event.vk != vkLAlt && event.vk != vkRAlt && event.vk != vkAlt) {
+		return 0, false
+	}
+	if event.flags&keyUp == 0 || event.vk == vkLAlt && pressed(vkRAlt) || event.vk == vkRAlt && pressed(vkLAlt) {
+		return 1, true
+	}
+	return 0, true
+}
+
 // WH_KEYBOARD_LL runs on our message thread. Keep clipboard and rendering
 // work out of the callback, and never send the shortcut key back to the game.
 func onShortcut(code int32, msg uintptr, event *keyboardEvent) uintptr {
 	a := &app
 	if code == 0 && a.keyHook != 0 && a.game != 0 {
+		if a.ui.visible && a.ui.search.Item.Base != "" {
+			if held, ok := inspectAlt(event); ok {
+				postMessage.Call(a.hwnd, wmInspect, a.generation, held)
+			}
+		}
 		if a.queuedCommand != "" && event.flags&0x90 == 0 && event.vk != a.queuedKey {
 			a.clearQueuedCommand()
 		}
@@ -232,6 +256,9 @@ func (a *application) updateFocus(h uintptr, confirmed bool) {
 		return
 	}
 	a.game = h
+	if a.ui.visible && a.ui.search.Item.Base != "" {
+		a.setAltHidden(pressed(vkAlt))
+	}
 	for hwnd := range a.pins {
 		showWindow.Call(hwnd, 8) // SW_SHOWNA
 	}

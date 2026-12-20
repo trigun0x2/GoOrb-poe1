@@ -57,7 +57,7 @@ func (a *application) containsClick(p point) bool {
 func (a *application) outsideClick(msg uintptr, p point) bool {
 	switch msg {
 	case 0x201, 0x204, 0x207, 0x20b: // WM_L/R/M/XBUTTONDOWN
-		return a.ui.visible && !a.containsClick(p) && !a.overPin(p)
+		return a.ui.visible && !a.ui.altHidden && !a.containsClick(p) && !a.overPin(p)
 	}
 	return false
 }

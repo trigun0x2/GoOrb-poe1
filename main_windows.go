@@ -33,6 +33,7 @@ const (
 	wmOpened     = 0x8002
 	wmShortcut   = 0x8003
 	wmDismiss    = 0x8005
+	wmInspect    = 0x8008
 	vkEscape     = 0x1b
 	timerCopy    = 1
 	timerClient  = 5
@@ -410,6 +411,10 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 		}
 	case wmShortcut:
 		a.dispatchShortcut(w, uint32(l))
+	case wmInspect:
+		if w == a.generation && a.game != 0 && foreground() == a.game {
+			a.setAltHidden(l != 0)
+		}
 	case wmDismiss:
 		if w == a.generation && a.ui.visible {
 			reason := "outside click"
@@ -445,6 +450,9 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 			}
 			if target := foreground(); target != a.game && (a.game != 0 || nativeGameWindow(target)) {
 				a.focusChanged()
+			} else if a.game != 0 && a.ui.altHidden && !pressed(vkAlt) {
+				// Recover if Windows dropped the key-up during a focus transition.
+				a.setAltHidden(false)
 			}
 		}
 		if w == timerUpdate {
@@ -466,6 +474,9 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 	case 0x21:
 		return 3 // MA_NOACTIVATE. Only a deliberate number edit takes focus.
 	case 0x200:
+		if a.ui.altHidden {
+			return 0
+		}
 		x, y := int(int16(l))-a.ui.mainInset(), int(int16(l>>16))
 		a.priceHover(x, y)
 		a.hoverFilter(x, y)
@@ -482,6 +493,9 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 		}
 	case 0x2a3: // WM_MOUSELEAVE ends hover, not the price check.
 		a.ui.tracking = false
+		if a.ui.altHidden {
+			return 0
+		}
 		a.priceHover(-1, -1)
 		a.hoverFilter(-1, -1)
 	case 0x201:

@@ -49,6 +49,7 @@ type overlay struct {
 	exchange                        string
 	status                          string
 	visible, tracking               bool
+	altHidden, restoreMarker        bool
 	limitBar, limitOffset           int
 	limitHover                      bool
 	limitSide                       rect
@@ -162,6 +163,10 @@ func (a *application) present(text string) {
 	a.display(search, idleStatus)
 	if a.ui.visible && a.game != 0 && !a.demo {
 		a.marker.show(a.hwnd, a.copyOrigin, a.ui.px(10))
+		// Alt may have gone down while waiting for the game clipboard.
+		if pressed(vkAlt) && foreground() == a.game {
+			a.setAltHidden(true)
+		}
 	}
 	slog.Debug("text to paint", "duration", time.Since(start))
 	a.rememberLanguage(it.Language)
@@ -172,6 +177,7 @@ func (a *application) showError(message string) {
 func (a *application) display(s trade.Search, status string) {
 	a.marker.hide()
 	u := &a.ui
+	u.altHidden, u.restoreMarker = false, false
 	if u.stash != nil || u.binding != nil {
 		a.hide()
 	}
@@ -214,6 +220,7 @@ func (a *application) showPanel(p point) {
 		u.limitBar = limitBarHeight
 	}
 	a.prices.origin = p
+	a.prices.hoverOrigin = p
 	bounds, dpi := screen(p)
 	bounds = gameArea(a.game, bounds, p)
 	if attached || u.compared != nil {
@@ -249,7 +256,11 @@ func (a *application) showPanel(p point) {
 		}
 	}
 	u.visible = true
-	if ok, _, e := setWindowPos.Call(a.hwnd, ^uintptr(0), uintptr(b.Left), uintptr(b.Top), uintptr(b.Right-b.Left), uintptr(b.Bottom-b.Top), 0x50); ok == 0 {
+	flags := uintptr(0x10) // SWP_NOACTIVATE
+	if !u.altHidden {
+		flags |= 0x40 // SWP_SHOWWINDOW
+	}
+	if ok, _, e := setWindowPos.Call(a.hwnd, ^uintptr(0), uintptr(b.Left), uintptr(b.Top), uintptr(b.Right-b.Left), uintptr(b.Bottom-b.Top), flags); ok == 0 {
 		slog.Error("show overlay", "error", e)
 		a.hide()
 		return
@@ -257,12 +268,43 @@ func (a *application) showPanel(p point) {
 	a.redraw()
 	updateWindow.Call(a.hwnd)
 }
+
+// Keep the check logically open so in-flight results still reach this item.
+// The comparison and rate-limit cards are part of the same native window.
+func (a *application) setAltHidden(hidden bool) {
+	u := &a.ui
+	if !u.visible || u.altHidden == hidden || u.search.Item.Base == "" || a.parent != nil {
+		return
+	}
+	u.altHidden = hidden
+	if hidden {
+		a.endDrag()
+		killTimer.Call(a.hwnd, timerHover)
+		a.prices.hover = false
+		if a.marker.hwnd != 0 {
+			visible, _, _ := showWindow.Call(a.marker.hwnd, 0)
+			u.restoreMarker = visible != 0
+		}
+		showWindow.Call(a.hwnd, 0) // SW_HIDE
+		return
+	}
+	// Showing the window can generate WM_MOUSEMOVE under a stationary cursor.
+	a.prices.hoverOrigin, a.prices.moved = cursor(), false
+	showWindow.Call(a.hwnd, 8) // SW_SHOWNA keeps keyboard focus in the game.
+	if u.restoreMarker {
+		showWindow.Call(a.marker.hwnd, 8)
+		u.restoreMarker = false
+	}
+	a.redraw()
+}
+
 func (a *application) hide() {
 	u := &a.ui
 	if !u.visible {
 		return
 	}
 	u.visible = false
+	u.altHidden, u.restoreMarker = false, false
 	a.marker.hide()
 	if u.sideBox() != (rect{}) {
 		setWindowRgn.Call(a.hwnd, 0, 0)

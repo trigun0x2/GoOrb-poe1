@@ -49,7 +49,7 @@ type pricesPanel struct {
 	blockedHover, limitShown bool
 	note, link               string
 	quote                    market.Quote
-	origin                   point
+	origin, hoverOrigin      point
 	moved                    bool
 }
 
@@ -227,9 +227,9 @@ func (a *application) resetPrices() {
 
 // Keep the panel's anchor and hover tracking when only the query changes.
 func (a *application) resetQuery() {
-	origin, moved := a.prices.origin, a.prices.moved
+	origin, hoverOrigin, moved := a.prices.origin, a.prices.hoverOrigin, a.prices.moved
 	a.resetPrices()
-	a.prices.origin, a.prices.moved = origin, moved
+	a.prices.origin, a.prices.hoverOrigin, a.prices.moved = origin, hoverOrigin, moved
 }
 
 func (a *application) priceHover(x, y int) {
@@ -251,8 +251,8 @@ func (a *application) priceHover(x, y int) {
 		return
 	}
 	// Showing the popup under a stationary cursor can generate WM_MOUSEMOVE.
-	if !a.prices.moved {
-		if int32(x)+u.box.Left == a.prices.origin.x && int32(y)+u.box.Top == a.prices.origin.y {
+	if !a.prices.moved && x >= 0 && y >= 0 {
+		if int32(x)+u.box.Left == a.prices.hoverOrigin.x && int32(y)+u.box.Top == a.prices.hoverOrigin.y {
 			return
 		}
 		a.prices.moved = true
