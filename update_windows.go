@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"log/slog"
-	"unsafe"
 
 	"github.com/ward-sentry/GoOrb/internal/update"
 	"github.com/ward-sentry/GoOrb/internal/version"
@@ -120,13 +119,11 @@ func (a *application) receiveUpdate() {
 		}
 	} else if r.manual {
 		a.offerUpdate()
-	} else if changed {
+	} else if changed && a.lastClient.state != clientElevated {
 		// A tray balloon never steals focus from the game. The menu also
 		// exposes the offer if Windows suppresses notifications.
-		n := a.tray
-		n.flags, n.infoFlags = 0x10, 1 // NIF_INFO, NIIF_INFO
-		copy(n.title[:], windows.StringToUTF16(tr("Update available · GoOrb ", "Доступно обновление · GoOrb ")+r.release.Version))
-		copy(n.info[:], windows.StringToUTF16(tr("Click to review the update before downloading.", "Нажмите, чтобы перейти к подтверждению загрузки.")))
-		trayIcon.Call(1, uintptr(unsafe.Pointer(&n)))
+		a.notify(tr("Update available · GoOrb ", "Доступно обновление · GoOrb ")+r.release.Version,
+			tr("Click to review the update before downloading.", "Нажмите, чтобы перейти к подтверждению загрузки."),
+			1, a.offerUpdate) // NIIF_INFO
 	}
 }

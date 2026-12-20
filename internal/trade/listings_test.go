@@ -51,7 +51,7 @@ func TestImportedOffers(t *testing.T) {
 	if err != nil || len(rows) != 2 || rows[0].Seller != "Fixture" || rows[0].Amount != 10 || rows[0].Indexed.IsZero() {
 		t.Fatal(rows, err)
 	}
-	it, err := item.Parse("Item Class: Rings\nRarity: Rare\nName\nRuby Ring\n--------\n+100 to maximum Life")
+	it, err := item.Parse("Item Class: Rings\nRarity: Rare\nName\nRuby Ring\n--------\n+100(80-120) to maximum Life")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,9 +84,10 @@ func TestImportedOffers(t *testing.T) {
 func TestDirectionalDefaults(t *testing.T) {
 	for _, tc := range []struct{ rarity, text, lo, hi string }{
 		{"Rare", "+94(90-99) to maximum Life", "90", ""},
-		{"Rare", "+94 to maximum Life", "84", ""},
-		{"Rare", "20% increased Attribute Requirements", "", "22"},
-		{"Rare", "20% reduced Attribute Requirements", "18", ""},
+		{"Rare", "+94 to maximum Life", "94", ""},
+		{"Rare", "20% increased Attribute Requirements", "", "20"},
+		{"Rare", "20(15-25)% increased Attribute Requirements", "", "22"},
+		{"Rare", "20(15-25)% reduced Attribute Requirements", "18", ""},
 		{"Unique", "Gain 12(7-13)% of Damage as Extra Chaos Damage", "11", ""},
 		{"Unique", "Gain 13(7-13)% of Damage as Extra Chaos Damage", "13", ""},
 		{"Unique", "Gain 1 Rage on Melee Hit", "1", ""},

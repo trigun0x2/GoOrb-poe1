@@ -5,11 +5,28 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 	"unsafe"
 
 	"github.com/ward-sentry/GoOrb/internal/item"
 	"golang.org/x/sys/windows"
 )
+
+func TestClipboardRetry(t *testing.T) {
+	now := time.Now()
+	deadline := now.Add(850 * time.Millisecond)
+	for _, err := range []error{errNoCopy, errClipboardBusy, errClipboardChanged} {
+		if !retryClipboard(err, now, deadline) || retryClipboard(err, deadline, deadline) || retryClipboard(err, deadline.Add(time.Millisecond), deadline) {
+			t.Errorf("incorrect retry window for %v", err)
+		}
+		if clipboardMessage(err, item.English) == clipboardMessage(err, item.Russian) {
+			t.Errorf("missing localized error for %v", err)
+		}
+	}
+	if retryClipboard(nil, now, deadline) || retryClipboard(os.ErrInvalid, now, deadline) {
+		t.Fatal("success and invalid data must end the current copy")
+	}
+}
 
 // Exercise the native CF_UNICODETEXT path with private HGLOBALs only.
 // The tests never open or modify the user's clipboard.
@@ -84,12 +101,37 @@ func TestGameClients(t *testing.T) {
 	}
 }
 
+func TestAdminWarning(t *testing.T) {
+	for _, tc := range []struct {
+		lang                        item.Language
+		title, game, restart, goorb string
+	}{
+		{item.English, "Hotkeys", "PoE 2 is running as administrator", "without administrator privileges", "GoOrb.exe as administrator"},
+		{item.Russian, "Горячие клавиши", "PoE 2 запущена от имени администратора", "без прав администратора", "GoOrb.exe от имени администратора"},
+	} {
+		a := application{clientLanguage: tc.lang}
+		title, body := a.adminWarning()
+		if !strings.Contains(title, tc.title) || !strings.Contains(body, tc.game) || !strings.Contains(body, tc.restart) || !strings.Contains(body, tc.goorb) {
+			t.Fatal(title, body)
+		}
+		if len(windows.StringToUTF16(title)) > len(a.tray.title) || len(windows.StringToUTF16(body)) > len(a.tray.info) {
+			t.Fatal("notification would be clipped", tc.lang)
+		}
+	}
+}
+
 func TestClientStatusSurvivesTrayFocus(t *testing.T) {
 	a := application{}
-	a.recordClient(clientCheck{"PathOfExile.exe", clientElevated})
-	a.recordClient(clientCheck{})
+	elevated := clientCheck{"PathOfExile.exe", clientElevated}
+	if !a.recordClient(elevated) || a.recordClient(elevated) || a.recordClient(clientCheck{}) || a.recordClient(elevated) {
+		t.Fatal("expected one warning across repeated polls and focus changes")
+	}
 	if a.lastClient.state != clientElevated || !strings.Contains(a.lastClient.label(item.Russian), "администратора") {
 		t.Fatal(a.lastClient)
+	}
+	a.recordClient(clientCheck{elevated.exe, clientReady})
+	if !a.recordClient(elevated) {
+		t.Fatal("a new privilege mismatch should warn again")
 	}
 }
 
@@ -171,7 +213,7 @@ func TestNativeShortcut(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer app.unbind()
-	if app.keyHook == 0 || app.shortcut.key != 'D' || app.shortcutFor(0x74) != &app.commandShortcuts[0] || app.shortcutFor(0x77) != &app.commandShortcuts[3] {
+	if app.keyHook == 0 || app.shortcut.key != 'D' || app.shortcutFor(0x20) != &app.stashShortcut || app.shortcutFor(0x74) != &app.commandShortcuts[0] || app.shortcutFor(0x77) != &app.commandShortcuts[3] {
 		t.Fatal("shortcut not installed")
 	}
 }

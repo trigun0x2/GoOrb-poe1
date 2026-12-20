@@ -193,7 +193,11 @@ func (x *Listing) setItem(it offerItem) {
 			}
 		}
 	}
-	for id, v := range map[string]float64{totalLife: totals.life + 2*totals.strength, totalElemental: totals.elemental, totalChaos: totals.chaos, totalSpeed: totals.speed} {
+	for id, v := range map[string]float64{
+		totalLife: totals.life.value + 2*totals.strength.value, totalMana: totals.mana.value + 2*totals.intelligence.value,
+		totalStrength: totals.strength.value, totalDexterity: totals.dexterity.value, totalIntelligence: totals.intelligence.value, totalAllAttrs: totals.allAttrs.value,
+		totalElemental: totals.elemental.value, totalChaos: totals.chaos.value, totalSpeed: totals.speed.value,
+	} {
 		if v != 0 {
 			x.values[id] = new(v)
 		}

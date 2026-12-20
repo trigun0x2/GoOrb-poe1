@@ -38,7 +38,7 @@ func (c clientCheck) label(lang item.Language) string {
 	case clientDenied:
 		status = tr("Cannot access game process", "Нет доступа к процессу игры")
 	case clientElevated:
-		status = tr("Run the game without admin rights", "Запусти игру без прав администратора")
+		status = tr("PoE 2 is running as administrator", "PoE 2 запущена от имени администратора")
 	case clientHookFailed:
 		status = tr("Hotkeys unavailable", "Не удалось подключить клавиши")
 	case clientReady:
@@ -56,13 +56,30 @@ func (c clientCheck) label(lang item.Language) string {
 	return status
 }
 
-func (a *application) recordClient(c clientCheck) {
-	if c.state == clientWaiting || c == a.lastClient {
+func (a *application) adminWarning() (title, body string) {
+	tr := a.language().Text
+	return tr("GoOrb · Hotkeys unavailable", "GoOrb · Горячие клавиши недоступны"),
+		tr("PoE 2 is running as administrator. Restart the game without administrator privileges or exit GoOrb from the tray and run GoOrb.exe as administrator.",
+			"PoE 2 запущена от имени администратора. Перезапустите игру без прав администратора или закройте GoOrb через трей и запустите GoOrb.exe от имени администратора.")
+}
+
+func (a *application) showAdminHelp() {
+	if a.lastClient.state != clientElevated {
 		return
+	}
+	title, body := a.adminWarning()
+	windows.MessageBox(0, wide(body), wide(title), windows.MB_ICONWARNING)
+}
+
+// Ignore focus changes to other apps so polling and Alt+Tab don't repeat alerts.
+func (a *application) recordClient(c clientCheck) bool {
+	if c.state == clientWaiting || c == a.lastClient {
+		return false
 	}
 	a.lastClient = c
 	// No paths, window titles, clipboard contents or individual keys.
 	slog.Info("PoE 2 input", "status", c.label(item.English))
+	return true
 }
 
 func nativeGameWindow(h uintptr) bool {

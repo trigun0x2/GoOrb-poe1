@@ -59,7 +59,7 @@ func (a *application) importListings() {
 	seq, _, _ := clipboardSeq.Call()
 	raw, err := readClipboard(a.hwnd, seq, (4<<20)+2, a.language())
 	if err != nil {
-		windows.MessageBox(0, wide(err.Error()), wide("GoOrb"), 0x30)
+		windows.MessageBox(0, wide(clipboardMessage(err, a.language())), wide("GoOrb"), 0x30)
 		return
 	}
 	a.importing = true

@@ -9,7 +9,7 @@ import (
 )
 
 func TestURL(t *testing.T) {
-	it, err := item.Parse("Item Class: Rings\nRarity: Rare\nLost Orb\nRuby Ring\n--------\nItem Level: 82\n--------\n+100 to maximum Life\n+14% increased Attack Speed\n+10 to Mystery\n--------\nCorrupted")
+	it, err := item.Parse("Item Class: Rings\nRarity: Rare\nLost Orb\nRuby Ring\n--------\nItem Level: 82\n--------\n+100(80-120) to maximum Life\n+14% increased Attack Speed\n+10 to Mystery\n--------\nCorrupted")
 	if err != nil {
 		t.Fatal(err)
 	}

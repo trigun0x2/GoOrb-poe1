@@ -16,6 +16,7 @@ type Item struct {
 	Corrupted, Fractured                               bool
 	TwiceCorrupted, Unidentified, Mirrored, Sanctified bool
 	PhysicalDPS, ElementalDPS, DPS                     float64
+	AttacksPerSecond                                   float64
 	Mods                                               []Mod
 }
 type Roll struct {
@@ -216,6 +217,7 @@ func Parse(text string) (Item, error) {
 	if elemental == 0 {
 		elemental = split
 	}
+	it.AttacksPerSecond = aps
 	it.PhysicalDPS = physical * aps
 	it.ElementalDPS = elemental * aps
 	it.DPS = (physical + elemental + chaos) * aps

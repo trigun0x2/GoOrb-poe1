@@ -90,6 +90,14 @@ func TestNativeOverlay(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer app.destroyOverlay()
+	// Deliver only the tray callback, without displaying a notification.
+	clicks := 0
+	app.balloonClick = func() { clicks++ }
+	sendMessage.Call(app.hwnd, wmTray, 1, 0x405)
+	sendMessage.Call(app.hwnd, wmTray, 1, 0x405)
+	if clicks != 1 || app.balloonClick != nil {
+		t.Fatal("notification action should run once", clicks)
+	}
 	resources := user.NewProc("GetGuiResources")
 	count := func() uintptr { v, _, _ := resources.Call(uintptr(windows.CurrentProcess()), 0); return v }
 	before := foreground()
@@ -97,7 +105,7 @@ func TestNativeOverlay(t *testing.T) {
 	app.present(example)
 	first := time.Since(start)
 	u := &app.ui
-	if u.dc == 0 || u.bmp == 0 || !u.visible || app.outsideHook == 0 || len(u.search.Rows) != 10 {
+	if u.dc == 0 || u.bmp == 0 || !u.visible || app.outsideHook == 0 || len(u.search.Rows) != 12 {
 		t.Fatalf("paint failure: %+v", u)
 	}
 	if before != foreground() {
@@ -157,9 +165,9 @@ func TestNativeOverlay(t *testing.T) {
 	if app.leagueName() != "Standard" || !u.search.Exact {
 		t.Fatal("league or mode")
 	}
-	app.click(u.px(modsLeft+20), u.px(u.controlsTop()+12))
-	app.click(u.px(thresholdLeft+10), u.px(header+15))
-	app.click(u.px(sliderCenter), u.px(header+sliderY))
+	app.click(u.px(collapseEnd+20), u.px(u.controlsTop()+12))
+	origin := scaleFor(u.search.Rows[0]).pixel(28)
+	app.click(u.px(origin), u.px(header+sliderY))
 	if u.drag.row != &u.search.Rows[0] {
 		t.Fatal("slider did not capture first row")
 	}
@@ -168,7 +176,7 @@ func TestNativeOverlay(t *testing.T) {
 	if u.search.Rows[0].Min != "0" || u.search.Rows[0].Max != "28" {
 		t.Fatal("wrong bound moved", u.search.Rows[0])
 	}
-	app.moveDrag(u.px(sliderCenter - 4))
+	app.moveDrag(u.px(origin - 3))
 	app.endDrag()
 	if u.drag.row != nil || u.search.Rows[0].Min != "28" || foreground() != before {
 		t.Fatal("snap, release or focus")
@@ -191,6 +199,7 @@ func TestNativeOverlay(t *testing.T) {
 	if u.visible || app.outsideHook != 0 {
 		t.Fatal("outside click did not dismiss the panel")
 	}
+	checkStashEditor(t)
 }
 
 // Exercise the real window procedure without sending any input to the game.

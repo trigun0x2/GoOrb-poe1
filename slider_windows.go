@@ -9,17 +9,19 @@ import (
 )
 
 const (
-	sliderRight  = fieldMax - 24
-	sliderLeft   = fieldMin + fieldWidth + 24
+	sliderRight  = fieldMax + fieldWidth - 6
+	sliderLeft   = fieldMin + 6
 	sliderCenter = (sliderLeft + sliderRight) / 2
 	sliderRadius = (sliderRight - sliderLeft) / 2
-	sliderY      = fieldY + 14
-	snapDistance = 7
+	tierStart    = sliderLeft + (sliderRight-sliderLeft)/3
+	sliderY      = 39
+	snapDistance = 4
 )
 
 // Keep the scale fixed during a drag, including after a custom numeric edit.
 type sliderScale struct {
 	origin, low, high float64
+	tierLow           float64
 	decimal           bool
 }
 
@@ -33,14 +35,18 @@ func bound(text string, fallback float64) float64 {
 
 func scaleFor(r trade.Row) sliderScale {
 	v := r.Original()
-	decimal := r.Decimal || v != math.Trunc(v)
-	if b := r.Range; b != nil {
-		low := b[0]
+	if low, high, ok := r.Limits(); ok {
+		s := sliderScale{origin: v, low: low, high: high, decimal: r.Decimal}
 		if r.AllowZeroMin {
-			low = min(0, low)
+			s.low = min(0, low)
+			// Reserve at least two thirds of the track for fine adjustments
+			// inside the tier. The left segment still reaches zero.
+			if low > high/3 && low < high {
+				s.tierLow = low
+			}
 		}
-		if low < b[1] {
-			return sliderScale{v, low, b[1], decimal}
+		if s.low < s.high {
+			return s
 		}
 	}
 	radius := max(1, math.Abs(v)/2)
@@ -49,7 +55,7 @@ func scaleFor(r trade.Row) sliderScale {
 		radius = v
 	}
 	radius = max(radius, math.Abs(bound(r.Min, v)-v), math.Abs(bound(r.Max, v)-v))
-	return sliderScale{v, v - radius, v + radius, decimal}
+	return sliderScale{origin: v, low: v - radius, high: v + radius, decimal: r.Decimal}
 }
 
 func (s sliderScale) position(text string, fallback int) int {
@@ -59,22 +65,31 @@ func (s sliderScale) position(text string, fallback int) int {
 	return s.pixel(bound(text, s.origin))
 }
 func (s sliderScale) pixel(v float64) int {
-	x := sliderLeft + int(math.Round((v-s.low)/(s.high-s.low)*(sliderRight-sliderLeft)))
+	left, right, low, high := s.segment(v < s.tierLow)
+	x := left + int(math.Round((v-low)/(high-low)*float64(right-left)))
 	return max(sliderLeft, min(sliderRight, x))
 }
 
-func (s sliderScale) value(x int) float64 {
+func (s sliderScale) segment(belowTier bool) (left, right int, low, high float64) {
+	if s.tierLow == 0 {
+		return sliderLeft, sliderRight, s.low, s.high
+	}
+	if belowTier {
+		return sliderLeft, tierStart, s.low, s.tierLow
+	}
+	return tierStart, sliderRight, s.tierLow, s.high
+}
+
+func (s sliderScale) value(x int, upper bool) float64 {
 	x = max(sliderLeft, min(x, sliderRight))
 	dx := x - s.pixel(s.origin)
 	// A roll close to either end must not make the endpoint unreachable.
 	if x != sliderLeft && x != sliderRight && dx >= -snapDistance && dx <= snapDistance {
 		return s.origin
 	}
-	v := s.low + float64(x-sliderLeft)*(s.high-s.low)/(sliderRight-sliderLeft)
-	if !s.decimal {
-		return math.Round(v)
-	}
-	return math.Round(v*100) / 100
+	left, right, low, high := s.segment(x < tierStart)
+	v := low + float64(x-left)*(high-low)/float64(right-left)
+	return max(s.low, min(s.high, trade.RoundBound(v, 0, s.decimal, upper)))
 }
 
 type sliderDrag struct {
@@ -93,11 +108,7 @@ func newDrag(r *trade.Row, x, top int) sliderDrag {
 	if r.Min != "" && r.Max != "" && lo == hi && x >= lo-snapDistance && x <= hi+snapDistance {
 		return d
 	}
-	if r.Max == "" && x >= sliderRight-5 && lo < sliderRight-10 {
-		d.handle = 1
-	} else if r.Min == "" && x <= sliderLeft+5 && hi > sliderLeft+10 {
-		d.handle = -1
-	} else if (r.Min == "") != (r.Max == "") {
+	if (r.Min == "") != (r.Max == "") {
 		d.handle = 1
 		if r.Max == "" {
 			d.handle = -1
@@ -135,7 +146,7 @@ func (d *sliderDrag) move(x int) bool {
 	if x > sliderLeft && x < sliderRight {
 		x += d.grabOffset
 	}
-	v := d.scale.value(x)
+	v := d.scale.value(x, d.handle > 0)
 	field := &r.Min
 	if d.handle < 0 {
 		v = min(v, bound(r.Max, v))

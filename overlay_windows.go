@@ -16,13 +16,14 @@ import (
 const (
 	width       = 466
 	header      = 184
-	rowHeight   = compactRow + 68
+	rowHeight   = 52
 	footer      = 204
 	margin      = 16
-	fieldMin    = margin + 8
-	fieldMax    = width - margin - fieldWidth - 8
-	fieldWidth  = 64
-	fieldY      = compactRow + 25
+	fieldWidth  = 62
+	fieldMax    = width - margin - fieldWidth - 4
+	fieldMin    = fieldMax - fieldWidth - 8
+	fieldY      = 4
+	fieldHeight = 24
 	modeTop     = header - 36
 	modeLeft    = width - margin - 2*modeWidth
 	modeHeight  = 26
@@ -42,6 +43,7 @@ const (
 
 type overlay struct {
 	search                          trade.Search
+	stash                           *stashPanel
 	exchange                        string
 	status                          string
 	visible, tracking               bool
@@ -49,7 +51,6 @@ type overlay struct {
 	lines                           []filterLine
 	extra, more                     bool
 	hovered                         int
-	expanded                        *trade.Row
 	compared                        *trade.Listing
 	dpi, offset                     int
 	bufferWidth, bufferHeight       int
@@ -107,7 +108,9 @@ func (u *overlay) layout(p point, area rect, dpi int) {
 	u.arrangeFilters()
 	if u.search.Item.Base == "" || u.exchange != "" {
 		height := 190
-		if u.exchange != "" {
+		if u.stash != nil {
+			height = stashHeight
+		} else if u.exchange != "" {
 			height = exchangeHeight
 		}
 		ph := int32(u.px(height))
@@ -143,12 +146,14 @@ func (a *application) showError(message string) {
 }
 func (a *application) display(s trade.Search, status string) {
 	u := &a.ui
+	if u.stash != nil {
+		a.hide()
+	}
 	u.tracking = false
 	a.resetPrices()
 	u.cancelDrag()
 	u.finishEdit(false)
 	a.generation++
-	u.expanded = nil
 	u.search = s
 	u.exchange = market.ExchangeItem(s.Item)
 	if u.exchange != "" {
@@ -161,6 +166,11 @@ func (a *application) display(s trade.Search, status string) {
 	if a.game != 0 && s.Item.Base != "" {
 		p = a.copyOrigin
 	}
+	a.showPanel(p)
+}
+
+func (a *application) showPanel(p point) {
+	u := &a.ui
 	a.prices.origin = p
 	bounds, dpi := screen(p)
 	bounds = gameArea(a.game, bounds, p)
@@ -187,12 +197,16 @@ func (a *application) hide() {
 		return
 	}
 	u.visible = false
+	if u.stash != nil {
+		u.stash.closeEditors()
+		u.stash = nil
+	}
 	a.stopWatchingClicks()
 	a.resetPrices()
 	u.cancelDrag()
 	u.finishEdit(false)
 	u.tracking = false
-	u.expanded, u.compared = nil, nil
+	u.compared = nil
 	u.search = trade.Search{}
 	u.lines = u.lines[:0]
 	u.exchange = ""
@@ -214,6 +228,11 @@ func (a *application) redraw() {
 func (a *application) scroll(delta int) {
 	u := &a.ui
 	if !u.visible || u.drag.row != nil || u.exchange != "" {
+		return
+	}
+	if u.stash != nil {
+		u.stash.scroll(delta)
+		a.redraw()
 		return
 	}
 	if a.parent != nil || a.prices.hover {
@@ -259,6 +278,10 @@ func (a *application) click(x, y int) {
 		}
 		return
 	}
+	if u.stash != nil {
+		a.clickStash(x, y)
+		return
+	}
 	if u.search.Item.Base == "" {
 		return
 	}
@@ -302,7 +325,6 @@ func (a *application) click(x, y int) {
 				u.search.Rows[i].Enabled = false
 			}
 			u.offset = 0
-			u.expanded = nil
 			u.arrangeFilters()
 		} else {
 			u.search.SetExact(x >= modeLeft+modeWidth)
@@ -317,7 +339,6 @@ func (a *application) click(x, y int) {
 			} else {
 				u.compared = lot
 				u.collapsed = false
-				u.expanded = nil
 				u.arrangeFilters()
 			}
 		}
@@ -516,11 +537,11 @@ func (a *application) startEdit(field *string, x, y int, fallback string) {
 		value = fallback
 	}
 	setForeground.Call(a.hwnd)
-	w := fieldWidth
+	w, height := fieldWidth, fieldHeight
 	if u.exchange != "" {
-		w = exchangeFieldWidth
+		w, height = exchangeFieldWidth, 28
 	}
-	edit, _, err := createWindow.Call(0, uintptr(unsafe.Pointer(wide("EDIT"))), uintptr(unsafe.Pointer(wide(value))), 0x50800081, uintptr(u.px(x)), uintptr(u.px(y)), uintptr(u.px(w)), uintptr(u.px(28)), a.hwnd, 0, 0, 0)
+	edit, _, err := createWindow.Call(0, uintptr(unsafe.Pointer(wide("EDIT"))), uintptr(unsafe.Pointer(wide(value))), 0x50800081, uintptr(u.px(x)), uintptr(u.px(y)), uintptr(u.px(w)), uintptr(u.px(height)), a.hwnd, 0, 0, 0)
 	if edit == 0 {
 		slog.Error("create edit", "error", err)
 		return
@@ -681,6 +702,10 @@ func (a *application) draw() {
 	u.fill(1, 1, w-2, h-2, dark)
 	u.fill(1, 1, w-2, 33, panel)
 	a.drawTitle()
+	if u.stash != nil {
+		a.drawStash()
+		return
+	}
 	if it.Base == "" {
 		u.text(margin, 44, width-2*margin, 34, 1, white, a.clientLanguage.Text("Copy unavailable", "Не удалось прочитать предмет"), false)
 		u.text(margin, 80, width-2*margin, 42, 0, red, u.status, false)

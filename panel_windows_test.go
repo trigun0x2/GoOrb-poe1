@@ -27,7 +27,7 @@ func TestTradeButtonAndFilters(t *testing.T) {
 	}
 	u := overlay{search: trade.New(it), dpi: 96, box: rect{Bottom: 900, Right: width}}
 	u.arrangeFilters()
-	if len(u.search.Rows) != 4 || len(u.lines) != 4 || u.tradeTop() != header+4*compactRow+controlsHeight {
+	if len(u.search.Rows) != 4 || len(u.lines) != 4 || u.tradeTop() != header+4*rowHeight+controlsHeight {
 		t.Fatal(u.search.Rows)
 	}
 	first := &u.search.Rows[0]
@@ -47,9 +47,9 @@ func TestTradeButtonAndFilters(t *testing.T) {
 	}
 	u.collapsed = false
 	for _, rows := range []int{1, 3, 4, 12} {
-		u.box.Bottom = int32(header + footer + rows*compactRow)
+		u.box.Bottom = int32(header + footer + rows*rowHeight)
 		u.arrangeFilters()
-		y := header + min(4, rows)*compactRow + controlsHeight
+		y := header + min(4, rows)*rowHeight + controlsHeight
 		if !u.tradeHit(tradeLeft+1, y+10) || u.tradeHit(tradeLeft-1, y+10) || u.tradeHit(width/2, y+10) || u.tradeHit(tradeLeft, y+barHeight) {
 			t.Fatal(rows)
 		}
@@ -96,13 +96,13 @@ func TestCompactFilterControls(t *testing.T) {
 		u.search = trade.New(it)
 		u.dpi = dpi
 		track := u.area(sliderLeft, sliderY-10, sliderRight-sliderLeft, 20)
-		maxInput := u.area(fieldMax, fieldY, fieldWidth, 28)
-		if track.Right >= maxInput.Left || track.Top < maxInput.Top || track.Left <= int32(u.px(fieldMin+fieldWidth)) {
+		maxInput := u.area(fieldMax, fieldY, fieldWidth, fieldHeight)
+		if track.Right > maxInput.Right || track.Top < maxInput.Bottom || track.Left < int32(u.px(fieldMin)) || track.Bottom >= int32(u.px(rowHeight)) {
 			t.Fatal("incorrect slider layout", dpi, track, maxInput)
 		}
 		u.box = rect{Bottom: int32(u.px(840)), Right: int32(u.px(width))}
 		u.arrangeFilters()
-		if len(u.lines) != 6 || !u.extra || u.lines[0].height != compactRow || u.lines[1].fields || u.lines[2].slider || !u.lines[2].fields || u.lines[2].index != 3 {
+		if len(u.lines) != 6 || !u.extra || !u.lines[0].slider || u.lines[1].fields || !u.lines[2].slider || !u.lines[2].fields || u.lines[2].index != 3 {
 			t.Fatalf("bad default layout %+v", u.lines)
 		}
 		if u.search.Rows[2].Min != "100" || u.search.Rows[2].Max != "100" {
@@ -120,7 +120,7 @@ func TestCompactFilterControls(t *testing.T) {
 			t.Fatal("hidden toggle changed search")
 		}
 		toggle(modsLeft + 20)
-		if !u.showMods || u.lines[0].slider || u.lines[2].slider || u.lines[3].tier.label != "Ур 3" || !strings.Contains(u.search.Rows[3].SourceText, "28(21-32)") {
+		if !u.showMods || !u.lines[0].slider || u.lines[2].slider || u.lines[3].tier.label != "Ур 3" || !strings.Contains(u.search.Rows[3].SourceText, "28(21-32)") {
 			t.Fatal(u.lines)
 		}
 		toggle(margin + 10)
@@ -141,14 +141,14 @@ func TestCompactFilterControls(t *testing.T) {
 		a.prices.link = "cached"
 		a.click(u.px(thresholdLeft+3), u.px(l.top+14))
 		if !u.lines[3].slider || u.lines[3].height != rowHeight || a.prices.link != "cached" {
-			t.Fatal("expand changed query", u.lines)
+			t.Fatal("click in gap changed layout or query", u.lines)
 		}
 		a.clickFilter(fieldMax+3, l.top+fieldY+14, true)
 		r := u.search.Rows[l.index]
 		if r.Min != "33.5" || r.Max != "" {
 			t.Fatal("clear wrong bound", r)
 		}
-		u.box.Bottom = int32(u.px(header + footer + 2*compactRow))
+		u.box.Bottom = int32(u.px(header + footer + 2*rowHeight))
 		u.arrangeFilters()
 		if !u.more || len(u.lines) != 2 {
 			t.Fatal("bad page size", u.lines)

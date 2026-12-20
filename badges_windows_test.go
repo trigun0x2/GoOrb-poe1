@@ -52,7 +52,7 @@ func TestSwordBadges(t *testing.T) {
 		source, tier string
 		bg           uintptr
 	}{
-		{"", "", 0}, {"собственное", "", dark}, {"", "Ур 3", 0}, {"Очернённый", "Ур 1", 0x22543d}, {"", "Ур 3", 0}, {"мастер", "Ур 2", 0x3182ce},
+		{"", "", 0}, {"собственное", "", dark}, {"", "Ур 3", 0}, {"Очерн.", "Ур 1", 0x22543d}, {"", "Ур 3", 0}, {"мастер", "Ур 2", 0x3182ce},
 	} {
 		l := u.lines[i]
 		if l.tag.label != tc.source || l.tier.label != tc.tier || l.tag.bg != tc.bg {

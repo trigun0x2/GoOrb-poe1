@@ -138,10 +138,103 @@ func TestInitialTotals(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, fragment := range []string{totalLife + `","value":{"min":126}`, totalElemental + `","value":{"min":45}`, totalChaos + `","value":{"min":27}`, `"rarity":{"option":"nonunique"}`} {
+	for _, fragment := range []string{totalLife + `","value":{"min":140}`, totalElemental + `","value":{"min":50}`, totalChaos + `","value":{"min":30}`, `"rarity":{"option":"nonunique"}`} {
 		if !strings.Contains(string(q), fragment) || strings.Contains(string(q), "explicit.stat") {
 			t.Fatal(string(q))
 		}
+	}
+}
+
+func TestTierTotals(t *testing.T) {
+	raw, err := os.ReadFile("../item/example.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	it, err := item.Parse(string(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := New(it)
+	want := map[string][3]string{
+		totalLife:      {"158", "150", "167"}, // life + 2 * strength
+		totalMana:      {"62", "60", "69"},
+		totalElemental: {"102", "95", "103"},
+		totalStrength:  {"32", "30", "34"},
+	}
+	for _, r := range s.Rows {
+		if r.Kind != "pseudo" {
+			if r.Enabled {
+				t.Error("overlapping source filter", r)
+			}
+			continue
+		}
+		id := r.ids[0]
+		if got := [3]string{format(r.Original()), r.Min, r.Default(true)}; got != want[id] || r.Max != "" || r.Enabled != (id == totalLife || id == totalElemental) {
+			t.Error(id, got, r.Enabled)
+		}
+		delete(want, id)
+	}
+	if len(want) != 0 {
+		t.Fatal("missing totals", want)
+	}
+}
+
+func TestPresetTolerance(t *testing.T) {
+	for _, tc := range []struct {
+		class, rarity string
+		corrupt       bool
+		value         float64
+		min           string
+	}{
+		{"Rings", "Rare", false, 100, "90"},
+		{"Rings", "Unique", false, 100, "96"},
+		{"Rings", "Unique", false, 120, "120"},
+		{"Flasks", "Magic", false, 100, "98"},
+		{"Tablets", "Magic", false, 100, "100"},
+		{"Relics", "Rare", false, 100, "100"},
+		{"Jewels", "Magic", false, 120, "120"},
+		{"Jewels", "Magic", false, 100, "90"},
+		{"Rings", "Magic", true, 100, "100"},
+	} {
+		m := item.Mod{IDs: []string{"explicit.stat_3299347043"}, Kind: "explicit", Better: 1, Value: &tc.value, Rolls: []item.Roll{{Value: tc.value, Range: &[2]float64{80, 120}}}}
+		s := New(item.Item{Class: tc.class, Rarity: tc.rarity, Corrupted: tc.corrupt, Mods: []item.Mod{m}})
+		for _, r := range s.Rows {
+			if r.Min != tc.min || r.Max != "" {
+				t.Errorf("%+v: %s %s..%s", tc, r.Kind, r.Min, r.Max)
+			}
+		}
+	}
+}
+
+func TestPresetKeepsRawBounds(t *testing.T) {
+	r := Row{ids: []string{"test"}, value: new(12.5), Range: &[2]float64{1.25, 12.5}, Better: 1}
+	s := Search{Item: item.Item{Rarity: "Unique"}, Rows: []Row{r}}
+	for range 3 {
+		s.SetExact(false)
+		if s.Rows[0].Min != "12" || *r.Range != [2]float64{1.25, 12.5} {
+			t.Fatal("changed perfect roll or tier", s.Rows[0])
+		}
+		s.SetExact(true)
+		if s.Rows[0].Min != "12.5" || s.Rows[0].Max != "12.5" {
+			t.Fatal("exact mode lost fractional roll", s.Rows[0])
+		}
+	}
+}
+
+func TestFracturedTotalAndDefenceLimits(t *testing.T) {
+	m := item.ParseMod("+120(80-120) to maximum Life", item.Mod{Kind: "fractured", Tier: 1})
+	s := New(item.Item{Class: "Rings", Rarity: "Rare", Fractured: true, Mods: []item.Mod{m}})
+	if len(s.Rows) != 2 || s.Rows[0].Min != "120" || s.Rows[1].Min != "120" || !s.Rows[1].Enabled {
+		t.Fatal("perfect fractured T1 must be preserved in the total", s.Rows)
+	}
+	// 150 base + 50 flat, doubled by 100% increased armour, at 20% quality.
+	s = New(item.Item{Class: "Helmets", Rarity: "Rare", Armour: 400, Mods: []item.Mod{
+		item.ParseMod("+50(48-55) to Armour", item.Mod{Kind: "explicit"}),
+		item.ParseMod("100(98-110)% increased Armour", item.Mod{Kind: "explicit"}),
+	}})
+	r := s.Rows[0]
+	if r.Original() != 480 || r.Min != "470" || r.Default(true) != "517" || !r.Enabled {
+		t.Fatal("armour must include flat and increased tier bounds", r)
 	}
 }
 

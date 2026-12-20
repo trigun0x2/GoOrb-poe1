@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"unicode/utf16"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -62,18 +63,24 @@ func (a *application) bindCommands() {
 // Use Unicode packets so a Russian keyboard layout still types the literal
 // command. Send the entire sequence together without touching the clipboard.
 func commandInput(command string) []keyInput {
-	const keyUp, unicode = 2, 4
+	const keyUp = 2
 	keys := []keyInput{
 		{kind: 1, vk: 13}, {kind: 1, vk: 13, flags: keyUp},
 		// Select any channel prefix inserted when chat opens.
 		{kind: 1, vk: 0x11}, {kind: 1, vk: 'A'},
 		{kind: 1, vk: 'A', flags: keyUp}, {kind: 1, vk: 0x11, flags: keyUp},
 	}
-	for _, c := range command {
-		keys = append(keys, keyInput{kind: 1, scan: uint16(c), flags: unicode},
-			keyInput{kind: 1, scan: uint16(c), flags: unicode | keyUp})
-	}
+	keys = appendText(keys, command)
 	return append(keys, keyInput{kind: 1, vk: 13}, keyInput{kind: 1, vk: 13, flags: keyUp})
+}
+
+func appendText(keys []keyInput, text string) []keyInput {
+	const keyUp, unicode = 2, 4
+	for _, c := range utf16.Encode([]rune(text)) {
+		keys = append(keys, keyInput{kind: 1, scan: c, flags: unicode},
+			keyInput{kind: 1, scan: c, flags: unicode | keyUp})
+	}
+	return keys
 }
 
 // Avoid submitting a draft when the user opened chat with Enter. This is
@@ -97,7 +104,7 @@ func (a *application) sendCommand(command string) {
 		return
 	}
 	keys := commandInput(command)
-	if a.game != game || !modifiersMatch(false) || pressed(13) || foreground() != game {
+	if a.game != game || !modifiersMatch(false, false) || pressed(13) || foreground() != game {
 		return
 	}
 	if n, _, err := sendInput.Call(uintptr(len(keys)), uintptr(unsafe.Pointer(&keys[0])), unsafe.Sizeof(keys[0])); n != uintptr(len(keys)) {

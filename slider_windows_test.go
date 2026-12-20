@@ -17,9 +17,10 @@ func TestSlider(t *testing.T) {
 		grab, move int
 		min, max   string
 	}{
-		{"lower snaps", 100, false, -24, -6, "100", "110"},
-		{"upper snaps", 100, false, 24, 7, "90", "100"},
-		{"upper outside magnet", 100, false, sliderRadius / 5, sliderRadius / 8, "90", "112"},
+		{"lower snaps", 100, false, -6, -3, "100", "110"},
+		{"upper snaps", 100, false, 6, 3, "90", "100"},
+		{"upper outside magnet", 100, false, 6, 7, "90", "112"},
+		{"lower outside magnet", 100, false, -6, -7, "88", "110"},
 		{"lower cannot cross", 100, false, -24, 120, "110", "110"},
 		{"upper cannot cross", 100, false, 24, -120, "90", "90"},
 		{"exact left", 100, true, 0, -sliderRadius / 2, "50", "100"},
@@ -74,10 +75,23 @@ Ruby Ring
 	if scale.low != 0 || scale.high != 35 || scale.origin != 34 || r.Min != "31" || r.Max != "" {
 		t.Fatalf("scale %+v, bounds %q..%q", scale, r.Min, r.Max)
 	}
-	if scale.value(scale.pixel(34)-2) != 34 || scale.value(sliderRight) != 35 {
+	if scale.value(scale.pixel(34)-2, false) != 34 || scale.value(sliderRight, false) != 35 {
 		t.Fatal("both the roll and the upper endpoint must be selectable")
 	}
-	d := newDrag(r, scale.position(r.Min, sliderLeft)-5, header)
+	if scale.pixel(31) != tierStart || scale.pixel(32)-scale.pixel(31) < 15 {
+		t.Fatal("tier values are too close together", scale)
+	}
+	for _, v := range []float64{0, 31, 32, 33, 34, 35} {
+		if got := scale.value(scale.pixel(v), false); got != v {
+			t.Errorf("cannot select %v, got %v", v, got)
+		}
+	}
+	d := newDrag(r, sliderRight, header)
+	if !d.move(sliderRight) || r.Min != "35" || r.Max != "" {
+		t.Fatal("clicking the track must only change the active bound", r)
+	}
+	s.SetExact(false)
+	d = newDrag(r, scale.position(r.Min, sliderLeft)-5, header)
 	if !d.move(sliderLeft) || r.Min != "0" || r.Max != "" {
 		t.Fatal("cannot drag minimum to zero", r)
 	}

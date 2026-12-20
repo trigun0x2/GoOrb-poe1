@@ -72,9 +72,9 @@ type Row struct {
 	Better                    int
 	Invert, Decimal, Variant  bool
 	// Some trade IDs encode a fixed number even though the item has no roll.
-	Fixed            bool
-	autoMin, autoMax string
-	perfectOnly      bool
+	Fixed                             bool
+	autoMin, autoMax                  string
+	perfectOnly, noTolerance, covered bool
 }
 
 func (r Row) Default(upper bool) string {
@@ -87,6 +87,9 @@ func (r Row) Default(upper bool) string {
 func (r Row) Available() bool { return r.group != "" || len(r.ids) > 0 }
 func (r Row) Numeric() bool   { return r.Available() && r.value != nil }
 func (r Row) Secondary() bool {
+	if r.covered {
+		return true
+	}
 	switch r.key {
 	case "quality", "ilvl", "rune_sockets", "gem_sockets", "dps", "pdps", "edps":
 		return true
@@ -110,6 +113,7 @@ func New(it item.Item) Search {
 	if !it.Corrupted && !it.Mirrored && !it.Sanctified && it.Quality < 20 {
 		qualityFactor = 120 / (100 + float64(it.Quality))
 	}
+	spans := equipmentSpans(it, qualityFactor)
 	add := func(label, group, key string, v float64, on bool) {
 		if v > 0 {
 			if it.Language == item.Russian && russianLabel[key] != "" {
@@ -118,7 +122,13 @@ func New(it item.Item) Search {
 			if qualityFactor > 1 && (key == "pdps" || key == "dps" && it.PhysicalDPS > 0 || key == "ar" || key == "ev" || key == "es") {
 				label += " (20%)"
 			}
-			s.Rows = append(s.Rows, Row{Label: label + "  " + format(v), group: group, key: key, value: &v, Enabled: on, Better: 1})
+			row := Row{Label: label + "  " + format(v), group: group, key: key, value: &v, Enabled: on, Better: 1}
+			if span, ok := spans[key]; ok {
+				row.Range = &[2]float64{min(v, span.low), max(v, span.high)}
+				row.perfectOnly = span.fracturedT1
+				row.AllowZeroMin = it.Rarity != "Unique"
+			}
+			s.Rows = append(s.Rows, row)
 		}
 	}
 	add("Gem level", "misc_filters", "gem_level", float64(it.GemLevel), true)
@@ -128,7 +138,7 @@ func New(it item.Item) Search {
 	damage := pdps + it.ElementalDPS
 	physical := gear && physicalWeapon(it) && pdps >= damage*0.67
 	add("Physical DPS", "equipment_filters", "pdps", pdps, physical)
-	add("Total DPS", "equipment_filters", "dps", it.DPS+pdps-it.PhysicalDPS, gear && it.ElementalDPS > 0)
+	add("Total DPS", "equipment_filters", "dps", damage, gear && it.ElementalDPS > 0)
 	add("Elemental DPS", "equipment_filters", "edps", it.ElementalDPS, gear && it.ElementalDPS >= damage*0.15)
 	add("Armour", "equipment_filters", "ar", float64(it.Armour)*qualityFactor, gear)
 	add("Evasion", "equipment_filters", "ev", float64(it.Evasion)*qualityFactor, gear)
@@ -158,29 +168,31 @@ func New(it item.Item) Search {
 		if r.Variant {
 			r.Source = "Variant"
 		}
-		r.perfectOnly = m.Kind == "fractured" && m.Tier == 1 || m.CharmSlot
-		if r.Numeric() && len(m.Rolls) > 0 && len(m.Rolls) <= 2 {
-			lo, hi := 0.0, 0.0
-			known := true
-			for _, roll := range m.Rolls {
-				if roll.Range == nil {
-					known = false
-					break
-				}
-				a, b := roll.Range[0], roll.Range[1]
-				lo += min(a, b, roll.Value)
-				hi += max(a, b, roll.Value)
-			}
-			if known {
-				n := float64(len(m.Rolls))
-				r.Range = &[2]float64{lo / n, hi / n}
+		r.noTolerance = m.CharmSlot
+		if r.Numeric() && len(m.Rolls) > 0 {
+			span := spanOf(m)
+			r.perfectOnly = span.fracturedT1
+			if span.low != span.high {
+				r.Range = &[2]float64{span.low, span.high}
+			} else {
+				r.noTolerance = true
 			}
 		}
-		if gear && (it.Rarity == "Rare" || it.Rarity == "Magic") {
-			totals.add(m)
-		} else if r.Available() && it.Rarity != "Unique" && it.MapTier == 0 {
-			r.Enabled = m.Kind == "implicit" && !it.Fractured || m.Kind == "fractured" ||
-				m.Kind == "explicit" && m.Tier > 0 && m.Tier <= 2 && !it.Fractured || it.Category() == "TowerAugment"
+		if it.Rarity == "Unique" {
+			// A fixed implicit or explicit roll cannot distinguish copies.
+			r.covered = !r.Variant && r.Range == nil && (m.Kind == "explicit" || m.Kind == "implicit" && categoryFor(it) != "jewel")
+		} else if gear && (it.Rarity == "Rare" || it.Rarity == "Magic") {
+			r.covered = totals.add(m)
+		} else if r.Available() && it.MapTier == 0 {
+			switch categoryFor(it) {
+			case "map.tablet":
+				r.Enabled = m.Kind != "implicit"
+			case "sanctum.relic", "flask.charm":
+				r.Enabled = true
+			default:
+				r.Enabled = m.Kind == "implicit" && !it.Fractured || m.Kind == "fractured" ||
+					m.Kind == "explicit" && m.Tier > 0 && m.Tier <= 2 && !it.Fractured
+			}
 		}
 		s.Rows = append(s.Rows, r)
 	}
@@ -209,8 +221,54 @@ var russianLabel = map[string]string{
 	"ilvl": "Уровень предмета", "quality": "Качество", "gem_sockets": "Гнёзда", "rune_sockets": "Гнёзда",
 }
 
+// RoundBound uses the unadjusted roll to choose precision, even if the
+// tolerance crosses a precision boundary (EE2 percentRoll/percentRollDelta).
+func RoundBound(value, delta float64, decimal, upper bool) float64 {
+	scale := 1.0
+	if decimal && math.Abs(value) < 10 {
+		scale = 10
+		if math.Abs(value) < 2.3 {
+			scale = 100
+		}
+	}
+	if upper {
+		return math.Ceil((value+delta)*scale-1e-9)/scale + 0 // normalize negative zero
+	}
+	return math.Floor((value-delta)*scale+1e-9) / scale
+}
+
+// Keep the raw range intact for perfect-roll detection and preset resets.
+func (r Row) Limits() (low, high float64, ok bool) {
+	if r.Range == nil {
+		return 0, 0, false
+	}
+	return RoundBound(r.Range[0], 0, r.Decimal, false), RoundBound(r.Range[1], 0, r.Decimal, true), true
+}
+
+// Tolerance is the base percentage for the automatic preset. Individual
+// filters can narrow it further when the item supplies roll bounds.
+func (s Search) Tolerance() int {
+	if s.Item.Rarity == "Magic" && (s.Item.Corrupted || s.Item.Mirrored || s.Item.Sanctified) {
+		return 0
+	}
+	switch categoryFor(s.Item) {
+	case "map.tablet", "sanctum.relic":
+		if exactPreset(s.Item) {
+			return 0
+		}
+	case "map":
+		return 10
+	}
+	if exactPreset(s.Item) {
+		return 2
+	}
+	return 10
+}
+
 func (s *Search) SetExact(exact bool) {
 	s.Exact = exact
+	percent := float64(s.Tolerance())
+	magicPerfect := s.Item.Rarity == "Magic" && (s.Category() == "jewel" || s.Category() == "map.tablet")
 	for i := range s.Rows {
 		r := &s.Rows[i]
 		if !r.Numeric() {
@@ -226,33 +284,26 @@ func (s *Search) SetExact(exact bool) {
 			r.Min, r.Max = r.autoMin, r.autoMax
 			continue
 		}
-		delta := math.Abs(v) / 10
-		b := r.Range
-		perfect := b == nil || r.Better > 0 && v >= b[1] || r.Better < 0 && v <= b[0]
-		if s.Item.Rarity == "Unique" && len(r.ids) > 0 {
-			// A unique's tolerance is based on the possible spread, not the roll.
-			delta = 0
-			if !perfect {
-				delta = (b[1] - b[0]) / 10
-				if s.Item.Name == "Mageblood" {
-					delta = (b[1] - b[0]) * 0.02
+		if r.key == "" || r.group == "equipment_filters" && r.key != "rune_sockets" {
+			// Compare with the raw roll before precision rounding. Unique
+			// tolerance uses the spread of possible rolls, not the value.
+			v = *r.value
+			b := r.Range
+			spread := math.Abs(v)
+			perfect := b == nil || r.Better > 0 && v >= b[1] || r.Better < 0 && v <= b[0]
+			if s.Item.Rarity == "Unique" {
+				spread = 0
+				if !perfect {
+					spread = b[1] - b[0]
 				}
 			}
-		}
-		if r.key == "rune_sockets" || r.key == "gem_sockets" || r.key == "ilvl" || r.key == "quality" || r.key == duplicatesKey || r.perfectOnly && perfect {
-			delta = 0
-		}
-		if delta > 0 {
-			scale := 1.0
-			if r.Decimal && math.Abs(v) < 10 {
-				scale = 10
-				if math.Abs(v) < 2.3 {
-					scale = 100
-				}
+			if r.noTolerance || (magicPerfect || r.perfectOnly) && perfect {
+				spread = 0
 			}
-			lo, hi := math.Floor((v-delta)*scale+1e-9)/scale, math.Ceil((v+delta)*scale-1e-9)/scale
-			if b := r.Range; b != nil {
-				lo, hi = max(lo, b[0]), min(hi, b[1])
+			delta := spread * percent / 100
+			lo, hi := RoundBound(v, delta, r.Decimal, false), RoundBound(v, delta, r.Decimal, true)
+			if low, high, ok := r.Limits(); ok {
+				lo, hi = max(lo, low), min(hi, high)
 			}
 			r.autoMin, r.autoMax = format(lo), format(hi)
 		}

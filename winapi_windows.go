@@ -88,6 +88,7 @@ var (
 	stockObject      = gdi.NewProc("GetStockObject")
 	brushColor       = gdi.NewProc("SetDCBrushColor")
 	textColor        = gdi.NewProc("SetTextColor")
+	editBackground   = gdi.NewProc("SetBkColor")
 	bgMode           = gdi.NewProc("SetBkMode")
 )
 

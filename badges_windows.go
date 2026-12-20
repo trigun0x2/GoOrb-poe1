@@ -65,7 +65,7 @@ func sourceBadge(it item.Item, r *trade.Row) badge {
 	case "implicit":
 		return badge{tr("implicit", "собственное"), dark, 0x718096, dark}
 	case "desecrated":
-		return badge{tr("Desecrated", "Очернённый"), 0x22543d, 0xf0fff4, 0x22543d}
+		return badge{tr("Desecrated", "Очерн."), 0x22543d, 0xf0fff4, 0x22543d}
 	case "crafted":
 		return badge{tr("crafted", "мастер"), 0x3182ce, 0xebf8ff, 0x3182ce}
 	case "rune":
@@ -92,7 +92,9 @@ func (u *overlay) rounded(x, y, w, h int, rgb uintptr) {
 }
 
 func (u *overlay) drawBadges(l filterLine, end int) int {
-	for _, b := range []badge{l.tier, l.tag} {
+	stack := l.tag.label != "" && l.tier.label != ""
+	left := end
+	for i, b := range []badge{l.tier, l.tag} {
 		if b.label == "" {
 			continue
 		}
@@ -100,13 +102,17 @@ func (u *overlay) drawBadges(l filterLine, end int) int {
 			b.fg = dim
 		}
 		w := u.textWidth(6, b.label) + 8
-		end -= w + 6
-		y := l.top + 12
-		if b.border != b.bg {
-			u.rounded(end-1, y-1, w+2, 18, b.border)
+		x := end - w - 6
+		left = min(left, x)
+		y := l.top + (l.height-16)/2
+		if stack {
+			y += 20*i - 10
 		}
-		u.rounded(end, y, w, 16, b.bg)
-		u.text(end, y, w, 16, 6, b.fg, b.label, true)
+		if b.border != b.bg {
+			u.rounded(x-1, y-1, w+2, 18, b.border)
+		}
+		u.rounded(x, y, w, 16, b.bg)
+		u.text(x, y, w, 16, 6, b.fg, b.label, true)
 	}
-	return end - 4
+	return left - 4
 }

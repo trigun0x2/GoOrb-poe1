@@ -31,7 +31,7 @@
   </tr>
   <tr>
     <td valign="top">
-      <a href="docs/overlay.png"><img src="docs/overlay.png" width="100%" alt="Ruby Ring with life and resistance filters, a 25 Ex minimum and a 27 Ex median"></a>
+      <a href="docs/overlay.png"><img src="docs/overlay.png" width="100%" alt="Ruby Ring with life and resistance sliders and matching listings"></a>
     </td>
     <td valign="top">
       <a href="docs/exchange-en.png"><img src="docs/exchange-en.png" width="100%" alt="Divine Orb rates with the best sale in Exalted Orbs and the cheapest purchase in Chaos Orbs"></a>
@@ -50,13 +50,19 @@ Right-click the tray icon and open **Default search mode**. Choose **Online**, *
 | Goal | Action |
 | --- | --- |
 | Narrow the search | Select **Same base** or **iLvl**. Click **Corrupted** to cycle through the options. |
-| Change a roll’s range | Click the value on the right. Drag the slider or type a minimum and maximum. |
-| Match your exact rolls | Select **Exact**. Switch back to **±10%** for a wider range. |
+| Change a roll’s range | Drag the slider under **Min** and **Max**, or type a bound. The gold mark shows your roll. Right-click a field to clear it. |
+| Match your exact rolls | Select **Exact**. Use the button beside it to restore the suggested bounds, usually **±10%** within the roll range. |
 | Clear mod filters | Select **All**. |
 | Keep prices on screen | Click the pin next to **×**. Drag the title bar to move the window or any edge or corner to resize it. **Ctrl+D** opens a separate check. |
 | Refresh listings | Click **↻** to search again with the same league, mode and filters. Click the pin again to edit the filters. |
 | See more listings | Click **Collapse** to hide the filters. Scroll down for more results. |
 | Open the trade site | Click **Trade ↗** to open the same search in your browser. |
+
+## Saved stash searches
+
+Open your stash or a vendor with chat closed. Press **Shift+Space** and click **+ Add regex**. Enter the search exactly as you would in PoE 2, including any quotes. A title is optional. The list shows the title when provided, otherwise the search itself.
+
+Click a row to enter it in the game's search box. Use the pencil to edit or delete a search. GoOrb saves your list locally across restarts.
 
 ## Chat shortcuts
 
@@ -96,7 +102,9 @@ Pin a currency to see one sell rate (**WTS**) and one buy rate (**WTB**). The **
 <details>
 <summary><strong>What if the panel won’t open or no listings appear?</strong></summary>
 
-If nothing opens, press **Ctrl+D** in the game and check the GoOrb tray menu. The last status appears below the client language. **Hotkeys registered** means GoOrb recognized the game. **Shortcut received** confirms the key combination reached GoOrb. If Windows blocks input, run both the game and GoOrb without administrator privileges.
+If nothing opens, press **Ctrl+D** in the game and check the GoOrb tray menu. The last status appears below the client language. **Hotkeys registered** means GoOrb recognized the game. **Shortcut received** confirms the key combination reached GoOrb.
+
+If **PoE 2 is running as administrator** appears, restart the game without administrator privileges. If you need to keep the game elevated, exit GoOrb from the tray and run **GoOrb.exe** as administrator. Click the warning in the tray menu to see these steps again.
 
 If the table is empty, check your league, try **All**, or click **Trade ↗** to search in your browser.
 

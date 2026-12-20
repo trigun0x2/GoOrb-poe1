@@ -134,7 +134,7 @@ func TestListingsHoverEndToEnd(t *testing.T) {
 	}
 	server.Start()
 	defer server.Close()
-	it, e := item.Parse("Item Class: Rings\nRarity: Rare\nPrivate Name\nRuby Ring\n--------\n+100 to maximum Life")
+	it, e := item.Parse("Item Class: Rings\nRarity: Rare\nPrivate Name\nRuby Ring\n--------\n+100(80-120) to maximum Life")
 	if e != nil {
 		t.Fatal(e)
 	}

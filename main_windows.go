@@ -94,11 +94,14 @@ type application struct {
 	blurPending               bool
 	hwnd, taskbar             uintptr
 	tray                      notifyIcon
+	balloonClick              func()
 	game, sequence            uintptr
+	copyDeadline              time.Time
 	keyHook                   uintptr
 	outsideHook               uintptr
 	copyOrigin                point
 	shortcut                  keyShortcut
+	stashShortcut             keyShortcut
 	commands                  commandKeys
 	commandShortcuts          [len(chatCommands)]keyShortcut
 	chatLikelyOpen            bool
@@ -262,6 +265,9 @@ func (a *application) run(demo bool) error {
 		if result == 0 {
 			return nil
 		}
+		if a.ui.stash != nil && msg.msg == 0x100 && a.stashEditorKey(msg.hwnd, msg.w) {
+			continue
+		}
 		if a.ui.edit != 0 && msg.hwnd == a.ui.edit && msg.msg == 0x100 && (msg.w == 13 || msg.w == 27 || msg.w == 9) {
 			a.finishEdit(msg.w != 27)
 			if a.prices.hover {
@@ -278,6 +284,18 @@ func (a *application) run(demo bool) error {
 func (a *application) tooltip(label string) {
 	copy(a.tray.tip[:], windows.StringToUTF16("GoOrb "+version.Number+"  •  "+label))
 }
+
+// Windows sends the same NIN_BALLOONUSERCLICK for every notification on an icon.
+func (a *application) notify(title, body string, icon uint32, onClick func()) {
+	n := a.tray
+	n.flags, n.infoFlags = 0x10, icon // NIF_INFO
+	copy(n.title[:], windows.StringToUTF16(title))
+	copy(n.info[:], windows.StringToUTF16(body))
+	if ok, _, _ := trayIcon.Call(1, uintptr(unsafe.Pointer(&n))); ok != 0 {
+		a.balloonClick = onClick
+	}
+}
+
 func (a *application) about() {
 	tr := a.language().Text
 	source := tr("Seller listings open on the official website.", "Объявления открываются на официальном сайте.")
@@ -342,8 +360,10 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 	case wmTray:
 		if l == 0x205 {
 			a.menu()
-		} else if l == 0x405 { // NIN_BALLOONUSERCLICK
-			a.offerUpdate()
+		} else if l == 0x405 && a.balloonClick != nil { // NIN_BALLOONUSERCLICK
+			click := a.balloonClick
+			a.balloonClick = nil
+			click()
 		}
 	case wmUpdate:
 		a.receiveUpdate()
@@ -381,8 +401,7 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 			a.redraw()
 		}
 		if w == timerCopy && a.pending {
-			a.cancelCopy()
-			a.showError(a.language().Text("No item copied • Hover an item and retry", "Наведи курсор на предмет и повтори попытку"))
+			a.received()
 		}
 	case 0xf:
 		a.paint(h)
@@ -428,6 +447,16 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 			a.finishEdit(true)
 			a.redraw()
 		}
+	case 0x133: // WM_CTLCOLOREDIT
+		if a.ui.stash != nil {
+			textColor.Call(w, color(white))
+			editBackground.Call(w, color(panel))
+			brushColor.Call(w, color(panel))
+			brush, _, _ := stockObject.Call(18)
+			return brush
+		}
+		result, _, _ := defWindowProc.Call(h, msg, w, l)
+		return result
 	case wmOpened:
 		a.opening = false
 		if w == a.generation {

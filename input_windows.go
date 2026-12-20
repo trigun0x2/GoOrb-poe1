@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"log/slog"
+	"time"
 	"unsafe"
 
 	"github.com/ward-sentry/GoOrb/internal/item"
@@ -44,8 +45,8 @@ func (s *keyShortcut) handle(event *keyboardEvent, modifiersMatch bool) (consume
 	return modifiersMatch, modifiersMatch
 }
 
-func modifiersMatch(ctrl bool) bool {
-	return pressed(0x11) == ctrl && !pressed(0x10) && !pressed(0x12) && !pressed(0x5b) && !pressed(0x5c)
+func modifiersMatch(ctrl, shift bool) bool {
+	return pressed(0x11) == ctrl && pressed(0x10) == shift && !pressed(0x12) && !pressed(0x5b) && !pressed(0x5c)
 }
 
 func (a *application) shortcutFor(key uint32) *keyShortcut {
@@ -54,6 +55,9 @@ func (a *application) shortcutFor(key uint32) *keyShortcut {
 	}
 	if key == a.shortcut.key {
 		return &a.shortcut
+	}
+	if key == a.stashShortcut.key {
+		return &a.stashShortcut
 	}
 	for i := range a.commandShortcuts {
 		if a.commandShortcuts[i].key == key {
@@ -73,7 +77,8 @@ func onShortcut(code int32, msg uintptr, event *keyboardEvent) uintptr {
 			a.observeChatKey(event, pressed(uintptr(event.vk)))
 		}
 		if s := a.shortcutFor(event.vk); s != nil && foreground() == a.game {
-			consume, trigger := s.handle(event, !s.held && modifiersMatch(s == &a.shortcut))
+			stash := s == &a.stashShortcut
+			consume, trigger := s.handle(event, !s.held && (!stash || !a.chatLikelyOpen) && modifiersMatch(s == &a.shortcut, stash))
 			if trigger && !a.pending && a.queuedKey == 0 {
 				if ok, _, _ := postMessage.Call(a.hwnd, wmShortcut, a.keyHook, uintptr(event.vk)); ok != 0 {
 					a.queuedKey = event.vk
@@ -98,6 +103,10 @@ func (a *application) dispatchShortcut(hook uintptr, key uint32) {
 		a.copyItem()
 		return
 	}
+	if key == a.stashShortcut.key {
+		a.toggleStash()
+		return
+	}
 	for i, s := range a.commandShortcuts {
 		if s.key == key {
 			a.sendCommand(chatCommands[i])
@@ -113,6 +122,7 @@ func (a *application) unbind() {
 	}
 	a.queuedKey = 0
 	a.shortcut = keyShortcut{}
+	a.stashShortcut = keyShortcut{}
 	a.commandShortcuts = [len(chatCommands)]keyShortcut{}
 }
 
@@ -132,6 +142,7 @@ func (a *application) bindShortcut() error {
 	const whKeyboardLL = 13
 	key := a.cfg.Hotkey[5]
 	a.shortcut = keyShortcut{key: uint32(key), held: pressed(uintptr(key))}
+	a.stashShortcut = keyShortcut{key: 0x20, held: pressed(0x20)}
 	a.bindCommands()
 	hook, err := installInputHook(whKeyboardLL, windows.NewCallback(onShortcut))
 	if err != nil {
@@ -160,7 +171,10 @@ func (a *application) updateFocus(h uintptr, confirmed bool) {
 	}
 	client := inspectClient(h, true)
 	if client.state != clientRecognized {
-		a.recordClient(client)
+		if a.recordClient(client) && client.state == clientElevated {
+			title, body := a.adminWarning()
+			a.notify(title, body, 2, a.showAdminHelp) // NIIF_WARNING
+		}
 		// During activation GetForegroundWindow can briefly be NULL. Release
 		// shortcuts immediately, but confirm focus loss before hiding the UI.
 		// Explicit outside clicks and the close button still dismiss immediately.
@@ -200,6 +214,7 @@ func (a *application) cancelCopy() {
 		return
 	}
 	a.pending = false
+	a.copyDeadline = time.Time{}
 	killTimer.Call(a.hwnd, timerCopy)
 	clipboardUnwatch.Call(a.hwnd)
 }
@@ -209,7 +224,7 @@ func (a *application) copyItem() {
 	if a.pending || a.keyHook == 0 || a.game == 0 || foreground() != a.game || !isGame(a.game) {
 		return
 	}
-	if !modifiersMatch(true) {
+	if !modifiersMatch(true, false) {
 		return
 	}
 	a.hide()
@@ -220,14 +235,17 @@ func (a *application) copyItem() {
 	a.pending = true
 	a.copyOrigin = cursor()
 	a.sequence, _, _ = clipboardSeq.Call()
-	if t, _, _ := setTimer.Call(a.hwnd, timerCopy, 850, 0); t == 0 {
+	// WM_CLIPBOARDUPDATE is the fast path. Retry a busy clipboard on the
+	// message thread without blocking the hooks or sending another Ctrl+C.
+	a.copyDeadline = time.Now().Add(850 * time.Millisecond)
+	if t, _, _ := setTimer.Call(a.hwnd, timerCopy, 25, 0); t == 0 {
 		a.cancelCopy()
 		a.showError(a.language().Text("Copy timer unavailable", "Не удалось запустить таймер копирования"))
 		return
 	}
 	// Ctrl is physically down. Do not release or synthesize the user's modifiers.
 	keys := [2]keyInput{{kind: 1, vk: 'C'}, {kind: 1, vk: 'C', flags: 2}}
-	if foreground() != a.game || !modifiersMatch(true) {
+	if foreground() != a.game || !modifiersMatch(true, false) {
 		a.cancelCopy()
 		return
 	}
@@ -242,35 +260,68 @@ func (a *application) received() {
 	if !a.pending {
 		return
 	}
-	seq, _, _ := clipboardSeq.Call()
-	if seq == a.sequence {
-		return
-	}
 	game := a.game
-	a.cancelCopy()
-	if game == 0 || foreground() != game || !isGame(game) {
+	if game == 0 || foreground() != game {
+		a.cancelCopy()
 		return
 	}
-	text, err := readClipboard(a.hwnd, seq, 131074, a.language())
-	if foreground() != game || a.game != game {
+	seq, _, _ := clipboardSeq.Call()
+	var text string
+	var err error
+	if seq == a.sequence || seq == 0 {
+		err = errNoCopy
+	} else {
+		text, err = readClipboard(a.hwnd, seq, 131074, a.language())
+	}
+	if !a.pending || a.game != game {
+		return
+	}
+	if retryClipboard(err, time.Now(), a.copyDeadline) {
+		return
+	}
+	a.cancelCopy()
+	if foreground() != game || !isGame(game) {
 		return
 	}
 	if err != nil {
-		a.showError(err.Error())
+		slog.Warn("item clipboard", "reason", err)
+		a.showError(clipboardMessage(err, a.language()))
 		return
 	}
 	a.present(text)
+}
+
+var (
+	errNoCopy           = errors.New("no clipboard update")
+	errClipboardBusy    = errors.New("clipboard busy")
+	errClipboardChanged = errors.New("clipboard changed")
+)
+
+func retryClipboard(err error, now, deadline time.Time) bool {
+	return now.Before(deadline) && (err == errNoCopy || err == errClipboardBusy || err == errClipboardChanged)
+}
+
+func clipboardMessage(err error, lang item.Language) string {
+	switch err {
+	case errNoCopy:
+		return lang.Text("No item copied • Hover an item and retry", "Наведи курсор на предмет и повтори попытку")
+	case errClipboardBusy:
+		return lang.Text("Clipboard busy • Retry", "Буфер обмена занят. Повтори попытку")
+	case errClipboardChanged:
+		return lang.Text("Clipboard changed again • Retry", "Буфер обмена изменился. Повтори попытку")
+	}
+	return err.Error()
 }
 
 // A clipboard owner may be NULL or a clipboard manager. Check freshness
 // under the clipboard lock and let the item parser validate the payload.
 func readClipboard(h, sequence, limit uintptr, lang item.Language) (string, error) {
 	if ok, _, _ := openClipboard.Call(h); ok == 0 {
-		return "", errors.New(lang.Text("Clipboard busy • Retry", "Буфер обмена занят. Повтори попытку"))
+		return "", errClipboardBusy
 	}
 	defer closeClipboard.Call()
 	if current, _, _ := clipboardSeq.Call(); current != sequence {
-		return "", errors.New(lang.Text("Clipboard changed again • Retry", "Буфер обмена изменился. Повтори попытку"))
+		return "", errClipboardChanged
 	}
 	mem, _, _ := clipboardData.Call(13) // CF_UNICODETEXT
 	if mem == 0 {

@@ -176,7 +176,11 @@ func (a *application) menu() {
 	add(1, 0, "GoOrb "+version.Number+"    "+a.cfg.Hotkey)
 	add(1, 0, tr("Game client · EN", "Клиент игры · RU"))
 	if !a.demo {
-		add(1, 0, a.lastClient.label(a.language()))
+		if a.lastClient.state == clientElevated {
+			add(0, 9, a.lastClient.label(a.language())+"…")
+		} else {
+			add(1, 0, a.lastClient.label(a.language()))
+		}
 		a.addModeMenu(menu)
 		a.addCommandMenu(menu)
 	}
@@ -241,6 +245,8 @@ func (a *application) menu() {
 		return
 	}
 	switch id {
+	case 9:
+		a.showAdminHelp()
 	case 8:
 		const channel = "https://t.me/GoOrbushka"
 		if err := windows.ShellExecute(0, wide("open"), wide(channel), nil, nil, 1); err != nil {
