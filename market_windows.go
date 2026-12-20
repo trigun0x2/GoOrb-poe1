@@ -220,6 +220,7 @@ func (a *application) priceHover(x, y int) {
 	if a.parent != nil || !u.visible || u.search.Item.Base == "" {
 		return
 	}
+	u.compareHover = containsPoint(u.compareSide, point{int32(x + u.mainInset()), int32(y)})
 	onLimits := u.limitBar > 0 && x >= 0 && x < u.px(width) && y >= u.px(u.height()-u.limitBar) && y < int(u.box.Bottom-u.box.Top)
 	if u.limitSide != (rect{}) {
 		onLimits = containsPoint(u.limitSide, point{int32(x + u.mainInset()), int32(y)})

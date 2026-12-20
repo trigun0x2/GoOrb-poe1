@@ -118,7 +118,6 @@ func (a *application) clickFilter(x, y int, clear bool) {
 		a.finishEdit(true)
 		u.status = idleStatus
 	}
-	u.compared = nil
 	if l.fields && x >= thresholdLeft && !input && !onSlider {
 		return
 	}
@@ -391,11 +390,13 @@ func (u *overlay) drawRow(l *filterLine) {
 		end = thresholdLeft
 		u.drawBounds(l, r)
 	}
-	if u.compared != nil && r.Numeric() {
-		value := "—"
+	var value string
+	if u.compared != nil {
 		if v, ok := u.compared.Roll(*r); ok {
 			value = fmt.Sprintf("%g", v)
 		}
+	}
+	if value != "" {
 		end -= 62
 		u.rounded(end, y+15, 58, 21, lineColor)
 		u.text(end, y+15, 58, 21, 3, mint, value, true)

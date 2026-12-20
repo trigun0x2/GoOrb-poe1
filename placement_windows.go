@@ -51,7 +51,7 @@ func (a *application) containsClick(p point) bool {
 	if ok, _, _ := getWindowRect.Call(a.hwnd, uintptr(unsafe.Pointer(&b))); ok == 0 {
 		b = a.ui.windowBox()
 	}
-	return containsPoint(a.ui.mainBox(b), p) || containsPoint(a.ui.limitSide, point{p.x - b.Left, p.y - b.Top})
+	return containsPoint(a.ui.mainBox(b), p) || containsPoint(a.ui.sideBox(), point{p.x - b.Left, p.y - b.Top})
 }
 
 func (a *application) outsideClick(msg uintptr, p point) bool {

@@ -143,7 +143,7 @@ func TestLimitPosition(t *testing.T) {
 			pw := int32(u.px(width))
 			left := panelX(area, point{x: x}, pw)
 			u.box = rect{Left: left, Top: area.Top, Right: left + pw, Bottom: area.Bottom}
-			u.attachLimits(area, point{x: x}, 9)
+			u.attachSide(area, point{x: x}, 9)
 			window := u.windowBox()
 			side := u.limitSide
 			if u.mainBox(window) != u.box || window.Right > area.Right || window.Left < area.Left || side.Top <= 0 || side.Bottom != window.Bottom-window.Top {

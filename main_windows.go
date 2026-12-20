@@ -474,7 +474,13 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 		a.hoverFilter(-1, -1)
 	case 0x201:
 		x := int(int16(l)) - a.ui.mainInset()
-		if a.ui.limitSide == (rect{}) || x >= 0 && x < a.ui.px(width) {
+		pt := point{int32(int16(l)), int32(int16(l >> 16))}
+		if r := a.ui.compareSide; containsPoint(r, pt) {
+			if pt.x >= r.Right-int32(a.ui.px(36)) && pt.y < r.Top+int32(a.ui.px(titleHeight)) {
+				a.setComparison(nil)
+				a.redraw()
+			}
+		} else if a.ui.sideBox() == (rect{}) || x >= 0 && x < a.ui.px(width) {
 			a.click(x, int(int16(l>>16)))
 		}
 	case 0x204: // WM_RBUTTONDOWN

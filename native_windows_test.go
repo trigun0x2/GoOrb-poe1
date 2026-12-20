@@ -70,12 +70,34 @@ func TestLayout(t *testing.T) {
 func TestStashLeftPlacement(t *testing.T) {
 	u := overlay{stash: &stashPanel{}}
 	defer u.release()
-	area := rect{Left: -1920, Right: 0, Bottom: 1080}
-	for _, p := range []point{{-1900, 10}, {-20, 1060}} {
-		u.layout(p, area, 144)
-		if u.box.Left != panelX(area, point{x: area.Left}, int32(u.px(width))) || u.box.Bottom > area.Bottom || u.box.Top < area.Top {
-			t.Fatal(u.box)
+	for _, tc := range []struct {
+		area rect
+		dpi  int
+		top  int32
+	}{
+		{rect{Left: -1920, Right: 0, Bottom: 1080}, 96, 497},
+		{rect{Left: 97, Top: 62, Right: 1377, Bottom: 782}, 96, 393},
+		{rect{Left: 0, Top: -1440, Right: 2560, Bottom: 0}, 144, -778},
+		{rect{Left: 127, Top: 54, Right: 1407, Bottom: 774}, 144, 195},
+	} {
+		area := tc.area
+		for _, p := range []point{{area.Left, area.Top}, {area.Right - 1, area.Bottom - 1}} {
+			u.layout(p, area, tc.dpi)
+			if u.box.Left != panelX(area, point{x: area.Left}, int32(u.px(width))) || u.box.Top != tc.top || u.box.Bottom > area.Bottom {
+				t.Fatal(tc, p, u.box)
+			}
 		}
+	}
+}
+
+func TestStashAvoidPinsKeepsHeight(t *testing.T) {
+	b := rect{Left: 666, Top: 497, Right: 1132, Bottom: 883}
+	a := application{ui: overlay{stash: &stashPanel{}, box: b, dpi: 96}}
+	// Only the area above the pin is free.
+	a.pins = map[uintptr]*application{1: {ui: overlay{box: rect{Left: 0, Top: 480, Right: 1920, Bottom: 900}}}}
+	a.avoidPins(rect{Right: 1920, Bottom: 1080})
+	if a.ui.box != b {
+		t.Fatal(a.ui.box)
 	}
 }
 
@@ -244,6 +266,7 @@ func TestNativeOverlay(t *testing.T) {
 	checkStashEditor(t)
 	checkCommandEditor(t)
 	checkLimitWindow(t)
+	checkListingComparison(t)
 }
 
 // Exercise the real window procedure without sending any input to the game.

@@ -35,7 +35,7 @@ func (a *application) clearOffers() {
 // Compare only with an existing result for this exact item and purchase mode.
 // Changing a filter must never start another search in the background.
 func (a *application) setHits(rows []trade.Listing) {
-	a.ui.compared = nil
+	a.setComparison(nil)
 	p := &a.prices
 	p.hits, p.unfiltered = rows, 0
 	if a.parent != nil && a.ui.visible && a.ui.exchange == "" {

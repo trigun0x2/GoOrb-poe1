@@ -22,7 +22,7 @@
 
 1. Run **GoOrb.exe**. Right-click the GoOrb icon in the Windows system tray and select your **league**.
 2. Set PoE 2 to **Windowed Fullscreen**. Hover over an item, press **Ctrl+D** and release both keys. The panel stays open as you move the cursor. Press **Esc**, click **×** or click outside the panel to close it. Pinned windows stay open.
-3. Select the mods that matter to you. Hover over the price table for **0.4 seconds** to load matching listings. Click a listing to compare its rolls with yours.
+3. Select the mods that matter to you. Hover over the price table for **0.4 seconds** to load matching listings. Click a listing to see the seller’s item beside yours. Click it again to close the comparison.
 
 <table>
   <tr>

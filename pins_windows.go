@@ -218,6 +218,9 @@ func (a *application) avoidPins(bounds rect) {
 			left, right = right, left
 		}
 		for _, pos := range []point{{left, b.Top}, {right, b.Top}, {b.Left, r.Bottom + gap}, {b.Left, r.Top - h - gap}} {
+			if a.ui.stash != nil && pos.y != b.Top {
+				continue
+			}
 			c := rect{Left: pos.x, Top: pos.y, Right: pos.x + w, Bottom: pos.y + h}
 			if fits(c) {
 				a.ui.box = c

@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"regexp"
+	"strconv"
 	"strings"
 	"time"
 	"unicode"
@@ -20,6 +22,22 @@ type Listing struct {
 	name, base, rarity                                         string
 	corrupted, twiceCorrupted, fractured, mirrored, sanctified bool
 	values                                                     map[string]*float64
+	Details                                                    []ListingLine
+}
+
+// Keep display text even for mods without a searchable stat in the catalog.
+type ListingLine struct{ Kind, Text string }
+
+func (x Listing) Title() (string, string) { return tradeText(x.name), tradeText(x.base) }
+
+// Trade embeds glossary links as [Life] or [Fire|Fire Resistance].
+var glossaryLink = regexp.MustCompile(`\[([^\[\]|]+\|)?([^\[\]]+)\]`)
+
+func tradeText(s string) string {
+	if len(s) > 1024 || strings.ContainsRune(s, 0) {
+		return ""
+	}
+	return strings.Join(strings.Fields(glossaryLink.ReplaceAllString(s, "$2")), " ")
 }
 
 type modLine struct{ Description, Hash string }
@@ -29,7 +47,12 @@ func (m *modLine) UnmarshalJSON(b []byte) error {
 		return json.Unmarshal(b, &m.Description)
 	}
 	type plain modLine
-	return json.Unmarshal(b, (*plain)(m))
+	// A malformed optional entry should not discard the following modifiers.
+	var line plain
+	if err := json.Unmarshal(b, &line); err == nil {
+		*m = modLine(line)
+	}
+	return nil
 }
 
 type savedResult struct {
@@ -45,9 +68,15 @@ type offerItem struct {
 	DoubleCorrupted, Duplicated, Mirrored, Sanctified                                             bool
 	Ilvl                                                                                          int
 	MapTier                                                                                       int
-	Sockets                                                                                       []json.RawMessage
+	Sockets, GemSockets                                                                           []json.RawMessage
 	ExplicitMods, ImplicitMods, RuneMods, FracturedMods, DesecratedMods, EnchantMods, CraftedMods []modLine
-	Extended                                                                                      struct{ Dps, Pdps, Edps, Ar, Ev, Es float64 }
+	MutatedMods, VeiledMods                                                                       []modLine
+	Properties                                                                                    []struct {
+		Name   string
+		Type   int
+		Values [][2]json.RawMessage
+	}
+	Extended json.RawMessage
 }
 
 type OfferDetails struct {
@@ -121,9 +150,16 @@ func (l OfferDetails) OnlineOffer(raw json.RawMessage, league string) (Listing, 
 		return x, ok
 	}
 	var it offerItem
-	if json.Unmarshal(raw, &it) != nil {
+	if err := json.Unmarshal(raw, &it); err != nil {
 		var meta struct{ League string }
-		return x, json.Unmarshal(raw, &meta) == nil && (meta.League == "" || meta.League == league)
+		if json.Unmarshal(raw, &meta) != nil || meta.League != "" && meta.League != league {
+			return Listing{}, false
+		}
+		// A mismatched optional field still leaves other decoded fields usable.
+		var mismatch *json.UnmarshalTypeError
+		if !errors.As(err, &mismatch) {
+			return x, true
+		}
 	}
 	if it.League != "" && it.League != league {
 		return Listing{}, false
@@ -143,33 +179,46 @@ func (x *Listing) setItem(it offerItem) {
 	x.corrupted, x.twiceCorrupted = it.Corrupted || it.DoubleCorrupted, it.DoubleCorrupted
 	x.fractured, x.mirrored, x.sanctified = it.Fractured || len(it.FracturedMods) > 0, it.Mirrored || it.Duplicated, it.Sanctified
 	x.values = map[string]*float64{}
-	e := it.Extended
+	// Some responses use [] for an empty extended block.
+	var e struct{ Dps, Pdps, Edps, Ar, Ev, Es float64 }
+	if len(it.Extended) > 0 && it.Extended[0] == '{' {
+		_ = json.Unmarshal(it.Extended, &e)
+	}
 	if it.MapTier == 0 && strings.HasPrefix(it.BaseType, "Waystone (Tier ") {
 		fmt.Sscanf(it.BaseType, "Waystone (Tier %d)", &it.MapTier)
 	}
 	if it.MapTier > 0 {
 		x.values["map_tier"] = new(float64(it.MapTier))
 	}
-	for k, v := range map[string]float64{"ilvl": float64(it.Ilvl), "rune_sockets": float64(len(it.Sockets)), "ar": e.Ar, "ev": e.Ev, "es": e.Es, "dps": e.Dps, "pdps": e.Pdps, "edps": e.Edps} {
+	for k, v := range map[string]float64{"ilvl": float64(it.Ilvl), "rune_sockets": float64(len(it.Sockets)), "gem_sockets": float64(len(it.GemSockets)), "ar": e.Ar, "ev": e.Ev, "es": e.Es, "dps": e.Dps, "pdps": e.Pdps, "edps": e.Edps} {
 		if v > 0 {
 			x.values[k] = new(v)
 		}
 	}
+	x.addProperties(&it)
 	var totals statTotals
 	legacies, distinct := 0, 0
-	for kind, lines := range map[string][]modLine{
-		"explicit": it.ExplicitMods, "implicit": it.ImplicitMods, "rune": it.RuneMods,
-		"fractured": it.FracturedMods, "desecrated": it.DesecratedMods,
-		"enchant": it.EnchantMods, "crafted": it.CraftedMods,
+	for _, block := range []struct {
+		kind  string
+		lines []modLine
+	}{
+		{"enchant", it.EnchantMods}, {"rune", it.RuneMods}, {"implicit", it.ImplicitMods},
+		{"fractured", it.FracturedMods}, {"explicit", it.ExplicitMods}, {"crafted", it.CraftedMods},
+		{"desecrated", it.DesecratedMods}, {"mutated", it.MutatedMods}, {"veiled", it.VeiledMods},
 	} {
-		if len(lines) > 128 {
+		if len(block.lines) > 128 {
 			continue
 		}
-		for _, line := range lines {
-			if len(line.Description) > 1024 {
+		for _, line := range block.lines {
+			text := tradeText(line.Description)
+			if text == "" {
 				continue
 			}
-			m := item.ParseMod(strings.TrimSpace(line.Description), item.Mod{Kind: kind})
+			x.Details = append(x.Details, ListingLine{block.kind, text})
+			m := item.ParseMod(text, item.Mod{Kind: block.kind})
+			if strings.HasPrefix(line.Hash, "stat_") {
+				line.Hash = block.kind + "." + line.Hash
+			}
 			totals.add(m)
 			for _, id := range m.IDs {
 				if line.Hash != "" && id != line.Hash && !strings.HasPrefix(id, line.Hash+"|") {
@@ -206,6 +255,62 @@ func (x *Listing) setItem(it offerItem) {
 		x.values[duplicatesKey] = new(float64(4 - distinct))
 	}
 }
+
+func (x *Listing) addProperties(it *offerItem) {
+	// The numeric property type is independent of the trade site language.
+	keys := map[int]string{1: "map_tier", 5: "gem_level", 6: "quality", 16: "ar", 17: "ev", 18: "es"}
+	for _, prop := range it.Properties {
+		name := tradeText(prop.Name)
+		if name == "" || len(prop.Values) == 0 || len(prop.Values) > 16 {
+			continue
+		}
+		var parts []string
+		for _, pair := range prop.Values {
+			var value string
+			if json.Unmarshal(pair[0], &value) == nil {
+				if value = tradeText(value); value != "" {
+					parts = append(parts, value)
+				}
+			}
+		}
+		values := strings.Join(parts, ", ")
+		if values == "" || len(values) > 1024 {
+			continue
+		}
+		x.Details = append(x.Details, ListingLine{"property", name + "  " + values})
+		key := keys[prop.Type]
+		if prop.Type == 0 {
+			switch name {
+			case "Quality", "Качество":
+				key = "quality"
+			case "Level", "Уровень":
+				key = "gem_level"
+			case "Armour", "Броня":
+				key = "ar"
+			case "Evasion Rating", "Уклонение":
+				key = "ev"
+			case "Energy Shield", "Энергетический щит":
+				key = "es"
+			}
+		}
+		if key == "" || x.values[key] != nil {
+			continue
+		}
+		raw, _, _ := strings.Cut(parts[0], " ")
+		if v, err := strconv.Atoi(strings.TrimSuffix(raw, "%")); err == nil {
+			x.values[key] = new(float64(v))
+		}
+	}
+}
+
+func (x Listing) ItemLevel() int {
+	if v := x.values["ilvl"]; v != nil {
+		return int(*v)
+	}
+	return 0
+}
+
+func (x Listing) Corrupted() bool { return x.corrupted }
 
 func (x Listing) PhysicalDPS() (float64, bool) {
 	v := x.values["pdps"]

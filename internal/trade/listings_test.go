@@ -130,3 +130,50 @@ func TestOnlineRoll(t *testing.T) {
 		t.Fatal("lost price")
 	}
 }
+
+func TestCompareTradeMarkup(t *testing.T) {
+	var offer OfferDetails
+	offer.Price.Amount, offer.Price.Currency, offer.Account.Name = 3, "chaos", "Seller"
+	const raw = `{"league":"Standard","baseType":"Ruby Ring","rarity":"Rare","ilvl":79,
+		"extended":[],"properties":[{"name":"Quality","type":6,"values":[["+15%",1]]}],
+		"implicitMods":["+21% to [Fire|Fire Resistance]"],
+		"explicitMods":[{"description":"+87 to maximum [Life]","hash":"explicit.stat_3299347043"},
+			{"description":"+19 to [Strength]","hash":"stat_4080418644"},
+			"+32% to [Cold Resistance]",{"description":"+34% to [Lightning|Lightning Resistance]"}]}`
+	x, ok := offer.OnlineOffer([]byte(raw), "Standard")
+	if !ok {
+		t.Fatal("missing offer")
+	}
+	want := map[string]float64{"ilvl": 79, "quality": 15, "implicit.stat_3372524247": 21,
+		"explicit.stat_3299347043": 87, "explicit.stat_4080418644": 19,
+		totalLife: 125, totalStrength: 19, totalElemental: 87}
+	for id, v := range want {
+		if got := x.values[id]; got == nil || *got != v {
+			t.Errorf("%s: got %v, want %v", id, got, v)
+		}
+	}
+	m := item.ParseMod("+100 к максимуму здоровья", item.Mod{Kind: "explicit"})
+	s := New(item.Item{Rarity: "Rare", Base: "Ruby Ring", Language: item.Russian, Mods: []item.Mod{m}})
+	if v, ok := x.Roll(s.Rows[0]); !ok || v != 87 {
+		t.Fatalf("RU life vs EN listing: %v %v", v, ok)
+	}
+	if _, ok := offer.OnlineOffer([]byte(raw), "Hardcore"); ok {
+		t.Fatal("wrong league")
+	}
+}
+
+func TestListingDetailsKeepUnknownModifiers(t *testing.T) {
+	var offer OfferDetails
+	offer.Price.Amount, offer.Price.Currency, offer.Account.Name = 1, "divine", "Fixture"
+	const raw = `{"name":"[Example|Test Blade]","baseType":"Holy Longsword","ilvl":78,"corrupted":true,
+	"properties":[{"name":"Quality","values":[["+18%",1]]}],"explicitMods":[false,"Adds 20 to 35 [Physical Damage]","Novel [Skill|Effect] with 5 charges"],
+	"craftedMods":42,"implicitMods":["+21% to [Fire Resistance]"]}`
+	x, ok := offer.OnlineOffer([]byte(raw), "Standard")
+	name, base := x.Title()
+	if !ok || name != "Test Blade" || base != "Holy Longsword" || x.ItemLevel() != 78 || !x.Corrupted() || len(x.Details) != 4 {
+		t.Fatal(x)
+	}
+	if x.Details[3].Text != "Novel Effect with 5 charges" || x.Details[1].Kind != "implicit" || *x.values["quality"] != 18 || *x.values["explicit.stat_1940865751"] != 27.5 {
+		t.Fatal(x.Details, x.values)
+	}
+}

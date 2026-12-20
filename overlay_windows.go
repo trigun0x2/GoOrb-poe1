@@ -57,6 +57,10 @@ type overlay struct {
 	extra, more                     bool
 	hovered                         int
 	compared                        *trade.Listing
+	compareSide                     rect
+	compareLines                    []trade.ListingLine
+	compareOffset                   int
+	compareHover                    bool
 	dpi, offset                     int
 	bufferWidth, bufferHeight       int
 	userSized                       bool
@@ -126,7 +130,12 @@ func (u *overlay) layout(p point, area rect, dpi int) {
 			height = exchangeHeight + u.limitBar
 		}
 		ph := int32(u.px(height))
-		u.box.Top = max(area.Top, min(p.y-int32(u.px(32)), area.Bottom-ph))
+		top := p.y - int32(u.px(32))
+		if u.stash != nil {
+			// EE2's first stash search widget anchors its top at 46% of the game.
+			top = area.Top + (int32(h)*46+50)/100
+		}
+		u.box.Top = max(area.Top, min(top, area.Bottom-ph))
 		u.box.Bottom = u.box.Top + ph
 	}
 	if u.search.Item.Base == "" && u.stash == nil {
@@ -183,9 +192,17 @@ func (a *application) display(s trade.Search, status string) {
 
 func (a *application) showPanel(p point) {
 	u := &a.ui
+	// Shift+Space also works with the pointer outside a windowed game.
+	if u.stash != nil && a.game != 0 {
+		var b rect
+		if ok, _, _ := getWindowRect.Call(a.game, uintptr(unsafe.Pointer(&b))); ok != 0 {
+			p = point{(b.Left + b.Right) / 2, (b.Top + b.Bottom) / 2}
+		}
+	}
 	u.limitBar, u.limitOffset, u.limitHover = 0, 0, false
-	hadSide := u.limitSide != (rect{})
-	u.limitSide = rect{}
+	u.compareHover = false
+	hadSide := u.sideBox() != (rect{})
+	u.limitSide, u.compareSide = rect{}, rect{}
 	attached := a.leagues.ShowRateLimit && u.search.Item.Base != ""
 	if !attached && u.search.Item.Base != "" {
 		u.limitBar = limitBarHeight
@@ -193,19 +210,27 @@ func (a *application) showPanel(p point) {
 	a.prices.origin = p
 	bounds, dpi := screen(p)
 	bounds = gameArea(a.game, bounds, p)
-	if attached {
+	if attached || u.compared != nil {
 		dpi = min(dpi, (int(bounds.Right-bounds.Left)-1)*96/(width+limitSideWidth))
 	}
 	u.layout(p, bounds, dpi)
 	a.avoidPins(bounds)
-	if attached {
-		u.attachLimits(bounds, p, limitLines(a.snapshots()))
+	if attached || u.compared != nil {
+		// A DPI change can have released the drawing context used to wrap the card.
+		if u.compared != nil && u.dc == 0 {
+			if dc, _, _ := getDC.Call(a.hwnd); dc != 0 {
+				u.buffer(dc)
+				releaseDC.Call(a.hwnd, dc)
+			}
+		}
+		u.prepareComparison()
+		u.attachSide(bounds, p, a.sideLimitLines())
 	}
 	b := u.windowBox()
-	if (attached || hadSide) && !a.applyLimitRegion() {
-		slog.Warn("could not set request limits region")
+	if (attached || hadSide || u.compared != nil) && !a.applySideRegion() {
+		slog.Warn("could not set panel region")
 		setWindowRgn.Call(a.hwnd, 0, 0)
-		u.limitSide = rect{}
+		u.limitSide, u.compareSide = rect{}, rect{}
 		if u.search.Item.Base != "" {
 			u.limitBar = limitBarHeight
 		}
@@ -232,9 +257,9 @@ func (a *application) hide() {
 		return
 	}
 	u.visible = false
-	if u.limitSide != (rect{}) {
+	if u.sideBox() != (rect{}) {
 		setWindowRgn.Call(a.hwnd, 0, 0)
-		u.limitSide = rect{}
+		u.limitSide, u.compareSide = rect{}, rect{}
 	}
 	if u.binding != nil {
 		if u.binding.field != 0 {
@@ -272,6 +297,15 @@ func (a *application) redraw() {
 }
 func (a *application) scroll(delta int) {
 	u := &a.ui
+	if u.visible && u.compareHover && u.compared != nil {
+		if delta > 0 {
+			u.compareOffset = max(0, u.compareOffset-1)
+		} else {
+			u.compareOffset++
+		}
+		a.redraw()
+		return
+	}
 	if u.visible && u.stepBound(delta) {
 		a.redraw()
 		return
@@ -391,7 +425,7 @@ func (a *application) click(x, y int) {
 	}
 	switch {
 	case u.compared != nil && x < modeLeft-modeWidth && y >= modeTop && y < modeTop+modeHeight:
-		u.compared = nil
+		a.setComparison(nil)
 	case modeHit:
 		if x < modeLeft {
 			for i := range u.search.Rows {
@@ -408,11 +442,9 @@ func (a *application) click(x, y int) {
 		if i < a.listingRows() && idx < len(a.prices.hits) {
 			lot := &a.prices.hits[idx]
 			if u.compared == lot {
-				u.compared = nil
+				a.setComparison(nil)
 			} else {
-				u.compared = lot
-				u.collapsed = false
-				u.arrangeFilters()
+				a.setComparison(lot)
 			}
 		}
 	case y >= header && y < u.controlsTop():
@@ -759,6 +791,10 @@ func (a *application) paint(h uintptr) {
 	}
 	bitBlt.Call(dc, uintptr(u.mainInset()), 0, uintptr(u.bufferWidth), uintptr(u.box.Bottom-u.box.Top), u.dc, 0, 0, 0x00cc0020)
 	// Reuse the price panel's bitmap after copying it to the window.
+	if r := u.compareSide; r != (rect{}) && ps.area.Right > r.Left && ps.area.Left < r.Right {
+		u.drawComparison()
+		bitBlt.Call(dc, uintptr(r.Left), uintptr(r.Top), uintptr(r.Right-r.Left), uintptr(r.Bottom-r.Top), u.dc, 0, 0, 0x00cc0020)
+	}
 	if r := u.limitSide; r != (rect{}) && ps.area.Right > r.Left && ps.area.Left < r.Right && ps.area.Bottom > r.Top {
 		a.drawLimitBar(time.Now(), a.snapshots())
 		bitBlt.Call(dc, uintptr(r.Left), uintptr(r.Top), uintptr(r.Right-r.Left), uintptr(r.Bottom-r.Top), u.dc, 0, 0, 0x00cc0020)

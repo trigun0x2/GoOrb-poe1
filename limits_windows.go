@@ -45,37 +45,63 @@ func (a *application) setLimitMode(attached bool) {
 	}
 }
 
-// box is the price panel in desktop coordinates. limitSide is the attached
-// part of the same HWND in client pixels. Only a left attachment shifts input.
+// Both cards share one strip of the main HWND, in client pixels.
+func (u *overlay) sideBox() rect {
+	r := u.limitSide
+	if r == (rect{}) {
+		return u.compareSide
+	}
+	if u.compareSide != (rect{}) {
+		r.Top = u.compareSide.Top
+	}
+	return r
+}
+
 func (u *overlay) mainInset() int {
-	if u.limitSide.Left == 0 {
-		return int(u.limitSide.Right)
+	if r := u.sideBox(); r.Left == 0 {
+		return int(r.Right)
 	}
 	return 0
 }
 
 func (u *overlay) mainBox(window rect) rect {
-	if u.limitSide.Left == 0 {
-		window.Left += u.limitSide.Right
+	r := u.sideBox()
+	if r.Left == 0 {
+		window.Left += r.Right
 	} else {
-		window.Right -= u.limitSide.Right - u.limitSide.Left
+		window.Right -= r.Right - r.Left
 	}
 	return window
 }
 
 func (u *overlay) windowBox() rect {
 	b := u.box
+	r := u.sideBox()
 	b.Left -= int32(u.mainInset())
-	b.Right = b.Left + (u.box.Right - u.box.Left) + (u.limitSide.Right - u.limitSide.Left)
+	b.Right = b.Left + (u.box.Right - u.box.Left) + (r.Right - r.Left)
 	return b
 }
 
-func (u *overlay) sideTop(lines int) int32 {
-	height := limitChrome + limitBarHeight + min(limitMaxRows, lines)*limitLineHeight
-	return max(0, u.box.Bottom-u.box.Top-int32(u.px(height)))
+func (u *overlay) layoutSide(x int32, lines int) {
+	u.limitSide, u.compareSide = rect{}, rect{}
+	bottom := u.box.Bottom - u.box.Top
+	right := x + int32(u.px(limitSideWidth))
+	if lines > 0 {
+		height := limitChrome + limitBarHeight + min(limitMaxRows, lines)*limitLineHeight
+		if u.compared != nil {
+			height = min(height, u.height()-compareMinHeight)
+		}
+		top := max(0, bottom-int32(u.px(height)))
+		u.limitSide = rect{Left: x, Top: top, Right: right, Bottom: bottom}
+		bottom = top
+	}
+	if u.compared != nil {
+		h := compareChrome + len(u.compareLines)*compareLineHeight
+		u.compareSide = rect{Left: x, Top: max(0, bottom-int32(u.px(h))), Right: right, Bottom: bottom}
+	}
 }
 
-func (u *overlay) attachLimits(bounds rect, origin point, lines int) {
+func (u *overlay) attachSide(bounds rect, origin point, lines int) {
 	w := int32(u.px(limitSideWidth))
 	main := u.box.Right - u.box.Left
 	x := main
@@ -93,14 +119,14 @@ func (u *overlay) attachLimits(bounds rect, origin point, lines int) {
 		u.box.Right = min(u.box.Right, bounds.Right-w)
 		u.box.Left = u.box.Right - main
 	}
-	u.limitSide = rect{Left: x, Top: u.sideTop(lines), Right: x + w, Bottom: u.box.Bottom - u.box.Top}
+	u.layoutSide(x, lines)
 }
 
 // Clip away the unused space above the side panel so the game still receives
 // clicks there. Windows takes ownership of the combined region on success.
-func (a *application) applyLimitRegion() bool {
+func (a *application) applySideRegion() bool {
 	u := &a.ui
-	r := u.limitSide
+	r := u.sideBox()
 	if r == (rect{}) {
 		ok, _, _ := setWindowRgn.Call(a.hwnd, 0, 0)
 		return ok != 0
@@ -129,12 +155,11 @@ func (a *application) resizeLimitSide() {
 	if u.limitSide == (rect{}) {
 		return
 	}
-	top := u.sideTop(limitLines(a.snapshots()))
-	if top != u.limitSide.Top {
-		old := u.limitSide.Top
-		u.limitSide.Top = top
-		if !a.applyLimitRegion() {
-			u.limitSide.Top = old
+	old, card := u.limitSide, u.compareSide
+	u.layoutSide(old.Left, limitLines(a.snapshots()))
+	if old != u.limitSide {
+		if !a.applySideRegion() {
+			u.limitSide, u.compareSide = old, card
 			slog.Warn("could not resize request limits")
 		}
 	}
