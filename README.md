@@ -18,6 +18,12 @@
   <a href="https://github.com/ward-sentry/GoOrb/releases/latest">Release notes, ZIP &amp; VirusTotal lookup</a> &nbsp;·&nbsp; <a href="https://t.me/GoOrbushka">Telegram · @GoOrbushka</a>
 </p>
 
+<p align="center">
+  Latest release downloads &nbsp;
+  <a href="https://github.com/ward-sentry/GoOrb/releases/latest"><img alt="EXE downloads" src="https://img.shields.io/github/downloads/ward-sentry/GoOrb/latest/GoOrb.exe?displayAssetName=false&amp;label=EXE&amp;labelColor=242d38&amp;color=77e3c2"></a>
+  <a href="https://github.com/ward-sentry/GoOrb/releases/latest"><img alt="ZIP downloads" src="https://img.shields.io/github/downloads/ward-sentry/GoOrb/latest/GoOrb-windows-amd64.zip?displayAssetName=false&amp;label=ZIP&amp;labelColor=242d38&amp;color=85cbff"></a>
+</p>
+
 ## Your first price check
 
 1. Run **GoOrb.exe**. Right-click the GoOrb icon in the Windows system tray and choose your league under **Trade league**.
