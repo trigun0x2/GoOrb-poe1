@@ -334,7 +334,7 @@ func (a *application) scroll(delta int) {
 		}
 		a.prices.scroll = max(0, min(a.prices.scroll+step, len(a.prices.hits)-a.listingRows()))
 		if step > 0 && a.prices.scroll+a.listingRows() >= len(a.prices.hits) && a.prices.offers.More() {
-			a.requestOffers(true)
+			a.requestOffers(loadNextPage)
 		}
 		a.redraw()
 		return
@@ -403,6 +403,10 @@ func (a *application) click(x, y int) {
 		case x >= refreshLeft:
 			a.refreshPrices()
 		}
+		return
+	}
+	if u.exchange == "" && a.searchButtonHit(x, y) {
+		a.refreshPrices()
 		return
 	}
 	if a.parent != nil {
@@ -510,18 +514,20 @@ func (a *application) drawPrices(y int, status listingStatus) {
 		bg = selected
 	}
 	u.fill(1, y, w-2, 26, bg)
-	u.text(margin, y, seller-margin, 25, 2, dim, lang.Text("Price", "Цена"), false)
-	u.text(seller, y, sellerEnd-seller, 25, 2, dim, lang.Text("Seller", "Продавец"), false)
-	if withDPS {
-		u.text(sellerEnd, y, listed-sellerEnd-4, 25, 6, dim, lang.Text("Phys. DPS", "Физ. DPS"), true)
+	if !a.drawSearchWarning(y, w) {
+		u.text(margin, y, seller-margin, 25, 2, dim, lang.Text("Price", "Цена"), false)
+		u.text(seller, y, sellerEnd-seller, 25, 2, dim, lang.Text("Seller", "Продавец"), false)
+		if withDPS {
+			u.text(sellerEnd, y, listed-sellerEnd-4, 25, 6, dim, lang.Text("Phys. DPS", "Физ. DPS"), true)
+		}
+		u.text(listed, y, 92, 25, 2, dim, lang.Text("Listed", "Давность"), false)
+		if a.parent == nil {
+			u.text(382, y, 74, 25, 6, dim, lang.Text("Compare", "Сравнить"), true)
+		} else if showMode {
+			u.text(w-84, y, 74, 25, 6, mint, u.modeLabel(), true)
+		}
+		u.fill(margin, y+25, w-2*margin, 1, lineColor)
 	}
-	u.text(listed, y, 92, 25, 2, dim, lang.Text("Listed", "Давность"), false)
-	if a.parent == nil {
-		u.text(382, y, 74, 25, 6, dim, lang.Text("Compare", "Сравнить"), true)
-	} else if showMode {
-		u.text(w-84, y, 74, 25, 6, mint, u.modeLabel(), true)
-	}
-	u.fill(margin, y+25, w-2*margin, 1, lineColor)
 	if len(p.hits) == 0 || u.status != "" || p.filterError != "" {
 		top := y + 34
 		u.rounded(margin, top, w-2*margin, 64, bg)

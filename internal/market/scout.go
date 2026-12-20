@@ -25,6 +25,7 @@ import (
 const endpoint = "https://api.poe2scout.com/poe2/Leagues"
 
 var ErrLimited = errors.New("market rate limit")
+var ErrLastSearch = errors.New("last search reserved for manual use")
 var ErrDenied = errors.New("market access denied")
 var ErrNoPrice = errors.New("no matching market price")
 
@@ -57,19 +58,45 @@ func (c *Client) get(ctx context.Context, path string, target any) error {
 	if err != nil {
 		return err
 	}
-	return c.do(req, scout, path != "", 1<<20, target)
+	policy := normalRequest
+	if path != "" {
+		policy = throttledRequest
+	}
+	return c.do(req, scout, policy, 1<<20, target)
 }
+
+type requestPolicy uint8
+
+const (
+	normalRequest requestPolicy = iota
+	throttledRequest
+	autoSearch
+	manualFirstPage
+)
 
 // Each provider has its own client and rate limit. Allow the first page
 // immediately after a search while still respecting Retry-After.
-func (c *Client) do(req *http.Request, endpoint RateEndpoint, throttle bool, limit int64, target any) error {
+func (c *Client) do(req *http.Request, endpoint RateEndpoint, policy requestPolicy, limit int64, target any) error {
 	c.mu.Lock()
 	now := time.Now()
-	if now.Before(c.retry) || throttle && now.Before(c.nextRequest) {
+	c.updateRetry(now)
+	blocked := now.Before(c.retry)
+	if blocked && policy == manualFirstPage && endpoint == RateFetch {
+		// Finishing an explicitly requested search spends no further search
+		// slot. Never skip a server penalty or a full fetch window.
+		blocked = now.Before(c.limits[RateSearch].penalty) || now.Before(c.limits[RateFetch].retryUntil)
+	}
+	if blocked || policy == throttledRequest && now.Before(c.nextRequest) {
 		c.mu.Unlock()
 		return ErrLimited
 	}
-	if throttle {
+	// Recheck after waitOffer under the same lock as the reservation. A pin
+	// may have consumed the penultimate slot while this request was waiting.
+	if policy == autoSearch && c.searchLimit().Last {
+		c.mu.Unlock()
+		return ErrLastSearch
+	}
+	if policy == throttledRequest {
 		c.nextRequest = now.Add(time.Second)
 	}
 	c.reserveLimits(endpoint, now)

@@ -427,6 +427,10 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 			a.updateFocus(foreground(), true)
 		}
 		if w == timerClient && !a.demo && a.parent == nil {
+			a.tickOfferLimit()
+			for _, pin := range a.pins {
+				pin.tickOfferLimit()
+			}
 			if a.ui.visible && a.ui.drag.row == nil && (a.ui.limitBar > 0 || a.ui.limitSide != (rect{})) {
 				a.resizeLimitSide()
 				a.redraw()

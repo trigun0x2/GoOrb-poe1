@@ -1,6 +1,8 @@
 package market
 
 import (
+	"log/slog"
+	"math"
 	"net/http"
 	"strconv"
 	"strings"
@@ -32,6 +34,38 @@ type RateWindow struct {
 type RateSnapshot struct {
 	Observed, RetryUntil time.Time
 	Windows              []RateWindow
+}
+
+// SearchLimit describes the shared listing client. Last reserves the final
+// search for a deliberate click. A cooldown always takes priority.
+type SearchLimit struct {
+	Until time.Time
+	Last  bool
+}
+
+func (c *Client) SearchLimit() SearchLimit {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.updateRetry(time.Now())
+	return c.searchLimit()
+}
+
+// The most restrictive window wins, including overlapping IP/account rules.
+// Call under c.mu after expiring old reservations.
+func (c *Client) searchLimit() SearchLimit {
+	if !c.retry.IsZero() {
+		return SearchLimit{Until: c.retry}
+	}
+	var limit SearchLimit
+	for _, b := range c.limits[RateSearch].budgets {
+		if b.Used > 0 && b.Limit-b.Used == 1 {
+			until := b.batches[0].at.Add(b.Period + c.limitExtra)
+			if until.After(limit.Until) {
+				limit = SearchLimit{Until: until, Last: true}
+			}
+		}
+	}
+	return limit
 }
 
 // Requests already counted by the server can share a timestamp. Never
@@ -226,4 +260,11 @@ func (c *Client) recordLimits(endpoint RateEndpoint, resp *http.Response, now ti
 		state.observed = now
 	}
 	c.updateRetry(now)
+	if resp.StatusCode == http.StatusTooManyRequests && (endpoint == RateSearch || endpoint == RateFetch) {
+		name := "search"
+		if endpoint == RateFetch {
+			name = "fetch"
+		}
+		slog.Warn("trade rate limited", "endpoint", name, "status", resp.StatusCode, "pause_seconds", math.Ceil(c.retry.Sub(now).Seconds()))
+	}
 }

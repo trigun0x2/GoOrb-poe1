@@ -74,7 +74,7 @@ func TestListingStatus(t *testing.T) {
 	if s := a.listingStatus(); s.badge != "Нет лотов" {
 		t.Fatal(s)
 	}
-	for err, want := range map[error]string{market.ErrDenied: "Нет доступа", market.ErrLimited: "Лимит запросов"} {
+	for err, want := range map[error]string{market.ErrDenied: "Нет доступа", market.ErrLimited: "Повторить"} {
 		a.prices.offerError = err
 		if s := a.listingStatus(); s.badge != want {
 			t.Fatal(s)
@@ -84,6 +84,80 @@ func TestListingStatus(t *testing.T) {
 	a.prices.hover = false
 	if s := a.listingStatus(); s.badge != "Готов к поиску" {
 		t.Fatal(s)
+	}
+}
+
+func TestLastSearchButton(t *testing.T) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	h, _, err := createWindow.Call(0, uintptr(unsafe.Pointer(wide("STATIC"))), 0, 0x80000000, 0, 0, 0, 0, 0, 0, 0, 0)
+	if h == 0 {
+		t.Fatal(err)
+	}
+	defer destroyWindow.Call(h)
+	var calls atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch calls.Add(1) {
+		case 1:
+			w.Header().Set("X-Rate-Limit-Rules", "Ip")
+			w.Header().Set("X-Rate-Limit-Ip", "5:10:30")
+			w.Header().Set("X-Rate-Limit-Ip-State", "4:10:0")
+			io.WriteString(w, `{"result":[]}`)
+		case 2:
+			w.Header().Set("Retry-After", "30")
+			w.WriteHeader(429)
+		default:
+			t.Error("extra trade request")
+		}
+	}))
+	defer server.Close()
+	it, e := item.Parse(example)
+	if e != nil {
+		t.Fatal(e)
+	}
+	a := application{hwnd: h, cfg: config{ListingsURL: server.URL}, offerClient: market.New(), marketContext: t.Context(), inbox: make(chan marketResult, 4), leagues: leaguePrefs{Selected: "Standard"}}
+	defer a.resetPrices()
+	a.ui = overlay{visible: true, dpi: 96, box: rect{Right: width, Bottom: 850}, search: trade.New(it), limitBar: limitBarHeight}
+	a.ui.arrangeFilters()
+	if _, e = a.offerClient.SearchOffers(t.Context(), server.URL, "Standard", nil, nil); e != nil {
+		t.Fatal(e)
+	}
+	y := a.ui.tradeTop() + barHeight + 10
+	a.priceHover(100, y)
+	a.startPrice()
+	if !a.prices.waitingSearch || a.cancelOffers != nil || calls.Load() != 1 || !a.searchButtonHit(width-50, y) || a.searchButtonHit(80, y) || a.listingStatus().color != listingAmber {
+		t.Fatal("automatic search consumed last slot", a.listingStatus(), calls.Load())
+	}
+	a.priceHover(-1, -1)
+	if a.prices.waitingSearch {
+		t.Fatal("hover remained armed after leaving")
+	}
+	pin := application{parent: &a, hwnd: h, cfg: a.cfg, leagues: a.leagues, ui: a.ui, offerClient: a.offerClient, marketContext: t.Context()}
+	pin.loadListings(false)
+	if pin.cancelOffers != nil || !pin.searchButtonHit(width-50, titleHeight+10) || pin.prices.waitingSearch {
+		t.Fatal("pin did not protect last slot")
+	}
+	a.click(width-50, y)
+	if a.cancelOffers == nil {
+		t.Fatal("manual click ignored")
+	}
+	select {
+	case r := <-a.inbox:
+		if r.err != market.ErrLimited {
+			t.Fatal(r.err)
+		}
+		a.marketResult(r)
+	case <-time.After(4 * time.Second):
+		t.Fatal("no reply")
+	}
+	a.refreshPrices()
+	pin.refreshPrices()
+	if a.cancelOffers != nil || pin.cancelOffers != nil || a.searchButtonHit(width-50, y) || a.listingStatus().color != red || pin.listingStatus().color != red || calls.Load() != 2 {
+		t.Fatal("manual refresh bypassed cooldown", calls.Load())
+	}
+	a.snapshot = []trade.Listing{{Seller: "Local"}}
+	if a.offerLimit() != (market.SearchLimit{}) {
+		t.Fatal("imported rows should stay available")
 	}
 }
 

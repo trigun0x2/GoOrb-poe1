@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"math"
 	"time"
 
 	"github.com/ward-sentry/GoOrb/internal/market"
@@ -19,9 +20,58 @@ type listingStatus struct {
 	color              uintptr
 }
 
+const searchButtonWidth = 116
+
+func (a *application) canUseLastSearch(gate market.SearchLimit) bool {
+	return gate.Last && a.cancelOffers == nil && time.Since(a.prices.offers.Fetched) >= market.OfferTTL && a.ui.status == "" && a.prices.filterError == "" && a.ui.search.HasTradeName()
+}
+
+func (a *application) searchButtonHit(x, y int) bool {
+	u := &a.ui
+	top := u.tradeTop() + barHeight
+	if a.parent != nil {
+		top = titleHeight
+	}
+	right := u.panelWidth() - 8
+	return y >= top && y < top+26 && x >= right-searchButtonWidth && x < right && a.canUseLastSearch(a.offerLimit())
+}
+
+// Use the column heading strip so cached listings, scroll targets and Compare
+// stay in the same place while the warning appears and expires.
+func (a *application) drawSearchWarning(y, w int) bool {
+	gate := a.offerLimit()
+	a.prices.limitShown = !gate.Until.IsZero()
+	if !a.prices.limitShown {
+		return false
+	}
+	u := &a.ui
+	tr := a.language().Text
+	seconds := max(1, int(math.Ceil(time.Until(gate.Until).Seconds())))
+	bg, fg := uintptr(0x392329), uintptr(red)
+	label := fmt.Sprintf(tr("Search paused · %d s", "Пауза поиска · %d с"), seconds)
+	if gate.Last {
+		bg, fg = 0x362d1b, listingAmber
+		label = fmt.Sprintf(tr("1 search left · +1 in %d s", "Остался 1 поиск · +1 через %d с"), seconds)
+		if w < 400 {
+			label = fmt.Sprintf(tr("1 left · +1 in %d s", "1 поиск · +1 через %d с"), seconds)
+		}
+	}
+	u.fill(1, y, w-2, 26, bg)
+	u.rounded(10, y+10, 7, 7, fg)
+	right := w - 8
+	if a.canUseLastSearch(gate) {
+		right -= searchButtonWidth
+		u.rounded(right, y+2, searchButtonWidth, 22, listingAmber)
+		u.text(right, y+2, searchButtonWidth, 22, 3, dark, tr("Search now", "Искать сейчас"), true)
+	}
+	u.text(24, y, right-28, 26, 2, fg, label, false)
+	return true
+}
+
 func (a *application) listingStatus() listingStatus {
 	p := &a.prices
 	tr := a.language().Text
+	gate := a.offerLimit()
 	switch {
 	case !a.ui.search.HasTradeName():
 		return listingStatus{tr("Unknown name", "Нет перевода"), tr("Item name not found in the catalogue", "Название не найдено в справочнике"), tr("Copy the item from the English client to search.", "Для поиска скопируй предмет из английского клиента"), listingAmber}
@@ -44,10 +94,14 @@ func (a *application) listingStatus() listingStatus {
 			return listingStatus{fmt.Sprintf(tr("Loading · %.1f s", "Загрузка · %.1f с"), seconds), tr("Loading seller prices", "Загружаем цены продавцов"), fmt.Sprintf(tr("Listings requested · %d", "Лотов в запросе · %d"), p.fetchCount), listingBlue}
 		}
 		return listingStatus{fmt.Sprintf(tr("Searching · %.1f s", "Поиск · %.1f с"), seconds), tr("Searching with selected filters", "Ищем лоты по фильтрам"), tr("Waiting for the trade service.", "Ждём ответ торгового сервиса"), listingBlue}
+	case !gate.Until.IsZero() && !gate.Last:
+		return listingStatus{tr("Rate limit", "Лимит запросов"), tr("Taking a break", "Дай трейду остыть"), tr("Wait for the countdown to finish.", "Дождись окончания отсчёта"), red}
+	case a.canUseLastSearch(gate):
+		return listingStatus{tr("Manual", "Вручную"), tr("Automatic search paused", "Автопоиск на паузе"), tr("Use your last search now or wait for another one.", "Можно потратить последний поиск или подождать"), listingAmber}
 	case p.offerError != nil:
 		switch {
 		case errors.Is(p.offerError, market.ErrLimited):
-			return listingStatus{tr("Rate limited", "Лимит запросов"), tr("Search paused", "Поиск временно приостановлен"), tr("Request limit reached. Try again later.", "Сервис ограничил частоту запросов. Повтори позже."), listingAmber}
+			return listingStatus{tr("Retry", "Повторить"), tr("Search available again", "Поиск снова доступен"), tr("Click Refresh to try again.", "Нажми «Обновить», чтобы повторить"), dim}
 		case errors.Is(p.offerError, market.ErrDenied):
 			return listingStatus{tr("Access denied", "Нет доступа"), tr("The trade service denied the request", "Сервис отклонил запрос"), tr("Open Trade ↗ in your browser.", "Открой лоты в браузере через «Трейд» ↗"), red}
 		}

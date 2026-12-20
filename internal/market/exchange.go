@@ -66,7 +66,7 @@ func (c *Client) Exchange(ctx context.Context, hour time.Time) (History, error) 
 		return History{}, err
 	}
 	var d digest
-	if err = c.do(req, RateExchange, false, 24<<20, &d); err != nil {
+	if err = c.do(req, RateExchange, normalRequest, 24<<20, &d); err != nil {
 		return History{}, err
 	}
 	if d.Next != ts+3600 || len(d.Markets) == 0 {

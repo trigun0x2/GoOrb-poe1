@@ -76,6 +76,15 @@ var errOffers = errors.New("invalid listing response")
 
 // SearchOffers accepts priced rows directly or ordered IDs for a follow-up fetch.
 func (c *Client) SearchOffers(ctx context.Context, base, league string, payload []byte, onFetch func(int)) (Offers, error) {
+	return c.searchOffers(ctx, base, league, payload, onFetch, autoSearch)
+}
+
+// SearchOffersNow is reserved for explicit clicks. Server cooldowns still apply.
+func (c *Client) SearchOffersNow(ctx context.Context, base, league string, payload []byte, onFetch func(int)) (Offers, error) {
+	return c.searchOffers(ctx, base, league, payload, onFetch, normalRequest)
+}
+
+func (c *Client) searchOffers(ctx context.Context, base, league string, payload []byte, onFetch func(int), policy requestPolicy) (Offers, error) {
 	if err := ValidateSource(base); err != nil {
 		return Offers{}, err
 	}
@@ -94,7 +103,7 @@ func (c *Client) SearchOffers(ctx context.Context, base, league string, payload 
 	if err := c.waitOffer(ctx); err != nil {
 		return Offers{}, err
 	}
-	if err := c.do(req, RateSearch, false, 2<<20, &data); err != nil {
+	if err := c.do(req, RateSearch, policy, 2<<20, &data); err != nil {
 		return Offers{}, err
 	}
 	if data.Result == nil || len(data.Result) > 100 {
@@ -130,7 +139,11 @@ func (c *Client) SearchOffers(ctx context.Context, base, league string, payload 
 	if onFetch != nil {
 		onFetch(o.PageSize())
 	}
-	return c.fetch(ctx, base, league, o)
+	pagePolicy := normalRequest
+	if policy == normalRequest {
+		pagePolicy = manualFirstPage
+	}
+	return c.fetch(ctx, base, league, o, pagePolicy)
 }
 
 func (c *Client) NextOffers(ctx context.Context, base, league string, o Offers) (Offers, error) {
@@ -143,10 +156,10 @@ func (c *Client) NextOffers(ctx context.Context, base, league string, o Offers) 
 	if err := c.waitOffer(ctx); err != nil {
 		return o, err
 	}
-	return c.fetch(ctx, base, league, o)
+	return c.fetch(ctx, base, league, o, normalRequest)
 }
 
-func (c *Client) fetch(ctx context.Context, base, league string, o Offers) (Offers, error) {
+func (c *Client) fetch(ctx context.Context, base, league string, o Offers, policy requestPolicy) (Offers, error) {
 	ids := o.remaining[:o.PageSize()]
 	target := strings.TrimRight(base, "/") + "/fetch/" + strings.Join(ids, ",") + "?realm=poe2&query=" + url.QueryEscape(o.token)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
@@ -154,7 +167,7 @@ func (c *Client) fetch(ctx context.Context, base, league string, o Offers) (Offe
 		return o, err
 	}
 	var page struct{ Result []json.RawMessage }
-	if err := c.do(req, RateFetch, false, 2<<20, &page); err != nil {
+	if err := c.do(req, RateFetch, policy, 2<<20, &page); err != nil {
 		return o, err
 	}
 	if page.Result == nil || len(page.Result) > len(ids) {

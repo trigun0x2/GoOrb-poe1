@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/ward-sentry/GoOrb/internal/market"
@@ -26,6 +27,7 @@ func (a *application) clearOffers() {
 	a.offerSeq = 0
 	p := &a.prices
 	p.offers = market.Offers{}
+	p.waitingSearch = false
 	p.link, p.filterError, p.offerError = "", "", nil
 	p.cached = false
 	a.setHits(nil)
@@ -86,7 +88,41 @@ func (a *application) showCachedOffers() {
 	}
 }
 
-func (a *application) requestOffers(next bool) {
+func (a *application) offerLimit() market.SearchLimit {
+	if !a.remoteOffers() || a.ui.exchange != "" || a.ui.search.Item.Base == "" {
+		return market.SearchLimit{}
+	}
+	return a.offerClient.SearchLimit()
+}
+
+// Resume only a hover that was actually held back and is still active.
+// Never replay a failed request or an unattended pinned search.
+func (a *application) tickOfferLimit() {
+	if !a.ui.visible {
+		return
+	}
+	p := &a.prices
+	active := !a.offerLimit().Until.IsZero()
+	if !active && p.waitingSearch {
+		p.waitingSearch = false
+		if p.hover && a.parent == nil && a.needsOffers() {
+			setTimer.Call(a.hwnd, timerHover, hoverDelay, 0)
+		}
+	}
+	if a.parent != nil && (active || p.limitShown) {
+		a.redraw()
+	}
+}
+
+type offerAction uint8
+
+const (
+	searchOnHover offerAction = iota
+	searchOnClick
+	loadNextPage
+)
+
+func (a *application) requestOffers(action offerAction) {
 	p := &a.prices
 	if !a.remoteOffers() || p.link == "" || a.cancelOffers != nil {
 		return
@@ -96,20 +132,34 @@ func (a *application) requestOffers(next bool) {
 		p.filterError = err.Error()
 		return
 	}
+	o := p.offers
+	// Complete an interrupted fetch without spending a second search.
+	if time.Since(o.Fetched) < market.OfferTTL {
+		if o.Pending() {
+			action = loadNextPage
+		}
+	} else if action == loadNextPage {
+		action = searchOnHover
+	}
+	gate := a.offerLimit()
+	if !gate.Until.IsZero() && (!gate.Last || action == searchOnHover) {
+		p.waitingSearch = action == searchOnHover && p.hover && a.parent == nil
+		if p.offers.Fetched.IsZero() {
+			p.link = ""
+		}
+		return
+	}
+	p.waitingSearch = false
 	// A search can move between an editable window and a pin mid-request.
 	root := a.root()
 	root.nextOfferSeq++
 	a.offerSeq = root.nextOfferSeq
 	seq, league, base := a.offerSeq, a.leagueName(), a.cfg.ListingsURL
 	client, inbox, h := a.offerClient, root.inbox, root.hwnd
-	o := p.offers
-	if time.Since(o.Fetched) >= market.OfferTTL {
-		next = false
-	}
 	p.offerError = nil
 	p.offerStarted = time.Now()
 	p.fetchCount = 0
-	if next {
+	if action == loadNextPage {
 		p.fetchCount = o.PageSize()
 	}
 	ctx, cancel := context.WithCancel(a.marketContext)
@@ -127,10 +177,14 @@ func (a *application) requestOffers(next bool) {
 			}
 		}
 		r := marketResult{offerSeq: seq}
-		if next {
+		if action == loadNextPage {
 			r.offers, r.err = client.NextOffers(ctx, base, league, o)
 		} else {
-			r.offers, r.err = client.SearchOffers(ctx, base, league, payload, func(n int) {
+			search := client.SearchOffers
+			if action == searchOnClick && gate.Last {
+				search = client.SearchOffersNow
+			}
+			r.offers, r.err = search(ctx, base, league, payload, func(n int) {
 				send(marketResult{offerSeq: seq, fetchCount: n})
 			})
 		}
@@ -151,6 +205,13 @@ func (a *application) receiveOffers(r marketResult) {
 	a.stopOffers()
 	p.offerError = r.err
 	if r.err != nil {
+		if errors.Is(r.err, market.ErrLastSearch) {
+			p.offerError = nil
+			p.waitingSearch = p.hover && a.parent == nil
+			if p.offers.Fetched.IsZero() {
+				p.link = ""
+			}
+		}
 		if r.offers.Pending() && len(p.hits) == 0 {
 			p.offers = r.offers
 		}
