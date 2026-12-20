@@ -40,6 +40,50 @@ func TestRateColors(t *testing.T) {
 	}
 }
 
+func TestRateExtraMenu(t *testing.T) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	path := filepath.Join(t.TempDir(), "leagues.json")
+	a := application{leaguePath: path, leagues: loadLeagues(path, nil)}
+	for _, ms := range []int64{0, -500, 499, 777, 10500} {
+		if (leaguePrefs{RateLimitExtraMS: ms}).limitExtra() != 2*time.Second {
+			t.Fatal("bad default", ms)
+		}
+	}
+	for _, ms := range []int64{2000, 500, 10000} {
+		if ms != 2000 {
+			p := a.leagues
+			p.RateLimitExtraMS = ms
+			a.applyLeagues(p)
+			a.setLimitMode(!p.ShowRateLimit)
+			a.marketResult(marketResult{leagues: []string{"Next"}})
+			a.leagues = loadLeagues(path, nil)
+		}
+		if a.leagues.limitExtra().Milliseconds() != ms {
+			t.Fatal("wrong saved buffer", a.leagues)
+		}
+		menu, _, err := createMenu.Call()
+		if menu == 0 {
+			t.Fatal(err)
+		}
+		defer destroyMenu.Call(menu)
+		a.addLimitExtraMenu(menu)
+		sub, _, _ := user.NewProc("GetSubMenu").Call(menu, 0)
+		n, _, _ := user.NewProc("GetMenuItemCount").Call(sub)
+		if n != 20 {
+			t.Fatal("missing buffer choices", n)
+		}
+		for i := range n {
+			id, _, _ := user.NewProc("GetMenuItemID").Call(sub, i)
+			flags, _, _ := user.NewProc("GetMenuState").Call(sub, i, 0x400)
+			want := int64(i+1) * 500
+			if id != firstExtra+i || extraForMenu(id).Milliseconds() != want || (flags&8 != 0) != (ms == want) {
+				t.Fatal(ms, want, id, flags)
+			}
+		}
+	}
+}
+
 func TestRateDisplayPreferenceAndLayout(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()

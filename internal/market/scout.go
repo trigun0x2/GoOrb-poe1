@@ -32,11 +32,12 @@ type Client struct {
 	http               http.Client
 	mu                 sync.Mutex
 	nextRequest, retry time.Time
-	limits             [rateEndpoints]RateSnapshot
+	limits             [rateEndpoints]rateState
+	limitExtra         time.Duration
 }
 
 func New() *Client {
-	return &Client{http: http.Client{
+	return &Client{limitExtra: DefaultLimitExtra, http: http.Client{
 		Timeout:       8 * time.Second,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}}
@@ -71,6 +72,7 @@ func (c *Client) do(req *http.Request, endpoint RateEndpoint, throttle bool, lim
 	if throttle {
 		c.nextRequest = now.Add(time.Second)
 	}
+	c.reserveLimits(endpoint, now)
 	c.mu.Unlock()
 	req.Header.Set("User-Agent", "GoOrb/"+version.Number+" (+https://github.com/ward-sentry/GoOrb)")
 	req.Header.Set("Accept", "application/json")

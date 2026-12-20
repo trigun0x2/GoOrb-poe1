@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math"
+	"strings"
 	"time"
 
 	"github.com/ward-sentry/GoOrb/internal/market"
@@ -153,8 +154,7 @@ func limitColor(percent int) uintptr {
 }
 
 func usage(w market.RateWindow, age time.Duration) int {
-	// Server observations are snapshots, not a local count of all requests
-	// from this IP. An expired window is unknown until another response.
+	// Local estimates cannot see other apps sharing this IP between responses.
 	if age >= w.Period || w.Limit == 0 {
 		return -1
 	}
@@ -182,7 +182,7 @@ func limitPeriod(period time.Duration) string {
 	if period%time.Minute == 0 {
 		return fmt.Sprintf("%dm", period/time.Minute)
 	}
-	return period.String()
+	return strings.Replace(period.String(), "h0m", "h", 1)
 }
 
 func (a *application) drawLimits() {
@@ -237,7 +237,7 @@ func (a *application) drawLimitBar(now time.Time, snapshots [3]market.RateSnapsh
 		u.rounded(9, y+1, width-18, h-2, dark)
 	}
 	u.text(pad, y+5, w/2-pad, 24, 3, white, tr("Request limits", "Лимиты запросов"), false)
-	help := tr("Last server response", "Последний ответ сервера")
+	help := tr("Buffer", "Запас") + " +" + a.limitExtraLabel(a.root().leagues.limitExtra())
 	if lines > visible {
 		help = fmt.Sprintf(tr("Scroll  %d–%d / %d", "Прокрутка  %d–%d / %d"), u.limitOffset+1, u.limitOffset+visible, lines)
 	}

@@ -6,21 +6,42 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 	"unsafe"
 
+	"github.com/ward-sentry/GoOrb/internal/market"
 	"github.com/ward-sentry/GoOrb/internal/trade"
 	"github.com/ward-sentry/GoOrb/internal/version"
 	"golang.org/x/sys/windows"
 )
 
 type leaguePrefs struct {
-	Current       []string          `json:"current"`
-	Updated       time.Time         `json:"updated"`
-	Selected      string            `json:"selected,omitempty"`
-	Mode          trade.ListingMode `json:"listingMode,omitempty"`
-	ShowRateLimit bool              `json:"showRateLimit,omitempty"`
+	Current          []string          `json:"current"`
+	Updated          time.Time         `json:"updated"`
+	Selected         string            `json:"selected,omitempty"`
+	Mode             trade.ListingMode `json:"listingMode,omitempty"`
+	ShowRateLimit    bool              `json:"showRateLimit,omitempty"`
+	RateLimitExtraMS int64             `json:"rateLimitExtraMs,omitempty"`
+}
+
+func (p leaguePrefs) limitExtra() time.Duration {
+	ms := p.RateLimitExtraMS
+	if ms < market.MinLimitExtra.Milliseconds() || ms > market.MaxLimitExtra.Milliseconds() || ms%extraStep.Milliseconds() != 0 {
+		return market.DefaultLimitExtra
+	}
+	return time.Duration(ms) * time.Millisecond
+}
+
+func (a *application) applyLimitExtra() {
+	extra := a.leagues.limitExtra()
+	if a.offerClient != nil {
+		a.offerClient.SetLimitExtra(extra)
+	}
+	if a.exchange.client != nil {
+		a.exchange.client.SetLimitExtra(extra)
+	}
 }
 
 func loadLeagues(path string, extra []string) leaguePrefs {
@@ -103,8 +124,13 @@ func (a *application) applyLeagues(p leaguePrefs) {
 	previous := a.leagueName()
 	previousMode := a.leagues.Mode
 	previousLimits := a.leagues.ShowRateLimit
+	previousExtra := a.leagues.limitExtra()
 	p.checkSelection(a.cfg.Leagues)
 	a.leagues = p
+	if previousExtra != p.limitExtra() {
+		a.applyLimitExtra()
+		a.redraw()
+	}
 	if previous != a.leagueName() {
 		a.ui.finishEdit(false)
 		a.generation++
@@ -121,6 +147,8 @@ func (a *application) applyLeagues(p leaguePrefs) {
 			windows.MessageBox(0, wide(a.language().Text("Could not save the default search mode. It will apply until you exit GoOrb.", "Не удалось сохранить режим поиска. Он будет действовать до выхода из GoOrb.")), wide("GoOrb"), 0x30)
 		} else if previousLimits != p.ShowRateLimit {
 			windows.MessageBox(0, wide(a.language().Text("Rate limit display changed for this session only.", "Отображение лимитов изменено только до выхода из GoOrb.")), wide("GoOrb"), 0x30)
+		} else if previousExtra != p.limitExtra() {
+			windows.MessageBox(0, wide(a.language().Text("Extra time changed for this session only.", "Запас времени изменён только до выхода из GoOrb.")), wide("GoOrb"), 0x30)
 		}
 	}
 }
@@ -135,9 +163,47 @@ var listingModes = [...]trade.ListingMode{trade.Online, trade.Instant, trade.Ava
 
 const (
 	rateLimitMenu = endCommands
-	firstMode     = rateLimitMenu + 1
+	firstExtra    = rateLimitMenu + 1
+	extraStep     = 500 * time.Millisecond
+	firstMode     = firstExtra + uintptr((market.MaxLimitExtra-market.MinLimitExtra)/extraStep+1)
 	firstLeague   = firstMode + uintptr(len(listingModes))
 )
+
+func extraForMenu(id uintptr) time.Duration {
+	return market.MinLimitExtra + time.Duration(id-firstExtra)*extraStep
+}
+
+func (a *application) limitExtraLabel(d time.Duration) string {
+	tr := a.language().Text
+	number := strconv.FormatFloat(d.Seconds(), 'f', -1, 64)
+	return strings.ReplaceAll(number, ".", tr(".", ",")) + tr(" s", " с")
+}
+
+func (a *application) addLimitExtraMenu(parent uintptr) {
+	tr := a.language().Text
+	menu, _, _ := createMenu.Call()
+	if menu == 0 {
+		return
+	}
+	selected := a.leagues.limitExtra()
+	title := tr("Extra time to prevent spurious rate limiting", "Запас времени для лимитов запросов")
+	if !addMenuItem(parent, 0x10, menu, title+"\t"+a.limitExtraLabel(selected)) {
+		destroyMenu.Call(menu)
+		return
+	}
+	for id := firstExtra; id < firstMode; id++ {
+		d := extraForMenu(id)
+		name := a.limitExtraLabel(d)
+		if d == market.DefaultLimitExtra {
+			name += tr("  (default)", "  (по умолчанию)")
+		}
+		var flags uintptr
+		if d == selected {
+			flags = 8
+		}
+		addMenuItem(menu, flags, id, name)
+	}
+}
 
 func (a *application) addModeMenu(parent uintptr) {
 	tr := a.language().Text
@@ -192,6 +258,7 @@ func (a *application) menu() {
 			checked = 8
 		}
 		add(checked, rateLimitMenu, tr("Show rate limit", "Показывать лимиты запросов"))
+		a.addLimitExtraMenu(menu)
 		a.addCommandMenu(menu)
 	}
 	add(0x800, 0, "")
@@ -244,6 +311,12 @@ func (a *application) menu() {
 	}
 	if !a.demo && id >= firstCommand && id < endCommands {
 		a.selectCommand(id)
+		return
+	}
+	if !a.demo && id >= firstExtra && id < firstMode {
+		prefs := a.leagues
+		prefs.RateLimitExtraMS = extraForMenu(id).Milliseconds()
+		a.applyLeagues(prefs)
 		return
 	}
 	if !a.demo && id >= firstMode && id < firstLeague {

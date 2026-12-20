@@ -88,6 +88,7 @@ func (a *application) startMarket() func() {
 	if a.cfg.ListingsURL != "" {
 		a.offerClient = market.New()
 	}
+	a.applyLimitExtra()
 	a.inbox = make(chan marketResult, 4)
 	ctx, stop := context.WithCancel(context.Background())
 	a.marketContext = ctx

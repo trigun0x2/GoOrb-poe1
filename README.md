@@ -49,6 +49,8 @@ Implicit modifiers such as belt charm slots start unchecked. Select them manuall
 
 Request limits appear in a compact bar at the bottom of the price panel. Hover for counts and time windows. Enable **Show rate limit** in the tray to show the details alongside the panel every time you press **Ctrl+D**. Both parts move and close together.
 
+If you see frequent rate limit warnings, try increasing **Extra time to prevent spurious rate limiting** in the tray. The default **2 s** extends a 10-second window to 12 seconds. It adds no delay while requests are available.
+
 Green means under 70% used, yellow 70–89%, and red 90% or more. A red countdown shows a pause. A dash means no current data.
 
 Right-click the tray icon and open **Default search mode**. Choose **Online**, **Instant buyout** or **Online + instant buyout**. GoOrb remembers your choice. Click **⇄** above the listings to switch modes for the current item only. **Both** includes online sellers and instant buyouts.
