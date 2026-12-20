@@ -23,7 +23,7 @@ func (a *application) stopOffers() {
 
 func (a *application) clearOffers() {
 	a.stopOffers()
-	a.offerSeq++
+	a.offerSeq = 0
 	p := &a.prices
 	p.offers = market.Offers{}
 	p.link, p.filterError, p.offerError = "", "", nil
@@ -38,6 +38,9 @@ func (a *application) setHits(rows []trade.Listing) {
 	a.ui.compared = nil
 	p := &a.prices
 	p.hits, p.unfiltered = rows, 0
+	if a.parent != nil && a.ui.visible && a.ui.exchange == "" {
+		a.fitListings(len(rows))
+	}
 	if len(rows) == 0 {
 		return
 	}
@@ -50,7 +53,7 @@ func (a *application) setHits(rows []trade.Listing) {
 	var all []trade.Listing
 	if len(a.snapshot) != 0 {
 		all = s.Match(a.snapshot)
-	} else if cached, ok := a.offerCache[link]; ok && time.Since(cached.Fetched) < market.OfferTTL {
+	} else if cached, ok := a.root().offerCache[link]; ok && time.Since(cached.Fetched) < market.OfferTTL {
 		all = cached.Rows
 	}
 	unit := currencyFor(rows[0].Currency)
@@ -75,7 +78,7 @@ func (a *application) showCachedOffers() {
 	if err != nil {
 		return
 	}
-	if o, ok := a.offerCache[link]; ok && time.Since(o.Fetched) < 5*market.OfferTTL {
+	if o, ok := a.root().offerCache[link]; ok && time.Since(o.Fetched) < 5*market.OfferTTL {
 		p.link = link
 		p.offers = o
 		a.setHits(o.Rows)
@@ -85,7 +88,7 @@ func (a *application) showCachedOffers() {
 
 func (a *application) requestOffers(next bool) {
 	p := &a.prices
-	if !a.remoteOffers() || !p.hover || p.link == "" || a.cancelOffers != nil {
+	if !a.remoteOffers() || p.link == "" || a.cancelOffers != nil {
 		return
 	}
 	payload, err := a.ui.search.Payload()
@@ -93,14 +96,15 @@ func (a *application) requestOffers(next bool) {
 		p.filterError = err.Error()
 		return
 	}
-	a.offerSeq++
+	// A search can move between an editable window and a pin mid-request.
+	root := a.root()
+	root.nextOfferSeq++
+	a.offerSeq = root.nextOfferSeq
 	seq, league, base := a.offerSeq, a.leagueName(), a.cfg.ListingsURL
-	client, inbox, h := a.offerClient, a.inbox, a.hwnd
+	client, inbox, h := a.offerClient, root.inbox, root.hwnd
 	o := p.offers
 	if time.Since(o.Fetched) >= market.OfferTTL {
 		next = false
-	} else if o.Pending() {
-		next = true
 	}
 	p.offerError = nil
 	p.offerStarted = time.Now()
@@ -158,8 +162,15 @@ func (a *application) receiveOffers(r marketResult) {
 	}
 	p.offers = r.offers
 	a.setHits(r.offers.Rows)
+	a.root().cacheOffers(p.link, r.offers)
+}
+
+func (a *application) cacheOffers(link string, offers market.Offers) {
 	if a.offerCache == nil {
 		a.offerCache = make(map[string]market.Offers)
+	}
+	if old, ok := a.offerCache[link]; ok && old.Fetched.After(offers.Fetched) {
+		return
 	}
 	if len(a.offerCache) >= 32 {
 		var oldestKey string
@@ -170,5 +181,5 @@ func (a *application) receiveOffers(r marketResult) {
 		}
 		delete(a.offerCache, oldestKey)
 	}
-	a.offerCache[p.link] = r.offers
+	a.offerCache[link] = offers
 }

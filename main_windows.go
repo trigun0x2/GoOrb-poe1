@@ -28,12 +28,12 @@ var example string
 const defaultListingsURL = "https://www.pathofexile.com/api/trade2"
 
 const (
-	iconResource = 1 // First icon group produced by rsrc.
-	wmTray       = 0x8001
-	wmOpened     = 0x8002
-	wmShortcut   = 0x8003
-	wmMovedAway  = 0x8005
-	timerCopy    = 1
+	iconResource   = 1 // First icon group produced by rsrc.
+	wmTray         = 0x8001
+	wmOpened       = 0x8002
+	wmShortcut     = 0x8003
+	wmOutsideClick = 0x8005
+	timerCopy      = 1
 )
 
 type config struct {
@@ -80,6 +80,10 @@ func loadConfig(path string) (config, error) {
 }
 
 type application struct {
+	// Pinned price windows share the main window's market clients and inbox.
+	parent                    *application
+	pins                      map[uintptr]*application
+	nextOfferSeq              uint64
 	cfg                       config
 	updates                   updateState
 	updated                   bool
@@ -88,7 +92,7 @@ type application struct {
 	tray                      notifyIcon
 	game, sequence            uintptr
 	keyHook                   uintptr
-	approachHook              uintptr
+	outsideHook               uintptr
 	copyOrigin                point
 	shortcut                  keyShortcut
 	commands                  commandKeys
@@ -192,7 +196,10 @@ func (a *application) createOverlay() error {
 }
 
 func (a *application) destroyOverlay() {
-	a.stopApproach()
+	a.stopWatchingClicks()
+	for _, p := range a.pins {
+		p.closePin()
+	}
 	a.ui.release()
 	destroyWindow.Call(a.hwnd)
 	// LoadIconW returns a shared class icon. Only the LoadImageW icon is ours.
@@ -241,14 +248,6 @@ func (a *application) run(demo bool) error {
 		if result == 0 {
 			return nil
 		}
-		if a.ui.edit != 0 && msg.hwnd == a.ui.edit {
-			if msg.msg == 0x2a3 {
-				a.track(msg.hwnd)
-			}
-			if msg.msg == 0x200 && !a.ui.tracking {
-				a.track(0)
-			}
-		}
 		if a.ui.edit != 0 && msg.hwnd == a.ui.edit && msg.msg == 0x100 && (msg.w == 13 || msg.w == 27 || msg.w == 9) {
 			a.finishEdit(msg.w != 27)
 			if a.prices.hover {
@@ -269,7 +268,7 @@ func (a *application) about() {
 	tr := a.language().Text
 	source := tr("Seller listings open on the official website.", "Объявления открываются на официальном сайте.")
 	if a.offerClient != nil {
-		source = tr("Hover sends the league and selected filters to ", "При наведении лига и фильтры отправляются на ") + a.cfg.ListingsURL
+		source = tr("Searching on hover, pin or refresh sends the league and selected filters to ", "При поиске по наведению, закреплению или обновлению лига и фильтры отправляются на ") + a.cfg.ListingsURL
 	}
 	intro := tr("A price check reads one item from the clipboard. ", "При проверке цены GoOrb читает один предмет из буфера. ")
 	details := tr("PoE2Scout provides leagues and estimates. Hover sends the league, category and unique or currency name.", "PoE2Scout предоставляет список лиг и оценку цены. При наведении передаются лига, категория и название уникального предмета или валюты.")
@@ -279,9 +278,25 @@ func (a *application) about() {
 
 func wndProc(h, msg, w, l uintptr) uintptr {
 	a := &app
+	if pin := a.pins[h]; pin != nil {
+		a = pin
+	}
 	switch msg {
 	case 0x10: // WM_CLOSE
-		postQuit.Call(0)
+		if a.parent != nil {
+			a.closePin()
+		} else {
+			postQuit.Call(0)
+		}
+	case 0x84: // WM_NCHITTEST: Windows handles dragging by the title bar.
+		if a.ui.visible && a.hwnd == h && a.ui.titleHit(point{int32(int16(l)), int32(int16(l >> 16))}) {
+			return 2 // HTCAPTION
+		}
+		return 1 // HTCLIENT
+	case 0x03: // WM_MOVE
+		if a.hwnd == h && a.ui.visible {
+			getWindowRect.Call(h, uintptr(unsafe.Pointer(&a.ui.box)))
+		}
 	case wmTray:
 		if l == 0x205 {
 			a.menu()
@@ -298,8 +313,8 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 		}
 	case wmShortcut:
 		a.dispatchShortcut(w, uint32(l))
-	case wmMovedAway:
-		if w == a.generation && a.approachHook != 0 {
+	case wmOutsideClick:
+		if w == a.generation && a.outsideHook != 0 {
 			a.hide()
 		}
 	case 0x31d:
@@ -333,15 +348,19 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 			} else {
 				a.moveDrag(int(int16(l)))
 			}
-		} else if !a.ui.tracking {
-			a.track(0)
+		} else if a.ui.visible && !a.ui.tracking {
+			t := tracking{size: uint32(unsafe.Sizeof(tracking{})), flags: 2, hwnd: h}
+			ok, _, _ := mouseTrack.Call(uintptr(unsafe.Pointer(&t)))
+			a.ui.tracking = ok != 0
 		}
-	case 0x2a3:
-		a.track(h)
+	case 0x2a3: // WM_MOUSELEAVE ends hover, not the price check.
+		a.ui.tracking = false
+		a.priceHover(-1, -1)
+		a.hoverFilter(-1, -1)
 	case 0x201:
 		a.click(int(int16(l)), int(int16(l>>16)))
 	case 0x204: // WM_RBUTTONDOWN
-		if u := &a.ui; u.visible && u.exchange == "" && u.drag.row == nil {
+		if u := &a.ui; a.parent == nil && u.visible && u.exchange == "" && u.drag.row == nil {
 			a.clickFilter(int(int16(l))*96/u.dpi, int(int16(l>>16))*96/u.dpi, true)
 		}
 	case 0x202: // WM_LBUTTONUP
@@ -358,17 +377,14 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 			a.finishEdit(true)
 			a.redraw()
 		}
-	case 0x100:
-		if w == 27 {
-			a.hide()
-		}
 	case wmOpened:
 		a.opening = false
-		if w == a.generation && l != 0 {
-			a.ui.status = a.language().Text("Could not open browser", "Не удалось открыть браузер")
+		if w == a.generation {
+			a.ui.status = idleStatus
+			if l != 0 {
+				a.ui.status = a.language().Text("Could not open browser", "Не удалось открыть браузер")
+			}
 			a.redraw()
-		} else if w == a.generation {
-			a.hide()
 		}
 	default:
 		if msg == a.taskbar && msg != 0 {

@@ -93,7 +93,7 @@ func TestNativeOverlay(t *testing.T) {
 	app.present(example)
 	first := time.Since(start)
 	u := &app.ui
-	if u.dc == 0 || u.bmp == 0 || !u.visible || (!u.tracking && app.approachHook == 0) || len(u.search.Rows) != 8 {
+	if u.dc == 0 || u.bmp == 0 || !u.visible || app.outsideHook == 0 || len(u.search.Rows) != 8 {
 		t.Fatalf("paint failure: %+v", u)
 	}
 	if before != foreground() {
@@ -107,14 +107,20 @@ func TestNativeOverlay(t *testing.T) {
 		t.Fatal("expected a temporary switch to both listing types")
 	}
 	initial := count()
-	app.track(app.hwnd)
-	if u.tracking {
-		t.Fatal("rearmed mouse tracking from the same leave event")
+	app.priceHover(u.px(120), u.px(u.tradeTop()+barHeight+12))
+	if !app.prices.hover {
+		t.Fatal("expected pending price lookup")
 	}
+	sendMessage.Call(app.hwnd, 0x2a3, 0, 0) // WM_MOUSELEAVE
+	app.startPrice()
+	if !u.visible || app.outsideHook == 0 || app.prices.hover || app.prices.link != "" {
+		t.Fatal("leaving the panel should only cancel hover")
+	}
+	prev := app.generation
 	var samples []time.Duration
 	for range 60 {
 		app.hide()
-		if len(u.search.Rows) > 0 || app.approachHook != 0 {
+		if len(u.search.Rows) > 0 || app.outsideHook != 0 {
 			t.Fatal("retained old filters")
 		}
 		var bounds rect
@@ -136,6 +142,10 @@ func TestNativeOverlay(t *testing.T) {
 	t.Logf("first %v, median %v, p95 %v, GDI %d -> %d, DPI %d", first, samples[30], samples[56], initial, count(), u.dpi)
 	if count() > initial+1 {
 		t.Fatal("GDI growth")
+	}
+	sendMessage.Call(app.hwnd, wmOutsideClick, prev, 0)
+	if !u.visible {
+		t.Fatal("stale click dismissed the new item")
 	}
 	app.click(u.px(200), u.px(16))
 	app.click(u.px(modeLeft+modeWidth+8), u.px(modeTop+15))
@@ -167,11 +177,15 @@ func TestNativeOverlay(t *testing.T) {
 	if u.search.Rows[0].Min != "12" {
 		t.Fatal("edit commit")
 	}
+	checkPinnedWindows(t)
 	app.present("invalid")
 	if u.search.Item.Base != "" || len(u.search.Rows) != 0 {
 		t.Fatal("stale item")
 	}
-	app.hide()
+	sendMessage.Call(app.hwnd, wmOutsideClick, app.generation, 0)
+	if u.visible || app.outsideHook != 0 {
+		t.Fatal("outside click did not dismiss the panel")
+	}
 }
 
 func BenchmarkLocalSearch(b *testing.B) {

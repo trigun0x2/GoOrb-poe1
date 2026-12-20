@@ -6,7 +6,6 @@ import (
 
 var (
 	user             = windows.NewLazySystemDLL("user32.dll")
-	windowAt         = user.NewProc("WindowFromPoint")
 	getDC            = user.NewProc("GetDC")
 	releaseDC        = user.NewProc("ReleaseDC")
 	kernel           = windows.NewLazySystemDLL("kernel32.dll")
@@ -38,6 +37,7 @@ var (
 	unhookEvent      = user.NewProc("UnhookWinEvent")
 	setWindowsHook   = user.NewProc("SetWindowsHookExW")
 	getClientRect    = user.NewProc("GetClientRect")
+	getWindowRect    = user.NewProc("GetWindowRect")
 	clientToScreen   = user.NewProc("ClientToScreen")
 	removeHook       = user.NewProc("UnhookWindowsHookEx")
 	nextHook         = user.NewProc("CallNextHookEx")

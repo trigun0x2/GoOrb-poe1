@@ -31,26 +31,31 @@ func (o Offers) More() bool    { return len(o.remaining) > 0 }
 func (o Offers) Pending() bool { return o.More() && !o.pageLoaded }
 func (o Offers) PageSize() int { return min(10, len(o.remaining)) }
 
-// Only one request per overlay can be active. A quick scroll or filter change
-// waits out the local one-second interval instead of surfacing a false 429.
+// All price windows share a client. Reserve the next search/page under the
+// same lock as the check so concurrent refreshes never take the same slot.
 func (c *Client) waitOffer(ctx context.Context) error {
-	c.mu.Lock()
-	delay := time.Until(c.nextRequest)
-	limited := time.Now().Before(c.retry)
-	c.mu.Unlock()
-	if limited {
-		return ErrLimited
-	}
-	if delay <= 0 {
-		return ctx.Err()
-	}
-	t := time.NewTimer(delay)
-	defer t.Stop()
-	select {
-	case <-t.C:
-		return nil
-	case <-ctx.Done():
-		return ctx.Err()
+	for {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		c.mu.Lock()
+		now := time.Now()
+		if now.Before(c.retry) {
+			c.mu.Unlock()
+			return ErrLimited
+		}
+		delay := c.nextRequest.Sub(now)
+		if delay <= 0 {
+			c.nextRequest = now.Add(time.Second)
+			c.mu.Unlock()
+			return nil
+		}
+		c.mu.Unlock()
+		select {
+		case <-time.After(delay):
+		case <-ctx.Done():
+			return ctx.Err()
+		}
 	}
 }
 
@@ -89,7 +94,7 @@ func (c *Client) SearchOffers(ctx context.Context, base, league string, payload 
 	if err := c.waitOffer(ctx); err != nil {
 		return Offers{}, err
 	}
-	if err := c.do(req, true, 2<<20, &data); err != nil {
+	if err := c.do(req, false, 2<<20, &data); err != nil {
 		return Offers{}, err
 	}
 	if data.Result == nil || len(data.Result) > 100 {
@@ -149,7 +154,7 @@ func (c *Client) fetch(ctx context.Context, base, league string, o Offers) (Offe
 		return o, err
 	}
 	var page struct{ Result []json.RawMessage }
-	if err := c.do(req, o.pageLoaded, 2<<20, &page); err != nil {
+	if err := c.do(req, false, 2<<20, &page); err != nil {
 		return o, err
 	}
 	if page.Result == nil || len(page.Result) > len(ids) {

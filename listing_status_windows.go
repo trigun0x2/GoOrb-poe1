@@ -51,6 +51,9 @@ func (a *application) listingStatus() listingStatus {
 		case errors.Is(p.offerError, market.ErrDenied):
 			return listingStatus{tr("Access denied", "Нет доступа"), tr("The trade service denied the request", "Сервис отклонил запрос"), tr("Open Trade ↗ in your browser.", "Открой лоты в браузере через «Трейд» ↗"), red}
 		}
+		if a.parent != nil {
+			return listingStatus{tr("Loading failed", "Ошибка загрузки"), tr("Could not update prices", "Не удалось обновить цены"), tr("Click Refresh to try again.", "Нажми «Обновить», чтобы повторить"), red}
+		}
 		if p.offers.More() && !p.offers.Pending() {
 			return listingStatus{tr("Loading failed", "Ошибка загрузки"), tr("Could not load prices", "Не удалось загрузить цены"), tr("Scroll down to retry.", "Прокрути вниз, чтобы повторить"), red}
 		}
@@ -71,6 +74,9 @@ func (a *application) listingStatus() listingStatus {
 		return listingStatus{fmt.Sprintf(tr("Cached · %d", "Кеш · %d"), len(p.hits)), tr("No matches in the cache", "В кеше нет совпадений"), tr("Last search at ", "Последний поиск в ") + p.offers.Fetched.Local().Format("15:04:05"), dim}
 	}
 	if len(p.hits) == 0 {
+		if a.parent != nil {
+			return listingStatus{tr("No listings", "Нет лотов"), tr("No matching listings found", "Поиск завершён, совпадений нет"), tr("Refresh or unpin to edit the filters.", "Обнови список или открепи окно, чтобы изменить фильтры"), dim}
+		}
 		return listingStatus{tr("No listings", "Нет лотов"), tr("No matching listings found", "Поиск завершён, совпадений нет"), tr("Try a wider range or remove a filter.", "Попробуй расширить диапазон или снять фильтр"), dim}
 	}
 	return listingStatus{fmt.Sprintf(tr("Loaded · %d", "Загружено · %d"), len(p.hits)), "", "", listingGreen}

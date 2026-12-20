@@ -44,36 +44,44 @@ func panelX(area rect, origin point, panelWidth int32) int32 {
 	return area.Left + inset
 }
 
-func (u *overlay) movedAway(origin, p point, ctrl bool) bool {
-	if ctrl || containsPoint(u.box, p) {
-		return false
+func (u *overlay) outsideClick(msg uintptr, p point) bool {
+	switch msg {
+	case 0x201, 0x204, 0x207, 0x20b: // WM_L/R/M/XBUTTONDOWN
+		return u.visible && !containsPoint(u.box, p)
 	}
-	dx, dy := int64(p.x)-int64(origin.x), int64(p.y)-int64(origin.y)
-	limit := int64(u.px(40))
-	return dx*dx+dy*dy > limit*limit
+	return false
 }
 
-// Only watch while crossing from the item to the popup. MSLLHOOKSTRUCT starts
-// with POINT. Never consume mouse input or manipulate the game window.
-func onApproach(code int32, msg uintptr, p *point) uintptr {
+// A click on the game need not change focus. Observe it only while the panel
+// is open and always pass it through. MSLLHOOKSTRUCT starts with screen POINT.
+func onOverlayMouse(code int32, msg uintptr, p *point) uintptr {
 	a := &app
-	if code == 0 && msg == 0x200 && a.approachHook != 0 && a.ui.movedAway(a.prices.origin, *p, pressed(0x11)) {
-		postMessage.Call(a.hwnd, wmMovedAway, a.generation, 0)
+	if code == 0 && a.outsideHook != 0 && a.ui.outsideClick(msg, *p) && !a.overPin(*p) {
+		postMessage.Call(a.hwnd, wmOutsideClick, a.generation, 0)
 	}
 	result, _, _ := nextHook.Call(0, uintptr(code), msg, uintptr(unsafe.Pointer(p)))
 	return result
 }
 
-func (a *application) stopApproach() {
-	if a.approachHook != 0 {
-		removeHook.Call(a.approachHook)
-		a.approachHook = 0
+func (a *application) overPin(p point) bool {
+	for _, pin := range a.pins {
+		if containsPoint(pin.ui.box, p) {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *application) stopWatchingClicks() {
+	if a.outsideHook != 0 {
+		removeHook.Call(a.outsideHook)
+		a.outsideHook = 0
 	}
 }
 
-func (a *application) beginApproach() error {
+func (a *application) watchOutsideClicks() error {
 	const whMouseLL = 14
-	hook, err := installInputHook(whMouseLL, windows.NewCallback(onApproach))
-	a.approachHook = hook
+	hook, err := installInputHook(whMouseLL, windows.NewCallback(onOverlayMouse))
+	a.outsideHook = hook
 	return err
 }

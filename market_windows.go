@@ -129,12 +129,16 @@ func (a *application) refreshLeagues() {
 func (a *application) marketResult(r marketResult) {
 	if r.history != nil {
 		a.exchange.receive(*r.history, r.err)
-		if a.ui.exchange != "" {
-			a.redraw()
-		}
+		a.redrawExchange()
 		return
 	}
 	if r.offerSeq != 0 {
+		for _, pin := range a.pins {
+			if pin.offerSeq == r.offerSeq {
+				pin.receiveOffers(r)
+				return
+			}
+		}
 		a.receiveOffers(r)
 		return
 	}
@@ -212,7 +216,7 @@ func (a *application) resetPrices() {
 
 func (a *application) priceHover(x, y int) {
 	u := &a.ui
-	if !u.visible || u.search.Item.Base == "" || u.exchange != "" {
+	if a.parent != nil || !u.visible || u.search.Item.Base == "" || u.exchange != "" {
 		return
 	}
 	// Showing the popup under a stationary cursor can generate WM_MOUSEMOVE.
@@ -237,6 +241,25 @@ func (a *application) priceHover(x, y int) {
 	}
 	a.redraw()
 }
+func (a *application) loadListings(refresh bool) {
+	p := &a.prices
+	p.filterError = ""
+	link, err := a.ui.search.URL(a.leagueName())
+	if err != nil {
+		p.filterError = err.Error()
+		return
+	}
+	p.link = link
+	if a.remoteOffers() {
+		if refresh || a.needsOffers() {
+			a.requestOffers(!refresh && p.offers.Pending())
+		}
+	} else {
+		a.setHits(a.ui.search.Match(a.snapshot))
+		p.scroll = 0
+	}
+}
+
 func (a *application) startPrice() {
 	killTimer.Call(a.hwnd, timerHover)
 	p := &a.prices
@@ -248,20 +271,9 @@ func (a *application) startPrice() {
 		p.filterError = a.language().Text("Press Enter to confirm the filter first", "Нажми Enter для подтверждения фильтра")
 		return
 	}
-	p.filterError = ""
-	link, err := a.ui.search.URL(a.leagueName())
-	if err != nil {
-		p.filterError = err.Error()
+	a.loadListings(false)
+	if p.filterError != "" {
 		return
-	}
-	p.link = link
-	if a.remoteOffers() {
-		if a.needsOffers() {
-			a.requestOffers(false)
-		}
-	} else {
-		a.setHits(a.ui.search.Match(a.snapshot))
-		p.scroll = 0
 	}
 	q := a.priceQuery()
 	if q == (market.Query{}) || p.loading {

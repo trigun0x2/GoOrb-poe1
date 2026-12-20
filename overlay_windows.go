@@ -10,7 +10,6 @@ import (
 	"github.com/ward-sentry/GoOrb/internal/item"
 	"github.com/ward-sentry/GoOrb/internal/market"
 	"github.com/ward-sentry/GoOrb/internal/trade"
-	"github.com/ward-sentry/GoOrb/internal/version"
 	"golang.org/x/sys/windows"
 )
 
@@ -28,8 +27,10 @@ const (
 	modeLeft    = width - margin - 2*modeWidth
 	modeHeight  = 26
 	modeWidth   = 57
-	leagueLeft  = 166
+	titleHeight = 34
 	closeLeft   = width - 38
+	pinLeft     = closeLeft - 34
+	refreshLeft = pinLeft - 34
 	tradeWidth  = 72
 	statusWidth = 82
 	tradeLeft   = width - margin - tradeWidth
@@ -56,7 +57,7 @@ type overlay struct {
 	box                             rect
 	edit                            uintptr
 	field                           *string
-	fonts                           [symbolFont + 1]uintptr
+	fonts                           [actionFont + 1]uintptr
 	currencyIcons                   map[iconKey]uintptr
 	dc, bmp, old                    uintptr
 }
@@ -135,7 +136,6 @@ func (a *application) showError(message string) {
 }
 func (a *application) display(s trade.Search, status string) {
 	u := &a.ui
-	a.stopApproach()
 	u.tracking = false
 	a.resetPrices()
 	u.cancelDrag()
@@ -145,7 +145,7 @@ func (a *application) display(s trade.Search, status string) {
 	u.search = s
 	u.exchange = market.ExchangeItem(s.Item)
 	if u.exchange != "" {
-		a.startExchange()
+		a.startExchange(false)
 	}
 	u.status = status
 	u.offset = 0
@@ -158,10 +158,10 @@ func (a *application) display(s trade.Search, status string) {
 	bounds, dpi := screen(p)
 	bounds = gameArea(a.game, bounds, p)
 	u.layout(p, bounds, dpi)
-	if !a.demo && !containsPoint(u.box, p) {
-		if err := a.beginApproach(); err != nil {
-			slog.Warn("cursor tracking unavailable", "error", err)
-			u.placeAtCursor(p, bounds)
+	a.avoidPins(bounds)
+	if !a.demo && a.outsideHook == 0 {
+		if err := a.watchOutsideClicks(); err != nil {
+			slog.Warn("outside clicks unavailable", "error", err)
 		}
 	}
 	b := u.box
@@ -173,7 +173,6 @@ func (a *application) display(s trade.Search, status string) {
 	}
 	a.redraw()
 	updateWindow.Call(a.hwnd)
-	a.track(0)
 }
 func (a *application) hide() {
 	u := &a.ui
@@ -181,7 +180,7 @@ func (a *application) hide() {
 		return
 	}
 	u.visible = false
-	a.stopApproach()
+	a.stopWatchingClicks()
 	a.resetPrices()
 	u.cancelDrag()
 	u.finishEdit(false)
@@ -205,50 +204,18 @@ func (a *application) redraw() {
 		invalidate.Call(a.hwnd, 0, 0)
 	}
 }
-func (a *application) track(left uintptr) {
-	u := &a.ui
-	u.tracking = false
-	if !u.visible || a.demo || u.drag.row != nil {
-		return
-	}
-	p, b := cursor(), u.box
-	if !containsPoint(b, p) {
-		if a.approachHook != 0 {
-			return
-		}
-		a.hide()
-		return
-	}
-	a.stopApproach()
-	t := tracking{size: uint32(unsafe.Sizeof(tracking{})), flags: 2, hwnd: a.hwnd}
-	packed := uintptr(uint32(p.x)) | uintptr(uint32(p.y))<<32
-	if target, _, _ := windowAt.Call(packed); target != a.hwnd {
-		if target == 0 || target != u.edit {
-			a.hide()
-			return
-		}
-		t.hwnd = target
-	}
-	// TrackMouseEvent can post WM_MOUSELEAVE immediately (e.g. another
-	// window has capture). Never rearm the same target from its own leave.
-	if t.hwnd == left {
-		return
-	}
-	ok, _, _ := mouseTrack.Call(uintptr(unsafe.Pointer(&t)))
-	u.tracking = ok != 0
-}
 func (a *application) scroll(delta int) {
 	u := &a.ui
 	if !u.visible || u.drag.row != nil || u.exchange != "" {
 		return
 	}
-	if a.prices.hover {
+	if a.parent != nil || a.prices.hover {
 		step := 1
 		if delta > 0 {
 			step = -1
 		}
-		a.prices.scroll = max(0, min(a.prices.scroll+step, len(a.prices.hits)-u.listingRows()))
-		if step > 0 && a.prices.scroll+u.listingRows() >= len(a.prices.hits) && a.prices.offers.More() {
+		a.prices.scroll = max(0, min(a.prices.scroll+step, len(a.prices.hits)-a.listingRows()))
+		if step > 0 && a.prices.scroll+a.listingRows() >= len(a.prices.hits) && a.prices.offers.More() {
 			a.requestOffers(true)
 		}
 		a.redraw()
@@ -274,8 +241,10 @@ func (a *application) click(x, y int) {
 	x, y = x*96/u.dpi, y*96/u.dpi
 	a.finishEdit(true)
 	defer a.redraw()
-	if y < 34 && x >= closeLeft {
-		if a.demo {
+	if y < titleHeight && x >= closeLeft {
+		if a.parent != nil {
+			a.closePin()
+		} else if a.demo {
 			postQuit.Call(0)
 		} else {
 			a.hide()
@@ -283,6 +252,22 @@ func (a *application) click(x, y int) {
 		return
 	}
 	if u.search.Item.Base == "" {
+		return
+	}
+	if y < titleHeight {
+		switch {
+		case x >= pinLeft:
+			if a.parent != nil {
+				a.unpin()
+			} else {
+				a.pin()
+			}
+		case x >= refreshLeft:
+			a.refreshPrices()
+		}
+		return
+	}
+	if a.parent != nil {
 		return
 	}
 	if u.exchange != "" {
@@ -313,7 +298,7 @@ func (a *application) click(x, y int) {
 	case y >= top+barHeight+27 && a.prices.filterError == "":
 		i := (y - top - barHeight - 27) / listingHeight
 		idx := i + a.prices.scroll
-		if i < u.listingRows() && idx < len(a.prices.hits) {
+		if i < a.listingRows() && idx < len(a.prices.hits) {
 			lot := &a.prices.hits[idx]
 			if u.compared == lot {
 				u.compared = nil
@@ -358,7 +343,11 @@ func (a *application) click(x, y int) {
 
 const listingHeight = 40
 
-func (u *overlay) listingRows() int {
+func (a *application) listingRows() int {
+	if a.parent != nil {
+		return pinRows
+	}
+	u := &a.ui
 	return max(1, (u.height()-u.tradeTop()-barHeight-52)/listingHeight)
 }
 func (a *application) drawPrices(y int, status listingStatus) {
@@ -374,7 +363,11 @@ func (a *application) drawPrices(y int, status listingStatus) {
 	u.text(margin, y, seller-margin, 25, 2, dim, lang.Text("Price", "Цена"), false)
 	u.text(seller, y, listed-seller, 25, 2, dim, lang.Text("Seller", "Продавец"), false)
 	u.text(listed, y, 92, 25, 2, dim, lang.Text("Listed", "Давность"), false)
-	u.text(382, y, 74, 25, 6, dim, lang.Text("Compare", "Сравнить"), true)
+	if a.parent == nil {
+		u.text(382, y, 74, 25, 6, dim, lang.Text("Compare", "Сравнить"), true)
+	} else {
+		u.text(382, y, 74, 25, 6, mint, u.modeLabel(), true)
+	}
 	u.fill(margin, y+25, width-2*margin, 1, lineColor)
 	if len(p.hits) == 0 || u.status != "" || p.filterError != "" {
 		top := y + 34
@@ -384,7 +377,7 @@ func (a *application) drawPrices(y int, status listingStatus) {
 		return
 	}
 	for i, lot := range p.hits[p.scroll:] {
-		if i >= u.listingRows() {
+		if i >= a.listingRows() {
 			break
 		}
 		top := y + 27 + i*listingHeight
@@ -394,7 +387,9 @@ func (a *application) drawPrices(y int, status listingStatus) {
 			mark, tint = "✓", mint
 		}
 		u.fill(1, top+listingHeight-1, width-2, 1, lineColor)
-		u.text(382, top, 74, listingHeight, symbolFont, tint, mark, true)
+		if a.parent == nil {
+			u.text(382, top, 74, listingHeight, symbolFont, tint, mark, true)
+		}
 		u.drawPrice(margin, top, seller-margin-5, listingHeight, fmt.Sprintf("%g", lot.Amount), lot.Currency, white)
 		age := "—"
 		if !lot.Indexed.IsZero() {
@@ -413,7 +408,7 @@ func (a *application) drawPrices(y int, status listingStatus) {
 		u.text(listed, top, 90, listingHeight, 2, dim, age, false)
 		u.text(seller, top, listed-seller-8, listingHeight, 5, white, lot.Seller, false)
 	}
-	end := min(p.scroll+u.listingRows(), len(p.hits))
+	end := min(p.scroll+a.listingRows(), len(p.hits))
 	source := lang.Text("Imported listings", "Из сохранённых лотов")
 	tint := uintptr(dim)
 	if a.remoteOffers() {
@@ -641,20 +636,19 @@ func (a *application) draw() {
 	u.fill(0, 0, width, h, lineColor)
 	u.fill(1, 1, width-2, h-2, dark)
 	u.fill(1, 1, width-2, 33, panel)
-	iconSize := uintptr(u.px(20))
-	drawIcon.Call(u.dc, uintptr(u.px(12)), uintptr(u.px(7)), a.tray.icon, iconSize, iconSize, 0, 0, 3)
-	u.text(39, 0, 62, 34, 4, white, "GoOrb", false)
-	u.text(96, 0, 72, 34, 6, dim, version.Number, false)
-	u.text(closeLeft, 0, 38, 34, 1, dim, "×", true)
+	a.drawTitle()
 	if it.Base == "" {
 		u.text(margin, 44, width-2*margin, 34, 1, white, a.clientLanguage.Text("Copy unavailable", "Не удалось прочитать предмет"), false)
 		u.text(margin, 80, width-2*margin, 42, 0, red, u.status, false)
 		u.text(margin, h-46, width-2*margin, 26, 0, dim, a.clientLanguage.Text("Hover an item (EN / RU) and press ", "Наведи на предмет (RU / EN) и нажми ")+a.cfg.Hotkey, false)
 		return
 	}
-	u.text(leagueLeft, 0, closeLeft-leagueLeft-10, 34, 5, 0xa0aec0, a.leagueName(), true)
 	if u.exchange != "" {
 		a.drawExchange()
+		return
+	}
+	if a.parent != nil {
+		a.drawPrices(titleHeight, a.listingStatus())
 		return
 	}
 	a.drawFilters()
@@ -680,15 +674,8 @@ func (a *application) draw() {
 	}
 	top := u.tradeTop()
 	u.fill(margin, top, width-2*margin, 1, lineColor)
-	listingType := tr("Online", "Онлайн")
-	switch u.search.Mode {
-	case trade.Instant:
-		listingType = tr("Instant", "Инста")
-	case trade.Available:
-		listingType = tr("Both", "Оба")
-	}
 	u.text(margin, top+7, 18, barHeight-14, symbolFont, dim, "⇄", true)
-	u.text(margin+20, top+7, statusWidth-20, barHeight-14, 5, dim, listingType, false)
+	u.text(margin+20, top+7, statusWidth-20, barHeight-14, 5, dim, u.modeLabel(), false)
 	status := a.listingStatus()
 	left := margin + statusWidth + 10
 	if count > 0 && a.cancelOffers == nil && a.prices.offerError == nil && !u.scrollable() {

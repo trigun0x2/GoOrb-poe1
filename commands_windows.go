@@ -96,7 +96,6 @@ func (a *application) sendCommand(command string) {
 	if game == 0 || a.demo || a.pending || a.chatLikelyOpen || a.ui.edit != 0 || foreground() != game || !isGame(game) {
 		return
 	}
-	a.hide()
 	keys := commandInput(command)
 	if a.game != game || !modifiersMatch(false) || pressed(13) || foreground() != game {
 		return

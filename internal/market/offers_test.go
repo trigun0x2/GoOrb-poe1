@@ -10,6 +10,23 @@ import (
 	"time"
 )
 
+func TestConcurrentOfferSlots(t *testing.T) {
+	c := New()
+	c.nextRequest = time.Now().Add(20 * time.Millisecond)
+	ctx, cancel := context.WithTimeout(t.Context(), 300*time.Millisecond)
+	defer cancel()
+	results := make(chan error, 2)
+	for range 2 {
+		go func() { results <- c.waitOffer(ctx) }()
+	}
+	if first := <-results; first != nil {
+		t.Fatal(first)
+	}
+	if second := <-results; !errors.Is(second, context.DeadlineExceeded) {
+		t.Fatal("overlapping refreshes", second)
+	}
+}
+
 func TestOffersLimits(t *testing.T) {
 	for _, base := range []string{"", "https://user:pass@somewhere.invalid", "http://example.org", "https://example.org?q=x", "file:///tmp"} {
 		if ValidateSource(base) == nil {

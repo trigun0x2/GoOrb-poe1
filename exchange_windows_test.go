@@ -36,7 +36,7 @@ func TestExchangeOverlay(t *testing.T) {
 	}
 	u.layout(point{100, 100}, rect{Right: 1920, Bottom: 1080}, 96)
 	e.history.Hour = time.Now().UTC().Truncate(time.Hour).Add(-time.Hour)
-	a.startExchange()
+	a.startExchange(false)
 	a.priceHover(50, 400)
 	if e.loading || a.prices.hover || u.exchange != "Divine Orb" {
 		t.Fatal("unexpected listing or hourly request")

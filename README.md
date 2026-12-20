@@ -21,7 +21,7 @@
 ## Your first price check
 
 1. Run **GoOrb.exe**. Right-click the GoOrb icon in the Windows system tray and select your **league**.
-2. Set PoE 2 to **Windowed Fullscreen**. Hover over an item and press **Ctrl+D**. Hold **Ctrl** until your cursor reaches the panel.
+2. Set PoE 2 to **Windowed Fullscreen**. Hover over an item, press **Ctrl+D** and release both keys. The panel stays open as you move the cursor. Click outside it or press **×** to close it.
 3. Select the mods that matter to you. Hover over the price table for **0.4 seconds** to load matching listings. Click a listing to compare its rolls with yours.
 
 <table>
@@ -52,6 +52,8 @@ Right-click the tray icon and open **Default search mode**. Choose **Online**, *
 | Change a roll’s range | Click the value on the right. Drag the slider or type a minimum and maximum. |
 | Match your exact rolls | Select **Exact**. Switch back to **±10%** for a wider range. |
 | Clear mod filters | Select **All**. |
+| Keep prices on screen | Click the pin next to **×**. Drag the compact list by its title bar. **Ctrl+D** opens a separate check. |
+| Refresh listings | Click **↻** to search again with the same league, mode and filters. Click the pin again to edit the filters. |
 | See more listings | Click **Collapse** to hide the filters. Scroll down for more results. |
 | Open the trade site | Click **Trade ↗** to open the same search in your browser. |
 
@@ -89,9 +91,9 @@ For currency, **Ctrl+D** shows hourly averages from completed trades. Click a pr
 </details>
 
 <details>
-<summary><strong>What if the panel closes or no listings appear?</strong></summary>
+<summary><strong>What if the panel won’t open or no listings appear?</strong></summary>
 
-Hold **Ctrl** as you move into the panel. If nothing opens, check that the game is in focus and no other app uses **Ctrl+D**.
+If nothing opens, check that the game is in focus and no other app uses **Ctrl+D**.
 
 If the table is empty, check your league, try **All**, or click **Trade ↗** to search in your browser.
 
@@ -102,7 +104,7 @@ If the table is empty, check your league, try **All**, or click **Trade ↗** to
 
 When you press **Ctrl+D**, the game replaces your clipboard contents with the item description. GoOrb reads it once and switches to English or Russian to match the item text. It uses PoE2Scout for leagues and supported price estimates, and GGG for hourly exchange rates.
 
-Hovering over the table sends your league and search filters to the trade site by default. Listing search uses `trade2`, which is outside GGG’s [public API](https://www.pathofexile.com/developer/docs#gettingstarted). GGG has not confirmed permission for this use. See the [terms of use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy).
+Hovering over the table, pinning an empty list or clicking **↻** can send your league and search filters to the trade site. Listing search uses `trade2`, which is outside GGG’s [public API](https://www.pathofexile.com/developer/docs#gettingstarted). GGG has not confirmed permission for this use. See the [terms of use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy).
 
 To disable listing requests, exit GoOrb from the tray, set `"listingsURL": ""` in `%APPDATA%\GoOrb\config.json`, then restart GoOrb. **Trade ↗** still works.
 

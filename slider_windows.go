@@ -157,5 +157,4 @@ func (a *application) endDrag() {
 	}
 	a.ui.cancelDrag()
 	a.redraw()
-	a.track(0)
 }

@@ -34,16 +34,19 @@ var priceFonts = sync.OnceValue(func() [2]string {
 })
 
 const symbolFont = 8
+const actionFont = 9
 
 func (u *overlay) createFonts() {
 	faces := priceFonts()
-	for i, size := range [9]int{14, 19, 12, 13, 14, 13, 11, 15, 14} {
+	for i, size := range [...]int{14, 19, 12, 13, 14, 13, 11, 15, 14, 16} {
 		name := faces[0]
 		switch i {
 		case 1, 3, 4, 6, 7:
 			name = faces[1]
 		case symbolFont:
 			name = "Segoe UI Symbol"
+		case actionFont:
+			name = "Segoe MDL2 Assets"
 		}
 		u.fonts[i], _, _ = font.Call(uintptr(-u.px(size)), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, uintptr(unsafe.Pointer(wide(name))))
 	}

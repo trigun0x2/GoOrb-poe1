@@ -56,15 +56,16 @@ func (e *exchangePanel) init(leaguePath string) {
 
 // GGG publishes one digest for all leagues. A single in-flight download is
 // shared across items; the current window selects its own league and pair.
-func (a *application) startExchange() {
+func (a *application) startExchange(refresh bool) {
 	e := &a.exchange
 	e.message = ""
 	now := time.Now()
 	hour := now.UTC().Truncate(time.Hour).Add(-time.Hour)
-	if a.demo || e.client == nil || e.loading || e.history.Hour.Equal(hour) || now.Before(e.retry) {
+	if a.demo || e.client == nil || e.loading || !refresh && e.history.Hour.Equal(hour) || now.Before(e.retry) {
 		return
 	}
 	e.loading = true
+	a.redrawExchange()
 	ctx, inbox, hwnd, client := a.marketContext, a.inbox, a.hwnd, e.client
 	go func() {
 		h, err := client.Exchange(ctx, hour)
@@ -77,6 +78,17 @@ func (a *application) startExchange() {
 		case <-ctx.Done():
 		}
 	}()
+}
+
+func (a *application) redrawExchange() {
+	if a.ui.exchange != "" {
+		a.redraw()
+	}
+	for _, p := range a.pins {
+		if p.ui.exchange != "" {
+			p.redraw()
+		}
+	}
 }
 
 func (e *exchangePanel) receive(h market.History, err error) {
@@ -113,6 +125,7 @@ func (a *application) finishEdit(commit bool) {
 		return
 	}
 	e.message = ""
+	a.redrawExchange()
 	if err := saveJSON(e.path, e.book); err != nil {
 		e.message = a.language().Text("Rate saved for this session only", "Курс сохранён только до выхода")
 		slog.Warn("write exchange rates", "error", err)
@@ -126,7 +139,8 @@ func (a *application) exchangeRates(buy bool, now time.Time) [3]market.Rate {
 	if a.ui.exchange == market.Units[0] {
 		base = 1
 	} // Chaos
-	return a.exchange.history.Compare(a.exchange.book, a.leagueName(), a.ui.exchange, base, buy, now)
+	e := &a.root().exchange
+	return e.history.Compare(e.book, a.leagueName(), a.ui.exchange, base, buy, now)
 }
 
 func (a *application) clickExchange(x, y int) {
@@ -170,7 +184,7 @@ func amount(value float64, estimate bool) string {
 }
 
 func (a *application) drawExchange() {
-	u, e := &a.ui, &a.exchange
+	u, e := &a.ui, &a.root().exchange
 	now := time.Now()
 	tr := a.language().Text
 	league := a.leagueName()
@@ -180,8 +194,10 @@ func (a *application) drawExchange() {
 	}
 	left := margin + u.drawCurrencyIcon(currencyFor(u.exchange), margin, 37, 34, 30)
 	u.text(left, 37, tradeLeft-left-6, 34, 1, 0xffdf80, "1 × "+name, false)
-	u.fill(tradeLeft, 41, tradeWidth, 28, 0x45536b)
-	u.text(tradeLeft, 41, tradeWidth, 28, 4, white, tr("Trade ↗", "Трейд ↗"), true)
+	if a.parent == nil {
+		u.fill(tradeLeft, 41, tradeWidth, 28, 0x45536b)
+		u.text(tradeLeft, 41, tradeWidth, 28, 4, white, tr("Trade ↗", "Трейд ↗"), true)
+	}
 	info, tint := "", uintptr(listingAmber)
 	if errors.Is(e.warning, market.ErrLimited) {
 		info = tr("GGG · rate limited, try again later", "GGG · лимит запросов, повтори позже")
@@ -245,7 +261,7 @@ func (a *application) drawExchange() {
 			} else if !r.ManualAt.IsZero() {
 				u.text(exchangeField-60, top, 54, exchangeRow, 2, listingAmber, r.ManualAt.Local().Format("15:04"), true)
 			}
-			if !self {
+			if !self && a.parent == nil {
 				u.fill(exchangeField, top+5, exchangeFieldWidth, 28, panel)
 			}
 			u.text(exchangeField, top+5, exchangeFieldWidth, 28, 3, fg, amount(r.Price, !self && r.ManualAt.IsZero()), true)
@@ -253,6 +269,9 @@ func (a *application) drawExchange() {
 		}
 	}
 	u.text(margin, exchangeFoot, width-2*margin, 21, 2, dim, tr("≈ Excludes gold · best estimated rate in green", "≈ Оценка без золота · зелёный — лучший по расчёту"), false)
+	if a.parent != nil {
+		return
+	}
 	tip, fg := tr("Click a price to enter an order book rate · Enter to save", "Нажми на цену для ввода из стакана · Enter для записи"), uintptr(white)
 	if u.edit != 0 {
 		tip = tr("Competing Trades · selling price per item", "Встречные предложения · цена продажи за 1 шт.")

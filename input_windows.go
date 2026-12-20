@@ -171,15 +171,24 @@ func (a *application) focusChanged() {
 		a.cancelCopy()
 		a.unbind()
 		a.game = 0
-		if h == a.hwnd {
-			return // The user is editing a filter.
+		if h == a.hwnd || a.pins[h] != nil {
+			return // Editing a filter or moving a GoOrb window.
 		}
-		a.hide()
 	}
-	if h == 0 || a.keyHook != 0 || !isGame(h) {
+	if a.keyHook != 0 {
+		return
+	}
+	if h == 0 || !isGame(h) {
+		a.hide()
+		for hwnd := range a.pins {
+			showWindow.Call(hwnd, 0)
+		}
 		return
 	}
 	a.game = h
+	for hwnd := range a.pins {
+		showWindow.Call(hwnd, 8) // SW_SHOWNA
+	}
 	a.tooltip(a.language().Text("Price Check • ", "Проверка цены • ") + a.cfg.Hotkey)
 	if err := a.bindShortcut(); err != nil {
 		slog.Warn("hotkey unavailable", "error", err)
@@ -203,10 +212,10 @@ func (a *application) copyItem() {
 	if a.pending || a.keyHook == 0 || a.game == 0 || foreground() != a.game || !isGame(a.game) {
 		return
 	}
-	a.hide()
 	if !modifiersMatch(true) {
 		return
 	}
+	a.hide()
 	if ok, _, _ := clipboardWatch.Call(a.hwnd); ok == 0 {
 		a.showError(a.language().Text("Clipboard notifications unavailable", "Нет уведомлений об изменении буфера обмена"))
 		return
