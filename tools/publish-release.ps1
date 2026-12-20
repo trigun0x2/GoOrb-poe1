@@ -25,11 +25,10 @@ $changes = git for-each-ref '--format=%(contents)' "refs/tags/$tag"
 if ($LASTEXITCODE -or !$changes) { throw 'Create an annotated tag with release notes.' }
 $url = "https://github.com/$repo/releases/download/$tag"
 $lookup = "https://www.virustotal.com/gui/search/$($hashes['GoOrb.exe'])"
-$downloads = "https://img.shields.io/github/downloads/$repo/$tag"
 $body = @"
 **[Download GoOrb.exe · Скачать для Windows x64]($url/GoOrb.exe)** · [ZIP]($url/GoOrb-windows-amd64.zip) · [SHA-256]($url/SHA256SUMS.txt) · [VirusTotal · EXE hash lookup / Поиск по хешу]($lookup)
 
-Downloads · Скачивания &nbsp; ![EXE]($downloads/GoOrb.exe?displayAssetName=false&label=EXE&labelColor=242d38&color=77e3c2) ![ZIP]($downloads/GoOrb-windows-amd64.zip?displayAssetName=false&label=ZIP&labelColor=242d38&color=85cbff)
+[![Downloads Count](https://raw.githubusercontent.com/$repo/master/docs/downloads.svg)](https://github.com/$repo/releases)
 
 $(($changes -join "`n").Trim())
 

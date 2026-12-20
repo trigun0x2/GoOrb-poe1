@@ -2,7 +2,7 @@ name: Update download count
 
 on:
   schedule:
-    - cron: '13,43 * * * *'
+    - cron: '13 */6 * * *'
   workflow_dispatch:
   push:
     branches: [master]
@@ -15,9 +15,13 @@ concurrency: download-count
 
 jobs:
   badge:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
       - name: Count published EXE and ZIP downloads across all releases
         shell: bash
         env:
@@ -30,25 +34,9 @@ jobs:
           [[ "$count" =~ ^[0-9]+$ ]]
           echo "Downloads Count: $count"
 
-          # Keep generated files and their history off the default branch.
-          branch=codex/download-count
-          gh auth setup-git
-          git init -q -b "$branch"
-          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
-          head=$(git ls-remote origin "refs/heads/$branch")
-          if [[ -n "$head" ]]; then
-            git fetch --depth=1 origin "$branch"
-            git switch --detach FETCH_HEAD
-          fi
-
-          cat > downloads.svg <<EOF
-          <svg xmlns="http://www.w3.org/2000/svg" width="204" height="26" viewBox="0 0 204 26" role="img" aria-label="Downloads Count: $count">
-            <rect width="204" height="26" rx="6" fill="#242d38"/>
-            <text x="102" y="17.5" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="12" fill="#f1f3f5">Downloads Count: <tspan font-weight="bold" fill="#77e3c2">$count</tspan></text>
-          </svg>
-          EOF
-          git add downloads.svg
-          if git diff --cached --quiet; then exit 0; fi
+          sed -Ei "s|>[0-9]+</tspan>|>$count</tspan>|" docs/downloads.svg
+          grep -Fq ">$count</tspan>" docs/downloads.svg
+          if git diff --quiet -- docs/downloads.svg; then exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit -m "Update download count to $count"
-          git push origin "HEAD:refs/heads/$branch"
+            commit -m "Update download count to $count" -- docs/downloads.svg
+          git push origin HEAD:master

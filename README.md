@@ -19,9 +19,7 @@
 </p>
 
 <p align="center">
-  Latest release downloads &nbsp;
-  <a href="https://github.com/ward-sentry/GoOrb/releases/latest"><img alt="EXE downloads" src="https://img.shields.io/github/downloads/ward-sentry/GoOrb/latest/GoOrb.exe?displayAssetName=false&amp;label=EXE&amp;labelColor=242d38&amp;color=77e3c2"></a>
-  <a href="https://github.com/ward-sentry/GoOrb/releases/latest"><img alt="ZIP downloads" src="https://img.shields.io/github/downloads/ward-sentry/GoOrb/latest/GoOrb-windows-amd64.zip?displayAssetName=false&amp;label=ZIP&amp;labelColor=242d38&amp;color=85cbff"></a>
+  <a href="https://github.com/ward-sentry/GoOrb/releases"><img alt="Downloads Count" src="docs/downloads.svg"></a>
 </p>
 
 ## Your first price check
