@@ -46,7 +46,7 @@ func TestRateDisplayPreferenceAndLayout(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "leagues.json")
 	a := application{leaguePath: path, leagues: loadLeagues(path, nil)}
 	if a.leagues.ShowRateLimit {
-		t.Fatal("display should be opt-in")
+		t.Fatal("separate window should be opt-in")
 	}
 	p := a.leagues
 	p.ShowRateLimit = true
@@ -88,5 +88,113 @@ func TestRateDisplayPreferenceAndLayout(t *testing.T) {
 			t.Fatal(u.box, dpi)
 		}
 		a.priceHover(-1, -1)
+	}
+}
+
+func TestLimitPosition(t *testing.T) {
+	area := rect{Left: -1920, Top: -100, Bottom: 980}
+	for _, dpi := range []int{96, 120, 144, 192} {
+		for _, x := range []int32{-1900, -5} {
+			u := overlay{dpi: dpi}
+			pw := int32(u.px(width))
+			left := panelX(area, point{x: x}, pw)
+			u.box = rect{Left: left, Top: area.Top, Right: left + pw, Bottom: area.Bottom}
+			u.attachLimits(area, point{x: x}, 9)
+			window := u.windowBox()
+			side := u.limitSide
+			if u.mainBox(window) != u.box || window.Right > area.Right || window.Left < area.Left || side.Top <= 0 || side.Bottom != window.Bottom-window.Top {
+				t.Fatal("limits outside client", u.box, side, window)
+			}
+			if side.Left == 0 && window.Left+side.Right != u.box.Left || side.Left != 0 && window.Left+side.Left != u.box.Right {
+				t.Fatal("gap at panel edge", side, u.box)
+			}
+		}
+	}
+}
+
+func checkLimitWindow(t *testing.T) {
+	t.Helper()
+	app.game = 0
+	app.leaguePath = filepath.Join(t.TempDir(), "leagues.json")
+	app.leagues = loadLeagues(app.leaguePath, nil)
+	u := &app.ui
+	app.present(example)
+	if u.limitBar != limitBarHeight || u.limitSide != (rect{}) {
+		t.Fatal("missing default compact bar")
+	}
+	app.hide()
+	app.setLimitMode(true)
+	if len(app.pins) != 0 || u.visible || !loadLeagues(app.leaguePath, nil).ShowRateLimit {
+		t.Fatal("tray must not open a window")
+	}
+	app.present(example)
+	if len(app.pins) != 0 || u.limitBar != 0 || u.limitSide == (rect{}) {
+		t.Fatal("missing attached limits")
+	}
+	r := u.limitSide
+	b := u.windowBox()
+	sidePt := point{b.Left + r.Left + 12, b.Bottom - 12}
+	hole := point{sidePt.x, b.Top + 8}
+	if app.outsideClick(0x201, sidePt) || !app.outsideClick(0x201, hole) {
+		t.Fatal("incorrect outside click test", b, r)
+	}
+	oldMain := u.box
+	setWindowPos.Call(app.hwnd, 0, uintptr(b.Left+3), uintptr(b.Top+4), 0, 0, 0x15)
+	if u.box.Left != oldMain.Left+3 || u.box.Top != oldMain.Top+4 || u.limitSide != r || u.windowBox().Left != b.Left+3 {
+		t.Fatal("attached limits did not follow main window", u.box, r)
+	}
+	setWindowPos.Call(app.hwnd, 0, uintptr(b.Left), uintptr(b.Top), 0, 0, 0x15)
+	region, _, _ := createRectRgn.Call(0, 0, 0, 0)
+	defer deleteObject.Call(region)
+	if kind, _, _ := user.NewProc("GetWindowRgn").Call(app.hwnd, region); kind != 3 {
+		t.Fatal("expected a single L-shaped window", kind)
+	}
+	for _, pt := range []point{sidePt, hole} {
+		in, _, _ := gdi.NewProc("PtInRegion").Call(region, uintptr(pt.x-b.Left), uintptr(pt.y-b.Top))
+		if (in != 0) != (pt == sidePt) {
+			t.Fatal("unexpected region hit", pt)
+		}
+	}
+	pos := uintptr(r.Left+12) | uintptr(r.Bottom-12)<<16
+	sendMessage.Call(app.hwnd, 0x200, 0, pos)
+	sendMessage.Call(app.hwnd, 0x201, 0, pos)
+	app.startPrice()
+	if !u.limitHover || app.prices.hover || app.prices.link != "" || !u.visible {
+		t.Fatal("limit click triggered a search or dismissed panel")
+	}
+	sendMessage.Call(app.hwnd, 0x201, 0, uintptr(u.mainInset()+u.px(fieldMin+8))|uintptr(u.px(header+fieldY+8))<<16)
+	if u.edit == 0 {
+		t.Fatal("field position shifted")
+	}
+	u.finishEdit(false)
+	sendMessage.Call(app.hwnd, 0x100, vkEscape, 1<<30)
+	if !u.visible {
+		t.Fatal("repeat closed panel")
+	}
+	sendMessage.Call(app.hwnd, 0x100, vkEscape, 0)
+	if u.visible || u.limitSide != (rect{}) {
+		t.Fatal("local Esc did not dismiss both parts")
+	}
+	app.present("Item Class: Stackable Currency\nRarity: Currency\nDivine Orb\n--------\nStack Size: 2/10")
+	if u.exchange == "" || u.limitSide == (rect{}) || u.height() < exchangeHeight-1 {
+		t.Fatal("currency limits")
+	}
+	app.prices.link = "cached"
+	app.setLimitMode(false)
+	if u.limitBar != limitBarHeight || u.limitSide != (rect{}) || len(app.pins) != 0 || app.prices.link != "cached" {
+		t.Fatal("compact mode did not restore footer")
+	}
+	app.escapeShortcut = keyShortcut{key: vkEscape}
+	esc := &keyboardEvent{vk: vkEscape}
+	if !app.consumeEscape(esc) {
+		t.Fatal("Esc passed to game")
+	}
+	var msg message
+	if ok, _, _ := user.NewProc("PeekMessageW").Call(uintptr(unsafe.Pointer(&msg)), app.hwnd, wmDismiss, wmDismiss, 1); ok == 0 || msg.l != vkEscape {
+		t.Fatal("missing Esc dismissal")
+	}
+	dispatchMessage.Call(uintptr(unsafe.Pointer(&msg)))
+	if u.visible || !app.consumeEscape(esc) || !app.consumeEscape(&keyboardEvent{vk: vkEscape, flags: 0x80}) || app.consumeEscape(esc) {
+		t.Fatal("Esc repeat or release leaked, or next Esc blocked")
 	}
 }

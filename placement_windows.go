@@ -49,9 +49,9 @@ func panelX(area rect, origin point, panelWidth int32) int32 {
 func (a *application) containsClick(p point) bool {
 	var b rect
 	if ok, _, _ := getWindowRect.Call(a.hwnd, uintptr(unsafe.Pointer(&b))); ok == 0 {
-		b = a.ui.box
+		b = a.ui.windowBox()
 	}
-	return containsPoint(b, p)
+	return containsPoint(a.ui.mainBox(b), p) || containsPoint(a.ui.limitSide, point{p.x - b.Left, p.y - b.Top})
 }
 
 func (a *application) outsideClick(msg uintptr, p point) bool {
@@ -67,7 +67,7 @@ func (a *application) outsideClick(msg uintptr, p point) bool {
 func onOverlayMouse(code int32, msg uintptr, p *point) uintptr {
 	a := &app
 	if code == 0 && a.outsideHook != 0 && a.outsideClick(msg, *p) {
-		postMessage.Call(a.hwnd, wmOutsideClick, a.generation, 0)
+		postMessage.Call(a.hwnd, wmDismiss, a.generation, 0)
 	}
 	result, _, _ := nextHook.Call(0, uintptr(code), msg, uintptr(unsafe.Pointer(p)))
 	return result

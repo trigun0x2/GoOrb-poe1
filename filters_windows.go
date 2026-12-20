@@ -161,7 +161,7 @@ func (a *application) hoverFilter(x, y int) {
 	}
 	x, y = x*96/u.dpi, y*96/u.dpi
 	next := -1
-	if l := u.lineAt(y); l != nil && l.tooltip && x >= labelLeft && (x < thresholdLeft || !l.fields) {
+	if l := u.lineAt(y); l != nil && l.tooltip && x >= labelLeft && x < width && (x < thresholdLeft || !l.fields) {
 		next = l.index
 	}
 	if next != u.hovered {

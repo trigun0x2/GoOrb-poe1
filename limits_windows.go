@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"log/slog"
 	"math"
 	"time"
 
@@ -12,7 +13,131 @@ const (
 	limitBarHeight  = 32
 	limitLineHeight = 24
 	limitYellow     = 0xffd857
+	limitChrome     = 94
+	limitMaxRows    = 12
+	limitSideWidth  = 362
 )
+
+func (a *application) snapshots() [3]market.RateSnapshot {
+	root := a.root()
+	return [3]market.RateSnapshot{
+		root.offerClient.Limits(market.RateSearch),
+		root.offerClient.Limits(market.RateFetch),
+		root.exchange.client.Limits(market.RateExchange),
+	}
+}
+
+func limitLines(snapshots [3]market.RateSnapshot) int {
+	n := 0
+	for _, s := range snapshots {
+		n += max(1, len(s.Windows))
+	}
+	return n
+}
+
+func (a *application) setLimitMode(attached bool) {
+	prefs := a.leagues
+	prefs.ShowRateLimit = attached
+	a.applyLeagues(prefs)
+	if a.ui.visible && a.ui.search.Item.Base != "" {
+		a.showPanel(a.prices.origin)
+	}
+}
+
+// box is the price panel in desktop coordinates. limitSide is the attached
+// part of the same HWND in client pixels. Only a left attachment shifts input.
+func (u *overlay) mainInset() int {
+	if u.limitSide.Left == 0 {
+		return int(u.limitSide.Right)
+	}
+	return 0
+}
+
+func (u *overlay) mainBox(window rect) rect {
+	if u.limitSide.Left == 0 {
+		window.Left += u.limitSide.Right
+	} else {
+		window.Right -= u.limitSide.Right - u.limitSide.Left
+	}
+	return window
+}
+
+func (u *overlay) windowBox() rect {
+	b := u.box
+	b.Left -= int32(u.mainInset())
+	b.Right = b.Left + (u.box.Right - u.box.Left) + (u.limitSide.Right - u.limitSide.Left)
+	return b
+}
+
+func (u *overlay) sideTop(lines int) int32 {
+	height := limitChrome + limitBarHeight + min(limitMaxRows, lines)*limitLineHeight
+	return max(0, u.box.Bottom-u.box.Top-int32(u.px(height)))
+}
+
+func (u *overlay) attachLimits(bounds rect, origin point, lines int) {
+	w := int32(u.px(limitSideWidth))
+	main := u.box.Right - u.box.Left
+	x := main
+	left, right := u.box.Left-bounds.Left, bounds.Right-u.box.Right
+	// Prefer the side away from the inventory when both sides fit.
+	useLeft := origin.x > bounds.Left+(bounds.Right-bounds.Left)/2
+	if min(left, right) < w {
+		useLeft = left > right
+	}
+	if useLeft {
+		x = 0
+		u.box.Left = max(u.box.Left, bounds.Left+w)
+		u.box.Right = u.box.Left + main
+	} else {
+		u.box.Right = min(u.box.Right, bounds.Right-w)
+		u.box.Left = u.box.Right - main
+	}
+	u.limitSide = rect{Left: x, Top: u.sideTop(lines), Right: x + w, Bottom: u.box.Bottom - u.box.Top}
+}
+
+// Clip away the unused space above the side panel so the game still receives
+// clicks there. Windows takes ownership of the combined region on success.
+func (a *application) applyLimitRegion() bool {
+	u := &a.ui
+	r := u.limitSide
+	if r == (rect{}) {
+		ok, _, _ := setWindowRgn.Call(a.hwnd, 0, 0)
+		return ok != 0
+	}
+	left := uintptr(u.mainInset())
+	body, _, _ := createRectRgn.Call(left, 0, left+uintptr(u.box.Right-u.box.Left), uintptr(r.Bottom))
+	if body == 0 {
+		return false
+	}
+	side, _, _ := createRectRgn.Call(uintptr(r.Left), uintptr(r.Top), uintptr(r.Right), uintptr(r.Bottom))
+	if side != 0 {
+		combined, _, _ := combineRgn.Call(body, body, side, 2) // RGN_OR
+		deleteObject.Call(side)
+		if combined != 0 {
+			if ok, _, _ := setWindowRgn.Call(a.hwnd, body, 1); ok != 0 {
+				return true
+			}
+		}
+	}
+	deleteObject.Call(body)
+	return false
+}
+
+func (a *application) resizeLimitSide() {
+	u := &a.ui
+	if u.limitSide == (rect{}) {
+		return
+	}
+	top := u.sideTop(limitLines(a.snapshots()))
+	if top != u.limitSide.Top {
+		old := u.limitSide.Top
+		u.limitSide.Top = top
+		if !a.applyLimitRegion() {
+			u.limitSide.Top = old
+			slog.Warn("could not resize request limits")
+		}
+	}
+}
 
 func limitColor(percent int) uintptr {
 	switch {
@@ -64,53 +189,68 @@ func (a *application) drawLimits() {
 	if a.ui.limitBar == 0 {
 		return
 	}
-	a.drawLimitBar(time.Now(), [3]market.RateSnapshot{
-		a.offerClient.Limits(market.RateSearch),
-		a.offerClient.Limits(market.RateFetch),
-		a.exchange.client.Limits(market.RateExchange),
-	})
+	a.drawLimitBar(time.Now(), a.snapshots())
 }
 
 func (a *application) drawLimitBar(now time.Time, snapshots [3]market.RateSnapshot) {
 	u := &a.ui
 	tr := a.language().Text
 	names := [3]string{tr("Search", "Поиск"), tr("Fetch", "Лоты"), tr("Exchange", "Обмен")}
+	side := u.limitSide != (rect{})
+	w, pad, first := width, 22, 108
 	bottom := u.height() - limitBarHeight
-	u.fill(1, bottom, width-2, limitBarHeight-1, panel)
-	u.fill(1, bottom, width-2, 1, lineColor)
-	u.text(margin, bottom, 92, limitBarHeight, 6, dim, tr("Rate limits", "Лимиты")+"  ⌃", false)
-	lines := 0
+	if side {
+		w, pad, first = limitSideWidth, 12, 12
+		h := (int(u.limitSide.Bottom-u.limitSide.Top)*96 + u.dpi - 1) / u.dpi
+		bottom = h - limitBarHeight
+		u.fill(0, 0, w, h, lineColor)
+		u.fill(1, 1, w-2, h-2, dark)
+		u.fill(1, 1, w-2, 31, panel)
+	}
+	u.fill(1, bottom, w-2, limitBarHeight-1, panel)
+	u.fill(1, bottom, w-2, 1, lineColor)
+	if !side {
+		u.text(margin, bottom, 92, limitBarHeight, 6, dim, tr("Rate limits", "Лимиты")+"  ⌃", false)
+	}
 	for i, s := range snapshots {
 		value, fg := limitSummary(s, now)
-		x := 108 + i*115
+		x := first + i*115
 		u.rounded(x, bottom+12, 7, 7, fg)
 		u.text(x+12, bottom, 103, limitBarHeight, 6, fg, names[i]+"  "+value, false)
-		lines += max(1, len(s.Windows))
 	}
-	if !u.limitHover || u.edit != 0 || u.drag.row != nil {
+	if !side && (!u.limitHover || u.edit != 0 || u.drag.row != nil) {
 		return
 	}
-	const chrome = 94
-	visible := min(lines, max(1, (bottom-titleHeight-chrome)/limitLineHeight))
+	lines := limitLines(snapshots)
+	available := bottom - limitChrome
+	if !side {
+		available -= titleHeight
+	}
+	visible := min(lines, max(1, available/limitLineHeight))
 	u.limitOffset = min(u.limitOffset, lines-visible)
-	h := chrome + visible*limitLineHeight
+	h := limitChrome + visible*limitLineHeight
 	y := bottom - h
-	u.rounded(8, y, width-16, h, lineColor)
-	u.rounded(9, y+1, width-18, h-2, dark)
-	u.text(22, y+6, 265, 24, 3, white, tr("Request limits", "Лимиты запросов"), false)
+	if side {
+		y = 0
+	} else {
+		u.rounded(8, y, width-16, h, lineColor)
+		u.rounded(9, y+1, width-18, h-2, dark)
+	}
+	u.text(pad, y+5, w/2-pad, 24, 3, white, tr("Request limits", "Лимиты запросов"), false)
 	help := tr("Last server response", "Последний ответ сервера")
 	if lines > visible {
 		help = fmt.Sprintf(tr("Scroll  %d–%d / %d", "Прокрутка  %d–%d / %d"), u.limitOffset+1, u.limitOffset+visible, lines)
 	}
-	u.text(238, y+6, 212, 24, 6, dim, help, true)
+	u.text(w/2, y+5, w/2-pad, 24, 6, dim, help, true)
 	for i, label := range []string{"< 70%", "70–89%", "≥ 90%", tr("No data", "Нет данных")} {
-		x := 22 + i*108
+		step := (w - 2*pad) / 4
+		x := pad + i*step
 		fg := [4]uintptr{mint, limitYellow, red, dim}[i]
 		u.rounded(x, y+38, 8, 8, fg)
-		u.text(x+14, y+31, 92, 22, 6, fg, label, false)
+		u.text(x+13, y+31, step-12, 22, 6, fg, label, false)
 	}
 	y += 58
-	u.fill(21, y, width-42, 1, lineColor)
+	u.fill(pad, y, w-2*pad, 1, lineColor)
 	y += 5
 	line := -u.limitOffset
 	for i, s := range snapshots {
@@ -135,16 +275,18 @@ func (a *application) drawLimitBar(now time.Time, snapshots [3]market.RateSnapsh
 			if len(s.Windows) == 0 && now.Before(s.RetryUntil) {
 				value, fg = limitSummary(s, now)
 			}
-			u.text(22, y, 142, limitLineHeight, 5, white, label, false)
-			u.text(165, y, 88, limitLineHeight, 3, fg, count, true)
-			u.text(254, y, 70, limitLineHeight, 5, dim, period, true)
-			u.fill(331, y+10, 47, 5, lineColor)
+			countX := w/3 - 6
+			barX := w - pad - 97
+			u.text(pad, y, countX-pad, limitLineHeight, 5, white, label, false)
+			u.text(countX, y, 88, limitLineHeight, 3, fg, count, true)
+			u.text(countX+88, y, barX-countX-88, limitLineHeight, 5, dim, period, true)
+			u.fill(barX, y+10, 47, 5, lineColor)
 			if pct > 0 {
-				u.fill(331, y+10, max(1, min(100, pct)*47/100), 5, fg)
+				u.fill(barX, y+10, max(1, min(100, pct)*47/100), 5, fg)
 			}
-			u.text(382, y, 64, limitLineHeight, 6, fg, value, true)
+			u.text(barX+49, y, 48, limitLineHeight, 6, fg, value, true)
 			y += limitLineHeight
 		}
 	}
-	u.text(22, y, width-44, 24, 6, dim, tr("Used / limit per period  ·  Red timer = requests paused", "Использовано / лимит за период  ·  Красный таймер — пауза"), false)
+	u.text(pad, y, w-2*pad, 24, 6, dim, tr("Used / limit per period  ·  Red timer = pause", "Запросы / лимит за период  ·  Таймер — пауза"), false)
 }

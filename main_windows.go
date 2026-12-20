@@ -28,15 +28,16 @@ var example string
 const defaultListingsURL = "https://www.pathofexile.com/api/trade2"
 
 const (
-	iconResource   = 1 // First icon group produced by rsrc.
-	wmTray         = 0x8001
-	wmOpened       = 0x8002
-	wmShortcut     = 0x8003
-	wmOutsideClick = 0x8005
-	timerCopy      = 1
-	timerClient    = 5
-	timerBlur      = 6
-	timerCommand   = 7
+	iconResource = 1 // First icon group produced by rsrc.
+	wmTray       = 0x8001
+	wmOpened     = 0x8002
+	wmShortcut   = 0x8003
+	wmDismiss    = 0x8005
+	vkEscape     = 0x1b
+	timerCopy    = 1
+	timerClient  = 5
+	timerBlur    = 6
+	timerCommand = 7
 )
 
 type config struct {
@@ -103,6 +104,7 @@ type application struct {
 	copyOrigin                point
 	shortcut                  keyShortcut
 	stashShortcut             keyShortcut
+	escapeShortcut            keyShortcut
 	commands                  commandKeys
 	commandShortcuts          [len(chatCommands)]keyShortcut
 	custom                    []commandBinding
@@ -288,8 +290,9 @@ func (a *application) run(demo bool) error {
 				continue
 			}
 		}
-		if a.ui.edit != 0 && msg.hwnd == a.ui.edit && msg.msg == 0x100 && (msg.w == 13 || msg.w == 27 || msg.w == 9) {
-			a.finishEdit(msg.w != 27)
+		if a.ui.edit != 0 && msg.hwnd == a.ui.edit && msg.msg == 0x100 && (msg.w == 13 || msg.w == vkEscape || msg.w == 9) {
+			a.finishEdit(msg.w != vkEscape)
+			setFocus.Call(a.hwnd)
 			if a.prices.hover {
 				a.startPrice()
 			}
@@ -375,7 +378,10 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 		return 1 // HTCLIENT
 	case 0x03: // WM_MOVE
 		if a.hwnd == h && a.ui.visible {
-			getWindowRect.Call(h, uintptr(unsafe.Pointer(&a.ui.box)))
+			var b rect
+			if ok, _, _ := getWindowRect.Call(h, uintptr(unsafe.Pointer(&b))); ok != 0 {
+				a.ui.box = a.ui.mainBox(b)
+			}
 		}
 	case wmTray:
 		if l == 0x205 {
@@ -395,11 +401,22 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 		}
 	case wmShortcut:
 		a.dispatchShortcut(w, uint32(l))
-	case wmOutsideClick:
-		if w == a.generation && a.outsideHook != 0 {
-			slog.Info("panel dismissed", "reason", "outside click")
+	case wmDismiss:
+		if w == a.generation && a.ui.visible {
+			reason := "outside click"
+			if l == vkEscape {
+				reason = "Esc"
+			}
+			slog.Info("panel dismissed", "reason", reason)
 			a.hide()
 		}
+	case 0x100: // WM_KEYDOWN when focus stayed in GoOrb after an edit.
+		if w == vkEscape && l&(1<<30) == 0 && a.parent == nil && a.ui.visible && activeModifiers() == 0 {
+			a.hide()
+			return 0
+		}
+		result, _, _ := defWindowProc.Call(h, msg, w, l)
+		return result
 	case 0x31d:
 		a.received()
 	case 0x113:
@@ -410,7 +427,8 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 			a.updateFocus(foreground(), true)
 		}
 		if w == timerClient && !a.demo && a.parent == nil {
-			if a.ui.limitBar > 0 && a.ui.drag.row == nil {
+			if a.ui.visible && a.ui.drag.row == nil && (a.ui.limitBar > 0 || a.ui.limitSide != (rect{})) {
+				a.resizeLimitSide()
 				a.redraw()
 			}
 			if target := foreground(); target != a.game && (a.game != 0 || nativeGameWindow(target)) {
@@ -436,13 +454,14 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 	case 0x21:
 		return 3 // MA_NOACTIVATE. Only a deliberate number edit takes focus.
 	case 0x200:
-		a.priceHover(int(int16(l)), int(int16(l>>16)))
-		a.hoverFilter(int(int16(l)), int(int16(l>>16)))
+		x, y := int(int16(l))-a.ui.mainInset(), int(int16(l>>16))
+		a.priceHover(x, y)
+		a.hoverFilter(x, y)
 		if a.ui.drag.row != nil {
 			if w&1 == 0 {
 				a.endDrag()
 			} else {
-				a.moveDrag(int(int16(l)))
+				a.moveDrag(x)
 			}
 		} else if a.ui.visible && !a.ui.tracking {
 			t := tracking{size: uint32(unsafe.Sizeof(tracking{})), flags: 2, hwnd: h}
@@ -454,14 +473,17 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 		a.priceHover(-1, -1)
 		a.hoverFilter(-1, -1)
 	case 0x201:
-		a.click(int(int16(l)), int(int16(l>>16)))
+		x := int(int16(l)) - a.ui.mainInset()
+		if a.ui.limitSide == (rect{}) || x >= 0 && x < a.ui.px(width) {
+			a.click(x, int(int16(l>>16)))
+		}
 	case 0x204: // WM_RBUTTONDOWN
 		if u := &a.ui; a.parent == nil && u.visible && u.exchange == "" && u.drag.row == nil {
-			a.clickFilter(int(int16(l))*96/u.dpi, int(int16(l>>16))*96/u.dpi, true)
+			a.clickFilter((int(int16(l))-u.mainInset())*96/u.dpi, int(int16(l>>16))*96/u.dpi, true)
 		}
 	case 0x202: // WM_LBUTTONUP
 		if a.ui.drag.row != nil {
-			a.moveDrag(int(int16(l)))
+			a.moveDrag(int(int16(l)) - a.ui.mainInset())
 			a.endDrag()
 		}
 	case 0x1f, 0x215: // WM_CANCELMODE, WM_CAPTURECHANGED

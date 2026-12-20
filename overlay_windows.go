@@ -51,6 +51,7 @@ type overlay struct {
 	visible, tracking               bool
 	limitBar, limitOffset           int
 	limitHover                      bool
+	limitSide                       rect
 	collapsed, showHidden, showMods bool
 	lines                           []filterLine
 	extra, more                     bool
@@ -183,20 +184,39 @@ func (a *application) display(s trade.Search, status string) {
 func (a *application) showPanel(p point) {
 	u := &a.ui
 	u.limitBar, u.limitOffset, u.limitHover = 0, 0, false
-	if a.leagues.ShowRateLimit && u.search.Item.Base != "" {
+	hadSide := u.limitSide != (rect{})
+	u.limitSide = rect{}
+	attached := a.leagues.ShowRateLimit && u.search.Item.Base != ""
+	if !attached && u.search.Item.Base != "" {
 		u.limitBar = limitBarHeight
 	}
 	a.prices.origin = p
 	bounds, dpi := screen(p)
 	bounds = gameArea(a.game, bounds, p)
+	if attached {
+		dpi = min(dpi, (int(bounds.Right-bounds.Left)-1)*96/(width+limitSideWidth))
+	}
 	u.layout(p, bounds, dpi)
 	a.avoidPins(bounds)
+	if attached {
+		u.attachLimits(bounds, p, limitLines(a.snapshots()))
+	}
+	b := u.windowBox()
+	if (attached || hadSide) && !a.applyLimitRegion() {
+		slog.Warn("could not set request limits region")
+		setWindowRgn.Call(a.hwnd, 0, 0)
+		u.limitSide = rect{}
+		if u.search.Item.Base != "" {
+			u.limitBar = limitBarHeight
+		}
+		u.layout(p, bounds, dpi)
+		b = u.box
+	}
 	if !a.demo && a.outsideHook == 0 {
 		if err := a.watchOutsideClicks(); err != nil {
 			slog.Warn("outside clicks unavailable", "error", err)
 		}
 	}
-	b := u.box
 	u.visible = true
 	if ok, _, e := setWindowPos.Call(a.hwnd, ^uintptr(0), uintptr(b.Left), uintptr(b.Top), uintptr(b.Right-b.Left), uintptr(b.Bottom-b.Top), 0x50); ok == 0 {
 		slog.Error("show overlay", "error", e)
@@ -212,6 +232,10 @@ func (a *application) hide() {
 		return
 	}
 	u.visible = false
+	if u.limitSide != (rect{}) {
+		setWindowRgn.Call(a.hwnd, 0, 0)
+		u.limitSide = rect{}
+	}
 	if u.binding != nil {
 		if u.binding.field != 0 {
 			destroyWindow.Call(u.binding.field)
@@ -590,7 +614,7 @@ func (a *application) startEdit(field *string, x, y int, fallback string) {
 	if u.exchange != "" {
 		w, height = exchangeFieldWidth, 28
 	}
-	edit, _, err := createWindow.Call(0, uintptr(unsafe.Pointer(wide("EDIT"))), uintptr(unsafe.Pointer(wide(value))), 0x50800081, uintptr(u.px(x)), uintptr(u.px(y)), uintptr(u.px(w)), uintptr(u.px(height)), a.hwnd, 0, 0, 0)
+	edit, _, err := createWindow.Call(0, uintptr(unsafe.Pointer(wide("EDIT"))), uintptr(unsafe.Pointer(wide(value))), 0x50800081, uintptr(u.mainInset()+u.px(x)), uintptr(u.px(y)), uintptr(u.px(w)), uintptr(u.px(height)), a.hwnd, 0, 0, 0)
 	if edit == 0 {
 		slog.Error("create edit", "error", err)
 		return
@@ -727,12 +751,18 @@ func (a *application) paint(h uintptr) {
 		return
 	}
 	if d := u.drag; d.row != nil && ps.area.Top >= int32(u.px(d.top)) && ps.area.Bottom <= int32(u.px(d.top+rowHeight)) {
-		u.fill(margin-4, d.top, width-2*margin+8, rowHeight, dark)
+		u.fill(0, d.top, width, rowHeight, lineColor)
+		u.fill(1, d.top, width-2, rowHeight, dark)
 		u.drawRow(u.lineAt(d.top))
 	} else {
 		a.draw()
 	}
-	bitBlt.Call(dc, 0, 0, uintptr(u.bufferWidth), uintptr(u.box.Bottom-u.box.Top), u.dc, 0, 0, 0x00cc0020)
+	bitBlt.Call(dc, uintptr(u.mainInset()), 0, uintptr(u.bufferWidth), uintptr(u.box.Bottom-u.box.Top), u.dc, 0, 0, 0x00cc0020)
+	// Reuse the price panel's bitmap after copying it to the window.
+	if r := u.limitSide; r != (rect{}) && ps.area.Right > r.Left && ps.area.Left < r.Right && ps.area.Bottom > r.Top {
+		a.drawLimitBar(time.Now(), a.snapshots())
+		bitBlt.Call(dc, uintptr(r.Left), uintptr(r.Top), uintptr(r.Right-r.Left), uintptr(r.Bottom-r.Top), u.dc, 0, 0, 0x00cc0020)
+	}
 }
 
 const (

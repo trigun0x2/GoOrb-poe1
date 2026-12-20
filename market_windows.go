@@ -220,6 +220,9 @@ func (a *application) priceHover(x, y int) {
 		return
 	}
 	onLimits := u.limitBar > 0 && x >= 0 && x < u.px(width) && y >= u.px(u.height()-u.limitBar) && y < int(u.box.Bottom-u.box.Top)
+	if u.limitSide != (rect{}) {
+		onLimits = containsPoint(u.limitSide, point{int32(x + u.mainInset()), int32(y)})
+	}
 	if u.limitHover != onLimits {
 		u.limitHover = onLimits
 		u.limitOffset = 0

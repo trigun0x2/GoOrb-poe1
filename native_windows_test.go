@@ -168,7 +168,7 @@ func TestNativeOverlay(t *testing.T) {
 	if count() > initial+1 {
 		t.Fatal("GDI growth")
 	}
-	sendMessage.Call(app.hwnd, wmOutsideClick, prev, 0)
+	sendMessage.Call(app.hwnd, wmDismiss, prev, 0)
 	if !u.visible {
 		t.Fatal("stale click dismissed the new item")
 	}
@@ -191,7 +191,7 @@ func TestNativeOverlay(t *testing.T) {
 	app.moveDrag(u.px(origin - 3))
 	app.endDrag()
 	if u.drag.row != nil || u.search.Rows[0].Min != "28" || foreground() != before {
-		t.Fatal("snap, release or focus")
+		t.Fatal("snap, release or focus", u.drag.row != nil, u.search.Rows[0].Min, foreground() == before)
 	}
 	app.click(u.px(fieldMin+12), u.px(header+fieldY+15))
 	if u.edit == 0 {
@@ -237,12 +237,13 @@ func TestNativeOverlay(t *testing.T) {
 	if u.search.Item.Base != "" || len(u.search.Rows) != 0 {
 		t.Fatal("stale item")
 	}
-	sendMessage.Call(app.hwnd, wmOutsideClick, app.generation, 0)
+	sendMessage.Call(app.hwnd, wmDismiss, app.generation, 0)
 	if u.visible || app.outsideHook != 0 {
 		t.Fatal("outside click did not dismiss the panel")
 	}
 	checkStashEditor(t)
 	checkCommandEditor(t)
+	checkLimitWindow(t)
 }
 
 // Exercise the real window procedure without sending any input to the game.

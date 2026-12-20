@@ -260,9 +260,7 @@ func (a *application) menu() {
 	}
 	switch id {
 	case rateLimitMenu:
-		prefs := a.leagues
-		prefs.ShowRateLimit = !prefs.ShowRateLimit
-		a.applyLeagues(prefs)
+		a.setLimitMode(!a.leagues.ShowRateLimit)
 	case 9:
 		a.showAdminHelp()
 	case 8:

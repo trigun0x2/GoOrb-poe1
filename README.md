@@ -21,7 +21,7 @@
 ## Your first price check
 
 1. Run **GoOrb.exe**. Right-click the GoOrb icon in the Windows system tray and select your **league**.
-2. Set PoE 2 to **Windowed Fullscreen**. Hover over an item, press **Ctrl+D** and release both keys. The panel stays open as you move the cursor. Click outside it or press **×** to close it.
+2. Set PoE 2 to **Windowed Fullscreen**. Hover over an item, press **Ctrl+D** and release both keys. The panel stays open as you move the cursor. Press **Esc**, click **×** or click outside the panel to close it. Pinned windows stay open.
 3. Select the mods that matter to you. Hover over the price table for **0.4 seconds** to load matching listings. Click a listing to compare its rolls with yours.
 
 <table>
@@ -47,7 +47,9 @@
 
 Implicit modifiers such as belt charm slots start unchecked. Select them manually when they matter.
 
-To see request limits, right-click the tray icon and enable **Show rate limit**. Hover over the bottom bar for counts and time windows. Green means under 70% used, yellow 70–89%, and red 90% or more. A red countdown shows a pause. A dash means no current data.
+Request limits appear in a compact bar at the bottom of the price panel. Hover for counts and time windows. Enable **Show rate limit** in the tray to show the details alongside the panel every time you press **Ctrl+D**. Both parts move and close together.
+
+Green means under 70% used, yellow 70–89%, and red 90% or more. A red countdown shows a pause. A dash means no current data.
 
 Right-click the tray icon and open **Default search mode**. Choose **Online**, **Instant buyout** or **Online + instant buyout**. GoOrb remembers your choice. Click **⇄** above the listings to switch modes for the current item only. **Both** includes online sellers and instant buyouts.
 

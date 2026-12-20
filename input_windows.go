@@ -84,6 +84,15 @@ func (a *application) shortcutAction(key uint32, mods uint8) (string, bool) {
 	return cmd, ok
 }
 
+func (a *application) consumeEscape(event *keyboardEvent) bool {
+	// Keep consuming repeats and the matching keyup after the panel closes.
+	consume, trigger := a.escapeShortcut.handle(event, a.ui.visible && activeModifiers() == 0)
+	if trigger {
+		postMessage.Call(a.hwnd, wmDismiss, a.generation, vkEscape)
+	}
+	return consume
+}
+
 // WH_KEYBOARD_LL runs on our message thread. Keep clipboard and rendering
 // work out of the callback, and never send the shortcut key back to the game.
 func onShortcut(code int32, msg uintptr, event *keyboardEvent) uintptr {
@@ -92,7 +101,10 @@ func onShortcut(code int32, msg uintptr, event *keyboardEvent) uintptr {
 		if a.queuedCommand != "" && event.flags&0x90 == 0 && event.vk != a.queuedKey {
 			a.clearQueuedCommand()
 		}
-		if (event.vk == 13 || event.vk == 27) && foreground() == a.game {
+		if (event.vk == 13 || event.vk == vkEscape) && foreground() == a.game {
+			if event.vk == vkEscape && a.consumeEscape(event) {
+				return 1
+			}
 			// A low-level hook runs before Windows updates the key state.
 			a.observeChatKey(event, pressed(uintptr(event.vk)))
 		}
@@ -147,6 +159,7 @@ func (a *application) unbind() {
 	a.customKeys, a.customActions = nil, nil
 	a.shortcut = keyShortcut{}
 	a.stashShortcut = keyShortcut{}
+	a.escapeShortcut = keyShortcut{}
 	a.commandShortcuts = [len(chatCommands)]keyShortcut{}
 }
 
@@ -167,6 +180,7 @@ func (a *application) bindShortcut() error {
 	key := a.cfg.Hotkey[5]
 	a.shortcut = keyShortcut{key: uint32(key), held: pressed(uintptr(key))}
 	a.stashShortcut = keyShortcut{key: 0x20, held: pressed(0x20)}
+	a.escapeShortcut = keyShortcut{key: vkEscape, held: pressed(vkEscape)}
 	a.bindCommands()
 	hook, err := installInputHook(whKeyboardLL, windows.NewCallback(onShortcut))
 	if err != nil {

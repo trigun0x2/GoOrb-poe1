@@ -205,6 +205,9 @@ func (a *application) moveDrag(pixelX int) {
 	u := &a.ui
 	if u.drag.move(pixelX * 96 / u.dpi) {
 		dirty := u.area(0, u.drag.top, width, rowHeight)
+		inset := int32(u.mainInset())
+		dirty.Left += inset
+		dirty.Right += inset
 		invalidate.Call(a.hwnd, uintptr(unsafe.Pointer(&dirty)), 0)
 	}
 }
