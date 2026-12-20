@@ -114,7 +114,7 @@ Get-ChildItem -LiteralPath $ee -Recurse -File -Force |
 <a name="development"></a>
 ## Сборка и тестирование
 
-На Windows x64 требуется Go 1.27.5 или новее. Единственный внешний модуль — `golang.org/x/sys`. Запускайте команды из корня проекта.
+На Windows x64 требуется Go 1.27.5 или новее. Внешние модули — `golang.org/x/sys` и `golang.org/x/oauth2`. Запускайте команды из корня проекта.
 
 ```powershell
 $env:CGO_ENABLED = '0'

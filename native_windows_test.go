@@ -146,6 +146,7 @@ func TestNativeOverlay(t *testing.T) {
 		t.Fatal("overlay took focus")
 	}
 	checkPanelClicks(t)
+	checkItemMarker(t)
 	if u.search.Mode != trade.Instant {
 		t.Fatal("missing tray default", u.search.Mode)
 	}
@@ -267,6 +268,62 @@ func TestNativeOverlay(t *testing.T) {
 	checkCommandEditor(t)
 	checkLimitWindow(t)
 	checkListingComparison(t)
+}
+
+func TestMarkerPixel(t *testing.T) {
+	for _, radius := range []float64{7, 10, 15, 40} {
+		if markerPixel(0, radius) != 0xffffdb4c || markerPixel(radius*0.76, radius) != 0xffffdb4c ||
+			markerPixel(radius*0.45, radius) != 0 || markerPixel(radius*1.1, radius) != 0 {
+			t.Fatal("expected a gold centre and ring separated by clear space", radius)
+		}
+	}
+}
+
+func checkItemMarker(t *testing.T) {
+	t.Helper()
+	before := foreground()
+	visible := func() bool {
+		ok, _, _ := user.NewProc("IsWindowVisible").Call(app.marker.hwnd)
+		return ok != 0
+	}
+	check := func(p point, r int32) {
+		t.Helper()
+		var b rect
+		getWindowRect.Call(app.marker.hwnd, uintptr(unsafe.Pointer(&b)))
+		if !visible() || b != (rect{Left: p.x - r, Top: p.y - r, Right: p.x + r + 1, Bottom: p.y + r + 1}) {
+			t.Fatal("marker placement", b, p, r)
+		}
+		h, _, _ := user.NewProc("WindowFromPoint").Call(uintptr(uint32(p.x)) | uintptr(uint32(p.y))<<32)
+		if h == app.marker.hwnd || foreground() != before {
+			t.Fatal("marker intercepts mouse or takes focus")
+		}
+	}
+	area, _ := screen(cursor())
+	app.game = app.hwnd // stand-in for a client, without sending any game input
+	app.copyOrigin = point{area.Left + 40, area.Top + 100}
+	app.present(example)
+	check(app.copyOrigin, int32(app.ui.px(10)))
+	p := point{area.Right - 40, area.Top + 200}
+	app.marker.show(app.hwnd, p, 15)
+	check(p, 15)
+	app.showError("test")
+	if visible() {
+		t.Fatal("stale marker after copy error")
+	}
+	app.present(example)
+	check(app.copyOrigin, int32(app.ui.px(10)))
+	app.game, app.copyOrigin = 0, point{}
+	app.pin()
+	if visible() || len(app.pins) != 1 {
+		t.Fatal("marker should disappear on pin")
+	}
+	for _, pin := range app.pins {
+		pin.unpin()
+	}
+	if visible() {
+		t.Fatal("unpin restored a stale marker")
+	}
+	app.present(example)
 }
 
 // Exercise the real window procedure without sending any input to the game.

@@ -1,0 +1,12 @@
+Item Class: Body Armours
+Rarity: Normal
+Exceptional Slipstrike Vest
+--------
+Quality: +8% (augmented)
+Evasion Rating: 561 (augmented)
+--------
+Requires: Level 70, 121 Dex
+--------
+Sockets: S S S
+--------
+Item Level: 81

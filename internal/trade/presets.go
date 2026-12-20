@@ -21,6 +21,19 @@ func exactPreset(it item.Item) bool {
 func (s *Search) initScope() {
 	it := s.Item
 	category := s.Category()
+	switch it.Rarity {
+	case "Normal":
+		s.Rarity = Normal
+	case "Magic":
+		s.Rarity = NonUnique
+		if category == "jewel" || it.Unidentified {
+			s.Rarity = Magic
+		}
+	case "Rare":
+		s.Rarity = NonUnique
+	case "Unique":
+		s.Rarity = Unique
+	}
 	s.SameBase = category != "" && category != "map" && (exactPreset(it) || category == "flask.charm" || it.Base == "Trarthan Cannon")
 	switch {
 	case it.Rarity == "Currency" || it.MapTier != 0 || it.Category() == "Map" || it.Sanctified:
@@ -33,20 +46,6 @@ func (s *Search) initScope() {
 		// A once-corrupted check can include a clean item the buyer can corrupt.
 		s.Corruption = NotTwiceCorrupted
 	}
-}
-
-func (s Search) rarity() string {
-	it := s.Item
-	switch it.Rarity {
-	case "Magic":
-		if s.Category() == "jewel" || it.Unidentified {
-			return "magic"
-		}
-		return "nonunique"
-	case "Rare":
-		return "nonunique"
-	}
-	return strings.ToLower(it.Rarity)
 }
 
 func (s Search) excludeMirrored() bool {
@@ -63,6 +62,27 @@ func physicalWeapon(it item.Item) bool {
 	case "weapon.onesword", "weapon.twosword", "weapon.oneaxe", "weapon.twoaxe",
 		"weapon.onemace", "weapon.twomace", "weapon.bow", "weapon.warstaff",
 		"weapon.crossbow", "weapon.spear", "weapon.flail", "weapon.trap":
+		return true
+	}
+	return false
+}
+
+// Extra sockets add value even on uncorrupted crafting bases. Uniques
+// can have their own socket counts, independent of the base type.
+func socketsSelected(it item.Item) bool {
+	if it.Corrupted {
+		return true
+	}
+	if it.Sockets < 2 || it.Rarity == "Unique" {
+		return false
+	}
+	switch categoryFor(it) {
+	case "armour.chest", "weapon.twosword", "weapon.twoaxe", "weapon.twomace",
+		"weapon.bow", "weapon.crossbow", "weapon.staff", "weapon.warstaff", "weapon.talisman", "weapon.trap":
+		return it.Sockets > 2
+	case "armour.helmet", "armour.gloves", "armour.boots", "armour.focus", "armour.buckler",
+		"armour.towershield", "armour.crestshield", "armour.targe", "weapon.onesword", "weapon.oneaxe",
+		"weapon.onemace", "weapon.dagger", "weapon.spear", "weapon.flail", "weapon.wand", "weapon.sceptre":
 		return true
 	}
 	return false

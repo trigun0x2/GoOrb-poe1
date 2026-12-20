@@ -123,7 +123,7 @@ func (a *application) applyLeagues(p leaguePrefs) {
 		a.ui.finishEdit(false)
 		a.generation++
 		a.snapshot = nil
-		a.resetPrices()
+		a.resetQuery()
 		a.ui.status = idleStatus
 		a.redraw()
 	}
@@ -150,11 +150,14 @@ func addMenuItem(menu, flags, id uintptr, label string) bool {
 var listingModes = [...]trade.ListingMode{trade.Online, trade.Instant, trade.Available}
 
 const (
-	rateLimitMenu = endCommands
-	firstExtra    = rateLimitMenu + 1
-	extraStep     = 500 * time.Millisecond
-	firstMode     = firstExtra + uintptr((market.MaxLimitExtra-market.MinLimitExtra)/extraStep+1)
-	firstLeague   = firstMode + uintptr(len(listingModes))
+	rateLimitMenu     = endCommands
+	loginMenu         = rateLimitMenu + 1
+	cancelLoginMenu   = loginMenu + 1
+	forgetProfileMenu = cancelLoginMenu + 1
+	firstExtra        = forgetProfileMenu + 1
+	extraStep         = 500 * time.Millisecond
+	firstMode         = firstExtra + uintptr((market.MaxLimitExtra-market.MinLimitExtra)/extraStep+1)
+	firstLeague       = firstMode + uintptr(len(listingModes))
 )
 
 func extraForMenu(id uintptr) time.Duration {
@@ -240,6 +243,7 @@ func (a *application) menu() {
 		} else {
 			add(1, 0, a.lastClient.label(a.language()))
 		}
+		a.addLoginMenu(menu)
 		a.addModeMenu(menu)
 		var checked uintptr
 		if a.leagues.ShowRateLimit {
@@ -320,6 +324,15 @@ func (a *application) menu() {
 		return
 	}
 	switch id {
+	case loginMenu:
+		a.startLogin()
+	case cancelLoginMenu:
+		if a.login.cancel != nil {
+			a.login.cancel()
+			a.login = loginState{}
+		}
+	case forgetProfileMenu:
+		a.login.profile = ""
 	case rateLimitMenu:
 		a.setLimitMode(!a.leagues.ShowRateLimit)
 	case 9:

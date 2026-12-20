@@ -69,13 +69,17 @@ func TestOffersLimits(t *testing.T) {
 }
 
 func TestOffersRetryFetch(t *testing.T) {
+	const base = "https://www.pathofexile.com/api/trade2"
 	c := New()
 	calls := 0
 	c.http.Transport = roundTrip(func(req *http.Request) (*http.Response, error) {
+		if req.Header.Get("Authorization") != "" || req.Header.Get("Cookie") != "" {
+			t.Fatal("search and fetch must remain anonymous")
+		}
 		calls++
 		code, raw := 200, `{"id":"a","result":["x","y"]}`
 		if calls > 1 {
-			if req.Method != "GET" || req.URL.Path != "/fetch/x,y" {
+			if req.Method != "GET" || req.URL.Path != "/api/trade2/fetch/x,y" {
 				t.Errorf("repeated search: %s", req.URL)
 			}
 			if calls == 2 {
@@ -89,17 +93,17 @@ func TestOffersRetryFetch(t *testing.T) {
 		h.Set("X-Rate-Limit-Ip-State", "1:10:0")
 		return &http.Response{StatusCode: code, Header: h, Body: io.NopCloser(strings.NewReader(raw))}, nil
 	})
-	o, err := c.SearchOffers(t.Context(), "https://example.invalid", "Standard", nil, nil)
+	o, err := c.SearchOffers(t.Context(), base, "Standard", nil, nil)
 	if err == nil || !o.Pending() {
 		t.Fatal(o, err)
 	}
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	if _, err = c.NextOffers(ctx, "https://example.invalid", "Standard", o); !errors.Is(err, context.Canceled) || calls != 2 {
+	if _, err = c.NextOffers(ctx, base, "Standard", o); !errors.Is(err, context.Canceled) || calls != 2 {
 		t.Fatal(err, calls)
 	}
 	c.nextRequest = time.Time{}
-	o, err = c.NextOffers(t.Context(), "https://example.invalid", "Standard", o)
+	o, err = c.NextOffers(t.Context(), base, "Standard", o)
 	if err != nil || len(o.Rows) != 0 || o.More() || calls != 3 {
 		t.Fatal(o, err, calls)
 	}

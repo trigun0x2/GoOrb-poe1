@@ -39,12 +39,25 @@ const (
 	NotTwiceCorrupted
 )
 
+// Rarity is a trade filter, independent of the copied item's rarity.
+type Rarity string
+
+const (
+	AnyRarity Rarity = ""
+	NonUnique Rarity = "nonunique"
+	Normal    Rarity = "normal"
+	Magic     Rarity = "magic"
+	Rare      Rarity = "rare"
+	Unique    Rarity = "unique"
+)
+
 type Search struct {
 	Item       item.Item
 	Rows       []Row
 	Exact      bool
 	Mode       ListingMode
 	SameBase   bool
+	Rarity     Rarity
 	Corruption Corruption
 }
 
@@ -234,7 +247,7 @@ func New(it item.Item) Search {
 	if it.Rarity == "Gem" {
 		add("Sockets", "misc_filters", "gem_sockets", float64(it.Sockets), false)
 	} else {
-		add("Sockets", "equipment_filters", "rune_sockets", float64(it.Sockets), it.Corrupted)
+		add("Sockets", "equipment_filters", "rune_sockets", float64(it.Sockets), socketsSelected(it))
 	}
 	s.SetExact(false)
 	return s
@@ -416,11 +429,11 @@ func (s Search) Payload() ([]byte, error) {
 	} else {
 		q["type"] = it.Base
 	}
-	if it.Rarity == "Unique" && it.Name != "" {
-		q["name"] = it.Name
+	if name := s.UniqueName(); name != "" {
+		q["name"] = name
 	}
-	if it.Rarity != "Currency" && it.Rarity != "Gem" {
-		set("type_filters", "rarity", object{"option": s.rarity()})
+	if s.CanFilterRarity() && s.Rarity != AnyRarity {
+		set("type_filters", "rarity", object{"option": s.Rarity})
 	}
 	if s.Corruption == NotTwiceCorrupted {
 		set("misc_filters", "twice_corrupted", object{"option": "false"})

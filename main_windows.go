@@ -41,9 +41,11 @@ const (
 )
 
 type config struct {
-	Hotkey      string   `json:"hotkey"`
-	Leagues     []string `json:"leagues"`
-	ListingsURL string   `json:"listingsURL"`
+	Hotkey           string   `json:"hotkey"`
+	Leagues          []string `json:"leagues"`
+	ListingsURL      string   `json:"listingsURL"`
+	OAuthClientID    string   `json:"oauthClientId,omitempty"`
+	OAuthRedirectURI string   `json:"oauthRedirectUri,omitempty"`
 }
 
 func loadConfig(path string) (config, error) {
@@ -90,6 +92,7 @@ type application struct {
 	nextOfferSeq              uint64
 	cfg                       config
 	updates                   updateState
+	login                     loginState
 	updated                   bool
 	clientLanguage            item.Language
 	lastClient                clientCheck
@@ -102,6 +105,7 @@ type application struct {
 	keyHook                   uintptr
 	outsideHook               uintptr
 	copyOrigin                point
+	marker                    itemMarker
 	shortcut                  keyShortcut
 	stashShortcut             keyShortcut
 	escapeShortcut            keyShortcut
@@ -218,6 +222,7 @@ func (a *application) createOverlay() error {
 
 func (a *application) destroyOverlay() {
 	a.stopWatchingClicks()
+	a.marker.close()
 	for _, p := range a.pins {
 		p.closePin()
 	}
@@ -395,6 +400,8 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 		}
 	case wmUpdate:
 		a.receiveUpdate()
+	case wmLogin:
+		a.receiveLogin()
 	case wmMarket:
 		select {
 		case r := <-a.inbox:

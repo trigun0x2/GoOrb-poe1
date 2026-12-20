@@ -20,6 +20,10 @@ func TestParse(t *testing.T) {
 	}{
 		{"normal", "Item Class: Helmets\nRarity: Normal\nIron Crown", "Iron Crown", 0, 0, 0},
 		{"superior", "Item Class: Helmets\nRarity: Normal\nSuperior Divine Crown", "Divine Crown", 0, 0, 0},
+		{"exceptional quality", "Item Class: Body Armours\nRarity: Normal\nSuperior Exceptional Slipstrike Vest", "Slipstrike Vest", 0, 0, 0},
+		{"exceptional currency", "Item Class: Stackable Currency\nRarity: Currency\nExceptional Verisium", "Exceptional Verisium", 0, 0, 0},
+		{"runeforged", "Item Class: Body Armours\nRarity: Normal\nRuneforged Slipstrike Vest", "Runeforged Slipstrike Vest", 0, 0, 0},
+		{"exceptional ru", "Класс предмета: Перчатки\nРедкость: Обычный\nОбразцовые богатые перчатки", "Opulent Gloves", 0, 0, 0},
 		{"magic", "Item Class: Rings\nRarity: Magic\nBright Ruby Ring of the Bear", "Ruby Ring", 0, 0, 0},
 		{"rare", strings.ReplaceAll(ring, "\n", "\r\n"), "Ruby Ring", 82, 0, 0},
 		{"unique", "Item Class: Foci\nRarity: Unique\nThe Eternal Spark\nCrystal Focus\n--------\nItem Level: 80", "Crystal Focus", 80, 0, 0},

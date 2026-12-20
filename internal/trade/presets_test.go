@@ -1,6 +1,7 @@
 package trade
 
 import (
+	"encoding/json"
 	"os"
 	"strings"
 	"testing"
@@ -90,6 +91,130 @@ func TestMageblood(t *testing.T) {
 		m := item.ParseMod(text, item.Mod{Kind: "explicit"})
 		if len(m.IDs) != 1 || m.IDs[0] != legacyPrefix+"11" {
 			t.Fatal(m)
+		}
+	}
+}
+
+func TestExceptionalVest(t *testing.T) {
+	raw, err := os.ReadFile("../item/testdata/exceptional-vest.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, text := range []string{
+		strings.Replace(string(raw), "Sockets: S S S", "Sockets: S S S ", 1),
+		"Класс предмета: Нательные доспехи\nРедкость: Обычный\nОбразцовый нагрудник ловкача\n--------\nГнёзда: S S S",
+	} {
+		it, err := item.Parse(text)
+		if err != nil || it.Sockets != 3 || it.Base != "Slipstrike Vest" || it.DisplayBase == it.Base {
+			t.Fatal(it, err)
+		}
+		s := New(it)
+		body, err := s.Payload()
+		if err != nil || !strings.Contains(string(body), `"type":"Slipstrike Vest"`) ||
+			!strings.Contains(string(body), `"equipment_filters":{"filters":{"rune_sockets":{"min":3}}}`) ||
+			strings.Contains(string(body), "Exceptional") {
+			t.Fatal(string(body), err)
+		}
+		var rows []Listing
+		for _, n := range []int{2, 3} {
+			lot := Listing{Online: true}
+			lot.setItem(offerItem{BaseType: it.Base, Rarity: it.Rarity, Sockets: make([]json.RawMessage, n)})
+			rows = append(rows, lot)
+		}
+		if got := s.Match(rows); len(got) != 1 || *got[0].values["rune_sockets"] != 3 {
+			t.Fatal("failed to distinguish 2 and 3 sockets")
+		}
+		for i := range s.Rows {
+			if s.Rows[i].ColumnKey() == "rune_sockets" {
+				s.Rows[i].Enabled = false
+			}
+		}
+		if len(s.Match(rows)) != 2 {
+			t.Fatal("manual deselection ignored")
+		}
+	}
+}
+
+func TestSocketPreset(t *testing.T) {
+	for _, tc := range []struct {
+		class string
+		count int
+		want  bool
+	}{
+		{"Body Armours", 2, false}, {"Body Armours", 3, true},
+		{"Bows", 2, false}, {"Bows", 3, true}, {"Two Hand Swords", 3, true},
+		{"Helmets", 1, false}, {"Helmets", 2, true}, {"Wands", 2, true},
+	} {
+		it := item.Item{Class: tc.class, Rarity: "Rare", Sockets: tc.count}
+		if socketsSelected(it) != tc.want {
+			t.Error(tc)
+		}
+		it.Corrupted = true
+		if !socketsSelected(it) {
+			t.Error("corrupted", tc)
+		}
+	}
+}
+
+func TestRarityFilter(t *testing.T) {
+	s := New(item.Item{Class: "Rings", Base: "Ruby Ring", Rarity: "Rare", Name: "Generated name", Level: 82})
+	if s.Rarity != NonUnique {
+		t.Fatal("rare preset", s.Rarity)
+	}
+	s.SameBase = true
+	s.LevelRow().Enabled = true
+	var lots []Listing
+	for _, rarity := range []string{"Normal", "Magic", "Rare", "Unique"} {
+		x := Listing{Online: true}
+		x.setItem(offerItem{BaseType: s.Item.Base, Rarity: rarity, Ilvl: 82})
+		lots = append(lots, x)
+	}
+	for _, tc := range []struct {
+		rarity Rarity
+		want   string
+		count  int
+	}{
+		{AnyRarity, "", 4}, {NonUnique, "nonunique", 3}, {Normal, "normal", 1}, {Magic, "magic", 1}, {Rare, "rare", 1}, {Unique, "unique", 1},
+	} {
+		s.Rarity = tc.rarity
+		body, err := s.Payload()
+		if err != nil || strings.Contains(string(body), `"name":`) || !strings.Contains(string(body), `"ilvl":{"min":82}`) ||
+			strings.Contains(string(body), `"rarity":`) != (tc.want != "") ||
+			tc.want != "" && !strings.Contains(string(body), `"rarity":{"option":"`+tc.want+`"}`) {
+			t.Fatal(tc, string(body), err)
+		}
+		got := s.Match(lots)
+		if len(got) != tc.count || tc.count == 1 && !strings.EqualFold(got[0].rarity, tc.want) {
+			t.Fatal(tc, got)
+		}
+	}
+}
+
+func TestUniqueRaritySwitch(t *testing.T) {
+	s := New(item.Item{Class: "Rings", Base: "Ruby Ring", Rarity: "Unique", Name: "Named Ring"})
+	lots := []Listing{
+		{Online: true, base: "Ruby Ring", rarity: "Unique", name: "Named Ring"},
+		{Online: true, base: "Ruby Ring", rarity: "Unique", name: "Another Ring"},
+		{Online: true, base: "Ruby Ring", rarity: "Normal"},
+	}
+	for _, tc := range []struct {
+		rarity Rarity
+		named  bool
+		count  int
+	}{
+		{s.Rarity, true, 1}, {AnyRarity, false, 3}, {Normal, false, 1}, {Unique, true, 1},
+	} {
+		s.Rarity = tc.rarity
+		b, err := s.Payload()
+		if err != nil || strings.Contains(string(b), `"name":"Named Ring"`) != tc.named || len(s.Match(lots)) != tc.count || s.Item.Rarity != "Unique" {
+			t.Fatal(tc, string(b), err)
+		}
+	}
+	for _, kind := range []string{"Gem", "Currency"} {
+		s := New(item.Item{Base: "Example", Rarity: kind})
+		b, err := s.Payload()
+		if err != nil || s.CanFilterRarity() || strings.Contains(string(b), `"rarity"`) {
+			t.Fatal(kind, string(b), err)
 		}
 	}
 }

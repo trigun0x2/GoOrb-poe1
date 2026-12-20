@@ -192,6 +192,18 @@ func TestScopeControls(t *testing.T) {
 		if !u.search.SameBase || !r.Enabled || r.Min != "79" {
 			t.Fatal(u.search)
 		}
+		origin := point{1400, 360}
+		a.prices.origin = origin
+		for _, option := range rarityOptions {
+			a.prices.link = "old"
+			a.prices.hits = []trade.Listing{{Seller: "stale"}}
+			u.compared = &a.prices.hits[0]
+			a.click(u.px((option.left+option.right)/2), u.px(rarityTop+12))
+			if a.prices.origin != origin || u.search.Rarity != option.value || u.search.Item.Rarity != "Rare" || !u.search.SameBase || !r.Enabled || r.Min != "79" ||
+				a.prices.link != "" || len(a.prices.hits) != 0 || u.compared != nil || a.cancelOffers != nil {
+				t.Fatal("rarity changed other filters or retained previous prices", dpi, option)
+			}
+		}
 		click(corruptionLeft)
 		q, err := u.search.Payload()
 		if err != nil || !strings.Contains(string(q), `"type":"Holy Longsword"`) || !strings.Contains(string(q), `"ilvl":{"min":79}`) || strings.Contains(string(q), "corrupted") || strings.Contains(string(q), "category") {

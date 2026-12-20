@@ -16,10 +16,26 @@ const (
 	collapseEnd    = margin + 160
 	modsLeft       = width - margin - 100
 	labelLeft      = margin + 28
-	scopeTop       = modeTop - 43
+	rarityTop      = modeTop - 43
+	scopeTop       = rarityTop - 32
 	levelLeft      = margin + 116
 	corruptionLeft = levelLeft + 156
 )
+
+// Shared hit boxes leave wider segments for the longer Russian labels.
+var rarityOptions = [...]struct {
+	value       trade.Rarity
+	left, right int
+	en, ru      string
+	color       uintptr
+}{
+	{trade.AnyRarity, margin, 66, "Any", "Любая", mint},
+	{trade.NonUnique, 70, 148, "Non-unique", "Не уник.", mint},
+	{trade.Normal, 152, 218, "Normal", "Обычная", white},
+	{trade.Magic, 222, 304, "Magic", "Магическая", 0x9caaff},
+	{trade.Rare, 308, 364, "Rare", "Редкая", 0xffe475},
+	{trade.Unique, 368, width - margin, "Unique", "Уникальная", 0xf3a063},
+}
 
 // A filter's measured position is shared by drawing, hit testing and scrolling.
 type filterLine struct {
@@ -244,7 +260,7 @@ func (u *overlay) drawScope() {
 		u.text(x, scopeTop, w, modeHeight, 6, fg, label, true)
 	}
 	base := tr("Same base", "Та же база")
-	if s.Item.Rarity == "Unique" {
+	if s.UniqueName() != "" {
 		base = tr("Unique name", "По имени")
 	}
 	button(margin, levelLeft-margin-6, base, s.SameBase, s.Category() == "")
@@ -268,6 +284,17 @@ func (u *overlay) drawScope() {
 		state = "≤ 1"
 	}
 	button(corruptionLeft, width-margin-corruptionLeft, tr("Corrupted", "Осквернение")+" · "+state, s.Corruption != trade.AnyCorruption, s.Item.Rarity == "Currency")
+	if s.CanFilterRarity() {
+		for _, option := range rarityOptions {
+			bg, fg := uintptr(panel), option.color
+			if option.value == s.Rarity {
+				bg, fg = fg, dark
+			}
+			w := option.right - option.left
+			u.rounded(option.left, rarityTop, w, modeHeight, bg)
+			u.text(option.left, rarityTop, w, modeHeight, 6, fg, tr(option.en, option.ru), true)
+		}
+	}
 }
 
 func (a *application) drawFilters() {

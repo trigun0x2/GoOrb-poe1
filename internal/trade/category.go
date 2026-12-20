@@ -95,6 +95,23 @@ func (s Search) Category() string {
 	return ""
 }
 
+func (s Search) CanFilterRarity() bool {
+	switch s.Item.Rarity {
+	case "Normal", "Magic", "Rare", "Unique":
+		return true
+	}
+	return false
+}
+
+func (s Search) UniqueName() string {
+	if s.Item.Rarity == "Unique" && s.Rarity == Unique {
+		return s.Item.Name
+	}
+	return ""
+}
+
 func (s Search) HasTradeName() bool {
-	return !s.SameBase && s.Category() != "" || s.Item.HasTradeName()
+	it := s.Item
+	it.Name = s.UniqueName()
+	return !s.SameBase && s.Category() != "" || it.HasTradeName()
 }

@@ -109,8 +109,7 @@ func Parse(text string) (Item, error) {
 	if it.Rarity == "Unique" {
 		it.Name = canonicalName(it.Name, uniqueNames)
 	}
-	it.Base = strings.TrimSuffix(strings.TrimPrefix(it.Base, "Superior "), " высокого качества")
-	it.Base = canonicalName(it.Base, translated)
+	it.Base = canonicalBase(it.Base)
 	if m := gem.FindStringSubmatch(it.Base); m != nil {
 		it.GemLevel = integer(m[1])
 		it.Base = strings.TrimSuffix(it.Base, m[0])

@@ -342,23 +342,33 @@ func (x Listing) Roll(r Row) (float64, bool) {
 	return 0, false
 }
 
+func (s Search) matchesRarity(value string) bool {
+	if !s.CanFilterRarity() {
+		return strings.EqualFold(value, s.Item.Rarity)
+	}
+	switch s.Rarity {
+	case AnyRarity:
+		return true
+	case NonUnique:
+		return strings.EqualFold(value, "Normal") || strings.EqualFold(value, "Magic") || strings.EqualFold(value, "Rare")
+	default:
+		return strings.EqualFold(value, string(s.Rarity))
+	}
+}
+
 // Match applies the current UI bounds to an imported batch, preserving the site's order.
 func (s Search) Match(rows []Listing) []Listing {
 	var hits []Listing
 	mode := s.Mode.Normalize()
 	category := s.Category()
 	it := s.Item
-	rarity := s.rarity()
+	name := s.UniqueName()
 	for _, x := range rows {
 		available := x.Online && mode != Instant || x.Instant && mode != Online
 		if x.base != it.Base && (s.SameBase || category == "" || categoryFor(item.Item{Base: x.base}) != category) {
 			continue
 		}
-		sameRarity := strings.EqualFold(x.rarity, rarity)
-		if rarity == "nonunique" {
-			sameRarity = strings.EqualFold(x.rarity, "Normal") || strings.EqualFold(x.rarity, "Magic") || strings.EqualFold(x.rarity, "Rare")
-		}
-		if !sameRarity || it.Rarity == "Unique" && it.Name != x.name || !available ||
+		if !s.matchesRarity(x.rarity) || name != "" && name != x.name || !available ||
 			s.Corruption == Corrupted && !x.corrupted || s.Corruption == Uncorrupted && x.corrupted ||
 			s.Corruption == NotTwiceCorrupted && x.twiceCorrupted ||
 			s.excludeMirrored() && x.mirrored || s.excludeSanctified() && x.sanctified ||

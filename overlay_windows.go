@@ -16,7 +16,7 @@ import (
 
 const (
 	width       = 466
-	header      = 184
+	header      = 216
 	rowHeight   = 52
 	footer      = 204
 	margin      = 16
@@ -160,6 +160,9 @@ func (a *application) present(text string) {
 	search := trade.New(it)
 	search.Mode = a.leagues.Mode.Normalize()
 	a.display(search, idleStatus)
+	if a.ui.visible && a.game != 0 && !a.demo {
+		a.marker.show(a.hwnd, a.copyOrigin, a.ui.px(10))
+	}
 	slog.Debug("text to paint", "duration", time.Since(start))
 	a.rememberLanguage(it.Language)
 }
@@ -167,6 +170,7 @@ func (a *application) showError(message string) {
 	a.display(trade.Search{}, message)
 }
 func (a *application) display(s trade.Search, status string) {
+	a.marker.hide()
 	u := &a.ui
 	if u.stash != nil || u.binding != nil {
 		a.hide()
@@ -259,6 +263,7 @@ func (a *application) hide() {
 		return
 	}
 	u.visible = false
+	a.marker.hide()
 	if u.sideBox() != (rect{}) {
 		setWindowRgn.Call(a.hwnd, 0, 0)
 		u.limitSide, u.compareSide = rect{}, rect{}
@@ -419,6 +424,16 @@ func (a *application) click(x, y int) {
 	u.status = idleStatus
 	if y >= scopeTop && y < scopeTop+modeHeight {
 		a.clickScope(x)
+		return
+	}
+	if y >= rarityTop && y < rarityTop+modeHeight && u.search.CanFilterRarity() {
+		for _, option := range rarityOptions {
+			if x >= option.left && x < option.right && option.value != u.search.Rarity {
+				u.search.Rarity = option.value
+				a.resetQuery()
+				break
+			}
+		}
 		return
 	}
 	statusHit := x >= margin && x < margin+statusWidth && y >= top+7 && y < top+barHeight-7

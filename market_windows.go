@@ -78,10 +78,11 @@ func (a *application) importListings() {
 
 func (a *application) priceQuery() market.Query {
 	league := a.leagueName()
-	if a.demo || !a.leagues.public(league) {
+	s := &a.ui.search
+	if a.demo || !a.leagues.public(league) || s.Item.Rarity == "Unique" && s.UniqueName() == "" {
 		return market.Query{}
 	}
-	return market.Lookup(league, a.ui.search.Item)
+	return market.Lookup(league, s.Item)
 }
 
 func (a *application) startMarket() func() {
@@ -222,6 +223,13 @@ func (a *application) resetPrices() {
 		a.cancelPrice = nil
 	}
 	a.prices = pricesPanel{}
+}
+
+// Keep the panel's anchor and hover tracking when only the query changes.
+func (a *application) resetQuery() {
+	origin, moved := a.prices.origin, a.prices.moved
+	a.resetPrices()
+	a.prices.origin, a.prices.moved = origin, moved
 }
 
 func (a *application) priceHover(x, y int) {

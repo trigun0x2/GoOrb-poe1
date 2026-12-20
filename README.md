@@ -62,6 +62,8 @@ Right-click the tray icon and open **Default search mode**. Choose **Online**, *
 | Goal | Action |
 | --- | --- |
 | Narrow the search | Select **Same base** or **iLvl**. Click **Corrupted** to cycle through the options. |
+| Filter by rarity | Pick **Normal**, **Magic**, **Rare** or **Unique** below **iLvl**. **Non-unique** excludes uniques. **Any** clears the rarity filter. |
+| Find the item you checked | The gold ring marks where you pressed **Ctrl+D** until you close or pin the panel. |
 | Change a roll’s range | Drag the slider or click **Min** or **Max** to type or use the mouse wheel. The gold mark shows your roll. Right-click a field to clear it. |
 | See each seller’s roll | Right-click a numeric property’s checkbox. A yellow outline marks the one property shown in the listings. Right-click it again to clear it. GoOrb remembers the choice per unique or base type. |
 | Apply a number | Hover over the listings to search with the current value. You can skip Enter. Press Esc while editing to undo. |
