@@ -28,8 +28,13 @@ type filterLine struct {
 	slider, fields, tooltip bool
 }
 
+func (l *filterLine) checkboxAt(x, y int) bool {
+	return x >= margin-4 && x < labelLeft && y >= l.top+12 && y < l.top+40
+}
+
 func (u *overlay) arrangeFilters() {
 	u.lines = u.lines[:0]
+	u.hoverColumn = nil
 	u.hovered, u.extra, u.more = -1, false, false
 	if u.collapsed || u.exchange != "" || len(u.search.Rows) == 0 {
 		return
@@ -48,7 +53,7 @@ func (u *overlay) arrangeFilters() {
 	u.extra = u.extra && hasPrimary
 	for i := range u.search.Rows {
 		r := &u.search.Rows[i]
-		if u.extra && r.Secondary() && !u.showHidden && !r.Enabled {
+		if u.extra && r.Secondary() && !u.showHidden && !r.Enabled && r != u.column {
 			continue
 		}
 		if skip > 0 {
@@ -94,7 +99,7 @@ func (u *overlay) lineAt(y int) *filterLine {
 	return nil
 }
 
-func (a *application) clickFilter(x, y int, clear bool) {
+func (a *application) clickFilter(x, y int, rightClick bool) {
 	u := &a.ui
 	l := u.lineAt(y)
 	if l == nil || x < margin-4 {
@@ -102,19 +107,23 @@ func (a *application) clickFilter(x, y int, clear bool) {
 	}
 	r := &u.search.Rows[l.index]
 	dy := y - l.top
+	if rightClick && l.checkboxAt(x, y) {
+		a.toggleColumn(r)
+		return
+	}
 	onSlider := l.slider && dy >= sliderY-10 && dy <= sliderY+10 && x >= sliderLeft-5 && x <= sliderRight+5
 	if !onSlider && x >= width-margin {
 		return
 	}
 	input := l.fields && dy >= fieldY && dy < fieldY+fieldHeight && (x >= fieldMin && x < fieldMin+fieldWidth || x >= fieldMax && x < fieldMax+fieldWidth)
-	if clear && !input {
+	if rightClick && !input {
 		return
 	}
 	if !r.Available() {
 		u.status = u.search.Item.Language.Text("No reliable trade ID for this modifier", "Для свойства нет торгового фильтра")
 		return
 	}
-	if clear {
+	if rightClick {
 		a.finishEdit(true)
 		u.status = idleStatus
 	}
@@ -129,7 +138,7 @@ func (a *application) clickFilter(x, y int, clear bool) {
 		if x >= fieldMax {
 			field, left = &r.Max, fieldMax
 		}
-		if clear {
+		if rightClick {
 			*field = ""
 			a.redraw()
 			return
@@ -160,11 +169,16 @@ func (a *application) hoverFilter(x, y int) {
 	}
 	x, y = x*96/u.dpi, y*96/u.dpi
 	next := -1
-	if l := u.lineAt(y); l != nil && l.tooltip && x >= labelLeft && x < width && (x < thresholdLeft || !l.fields) {
-		next = l.index
+	var checkbox *trade.Row
+	if l := u.lineAt(y); l != nil {
+		if l.checkboxAt(x, y) && u.search.Rows[l.index].Numeric() {
+			checkbox = &u.search.Rows[l.index]
+		} else if l.tooltip && x >= labelLeft && x < width && (x < thresholdLeft || !l.fields) {
+			next = l.index
+		}
 	}
-	if next != u.hovered {
-		u.hovered = next
+	if next != u.hovered || checkbox != u.hoverColumn {
+		u.hovered, u.hoverColumn = next, checkbox
 		a.redraw()
 	}
 }
@@ -285,6 +299,12 @@ func (a *application) drawFilters() {
 	u.fill(1, modeTop-10, width-2, 1, lineColor)
 	if u.compared != nil {
 		u.text(margin, modeTop, 252, modeHeight, 3, mint, "×  "+lang.Text("Comparing · ", "Сравнение · ")+u.compared.Seller, false)
+	} else if u.hoverColumn != nil {
+		hint := lang.Text("Right-click · Show roll in listings", "ПКМ · Показать ролл в таблице")
+		if u.hoverColumn == u.column {
+			hint = lang.Text("Right-click · Hide roll", "ПКМ · Скрыть ролл")
+		}
+		u.text(margin, modeTop, 252, modeHeight, 5, columnYellow, hint, false)
 	} else {
 		u.text(margin, modeTop, 170, modeHeight, 3, white, lang.Text("Properties", "Свойства"), false)
 	}
@@ -374,6 +394,10 @@ func (u *overlay) drawRow(l *filterLine) {
 	}
 	u.fill(margin-4, y, width-2*margin+8, rowHeight, bg)
 	x := margin + 5
+	if r == u.column {
+		u.rounded(x-4, y+14, 23, 23, columnYellow)
+		u.rounded(x-2, y+16, 19, 19, bg)
+	}
 	switch {
 	case !r.Available():
 		fg = dim
@@ -393,7 +417,7 @@ func (u *overlay) drawRow(l *filterLine) {
 	var value string
 	if u.compared != nil {
 		if v, ok := u.compared.Roll(*r); ok {
-			value = fmt.Sprintf("%g", v)
+			value = r.RollText(v)
 		}
 	}
 	if value != "" {

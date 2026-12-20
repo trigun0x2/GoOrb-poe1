@@ -57,6 +57,7 @@ type overlay struct {
 	extra, more                     bool
 	hovered                         int
 	compared                        *trade.Listing
+	column, hoverColumn             *trade.Row
 	compareSide                     rect
 	compareLines                    []trade.ListingLine
 	compareOffset                   int
@@ -176,6 +177,7 @@ func (a *application) display(s trade.Search, status string) {
 	u.finishEdit(false)
 	a.generation++
 	u.search = s
+	a.restoreColumn()
 	u.exchange = market.ExchangeItem(s.Item)
 	if u.exchange != "" {
 		a.startExchange(false)
@@ -277,6 +279,7 @@ func (a *application) hide() {
 	u.finishEdit(false)
 	u.tracking = false
 	u.compared = nil
+	u.column, u.hoverColumn = nil, nil
 	u.search = trade.Search{}
 	u.lines = u.lines[:0]
 	u.exchange = ""
@@ -491,13 +494,17 @@ func (a *application) listingRows() int {
 func (a *application) drawPrices(y int, status listingStatus) {
 	u, p := &a.ui, &a.prices
 	w := u.panelWidth()
-	listed := w - 172
-	showMode := w >= 430
-	if !showMode {
-		listed = w - 100
+	listed, ageWidth := w-100, 90
+	showMode := a.parent != nil && w >= 430 && u.column == nil
+	if showMode || u.column != nil {
+		listed, ageWidth = w-172, 86
+		if w < 430 {
+			listed, ageWidth = w-140, 60
+		}
 	}
 	seller, sellerEnd := 152, listed
-	withDPS := u.search.Item.DPS > 0
+	columnDPS := u.column != nil && u.column.ColumnKey() == "pdps"
+	withDPS := u.search.Item.DPS > 0 && !columnDPS
 	if withDPS {
 		seller, sellerEnd = 124, listed-71
 		if w < width {
@@ -516,9 +523,13 @@ func (a *application) drawPrices(y int, status listingStatus) {
 		if withDPS {
 			u.text(sellerEnd, y, listed-sellerEnd-4, 25, 6, dim, lang.Text("Phys. DPS", "Физ. DPS"), true)
 		}
-		u.text(listed, y, 92, 25, 2, dim, lang.Text("Listed", "Давность"), false)
-		if a.parent == nil {
-			u.text(382, y, 74, 25, 6, dim, lang.Text("Compare", "Сравнить"), true)
+		u.text(listed, y, ageWidth, 25, 2, dim, lang.Text("Listed", "Давность"), false)
+		if u.column != nil {
+			title := lang.Text("Roll", "Ролл")
+			if columnDPS {
+				title = lang.Text("Phys. DPS", "Физ. DPS")
+			}
+			u.text(w-78, y, 70, 25, 6, columnYellow, title, true)
 		} else if showMode {
 			u.text(w-84, y, 74, 25, 6, mint, u.modeLabel(), true)
 		}
@@ -536,14 +547,17 @@ func (a *application) drawPrices(y int, status listingStatus) {
 			break
 		}
 		top := y + 27 + i*listingHeight
-		mark, tint := "›", uintptr(dim)
 		if u.compared == &p.hits[p.scroll+i] {
 			u.fill(1, top, w-2, listingHeight, selected)
-			mark, tint = "✓", mint
+			u.fill(1, top+3, 3, listingHeight-6, mint)
 		}
 		u.fill(1, top+listingHeight-1, w-2, 1, lineColor)
-		if a.parent == nil {
-			u.text(382, top, 74, listingHeight, symbolFont, tint, mark, true)
+		if u.column != nil {
+			label, fg := "—", uintptr(dim)
+			if v, ok := lot.Roll(*u.column); ok {
+				label, fg = u.column.RollText(v), columnYellow
+			}
+			u.text(w-78, top, 70, listingHeight, 3, fg, label, true)
 		}
 		u.drawPrice(margin, top, seller-margin-5, listingHeight, fmt.Sprintf("%g", lot.Amount), lot.Currency, white)
 		age := "—"
@@ -560,7 +574,7 @@ func (a *application) drawPrices(y int, status listingStatus) {
 				age = lot.Indexed.Local().Format(lang.Text("02 Jan 06", "02.01.06"))
 			}
 		}
-		u.text(listed, top, 90, listingHeight, 2, dim, age, false)
+		u.text(listed, top, ageWidth, listingHeight, 2, dim, age, false)
 		u.text(seller, top, sellerEnd-seller-8, listingHeight, 5, white, lot.Seller, false)
 		if withDPS {
 			value := "—"

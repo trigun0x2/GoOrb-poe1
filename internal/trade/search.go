@@ -86,6 +86,31 @@ func (r Row) Default(upper bool) string {
 
 func (r Row) Available() bool { return r.group != "" || len(r.ids) > 0 }
 func (r Row) Numeric() bool   { return r.Available() && r.value != nil }
+
+// ColumnKey deliberately excludes the translated label, roll and search bounds.
+func (r Row) ColumnKey() string {
+	if !r.Numeric() {
+		return ""
+	}
+	if r.key != "" {
+		return r.key
+	}
+	return strings.Join(r.ids, ",")
+}
+
+func (r Row) RollText(v float64) string {
+	s := format(v)
+	switch r.ColumnKey() {
+	case "quality", totalElemental, totalChaos, totalSpeed:
+		return s + "%"
+	}
+	// Equipment rows can mention estimated DPS at (20%) quality.
+	if r.key == "" && strings.Contains(r.Label, "%") {
+		return s + "%"
+	}
+	return s
+}
+
 func (r Row) Secondary() bool {
 	if r.covered {
 		return true

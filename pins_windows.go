@@ -273,7 +273,7 @@ func (a *application) pin() {
 	p := &application{
 		parent: a, hwnd: h, cfg: a.cfg, demo: a.demo, leagues: leaguePrefs{Selected: a.leagueName()},
 		offerClient: a.offerClient, marketContext: a.marketContext, snapshot: a.snapshot, copyOrigin: a.copyOrigin,
-		ui: overlay{search: u.search, exchange: u.exchange, stash: u.stash, box: u.box, visible: true, hovered: -1},
+		ui: overlay{search: u.search, column: u.column, exchange: u.exchange, stash: u.stash, box: u.box, visible: true, hovered: -1},
 	}
 	pw, ph := u.px(width), u.px(pinHeight(len(a.prices.hits)))
 	if u.stash != nil {

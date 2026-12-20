@@ -74,9 +74,20 @@ func checkListingComparison(t *testing.T) {
 		if shown := strings.Join(text, " "); !strings.Contains(shown, "+87 to maximum Life") || !strings.Contains(shown, "enemies affected by Poison") {
 			t.Fatal("missing seller mods", shown)
 		}
+		box := uintptr(u.mainInset()+u.px(margin+12)) | uintptr(u.px(u.lines[0].top+25))<<16
+		sendMessage.Call(app.hwnd, 0x200, 0, box)
+		sendMessage.Call(app.hwnd, 0x204, 2, box)
+		updateWindow.Call(app.hwnd)
+		if u.column != &u.search.Rows[u.lines[0].index] || u.hoverColumn != u.column || u.compared == nil || app.prices.link != "filtered" {
+			t.Fatal("checkbox right-click with attached card")
+		}
 		click(1)
 		if u.compared == nil || u.compared.Seller != "Second" {
 			t.Fatal("switch listing")
+		}
+		sendMessage.Call(app.hwnd, 0x204, 2, box)
+		if u.column != nil || u.compared == nil {
+			t.Fatal("repeat right-click should clear only the column")
 		}
 		r := u.compareSide
 		sendMessage.Call(app.hwnd, 0x200, 0, uintptr(r.Left+20)|uintptr(r.Top+60)<<16)

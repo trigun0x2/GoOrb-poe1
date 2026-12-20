@@ -124,6 +124,7 @@ type application struct {
 	marketClient              *market.Client
 	offerClient               *market.Client
 	offerCache                map[string]market.Offers
+	columns                   map[string]string
 	cancelOffers              context.CancelFunc
 	offerSeq                  uint64
 	marketContext             context.Context
@@ -164,6 +165,7 @@ func main() {
 				defer logFile.Close()
 				slog.SetDefault(slog.New(slog.NewJSONHandler(logFile, nil)))
 			}
+			app.loadColumns()
 			err = app.run(*demo)
 		}
 	}
