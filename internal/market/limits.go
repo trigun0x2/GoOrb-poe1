@@ -370,6 +370,16 @@ func (c *Client) recordLimits(endpoint RateEndpoint, resp *http.Response, now ti
 		"window_count", len(rules), "applied", applied, "extra_ms", c.limitExtra.Milliseconds(),
 		"retry_after_s", math.Ceil(retryAfter.Seconds()), "blocked_s", blockedFor.Seconds(),
 		"pause_seconds", max(0, math.Ceil(gate.Until.Sub(now).Seconds())), "safety", gate.Safety)
+	if endpoint == RateSearch || endpoint == RateFetch {
+		// Counts separate header parsing from actual reuse without logging secrets.
+		headers := len(h.Values("Set-Cookie"))
+		sent := 0
+		if resp.Request != nil {
+			sent = len(resp.Request.Cookies())
+		}
+		log = log.With("set_cookie_received", headers > 0, "cookie_sent", sent > 0,
+			"set_cookie_headers", headers, "set_cookie_parsed", len(resp.Cookies()), "cookies_sent", sent)
+	}
 	if resp.StatusCode == http.StatusTooManyRequests {
 		kind := "other"
 		switch strings.ToLower(strings.TrimSpace(strings.SplitN(h.Get("Content-Type"), ";", 2)[0])) {

@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	repository = "https://github.com/ward-sentry/GoOrb"
+	repository = version.Repository
 	LatestURL  = repository + "/releases/latest"
 	api        = "https://api.github.com/repos/ward-sentry/GoOrb/releases/latest"
 	maxSize    = 64 << 20
@@ -112,7 +112,7 @@ func get(ctx context.Context, url string, limit int64, timeout time.Duration) ([
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "GoOrb/"+version.Number+" (+"+repository+")")
+	req.Header.Set("User-Agent", version.HTTPUserAgent)
 	client := http.Client{Timeout: timeout, CheckRedirect: redirect}
 	res, err := client.Do(req)
 	if err != nil {

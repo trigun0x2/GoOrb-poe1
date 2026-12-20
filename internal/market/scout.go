@@ -10,6 +10,7 @@ import (
 	"io"
 	"math"
 	"net/http"
+	"net/http/cookiejar"
 	"net/url"
 	"slices"
 	"strconv"
@@ -40,7 +41,9 @@ type Client struct {
 }
 
 func New() *Client {
+	jar, _ := cookiejar.New(nil)
 	return &Client{offerSlot: make(chan struct{}, 1), limitExtra: DefaultLimitExtra, http: http.Client{
+		Jar:           listingCookies{jar},
 		Timeout:       8 * time.Second,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}}
@@ -91,7 +94,7 @@ func (c *Client) do(req *http.Request, endpoint RateEndpoint, policy requestPoli
 	}
 	c.reserveLimits(endpoint, now)
 	c.mu.Unlock()
-	req.Header.Set("User-Agent", "GoOrb/"+version.Number+" (+https://github.com/ward-sentry/GoOrb)")
+	req.Header.Set("User-Agent", version.HTTPUserAgent)
 	req.Header.Set("Accept", "application/json")
 	resp, err := c.http.Do(req)
 	if err != nil {

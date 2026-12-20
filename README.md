@@ -136,6 +136,8 @@ If the table is empty, check your league, try **All**, or click **Trade ↗** to
 
 When you press **Ctrl+D**, the game replaces your clipboard contents with the item description. GoOrb reads it once and switches to English or Russian to match the item text. It uses PoE2Scout for leagues and supported price estimates, and GGG for hourly exchange rates.
 
+GoOrb starts with an empty cookie jar. It keeps cookies issued directly to it by the official trade site in memory until they expire or you exit. Only listing searches and listing details on that site use them. GoOrb never reads browser cookies.
+
 Hovering over the table, pinning an empty list or clicking **↻** can send your league and search filters to the trade site. Listing search uses `trade2`, which is outside GGG’s [public API](https://www.pathofexile.com/developer/docs#gettingstarted). GGG has not confirmed permission for this use. See the [terms of use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy).
 
 To disable listing requests, exit GoOrb from the tray, set `"listingsURL": ""` in `%APPDATA%\GoOrb\config.json`, then restart GoOrb. **Trade ↗** still works.

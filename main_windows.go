@@ -25,7 +25,7 @@ import (
 //go:embed internal/item/example.txt
 var example string
 
-const defaultListingsURL = "https://www.pathofexile.com/api/trade2"
+const defaultListingsURL = market.TradeURL
 
 const (
 	iconResource = 1 // First icon group produced by rsrc.
@@ -264,7 +264,7 @@ func (a *application) run(demo bool) error {
 		defer a.cancelCopy()
 		defer a.unbind()
 	}
-	slog.Info("ready", "demo", demo, "version", version.Number)
+	slog.Info("ready", "demo", demo, "version", version.Number, "http_engine", version.HTTPEngine, "user_agent", version.HTTPUserAgent)
 	if !demo {
 		setTimer.Call(a.hwnd, timerUpdate, 6*60*60*1000, 0)
 		if a.updated {
