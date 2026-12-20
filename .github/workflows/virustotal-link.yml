@@ -1,0 +1,61 @@
+name: Add VirusTotal lookup to release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  link:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Link the SHA-256 of GoOrb.exe without uploading it
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          import json, os, re, subprocess
+          from urllib.parse import quote
+
+          base = f"repos/{os.environ['GITHUB_REPOSITORY']}/releases"
+          tag = quote(os.environ["TAG"], safe="")
+          release = json.loads(subprocess.check_output(["gh", "api", f"{base}/tags/{tag}"]))
+          if release["draft"]:
+              raise SystemExit("Only published releases are supported")
+
+          asset = next((a for a in release["assets"] if a["name"] == "GoOrb.exe"), {})
+          digest = asset.get("digest") or ""
+          if asset.get("state") != "uploaded" or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+              raise SystemExit("Upload GoOrb.exe first, then run this workflow again for the tag")
+
+          # Only GitHub is contacted. VirusTotal receives the hash when a reader clicks.
+          sha = digest.removeprefix("sha256:")
+          label = "[VirusTotal · EXE hash lookup / Поиск по хешу]"
+          link = f"{label}(https://www.virustotal.com/gui/search/{sha})"
+          body = release["body"] or ""
+          if link in body:
+              print("Lookup already present")
+              raise SystemExit(0)
+          old = re.escape(label) + r"\(https://www\.virustotal\.com/gui/search/[0-9a-f]{64}\)"
+          updated, count = re.subn(old, link, body)
+          if not count:
+              anchor = f"/releases/download/{tag}/SHA256SUMS.txt)"
+              if anchor in body:
+                  updated = body.replace(anchor, anchor + " · " + link, 1)
+              else:
+                  updated = link + "\n\n" + body
+
+          subprocess.run(
+              ["gh", "api", "--method", "PATCH", f"{base}/{release['id']}", "--input", "-", "--silent"],
+              input=json.dumps({"body": updated}), text=True, check=True,
+          )

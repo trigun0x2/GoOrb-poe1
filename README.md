@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://github.com/ward-sentry/GoOrb/releases/latest/download/GoOrb.exe"><img src="docs/download-en.svg" width="268" alt="Download GoOrb.exe for Windows"></a><br>
-  Windows 10 / 11 x64 &nbsp;·&nbsp; No installation required &nbsp;·&nbsp; <a href="https://github.com/ward-sentry/GoOrb/releases/latest">Release notes &amp; ZIP</a>
+  Windows 10 / 11 x64 &nbsp;·&nbsp; No installation required &nbsp;·&nbsp; <a href="https://github.com/ward-sentry/GoOrb/releases/latest">Release notes, ZIP &amp; VirusTotal lookup</a>
 </p>
 
 ## Your first price check
