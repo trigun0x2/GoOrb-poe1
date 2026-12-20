@@ -99,11 +99,11 @@ func TestOffersRetryFetch(t *testing.T) {
 	}
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	if _, err = c.NextOffers(ctx, base, "Standard", o); !errors.Is(err, context.Canceled) || calls != 2 {
+	if _, err = c.NextOffers(ctx, base, "Standard", o, nil); !errors.Is(err, context.Canceled) || calls != 2 {
 		t.Fatal(err, calls)
 	}
 	c.nextRequest = time.Time{}
-	o, err = c.NextOffers(t.Context(), base, "Standard", o)
+	o, err = c.NextOffers(t.Context(), base, "Standard", o, nil)
 	if err != nil || len(o.Rows) != 0 || o.More() || calls != 3 {
 		t.Fatal(o, err, calls)
 	}

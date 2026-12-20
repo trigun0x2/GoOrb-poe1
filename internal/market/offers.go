@@ -23,6 +23,15 @@ const (
 
 var ErrQueueBusy = errors.New("trade request queue busy")
 
+// OfferRequest reports a request after local pacing and limit checks. Never
+// forward paths, query tokens, listing IDs or headers to the overlay.
+type OfferRequest struct {
+	Endpoint RateEndpoint
+	Host     string
+	Started  time.Time
+	Count    int
+}
+
 type listingKey struct{ source, league, id string }
 type cachedListing struct {
 	row     trade.Listing
@@ -109,7 +118,8 @@ func ValidateSource(base string) error {
 		return errors.New("listingsURL must be a base URL without credentials, query or fragment")
 	}
 	host := strings.ToLower(strings.TrimSuffix(u.Hostname(), "."))
-	if u.Scheme != "https" && !(u.Scheme == "http" && (host == "localhost" || net.ParseIP(host).IsLoopback())) {
+	localHTTP := u.Scheme == "http" && (host == "localhost" || net.ParseIP(host).IsLoopback())
+	if u.Scheme != "https" && !localHTTP {
 		return errors.New("listingsURL requires HTTPS or local HTTP")
 	}
 	return nil
@@ -119,16 +129,16 @@ var offerID = regexp.MustCompile("^[a-zA-Z0-9_-]{1,128}$")
 var errOffers = errors.New("invalid listing response")
 
 // RefreshOffers bypasses cached listing details on an explicit refresh.
-func (c *Client) RefreshOffers(ctx context.Context, base, league string, payload []byte, onFetch func(int)) (Offers, error) {
-	return c.searchOffers(ctx, base, league, payload, onFetch, true)
+func (c *Client) RefreshOffers(ctx context.Context, base, league string, payload []byte, onRequest func(OfferRequest)) (Offers, error) {
+	return c.searchOffers(ctx, base, league, payload, requestPolicy{onOffer: onRequest}, true)
 }
 
 // SearchOffers accepts priced rows directly or ordered IDs for a follow-up fetch.
-func (c *Client) SearchOffers(ctx context.Context, base, league string, payload []byte, onFetch func(int)) (Offers, error) {
-	return c.searchOffers(ctx, base, league, payload, onFetch, false)
+func (c *Client) SearchOffers(ctx context.Context, base, league string, payload []byte, onRequest func(OfferRequest)) (Offers, error) {
+	return c.searchOffers(ctx, base, league, payload, requestPolicy{onOffer: onRequest}, false)
 }
 
-func (c *Client) searchOffers(ctx context.Context, base, league string, payload []byte, onFetch func(int), refresh bool) (Offers, error) {
+func (c *Client) searchOffers(ctx context.Context, base, league string, payload []byte, policy requestPolicy, refresh bool) (Offers, error) {
 	if err := ValidateSource(base); err != nil {
 		return Offers{}, err
 	}
@@ -152,14 +162,14 @@ func (c *Client) searchOffers(ctx context.Context, base, league string, payload 
 	if err := c.waitOffer(ctx, RateSearch, deadline); err != nil {
 		return Offers{}, err
 	}
-	if err := c.do(req, RateSearch, normalRequest, 2<<20, &data); err != nil {
+	if err := c.do(req, RateSearch, policy, 2<<20, &data); err != nil {
 		return Offers{}, err
 	}
 	if data.Result == nil || len(data.Result) > 100 {
 		return Offers{}, errOffers
 	}
 	o := Offers{Fetched: time.Now(), refresh: refresh}
-	if len(data.Result) == 0 {
+	if policy.ping != nil || len(data.Result) == 0 {
 		return o, nil
 	}
 	if data.Result[0][0] == '{' {
@@ -187,10 +197,10 @@ func (c *Client) searchOffers(ctx context.Context, base, league string, payload 
 			seen[id] = true
 		}
 	}
-	return c.fetch(ctx, base, league, o, onFetch, time.Time{})
+	return c.fetch(ctx, base, league, o, policy.onOffer, time.Time{})
 }
 
-func (c *Client) NextOffers(ctx context.Context, base, league string, o Offers) (Offers, error) {
+func (c *Client) NextOffers(ctx context.Context, base, league string, o Offers, onRequest func(OfferRequest)) (Offers, error) {
 	if !o.More() {
 		return o, nil
 	}
@@ -202,11 +212,11 @@ func (c *Client) NextOffers(ctx context.Context, base, league string, o Offers) 
 		return o, err
 	}
 	defer c.endOffer()
-	return c.fetch(ctx, base, league, o, nil, deadline)
+	return c.fetch(ctx, base, league, o, onRequest, deadline)
 }
 
 // offerSlot serializes both cache access and downloads across all pins.
-func (c *Client) fetch(ctx context.Context, base, league string, o Offers, onFetch func(int), deadline time.Time) (Offers, error) {
+func (c *Client) fetch(ctx context.Context, base, league string, o Offers, onRequest func(OfferRequest), deadline time.Time) (Offers, error) {
 	ids := o.remaining[:o.PageSize()]
 	base = strings.TrimRight(base, "/")
 	now := time.Now()
@@ -227,10 +237,7 @@ func (c *Client) fetch(ctx context.Context, base, league string, o Offers, onFet
 				return o, err
 			}
 		}
-		if onFetch != nil {
-			onFetch(len(missing))
-		}
-		rows, err := c.fetchRows(ctx, base, league, o.token, missing)
+		rows, err := c.fetchRows(ctx, base, league, o.token, missing, onRequest)
 		if err != nil {
 			return o, err
 		}
@@ -271,14 +278,14 @@ func (c *Client) fetch(ctx context.Context, base, league string, o Offers, onFet
 	return o, nil
 }
 
-func (c *Client) fetchRows(ctx context.Context, base, league, token string, ids []string) (map[string]trade.Listing, error) {
+func (c *Client) fetchRows(ctx context.Context, base, league, token string, ids []string, onRequest func(OfferRequest)) (map[string]trade.Listing, error) {
 	target := base + "/fetch/" + strings.Join(ids, ",") + "?realm=poe2&query=" + url.QueryEscape(token)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
 	if err != nil {
 		return nil, err
 	}
 	var page struct{ Result []json.RawMessage }
-	if err := c.do(req, RateFetch, normalRequest, 2<<20, &page); err != nil {
+	if err := c.do(req, RateFetch, requestPolicy{onOffer: onRequest, count: len(ids)}, 2<<20, &page); err != nil {
 		return nil, err
 	}
 	if page.Result == nil || len(page.Result) > len(ids) {

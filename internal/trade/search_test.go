@@ -2,10 +2,11 @@ package trade
 
 import (
 	"encoding/json"
-	"github.com/ward-sentry/GoOrb/internal/item"
 	"net/url"
 	"strings"
 	"testing"
+
+	"github.com/ward-sentry/GoOrb/internal/item"
 )
 
 func TestURL(t *testing.T) {

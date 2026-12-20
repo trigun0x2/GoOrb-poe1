@@ -142,7 +142,9 @@ func TestTradeSessionLifecycle(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		resp.Body.Close()
+		if err := resp.Body.Close(); err != nil {
+			t.Fatal(err)
+		}
 		if (len(resp.Request.Cookies()) == 1) != (i == 1 || i == 2) {
 			t.Fatal("sent-cookie diagnostic disagrees with the server", path)
 		}

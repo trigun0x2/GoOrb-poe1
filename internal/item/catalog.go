@@ -7,6 +7,11 @@ import (
 	"strings"
 )
 
+// Example is the sample item displayed in demo mode.
+//
+//go:embed example.txt
+var Example string
+
 //go:embed EE2-LICENSE.txt
 var License string
 

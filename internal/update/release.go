@@ -118,7 +118,7 @@ func get(ctx context.Context, url string, limit int64, timeout time.Duration) ([
 	if err != nil {
 		return nil, err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	if res.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("GitHub HTTP %d", res.StatusCode)
 	}

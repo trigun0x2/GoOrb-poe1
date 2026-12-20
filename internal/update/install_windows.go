@@ -43,7 +43,7 @@ func (r Release) install(exe string, data []byte) error {
 		return err
 	}
 	tmp := f.Name()
-	defer os.Remove(tmp)
+	defer func() { _ = os.Remove(tmp) }()
 	if _, err = f.Write(data); err == nil {
 		err = f.Sync()
 	}
@@ -80,7 +80,7 @@ func (r Release) launch(exe string) error {
 		return err
 	}
 	locked := os.NewFile(uintptr(handle), exe)
-	defer locked.Close()
+	defer func() { _ = locked.Close() }()
 	hash := sha256.New()
 	if _, err = io.Copy(hash, locked); err != nil {
 		return err
@@ -97,7 +97,7 @@ func (r Release) launch(exe string) error {
 	if err = cmd.Start(); err != nil {
 		return err
 	}
-	defer out.Close()
+	defer func() { _ = out.Close() }()
 	ready := make(chan bool, 1)
 	go func() {
 		buf := make([]byte, len(r.Version)+1)

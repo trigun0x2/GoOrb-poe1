@@ -82,7 +82,7 @@ func signIn(ctx context.Context, id, redirect string, open func(string) error, t
 	if err != nil {
 		return "", ErrProfile
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	var profile struct {
 		Name string `json:"name"`
 	}
@@ -112,7 +112,6 @@ func callback(ctx context.Context, u *url.URL, state string, open func() error) 
 	if err != nil {
 		return "", ErrListen
 	}
-	defer ln.Close()
 	codes := make(chan string, 1)
 	var received atomic.Bool
 	srv := &http.Server{ReadHeaderTimeout: 4 * time.Second, WriteTimeout: 4 * time.Second, MaxHeaderBytes: 16 << 10,
@@ -129,14 +128,21 @@ func callback(ctx context.Context, u *url.URL, state string, open func() error) 
 			}
 			const message = "GoOrb · You can close this tab and return to GoOrb.\nМожно закрыть вкладку и вернуться в GoOrb."
 			w.Header().Set("Content-Length", strconv.Itoa(len(message)))
-			io.WriteString(w, message)
+			_, _ = io.WriteString(w, message)
 			// Let the browser receive the response before the listener is stopped.
-			http.NewResponseController(w).Flush()
+			_ = http.NewResponseController(w).Flush()
 			codes <- q.Get("code")
 		})}
-	defer srv.Close()
+	// Serve owns the listener. Wait for it to close even when opening the browser fails.
 	stopped := make(chan struct{})
-	go func() { srv.Serve(ln); close(stopped) }()
+	go func() {
+		defer close(stopped)
+		_ = srv.Serve(ln)
+	}()
+	defer func() {
+		_ = srv.Close()
+		<-stopped
+	}()
 	if err := open(); err != nil {
 		return "", ErrBrowser
 	}

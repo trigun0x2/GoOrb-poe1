@@ -1,0 +1,176 @@
+package desktop
+
+import (
+	"fmt"
+	"slices"
+	"time"
+
+	"github.com/ward-sentry/GoOrb/internal/market"
+	"github.com/ward-sentry/GoOrb/internal/trade"
+)
+
+func (a *application) listingRows() int {
+	if a.parent != nil {
+		return max(1, (a.ui.height()-pinChrome)/listingHeight)
+	}
+	u := &a.ui
+	return max(1, (u.height()-u.limitBar-u.tradeTop()-barHeight-52)/listingHeight)
+}
+func (a *application) drawPrices(y int, status listingStatus) {
+	u, p := &a.ui, &a.prices
+	w := u.panelWidth()
+	listed, ageWidth := w-100, 90
+	showMode := a.parent != nil && w >= 430 && u.column == nil
+	if showMode || u.column != nil {
+		listed, ageWidth = w-172, 86
+		if w < 430 {
+			listed, ageWidth = w-140, 60
+		}
+	}
+	seller, sellerEnd := 152, listed
+	columnDPS := u.column != nil && u.column.ColumnKey() == "pdps"
+	withDPS := u.search.Item.DPS > 0 && !columnDPS
+	if withDPS {
+		seller, sellerEnd = 124, listed-71
+		if w < width {
+			seller = 102
+		}
+	}
+	lang := u.search.Item.Language
+	bg := uintptr(panel)
+	if p.hover {
+		bg = selected
+	}
+	u.fill(1, y, w-2, 26, bg)
+	if !a.drawSearchWarning(y, w) {
+		u.text(margin, y, seller-margin, 25, 2, dim, lang.Text("Price", "Цена"), false)
+		u.text(seller, y, sellerEnd-seller, 25, 2, dim, lang.Text("Seller", "Продавец"), false)
+		if withDPS {
+			u.text(sellerEnd, y, listed-sellerEnd-4, 25, 6, dim, lang.Text("Phys. DPS", "Физ. DPS"), true)
+		}
+		u.text(listed, y, ageWidth, 25, 2, dim, lang.Text("Listed", "Давность"), false)
+		if u.column != nil {
+			title := lang.Text("Roll", "Ролл")
+			if columnDPS {
+				title = lang.Text("Phys. DPS", "Физ. DPS")
+			}
+			u.text(w-78, y, 70, 25, 6, columnYellow, title, true)
+		} else if showMode {
+			u.text(w-84, y, 74, 25, 6, mint, u.modeLabel(), true)
+		}
+		u.fill(margin, y+25, w-2*margin, 1, lineColor)
+	}
+	if len(p.hits) == 0 || u.status != "" || p.filterError != "" {
+		top := y + 34
+		u.rounded(margin, top, w-2*margin, 64, bg)
+		u.text(margin+6, top+4, w-2*margin-12, 28, 3, status.color, status.title, true)
+		u.text(margin+6, top+30, w-2*margin-12, 24, 2, dim, status.hint, true)
+		return
+	}
+	for i, lot := range p.hits[p.scroll:] {
+		if i >= a.listingRows() {
+			break
+		}
+		top := y + 27 + i*listingHeight
+		if u.compared == &p.hits[p.scroll+i] {
+			u.fill(1, top, w-2, listingHeight, selected)
+			u.fill(1, top+3, 3, listingHeight-6, mint)
+		}
+		u.fill(1, top+listingHeight-1, w-2, 1, lineColor)
+		if u.column != nil {
+			label, fg := "—", uintptr(dim)
+			if v, ok := lot.Roll(*u.column); ok {
+				label, fg = u.column.RollText(v), columnYellow
+			}
+			u.text(w-78, top, 70, listingHeight, 3, fg, label, true)
+		}
+		u.drawPrice(margin, top, seller-margin-5, listingHeight, fmt.Sprintf("%g", lot.Amount), lot.Currency, white)
+		age := "—"
+		if !lot.Indexed.IsZero() {
+			d := max(0, time.Since(lot.Indexed))
+			switch {
+			case d < time.Minute:
+				age = lang.Text("<1m", "<1 мин")
+			case d < time.Hour:
+				age = fmt.Sprintf(lang.Text("%dm", "%d мин"), int(d.Minutes()))
+			case d < 24*time.Hour:
+				age = fmt.Sprintf(lang.Text("%dh", "%d ч"), int(d.Hours()))
+			default:
+				age = lot.Indexed.Local().Format(lang.Text("02 Jan 06", "02.01.06"))
+			}
+		}
+		u.text(listed, top, ageWidth, listingHeight, 2, dim, age, false)
+		u.text(seller, top, sellerEnd-seller-8, listingHeight, 5, white, lot.Seller, false)
+		if withDPS {
+			value := "—"
+			if v, ok := lot.PhysicalDPS(); ok {
+				value = fmt.Sprintf("%.1f", v)
+			}
+			u.text(sellerEnd, top, listed-sellerEnd-4, listingHeight, 3, mint, value, true)
+		}
+	}
+	end := min(p.scroll+a.listingRows(), len(p.hits))
+	tint := uintptr(dim)
+	source := lang.Text("Fetched at ", "Получено в ") + p.offers.Fetched.Local().Format("15:04:05")
+	switch {
+	case p.offerError != nil:
+		source = status.hint
+		tint = status.color
+	case a.cancelOffers != nil:
+		source = status.title
+		tint = status.color
+	case p.offers.More():
+		source += lang.Text(" · More ↓", " · Ещё лоты ↓")
+	}
+	u.text(margin, y+28+(end-p.scroll)*listingHeight, w-margin*2, 22, 2, tint, fmt.Sprintf(lang.Text("%d–%d of %d  ·  %s", "%d–%d из %d  ·  %s"), p.scroll+1, end, len(p.hits), source), false)
+}
+
+// The first offer determines the unit. Never order raw numbers across currencies.
+func priceStats(rows []trade.Listing) (unit string, low, median float64, count int) {
+	if len(rows) == 0 {
+		return
+	}
+	unit = rows[0].Currency
+	symbol := currencyFor(unit)
+	amounts := make([]float64, 0, len(rows))
+	for _, lot := range rows {
+		if currencyFor(lot.Currency) == symbol {
+			amounts = append(amounts, lot.Amount)
+		}
+	}
+	slices.Sort(amounts)
+	n := len(amounts)
+	return unit, amounts[0], amounts[(n-1)/2]/2 + amounts[n/2]/2, n
+}
+
+func (a *application) drawEstimate() {
+	u, p := &a.ui, &a.prices
+	lang := u.search.Item.Language
+	if a.priceQuery() == (market.Query{}) {
+		return
+	}
+	if p.quote.Price == 0 {
+		note := p.note
+		if p.loading {
+			note = "GET /ByCategory · " + market.ScoutHost + " · " + elapsedLabel(lang, time.Since(p.quoteStarted))
+		} else if !p.quote.Fetched.IsZero() {
+			note = lang.Text("No price estimate", "Нет оценки цены")
+		}
+		if note == "" {
+			note = lang.Text("Hover listings for PoE2Scout estimate", "Оценка PoE2Scout при наведении на лоты")
+		}
+		u.text(margin, 84, width-2*margin, 18, 6, dim, note, true)
+		return
+	}
+	u.drawPrice(margin, 84, 108, 18, fmt.Sprintf("%.5g", p.quote.Price), "exalted", 0xffdf80)
+	u.text(margin+108, 84, 80, 18, 2, dim, "PoE2Scout", false)
+	if len(p.quote.History) > 0 {
+		prev := p.quote.History[0]
+		change := (p.quote.Price/prev.Price - 1) * 100
+		color := uintptr(0x9fd6be)
+		if change < 0 {
+			color = red
+		}
+		u.text(margin+190, 84, 125, 18, 2, color, fmt.Sprintf("%+.1f%% · %s", change, prev.Time.Format("02.01")), false)
+	}
+}

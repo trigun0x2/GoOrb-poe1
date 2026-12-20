@@ -389,7 +389,7 @@ func ValidateLeague(league string) error {
 	if league == "" || strings.TrimSpace(league) != league || len(league) > 100 ||
 		strings.ContainsAny(league, "/\\?#") || strings.IndexFunc(league, unicode.IsControl) >= 0 ||
 		league == "." || league == ".." {
-		return errors.New("Invalid league")
+		return errors.New("invalid league")
 	}
 	return nil
 }

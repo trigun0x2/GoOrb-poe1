@@ -24,7 +24,9 @@ func localURL(t *testing.T) string {
 		t.Fatal(err)
 	}
 	uri := "http://" + l.Addr().String() + "/callback"
-	l.Close()
+	if err := l.Close(); err != nil {
+		t.Fatal(err)
+	}
 	return uri
 }
 
@@ -60,7 +62,11 @@ func TestLogin(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					defer res.Body.Close()
+					defer func() {
+						if err := res.Body.Close(); err != nil {
+							t.Error(err)
+						}
+					}()
 					body, err := io.ReadAll(res.Body)
 					if err != nil || res.StatusCode != status || res.Header.Get("Cache-Control") != "no-store" || strings.Contains(string(body), "test-code") {
 						t.Fatal("callback", res.StatusCode, err)
@@ -145,5 +151,7 @@ func TestInvalidRedirectAndCancel(t *testing.T) {
 	if err != nil {
 		t.Fatal("listener still running", err)
 	}
-	l.Close()
+	if err := l.Close(); err != nil {
+		t.Fatal(err)
+	}
 }

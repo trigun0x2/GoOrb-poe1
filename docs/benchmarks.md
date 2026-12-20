@@ -107,7 +107,7 @@ Get-ChildItem -LiteralPath $ee -Recurse -File -Force |
 | Запуск EXE до записи `ready`, один запуск | 259,39 мс |
 | Рабочий набор отдельного процесса после 20 с простоя | 27,70 МиБ |
 
-[Тест окна](../native_windows_test.go) измеряет вызов `present` с готовым текстом до возврата из `UpdateWindow`. Не входят нажатие клавиш, копирование, композиция DWM, физический кадр и сеть. Медиана в этом тесте — верхний из двух центральных результатов. [Тест процесса](../process_windows_test.go) запускает копию EXE в отдельном каталоге с временным профилем. Счётчик `GetProcessTimes` за 20 секунд не показал прироста. Точность счётчика ограничена.
+[Тест окна](../internal/desktop/native_windows_test.go) измеряет вызов `present` с готовым текстом до возврата из `UpdateWindow`. Не входят нажатие клавиш, копирование, композиция DWM, физический кадр и сеть. Медиана в этом тесте — верхний из двух центральных результатов. [Тест процесса](../internal/desktop/process_windows_test.go) запускает копию EXE в отдельном каталоге с временным профилем. Счётчик `GetProcessTimes` за 20 секунд не показал прироста. Точность счётчика ограничена.
 
 Сопоставимых тестов рендера, потребления памяти и старта EE2 в этом замере нет.
 
@@ -116,13 +116,15 @@ Get-ChildItem -LiteralPath $ee -Recurse -File -Force |
 
 На Windows x64 требуется Go 1.27.5 или новее. Внешние модули — `golang.org/x/sys` и `golang.org/x/oauth2`. Запускайте команды из корня проекта.
 
+Для повседневной разработки запустите `.\dev.ps1 run` для сборки и перезапуска, `.\dev.ps1 check` для проверок или `.\dev.ps1 package` для сборки архива. Команда `.\dev.ps1 release -All -DryRun` покажет следующую версию и файлы без отправки на GitHub. [Все команды и публикация релизов](development.md#push-or-release).
+
 ```powershell
 $env:CGO_ENABLED = '0'
 go mod download
 go test -count=1 ./...
 go vet ./...
 go build -buildvcs=false -trimpath -ldflags "-s -w -H=windowsgui" -o GoOrb.exe .
-go test -run '^$' -bench '^BenchmarkLocalSearch$' -benchmem -count=5 .
+go test -run '^$' -bench '^BenchmarkLocalSearch$' -benchmem -count=5 ./internal/desktop
 ```
 
 Интерактивная проверка ненадолго показывает панель и занимает около 22 секунд. Оставьте мышь неподвижной и не нажимайте горячие клавиши во время замера.
@@ -130,7 +132,7 @@ go test -run '^$' -bench '^BenchmarkLocalSearch$' -benchmem -count=5 .
 ```powershell
 $env:GOORB_UI_TEST = '1'
 try {
-    go test -buildvcs=false -run '^Test(NativeOverlay|ReleaseIdle)$' -count=1 -v .
+    go test -buildvcs=false -run '^Test(NativeOverlay|ReleaseIdle)$' -count=1 -v ./internal/desktop
 } finally {
     Remove-Item Env:GOORB_UI_TEST
 }
@@ -144,7 +146,7 @@ try {
 
 ### Обновление встроенных ресурсов
 
-- **Значок.** [Скрипт PowerShell](../tools/build-icon.ps1) создаёт ICO и `icon_windows_amd64.syso` из [исходного PNG](../assets/goorb.png). Выполните `.\tools\build-icon.ps1` после смены картинки. Генератор `rsrc` нужен только для этой операции.
+- **Значок.** [Скрипт PowerShell](../tools/build-icon.ps1) создаёт ICO и `internal/desktop/icon_windows_amd64.syso` из [исходного PNG](../internal/desktop/assets/goorb.png). Выполните `.\tools\build-icon.ps1` после смены картинки. Генератор `rsrc` нужен только для этой операции.
 - **Справочники EN и RU.** [Генератор](../tools/catalog.go) читает [данные EE2](https://github.com/Kvan7/Exiled-Exchange-2/tree/a025aebee21c7cda8076186806df482bba791204/renderer/public/data) и [лицензию MIT](../internal/item/EE2-LICENSE.txt). Из корня GoOrb запустите `go run ./tools C:\path\to\Exiled-Exchange-2`. Проверьте изменения таблиц и повторите тесты. В текущей версии 2 531 база, 4 075 строк русского справочника и 14 030 строк свойств с учётом языка и источника.
-- **Валюты.** [Справочник](../internal/market/exchange.tsv) использует английские названия и идентификаторы из Filters и Currencies/ByCategory [PoE2Scout](https://api.poe2scout.com/swagger). Для категории `currency` поле `IconUrl` указывает на PNG с `web.poecdn.com`. [Таблица иконок](../currency_windows.go) сопоставляет торговые ID и английские названия с файлами в [assets/currency](../assets/currency). У некоторых сфер один рисунок для нескольких рангов.
-- **Шрифты.** [Montserrat Regular и SemiBold](https://github.com/JulietaUla/Montserrat/tree/555facfb2a18c72c3c0380f0d9c0f060453a9058/fonts/ttf) загружаются в память процесса. Сохраните [SIL OFL 1.1](../assets/montserrat/OFL.txt) вместе с файлами шрифтов. Обе лицензии доступны через меню трея.
+- **Валюты.** [Справочник](../internal/market/exchange.tsv) использует английские названия и идентификаторы из Filters и Currencies/ByCategory [PoE2Scout](https://api.poe2scout.com/swagger). Для категории `currency` поле `IconUrl` указывает на PNG с `web.poecdn.com`. [Таблица иконок](../internal/desktop/currency_windows.go) сопоставляет торговые ID и английские названия с файлами в [assets/currency](../internal/desktop/assets/currency). У некоторых сфер один рисунок для нескольких рангов.
+- **Шрифты.** [Montserrat Regular и SemiBold](https://github.com/JulietaUla/Montserrat/tree/555facfb2a18c72c3c0380f0d9c0f060453a9058/fonts/ttf) загружаются в память процесса. Сохраните [SIL OFL 1.1](../internal/desktop/assets/montserrat/OFL.txt) вместе с файлами шрифтов. Команда `.\GoOrb.exe -licenses` показывает встроенные лицензии данных и шрифта.

@@ -35,7 +35,7 @@ type Mod struct {
 }
 
 var (
-	errInvalid   = errors.New("Expected PoE 2 item text (EN / RU)")
+	errInvalid   = errors.New("expected PoE 2 item text (EN / RU)")
 	number       = regexp.MustCompile(`[+-]?[0-9]+(?:\.[0-9]+)?`)
 	damage       = regexp.MustCompile(`(\d+)\s*[-–]\s*(\d+)`)
 	roll         = regexp.MustCompile(`([+-]?\d+(?:\.\d+)?)(?:\(([+-]?\d+(?:\.\d+)?)-([+-]?\d+(?:\.\d+)?)\))?`)

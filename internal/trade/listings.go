@@ -111,11 +111,11 @@ func labelOK(s string) bool {
 
 func ParseListings(data string, league string) ([]Listing, error) {
 	if len(data) > 2<<20 {
-		return nil, errors.New("Trade JSON exceeds 2 MiB")
+		return nil, errors.New("trade JSON exceeds 2 MiB")
 	}
 	var payload struct{ Result []json.RawMessage }
 	if json.Unmarshal([]byte(data), &payload) != nil || payload.Result == nil || len(payload.Result) > 100 {
-		return nil, errors.New("Paste a trade JSON response with up to 100 results")
+		return nil, errors.New("paste a trade JSON response with up to 100 results")
 	}
 	seen := map[string]bool{}
 	var out []Listing
@@ -137,7 +137,7 @@ func ParseListings(data string, league string) ([]Listing, error) {
 		out = append(out, x)
 	}
 	if len(out) == 0 {
-		return nil, fmt.Errorf("No priced listings for %s in this response", league)
+		return nil, fmt.Errorf("no priced listings for %s in this response", league)
 	}
 	return out, nil
 }
@@ -185,7 +185,9 @@ func (x *Listing) setItem(it offerItem) {
 		_ = json.Unmarshal(it.Extended, &e)
 	}
 	if it.MapTier == 0 && strings.HasPrefix(it.BaseType, "Waystone (Tier ") {
-		fmt.Sscanf(it.BaseType, "Waystone (Tier %d)", &it.MapTier)
+		if _, err := fmt.Sscanf(it.BaseType, "Waystone (Tier %d)", &it.MapTier); err != nil {
+			it.MapTier = 0
+		}
 	}
 	if it.MapTier > 0 {
 		x.values["map_tier"] = new(float64(it.MapTier))

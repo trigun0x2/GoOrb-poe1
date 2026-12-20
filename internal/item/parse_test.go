@@ -7,9 +7,6 @@ import (
 	"testing"
 )
 
-//go:embed example.txt
-var ring string
-
 //go:embed testdata/sword-ru.txt
 var swordRU string
 
@@ -25,7 +22,7 @@ func TestParse(t *testing.T) {
 		{"runeforged", "Item Class: Body Armours\nRarity: Normal\nRuneforged Slipstrike Vest", "Runeforged Slipstrike Vest", 0, 0, 0},
 		{"exceptional ru", "Класс предмета: Перчатки\nРедкость: Обычный\nОбразцовые богатые перчатки", "Opulent Gloves", 0, 0, 0},
 		{"magic", "Item Class: Rings\nRarity: Magic\nBright Ruby Ring of the Bear", "Ruby Ring", 0, 0, 0},
-		{"rare", strings.ReplaceAll(ring, "\n", "\r\n"), "Ruby Ring", 82, 0, 0},
+		{"rare", strings.ReplaceAll(Example, "\n", "\r\n"), "Ruby Ring", 82, 0, 0},
 		{"unique", "Item Class: Foci\nRarity: Unique\nThe Eternal Spark\nCrystal Focus\n--------\nItem Level: 80", "Crystal Focus", 80, 0, 0},
 		{"currency", "Item Class: Stackable Currency\nRarity: Currency\nDivine Orb\n--------\nStack Size: 1/10", "Divine Orb", 0, 0, 0},
 		{"jewel", "Item Class: Jewels\nRarity: Rare\nMind Star\nSapphire", "Sapphire", 0, 0, 0},
@@ -43,7 +40,7 @@ func TestParse(t *testing.T) {
 	}
 }
 func TestModifiers(t *testing.T) {
-	it, err := Parse(ring + "--------\n+12 to Strength (rune)\n+14 to Dexterity (crafted)\n+18 to Intelligence (desecrated)\n+43 to maximum Life (fractured)\n--------\nCorrupted")
+	it, err := Parse(Example + "--------\n+12 to Strength (rune)\n+14 to Dexterity (crafted)\n+18 to Intelligence (desecrated)\n+43 to maximum Life (fractured)\n--------\nCorrupted")
 	if err != nil || !it.Corrupted || !it.Fractured || it.Quality != 20 || it.Name != "Ember Loop" || len(it.Mods) != 10 {
 		t.Fatal(it, err)
 	}
@@ -78,7 +75,7 @@ func TestDefence(t *testing.T) {
 	}
 }
 func TestInvalid(t *testing.T) {
-	for _, s := range []string{"", "secret", "Item Class: Rings", "Rarity: Rare\nBogus", "Класс предмета: Кольца", "Редкость: Редкий\nОшибка", ring + "\x00", strings.Repeat("x", 70000)} {
+	for _, s := range []string{"", "secret", "Item Class: Rings", "Rarity: Rare\nBogus", "Класс предмета: Кольца", "Редкость: Редкий\nОшибка", Example + "\x00", strings.Repeat("x", 70000)} {
 		if _, err := Parse(s); err == nil {
 			t.Error("accepted invalid text")
 		}
@@ -107,7 +104,7 @@ func BenchmarkParse(b *testing.B) {
 		name, text, base string
 		mods             int
 	}{
-		{"RingEN", ring, "Ruby Ring", 6},
+		{"RingEN", Example, "Ruby Ring", 6},
 		{"SwordRU", swordRU, "Holy Longsword", 5},
 	} {
 		b.Run(tc.name, func(b *testing.B) {

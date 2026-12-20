@@ -37,7 +37,7 @@ func (c *Client) EnableLimitHistory(dir, source string) {
 		slog.Warn("cannot read limit history")
 		return
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	data, err := io.ReadAll(io.LimitReader(f, maxHistorySize+1))
 	var saved limitHistory
 	now := time.Now()

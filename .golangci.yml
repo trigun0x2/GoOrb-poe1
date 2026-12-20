@@ -1,0 +1,31 @@
+version: "2"
+
+run:
+  timeout: 5m
+  modules-download-mode: readonly
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - durationcheck
+    - nolintlint
+    - tparallel
+  settings:
+    errcheck:
+      exclude-functions:
+        # LazyProc.Call always returns a non-nil last-error value. Each Win32
+        # function defines success through its own primary return value.
+        - "(*golang.org/x/sys/windows.LazyProc).Call"
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  exclusions:
+    paths:
+      - ^dist/
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

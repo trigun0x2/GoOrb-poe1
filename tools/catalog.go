@@ -19,7 +19,7 @@ func check(err error) {
 func read[T any](path string, add func(T)) {
 	f, err := os.Open(path)
 	check(err)
-	defer f.Close()
+	defer func() { check(f.Close()) }()
 	scan := bufio.NewScanner(f)
 	scan.Buffer(nil, 2<<20)
 	for scan.Scan() {

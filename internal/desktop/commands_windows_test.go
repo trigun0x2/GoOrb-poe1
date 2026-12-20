@@ -1,0 +1,274 @@
+package desktop
+
+import (
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+	"testing"
+	"unsafe"
+
+	"github.com/ward-sentry/GoOrb/internal/config"
+	"github.com/ward-sentry/GoOrb/internal/localfile"
+)
+
+func TestCommandMigration(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "commands.json")
+	for raw, want := range map[string]commandKeys{
+		"[3,0,9,10]":  {3, 0, 9, 10, 0},
+		"[0,6,7,8]":   {0, 6, 7, 8, 3},
+		"[5,6,7,8,0]": {5, 6, 7, 8, 0},
+	} {
+		if err := os.WriteFile(path, []byte(raw), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if got := loadCommandKeys(path); got != want {
+			t.Fatal(raw, got)
+		}
+	}
+}
+
+func TestCustomBindings(t *testing.T) {
+	a := application{cfg: config.Config{Hotkey: "CTRL+D"}, configDir: t.TempDir(), commands: commandKeys{5, 6, 7, 8, 3}}
+	a.loadBindings()
+	if a.customInvalid {
+		t.Fatal("missing file")
+	}
+	for _, s := range []string{"", "/", "/ help", "/help\n/clear", "/clear\x00", "text", "/" + strings.Repeat("x", 255)} {
+		if validCommand(s) {
+			t.Fatal("accepted", s)
+		}
+	}
+	for _, c := range []chord{{'D', modCtrl}, {'C', modCtrl}, {0x20, modShift}, {vkF1 + 2, 0}, {vkF1 + 3, modAlt}, {'A', modWin}, {13, 0}} {
+		if a.chordError(c, -1) == "" {
+			t.Fatal(c)
+		}
+	}
+	want := []commandBinding{
+		{chord{vkF1 + 4, modCtrl}, "/help"},
+		{chord{'D', modShift}, "/played"},
+		{chord{vkF1 + 9, 0}, "/whois Имя"},
+		{chord{'T', modCtrl | modShift}, "/remaining"},
+	}
+	if err := localfile.WriteJSON(a.bindingPath(), want); err != nil {
+		t.Fatal(err)
+	}
+	a.loadBindings()
+	if !slices.Equal(a.custom, want) || a.commandAvailable(0, 10) || a.chordError(want[0].chord, -1) == "" || a.chordError(want[0].chord, 0) != "" {
+		t.Fatal(a.custom)
+	}
+	a.shortcut.key = 'D'
+	a.bindCommands()
+	for _, b := range append(want, commandBinding{chord{vkF1 + 2, 0}, "/clear"}, commandBinding{chord{vkF1 + 4, 0}, "/hideout"}, commandBinding{chord{'D', modCtrl}, ""}) {
+		if cmd, ok := a.shortcutAction(b.Key, b.Mods); !ok || cmd != b.Command || a.shortcutFor(b.Key) == nil {
+			t.Fatal(b, cmd)
+		}
+	}
+	a.chatLikelyOpen = true
+	if _, ok := a.shortcutAction('D', modShift); ok {
+		t.Fatal("command when chat open")
+	}
+	a.queuedCommand = "/clear"
+	a.queuedKey = vkF1 + 2
+	a.unbind()
+	if a.queuedCommand != "" || a.queuedKey != 0 || a.shortcutFor('T') != nil {
+		t.Fatal("unbind failed")
+	}
+	if err := localfile.WriteJSON(a.bindingPath(), append(want, want[0])); err != nil {
+		t.Fatal(err)
+	}
+	a.loadBindings()
+	if !a.customInvalid || len(a.custom) != 0 {
+		t.Fatal("duplicate key loaded")
+	}
+}
+
+func checkCommandEditor(t *testing.T) {
+	t.Helper()
+	app.commands = commandKeys{5, 6, 7, 8, 3}
+	app.configDir = t.TempDir()
+	u := &app.ui
+	app.openBinding(-1)
+	e := u.binding
+	if !u.visible || e == nil || e.field == 0 {
+		t.Fatal("missing command editor")
+	}
+	sendMessage.Call(e.field, 0xc, 0, uintptr(unsafe.Pointer(wide("/whois Имя"))))
+	app.click(u.px(margin+12), u.px(bindingKeysY+10))
+	if !e.recording || !app.bindingKey(app.hwnd, 0x20) || e.err == "" {
+		t.Fatal("invalid binding accepted")
+	}
+	app.bindingKey(app.hwnd, vkF1+9)
+	if e.recording || e.keys.Key != vkF1+9 {
+		t.Fatal("failed to capture", e)
+	}
+	app.click(u.px(stashAction+8), u.px(bindingButtons+8))
+	app.loadBindings()
+	if u.visible || len(app.custom) != 1 || app.custom[0].Command != "/whois Имя" || app.custom[0].chord != e.keys {
+		t.Fatal(app.custom, e)
+	}
+	app.openBinding(0)
+	if editorText(u.binding.field) != "/whois Имя" {
+		t.Fatal("lost text")
+	}
+	app.click(u.px(margin+8), u.px(bindingButtons+8))
+	if !u.visible || !u.binding.confirmDelete {
+		t.Fatal("no delete confirmation")
+	}
+	app.click(u.px(margin+8), u.px(bindingButtons+8))
+	app.loadBindings()
+	if u.visible || app.customInvalid || len(app.custom) != 0 {
+		t.Fatal("delete failed")
+	}
+}
+
+func TestCommandKeys(t *testing.T) {
+	a := application{configDir: t.TempDir()}
+	a.commands = loadCommandKeys(a.commandPath())
+	if a.commands != (commandKeys{5, 6, 7, 8, 3}) {
+		t.Fatal(a.commands)
+	}
+	a.bindCommands()
+	for i, want := range []string{"/hideout", "/remaining", "/deaths", "/played", "/clear"} {
+		key := vkF1 + uint32(a.commands[i]) - 1
+		s := a.shortcutFor(key)
+		if s != &a.commandShortcuts[i] || chatCommands[i] != want {
+			t.Fatal(key, s, chatCommands[i])
+		}
+		// Avoid dependence on the state of the user's physical function keys.
+		s.held = false
+		for j, step := range []struct {
+			flags                     uint32
+			unmodified, consume, fire bool
+		}{
+			{0x10, true, false, false}, // injected event
+			{0, false, false, false},   // e.g. Shift+F5
+			{0, true, false, false},    // modifier released during repeat
+			{0x80, true, false, false},
+			{0, true, true, true},
+			{0, true, true, false},
+			{0x90, true, false, false}, // injected release cannot arm another command
+			{0, true, true, false},
+			{0x80, false, true, false},
+			{0, true, true, true},
+			{0x80, true, true, false},
+		} {
+			consume, fire := s.handle(&keyboardEvent{vk: key, flags: step.flags}, step.unmodified)
+			if consume != step.consume || fire != step.fire {
+				t.Fatal(want, j, consume, fire)
+			}
+		}
+	}
+	a.queuedKey = 0x74
+	a.dispatchShortcut(1, 0x74) // no active hook
+	if a.queuedKey == 0 {
+		t.Fatal("accepted stale event")
+	}
+	a.unbind()
+	if a.shortcutFor(0x74) != nil || a.queuedKey != 0 {
+		t.Fatal("command survived loss of focus")
+	}
+}
+
+func TestChatDraftGuard(t *testing.T) {
+	var a application
+	for i, step := range []struct {
+		vk, flags  uint32
+		held, open bool
+	}{
+		{13, 0x20, false, false}, // Alt+Enter
+		{13, 0, false, true},
+		{13, 0, true, true}, // repeat
+		{13, 0x80, false, true},
+		{13, 0x10, false, true}, // injected Enter
+		{27, 0, false, false},
+		{13, 0, false, true},
+		{13, 0, false, false},
+	} {
+		a.observeChatKey(&keyboardEvent{vk: step.vk, flags: step.flags}, step.held)
+		if a.chatLikelyOpen != step.open {
+			t.Fatal(i, a.chatLikelyOpen)
+		}
+	}
+}
+
+func TestCommandInput(t *testing.T) {
+	// Inspect the exact batch without injecting anything into the desktop.
+	for _, cmd := range chatCommands {
+		keys := commandInput(cmd)
+		if len(keys) != 8+2*len(cmd) {
+			t.Fatal(cmd, len(keys))
+		}
+		for i, vk := range []uint16{13, 13, 0x11, 'A', 'A', 0x11, 13, 13} {
+			j := i
+			if i >= 6 {
+				j += 2 * len(cmd)
+			}
+			up := i == 1 || i == 4 || i == 5 || i == 7
+			if keys[j].kind != 1 || keys[j].vk != vk || (keys[j].flags == 2) != up {
+				t.Fatal(cmd, j, keys[j])
+			}
+		}
+		for i, c := range cmd {
+			down := keys[6+2*i]
+			up := keys[7+2*i]
+			if down != (keyInput{kind: 1, scan: uint16(c), flags: 4}) || up != (keyInput{kind: 1, scan: uint16(c), flags: 6}) {
+				t.Fatal(cmd, i, down, up)
+			}
+		}
+	}
+}
+
+func TestCommandTray(t *testing.T) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	a := application{configDir: t.TempDir(), commands: commandKeys{5, 6, 7, 8, 3}}
+	root, _, err := createMenu.Call()
+	if root == 0 {
+		t.Fatal(err)
+	}
+	defer destroyMenu.Call(root)
+	a.addCommandMenu(root)
+	sub := user.NewProc("GetSubMenu")
+	cmds, _, _ := sub.Call(root, 0)
+	if cmds == 0 {
+		t.Fatal("missing chat menu")
+	}
+	for i, k := range a.commands {
+		choices, _, _ := sub.Call(cmds, uintptr(i+1))
+		n, _, _ := user.NewProc("GetMenuItemCount").Call(choices)
+		if n != commandChoices {
+			t.Fatal(i, n)
+		}
+		for j := uintptr(0); j < n; j++ {
+			id, _, _ := user.NewProc("GetMenuItemID").Call(choices, j)
+			flags, _, _ := user.NewProc("GetMenuState").Call(choices, j, 0x400)
+			if id != firstCommand+uintptr(i)*commandChoices+j || (flags&8 != 0) != (j == uintptr(k)) || (flags&1 == 0) != a.commands.available(i, uint8(j)) {
+				t.Fatal(i, j, id, flags)
+			}
+		}
+	}
+	a.selectCommand(firstCommand + 6) // F6 already in use
+	a.selectCommand(endCommands)      // first league
+	if a.commands != (commandKeys{5, 6, 7, 8, 3}) {
+		t.Fatal(a.commands)
+	}
+	a.selectCommand(firstCommand)                       // disable /hideout
+	a.selectCommand(firstCommand + commandChoices + 12) // F12 for /remaining
+	if got := loadCommandKeys(a.commandPath()); got != (commandKeys{0, 12, 7, 8, 3}) {
+		t.Fatal(got)
+	}
+	a.bindCommands()
+	if a.shortcutFor(0x74) != nil || a.shortcutFor(0x75) != nil || a.shortcutFor(0x7b) != &a.commandShortcuts[1] {
+		t.Fatal("wrong mapping after edit")
+	}
+	for _, raw := range []string{"[]", "[1,1,7,8]", "[13,6,7,8]", "[5,6,7,8,9,10]", "invalid"} {
+		if err := os.WriteFile(a.commandPath(), []byte(raw), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if got := loadCommandKeys(a.commandPath()); got != (commandKeys{}) {
+			t.Fatal(raw, got)
+		}
+	}
+}

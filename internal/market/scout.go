@@ -23,7 +23,8 @@ import (
 	"github.com/ward-sentry/GoOrb/internal/version"
 )
 
-const endpoint = "https://api.poe2scout.com/poe2/Leagues"
+const ScoutHost = "api.poe2scout.com"
+const endpoint = "https://" + ScoutHost + "/poe2/Leagues"
 
 var ErrLimited = errors.New("market rate limit")
 var ErrDenied = errors.New("market access denied")
@@ -63,19 +64,15 @@ func (c *Client) get(ctx context.Context, path string, target any) error {
 	if err != nil {
 		return err
 	}
-	policy := normalRequest
-	if path != "" {
-		policy = throttledRequest
-	}
-	return c.do(req, scout, policy, 1<<20, target)
+	return c.do(req, scout, requestPolicy{throttle: path != ""}, 1<<20, target)
 }
 
-type requestPolicy uint8
-
-const (
-	normalRequest requestPolicy = iota
-	throttledRequest
-)
+type requestPolicy struct {
+	throttle bool
+	onOffer  func(OfferRequest)
+	ping     *RequestTiming
+	count    int
+}
 
 // Each provider has its own client and rate limit. Allow the first page
 // immediately after a search while still respecting Retry-After.
@@ -85,28 +82,43 @@ func (c *Client) do(req *http.Request, endpoint RateEndpoint, policy requestPoli
 	c.updateRetry(now)
 	// Recheck under the reservation lock after waitOffer. Hover, Refresh
 	// and pins must all obey the same limits, even when racing each other.
-	if !c.requestLimit(endpoint).Until.IsZero() || policy == throttledRequest && now.Before(c.nextRequest) {
+	if !c.requestLimit(endpoint).Until.IsZero() || policy.throttle && now.Before(c.nextRequest) {
 		c.mu.Unlock()
 		return ErrLimited
 	}
-	if policy == throttledRequest {
+	if policy.throttle {
 		c.nextRequest = now.Add(time.Second)
 	}
 	c.reserveLimits(endpoint, now)
 	c.mu.Unlock()
 	req.Header.Set("User-Agent", version.HTTPUserAgent)
 	req.Header.Set("Accept", "application/json")
-	resp, err := c.http.Do(req)
+	if policy.onOffer != nil {
+		policy.onOffer(OfferRequest{Endpoint: endpoint, Host: req.URL.Host, Started: time.Now(), Count: policy.count})
+	}
+	var resp *http.Response
+	var err error
+	if policy.ping != nil {
+		client := c.pingClient()
+		defer client.CloseIdleConnections()
+		resp, err = policy.ping.send(&client, req)
+	} else {
+		resp, err = c.http.Do(req)
+	}
 	if err != nil {
 		if endpoint != scout {
 			c.saveLimitHistory()
 		}
 		return err
 	}
-	defer resp.Body.Close()
-	c.recordLimits(endpoint, resp, time.Now())
+	defer func() { _ = resp.Body.Close() }()
+	localStart := time.Now()
+	c.recordLimits(endpoint, resp, localStart)
 	if endpoint != scout {
 		c.saveLimitHistory()
+	}
+	if policy.ping != nil {
+		policy.ping.Local = time.Since(localStart)
 	}
 	if resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden {
 		return ErrDenied
@@ -117,14 +129,24 @@ func (c *Client) do(req *http.Request, endpoint RateEndpoint, policy requestPoli
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("market HTTP %d", resp.StatusCode)
 	}
+	started := time.Now()
 	data, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
+	if policy.ping != nil {
+		policy.ping.Download = time.Since(started)
+		policy.ping.Total += policy.ping.Download
+	}
 	if err != nil {
 		return err
 	}
 	if int64(len(data)) > limit {
 		return errors.New("market response too large")
 	}
-	return json.Unmarshal(data, target)
+	started = time.Now()
+	err = json.Unmarshal(data, target)
+	if policy.ping != nil {
+		policy.ping.Local += time.Since(started)
+	}
+	return err
 }
 
 func (c *Client) Current(ctx context.Context) ([]string, error) {

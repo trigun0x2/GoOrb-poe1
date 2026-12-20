@@ -14,12 +14,16 @@ import (
 	"time"
 )
 
-func tradeReply(body string) *http.Response {
+func tradeHeaders() http.Header {
 	h := http.Header{}
 	h.Set("X-Rate-Limit-Rules", "Ip")
 	h.Set("X-Rate-Limit-Ip", "15:10:60,600:21600:3600")
 	h.Set("X-Rate-Limit-Ip-State", "1:10:0,126:21600:0")
-	return &http.Response{StatusCode: 200, Header: h, Body: io.NopCloser(strings.NewReader(body))}
+	return h
+}
+
+func tradeReply(body string) *http.Response {
+	return &http.Response{StatusCode: 200, Header: tradeHeaders(), Body: io.NopCloser(strings.NewReader(body))}
 }
 
 func TestListingCacheByID(t *testing.T) {
@@ -49,7 +53,14 @@ func TestListingCacheByID(t *testing.T) {
 			if refresh {
 				fn = c.RefreshOffers
 			}
-			o, err := fn(t.Context(), source, league, nil, func(k int) { count = k })
+			var requests []OfferRequest
+			o, err := fn(t.Context(), source, league, nil, func(r OfferRequest) {
+				requests = append(requests, r)
+				count = r.Count
+			})
+			if len(requests) != 1+len(pages)-n || requests[0].Endpoint != RateSearch || len(requests) == 2 && requests[1].Endpoint != RateFetch {
+				t.Fatal("progress must match actual requests", requests)
+			}
 			if err != nil || len(o.Rows) != len(ids) {
 				t.Fatal(err, o)
 			}
@@ -211,10 +222,10 @@ func TestHistoryRestoresSearchAndFetchWindows(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		c := New()
 		c.EnableLimitHistory(dir, "trade")
-		r := tradeReply("")
+		r := &http.Response{StatusCode: http.StatusOK, Header: tradeHeaders()}
 		r.Header.Set("X-Rate-Limit-Ip-State", "14:10:0,127:21600:0")
 		c.recordLimits(RateSearch, r, time.Now())
-		c.recordLimits(RateFetch, tradeReply(""), time.Now())
+		c.recordLimits(RateFetch, &http.Response{StatusCode: http.StatusOK, Header: tradeHeaders()}, time.Now())
 		c.saveLimitHistory()
 		time.Sleep(16 * time.Second)
 		next := New()

@@ -178,7 +178,8 @@ func TestConcurrentWindowsShareLastSearch(t *testing.T) {
 			}()
 		}
 		first, second := <-done, <-done
-		if len(sent) != 1 || !(first == ErrLimited && second == nil || first == nil && second == ErrLimited) || !c.SearchLimit().Safety {
+		oneLimited := first == ErrLimited && second == nil || first == nil && second == ErrLimited
+		if len(sent) != 1 || !oneLimited || !c.SearchLimit().Safety {
 			t.Fatal("two windows spent the final slot", len(sent), first, second)
 		}
 	})
@@ -256,7 +257,7 @@ func TestSearchHonorsServerCooldown(t *testing.T) {
 		if _, err = c.SearchOffers(t.Context(), base, "Standard", nil, nil); err != ErrLimited || calls != 1 {
 			t.Fatal(err, calls)
 		}
-		if _, err = c.NextOffers(t.Context(), base, "Standard", o); err != ErrLimited || calls != 1 {
+		if _, err = c.NextOffers(t.Context(), base, "Standard", o, nil); err != ErrLimited || calls != 1 {
 			t.Fatal(err, calls)
 		}
 		time.Sleep(15 * time.Second)
@@ -325,7 +326,7 @@ func TestFetchGuardBlocksPagesAndNewSearch(t *testing.T) {
 	c.recordLimits(RateFetch, &http.Response{StatusCode: 200, Header: h}, time.Now())
 	c.http.Transport = roundTrip(func(*http.Request) (*http.Response, error) { t.Fatal("unsafe request sent"); return nil, nil })
 	const base = "https://example.invalid"
-	if _, err := c.NextOffers(t.Context(), base, "Standard", Offers{remaining: []string{"a"}}); err != ErrLimited {
+	if _, err := c.NextOffers(t.Context(), base, "Standard", Offers{remaining: []string{"a"}}, nil); err != ErrLimited {
 		t.Fatal(err)
 	}
 	if _, err := c.SearchOffers(t.Context(), base, "Standard", nil, nil); err != ErrLimited {

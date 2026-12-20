@@ -1,7 +1,7 @@
 # Repack the source PNG for Windows. Normal Go builds use the checked-in .syso.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
-$root = Split-Path -Parent $PSScriptRoot
+$root = Join-Path (Split-Path -Parent $PSScriptRoot) 'internal\desktop'
 $assets = Join-Path $root 'assets'
 $source = [Drawing.Image]::FromFile((Join-Path $assets 'goorb.png'))
 $sizes = 16, 20, 24, 28, 32, 40, 48, 64, 96, 128, 256

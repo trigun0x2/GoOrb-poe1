@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">
-  <img src="assets/goorb.png" width="76" alt=""><br>
+  <img src="internal/desktop/assets/goorb.png" width="76" alt=""><br>
   GoOrb
 </h1>
 
@@ -20,7 +20,7 @@
 
 ## Your first price check
 
-1. Run **GoOrb.exe**. Right-click the GoOrb icon in the Windows system tray and select your **league**.
+1. Run **GoOrb.exe**. Right-click the GoOrb icon in the Windows system tray and choose your league under **Trade league**.
 2. Set PoE 2 to **Windowed Fullscreen**. Hover over an item, press **Ctrl+D** and release both keys. The panel stays open as you move the cursor. Press **Esc**, click **×** or click outside the panel to close it. Pinned windows stay open.
 3. Select the mods that matter to you. Hover over the price table for **0.4 seconds** to load matching listings. Click a listing to see the seller’s item beside yours. Click it again to close the comparison.
 
@@ -58,6 +58,8 @@ GoOrb reuses matching searches and listing details for up to **five minutes**. U
 If you see frequent rate limit warnings, try increasing **Extra time to prevent spurious rate limiting** in the tray. The default **2 s** extends a 10-second window to 12 seconds.
 
 Green means under 70% used, yellow 70–89%, and red 90% or more. A red countdown shows a pause. A dash means no current data.
+
+Open **Ping Trade** from the tray for one test search for a Ruby Ring in your selected league. It counts against your search limit. The console shows timings for this request only. Press **0** or **Esc** to close it.
 
 Right-click the tray icon and open **Default search mode**. Choose **Online**, **Instant buyout** or **Online + instant buyout**. GoOrb remembers your choice. Click **⇄** above the listings to switch modes for the current item only. **Both** includes online sellers and instant buyouts.
 
@@ -148,6 +150,6 @@ To disable listing requests, exit GoOrb from the tray, set `"listingsURL": ""` i
 
 ---
 
-[Report a problem](https://github.com/ward-sentry/GoOrb/issues) · [Exiled Exchange 2 data](internal/item/EE2-LICENSE.txt) · [Montserrat](assets/montserrat/OFL.txt) · Currency icons © Grinding Gear Games
+[Developer guide](docs/development.md) · [Report a problem](https://github.com/ward-sentry/GoOrb/issues) · [Exiled Exchange 2 data](internal/item/EE2-LICENSE.txt) · [Montserrat](internal/desktop/assets/montserrat/OFL.txt) · Currency icons © Grinding Gear Games
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
