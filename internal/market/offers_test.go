@@ -17,7 +17,7 @@ func TestConcurrentOfferSlots(t *testing.T) {
 	defer cancel()
 	results := make(chan error, 2)
 	for range 2 {
-		go func() { results <- c.waitOffer(ctx, RateSearch) }()
+		go func() { results <- c.waitOffer(ctx, RateSearch, time.Now().Add(maxQueueWait)) }()
 	}
 	if first := <-results; first != nil {
 		t.Fatal(first)
@@ -83,7 +83,11 @@ func TestOffersRetryFetch(t *testing.T) {
 			}
 			raw = `{"result":[{"id":"x","gone":true},{"id":"y","item":{"league":"Hardcore"},"listing":{"price":{"amount":1,"currency":"divine"},"account":{"name":"Fixture"}}}]}`
 		}
-		return &http.Response{StatusCode: code, Body: io.NopCloser(strings.NewReader(raw))}, nil
+		h := http.Header{}
+		h.Set("X-Rate-Limit-Rules", "Ip")
+		h.Set("X-Rate-Limit-Ip", "5:10:30")
+		h.Set("X-Rate-Limit-Ip-State", "1:10:0")
+		return &http.Response{StatusCode: code, Header: h, Body: io.NopCloser(strings.NewReader(raw))}, nil
 	})
 	o, err := c.SearchOffers(t.Context(), "https://example.invalid", "Standard", nil, nil)
 	if err == nil || !o.Pending() {

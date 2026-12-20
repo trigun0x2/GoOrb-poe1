@@ -51,6 +51,8 @@ Request limits appear in a compact bar at the bottom of the price panel. Hover f
 
 When one search remains, GoOrb keeps it in reserve and pauses new searches for **at least 30 seconds**. The countdown also applies to **Refresh** and pinned windows. A red timer means a limit is full or the server has requested a pause. You can still compare loaded items. Once the timer ends, hover over the list again or click **Refresh**.
 
+GoOrb reuses matching searches and listing details for up to **five minutes**. Use **Refresh** for current prices. Server cooldowns survive a restart and turn the affected rows red even when the last reported percentages were low.
+
 If you see frequent rate limit warnings, try increasing **Extra time to prevent spurious rate limiting** in the tray. The default **2 s** extends a 10-second window to 12 seconds.
 
 Green means under 70% used, yellow 70–89%, and red 90% or more. A red countdown shows a pause. A dash means no current data.

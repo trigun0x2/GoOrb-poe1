@@ -24,7 +24,7 @@ type listingStatus struct {
 // stay in the same place while the warning appears and expires.
 func (a *application) drawSearchWarning(y, w int) bool {
 	gate := a.offerLimit()
-	a.prices.limitShown = !gate.Until.IsZero()
+	a.prices.limitShown = !gate.Until.IsZero() && !(gate.Startup && a.cancelOffers != nil)
 	if !a.prices.limitShown {
 		return false
 	}
@@ -33,7 +33,12 @@ func (a *application) drawSearchWarning(y, w int) bool {
 	seconds := max(1, int(math.Ceil(time.Until(gate.Until).Seconds())))
 	bg, fg := uintptr(0x392329), uintptr(red)
 	label := fmt.Sprintf(tr("Search paused · %d s", "Пауза поиска · %d с"), seconds)
-	if gate.Safety {
+	if gate.Server {
+		label = fmt.Sprintf(tr("Server cooldown · %d s", "Пауза сервера · %d с"), seconds)
+	} else if gate.Startup {
+		bg, fg = 0x362d1b, listingAmber
+		label = fmt.Sprintf(tr("Waiting for limits · %d s", "Нет данных о лимитах · %d с"), seconds)
+	} else if gate.Safety {
 		bg, fg = 0x362d1b, listingAmber
 		label = fmt.Sprintf(tr("Safety pause · %d s", "Защитная пауза · %d с"), seconds)
 	}
@@ -69,6 +74,8 @@ func (a *application) listingStatus() listingStatus {
 			return listingStatus{fmt.Sprintf(tr("Loading · %.1f s", "Загрузка · %.1f с"), seconds), tr("Loading seller prices", "Загружаем цены продавцов"), fmt.Sprintf(tr("Listings requested · %d", "Лотов в запросе · %d"), p.fetchCount), listingBlue}
 		}
 		return listingStatus{fmt.Sprintf(tr("Searching · %.1f s", "Поиск · %.1f с"), seconds), tr("Searching with selected filters", "Ищем лоты по фильтрам"), tr("Waiting for the trade service.", "Ждём ответ торгового сервиса"), listingBlue}
+	case gate.Startup:
+		return listingStatus{tr("Waiting", "Пауза"), tr("No rate limits reported yet", "Сервер ещё не сообщил лимиты"), tr("Hover again after the countdown.", "После паузы наведи курсор снова"), listingAmber}
 	case gate.Safety:
 		return listingStatus{tr("Near limit", "Близко к лимиту"), tr("Keeping one request in reserve", "Оставляем один запрос в запасе"), tr("After the pause, hover again or click Refresh.", "После паузы наведи курсор снова или нажми «Обновить»"), listingAmber}
 	case !gate.Until.IsZero():
@@ -77,6 +84,8 @@ func (a *application) listingStatus() listingStatus {
 		return listingStatus{tr("Ready", "Готов к поиску"), tr("Search available again", "Поиск снова доступен"), tr("Hover again or click Refresh.", "Наведи курсор снова или нажми «Обновить»"), dim}
 	case p.offerError != nil:
 		switch {
+		case errors.Is(p.offerError, market.ErrQueueBusy):
+			return listingStatus{tr("Busy", "Занято"), tr("Another price check is in progress", "Другая проверка ещё выполняется"), tr("Hover again or click Refresh.", "Наведи курсор снова или нажми «Обновить»"), listingAmber}
 		case errors.Is(p.offerError, market.ErrLimited):
 			return listingStatus{tr("Retry", "Повторить"), tr("Search available again", "Поиск снова доступен"), tr("Click Refresh to try again.", "Нажми «Обновить», чтобы повторить"), dim}
 		case errors.Is(p.offerError, market.ErrDenied):
@@ -101,7 +110,7 @@ func (a *application) listingStatus() listingStatus {
 	case len(p.hits) == 0 && p.offers.More():
 		return listingStatus{tr("Unavailable", "Лоты сняты"), tr("These listings are no longer available", "Эти объявления уже недоступны"), tr("Scroll down to load more.", "Прокрути вниз для загрузки следующих"), listingAmber}
 	}
-	if p.cached || time.Since(p.offers.Fetched) >= market.OfferTTL {
+	if p.cached || !p.offers.Fresh() {
 		return listingStatus{fmt.Sprintf(tr("Cached · %d", "Кеш · %d"), len(p.hits)), tr("No matches in the cache", "В кеше нет совпадений"), tr("Last search at ", "Последний поиск в ") + p.offers.Fetched.Local().Format("15:04:05"), dim}
 	}
 	if len(p.hits) == 0 {

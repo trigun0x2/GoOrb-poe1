@@ -180,6 +180,9 @@ func TestListingsHoverEndToEnd(t *testing.T) {
 	defer destroyWindow.Call(h)
 	var calls, connections atomic.Int32
 	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Rate-Limit-Rules", "Ip")
+		w.Header().Set("X-Rate-Limit-Ip", "10:10:30")
+		w.Header().Set("X-Rate-Limit-Ip-State", "1:10:0")
 		if len(r.Cookies()) != 0 || r.Header.Get("Authorization") != "" {
 			t.Error("unexpected credentials")
 		}

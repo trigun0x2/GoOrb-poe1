@@ -4,13 +4,13 @@ import (
 	"encoding/json"
 	"log/slog"
 	"os"
-	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
 	"unsafe"
 
+	"github.com/ward-sentry/GoOrb/internal/localfile"
 	"github.com/ward-sentry/GoOrb/internal/market"
 	"github.com/ward-sentry/GoOrb/internal/trade"
 	"github.com/ward-sentry/GoOrb/internal/version"
@@ -83,19 +83,7 @@ func saveJSON(path string, value any) error {
 	if err != nil {
 		return err
 	}
-	f, err := os.CreateTemp(filepath.Dir(path), "goorb-*.tmp")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(f.Name())
-	_, err = f.Write(data)
-	if closeErr := f.Close(); err == nil {
-		err = closeErr
-	}
-	if err != nil {
-		return err
-	}
-	return os.Rename(f.Name(), path)
+	return localfile.Replace(path, data)
 }
 
 func (a *application) leagueOptions() []string {

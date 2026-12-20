@@ -32,14 +32,14 @@ type RateWindow struct {
 }
 
 type RateSnapshot struct {
-	Observed, RetryUntil time.Time
-	Windows              []RateWindow
+	Observed, RetryUntil, ServerUntil time.Time
+	Windows                           []RateWindow
 }
 
 // Safety distinguishes our spare request from a full window or server penalty.
 type SearchLimit struct {
-	Until  time.Time
-	Safety bool
+	Until                   time.Time
+	Safety, Server, Startup bool
 }
 
 func (c *Client) SearchLimit() SearchLimit {
@@ -59,13 +59,27 @@ func (c *Client) requestLimit(endpoint RateEndpoint) SearchLimit {
 	if c.retry.After(until) {
 		until = c.retry
 	}
-	return SearchLimit{Until: until, Safety: c.retry.IsZero() && !until.IsZero()}
+	gate := SearchLimit{Until: until, Safety: c.retry.IsZero() && !until.IsZero()}
+	gate.Server = !c.limits[endpoint].Penalty.IsZero()
+	if endpoint == RateSearch && !c.limits[RateFetch].Penalty.IsZero() {
+		gate.Server = true
+	}
+	startup := c.limits[endpoint].StartupUntil
+	if endpoint == RateSearch && c.limits[RateFetch].StartupUntil.After(startup) {
+		startup = c.limits[RateFetch].StartupUntil
+	}
+	if startup.After(until) {
+		gate.Until = startup
+		gate.Startup = c.retry.IsZero()
+		gate.Safety = false
+	}
+	return gate
 }
 
 // A single expiring slot can be only milliseconds away when the warning
 // starts. Anchor the minimum rest to actual traffic, never to UI polling.
 func (c *Client) protectSearch(now time.Time) {
-	for _, b := range c.limits[RateSearch].budgets {
+	for _, b := range c.limits[RateSearch].Budgets {
 		if b.Limit > 1 && b.Used >= b.Limit-1 {
 			if until := now.Add(30 * time.Second); until.After(c.searchPause) {
 				c.searchPause = until
@@ -78,18 +92,19 @@ func (c *Client) protectSearch(now time.Time) {
 // Requests already counted by the server can share a timestamp. Never
 // allocate an entry per request based on an untrusted header count.
 type rateBatch struct {
-	at    time.Time
-	count uint32
+	At    time.Time
+	Count uint32
 }
 
 type rateBudget struct {
 	RateWindow
-	batches []rateBatch
+	Batches []rateBatch
 }
 
 type rateState struct {
-	observed, penalty, retryUntil, guardUntil time.Time
-	budgets                                   []rateBudget
+	Observed, Penalty, StartupUntil time.Time
+	retryUntil, guardUntil          time.Time
+	Budgets                         []rateBudget
 }
 
 // Preserve the age of individual requests when the server reorders its rules.
@@ -99,11 +114,11 @@ func (s *rateState) syncWindows(rules []RateWindow, now time.Time, extra time.Du
 		limit  uint32
 		period time.Duration
 	}
-	old := make(map[key]rateBudget, len(s.budgets))
-	for _, b := range s.budgets {
+	old := make(map[key]rateBudget, len(s.Budgets))
+	for _, b := range s.Budgets {
 		old[key{b.Rule, b.Limit, b.Period}] = b
 	}
-	s.budgets = make([]rateBudget, len(rules))
+	s.Budgets = make([]rateBudget, len(rules))
 	for i, w := range rules {
 		k := key{w.Rule, w.Limit, w.Period}
 		b, ok := old[k]
@@ -118,19 +133,19 @@ func (s *rateState) syncWindows(rules []RateWindow, now time.Time, extra time.Du
 		if w.Used > b.Used {
 			b.add(now, w.Used-b.Used)
 		}
-		s.budgets[i] = b
+		s.Budgets[i] = b
 	}
 }
 
 func (b *rateBudget) expire(now time.Time, extra time.Duration) {
-	for len(b.batches) > 0 && now.Sub(b.batches[0].at) >= b.Period+extra {
-		b.Used -= b.batches[0].count
-		b.batches = b.batches[1:]
+	for len(b.Batches) > 0 && now.Sub(b.Batches[0].At) >= b.Period+extra {
+		b.Used -= b.Batches[0].Count
+		b.Batches = b.Batches[1:]
 	}
 }
 
 func (b *rateBudget) add(now time.Time, count uint32) {
-	b.batches = append(b.batches, rateBatch{now, count})
+	b.Batches = append(b.Batches, rateBatch{now, count})
 	b.Used += count
 }
 
@@ -139,10 +154,10 @@ func (b *rateBudget) add(now time.Time, count uint32) {
 func (b *rateBudget) reserveUntil(extra time.Duration) time.Time {
 	if b.Limit > 1 && b.Used >= b.Limit-1 {
 		remaining := b.Used
-		for _, batch := range b.batches {
-			remaining -= batch.count
+		for _, batch := range b.Batches {
+			remaining -= batch.Count
 			if remaining < b.Limit-1 {
-				return batch.at.Add(b.Period + extra)
+				return batch.At.Add(b.Period + extra)
 			}
 		}
 	}
@@ -169,23 +184,26 @@ func (c *Client) updateRetry(now time.Time) {
 	c.retry = time.Time{}
 	for endpoint := range rateEndpoints {
 		state := &c.limits[endpoint]
-		if !now.Before(state.penalty) {
-			state.penalty = time.Time{}
+		if !now.Before(state.Penalty) {
+			state.Penalty = time.Time{}
 		}
-		state.retryUntil = state.penalty
+		if !now.Before(state.StartupUntil) {
+			state.StartupUntil = time.Time{}
+		}
+		state.retryUntil = state.Penalty
 		state.guardUntil = time.Time{}
 		if endpoint == RateSearch && now.Before(c.searchPause) {
 			state.guardUntil = c.searchPause
 		}
 		extra := c.extra(endpoint)
-		for i := range state.budgets {
-			b := &state.budgets[i]
+		for i := range state.Budgets {
+			b := &state.Budgets[i]
 			b.expire(now, extra)
 			if until := b.reserveUntil(extra); endpoint != scout && until.After(state.guardUntil) {
 				state.guardUntil = until
 			}
 			if b.Used >= b.Limit {
-				until := b.batches[0].at.Add(b.Period + extra)
+				until := b.Batches[0].At.Add(b.Period + extra)
 				if until.After(state.retryUntil) {
 					state.retryUntil = until
 				}
@@ -200,12 +218,16 @@ func (c *Client) updateRetry(now time.Time) {
 // Called with the client lock held, after the retry check and before HTTP.
 func (c *Client) reserveLimits(endpoint RateEndpoint, now time.Time) {
 	state := &c.limits[endpoint]
-	if endpoint == scout || len(state.budgets) == 0 {
+	if endpoint == scout {
 		return
 	}
-	for i := range state.budgets {
-		state.budgets[i].expire(now, c.extra(endpoint))
-		state.budgets[i].add(now, 1)
+	if len(state.Budgets) == 0 {
+		state.StartupUntil = now.Add(5 * time.Second)
+		return
+	}
+	for i := range state.Budgets {
+		state.Budgets[i].expire(now, c.extra(endpoint))
+		state.Budgets[i].add(now, 1)
 	}
 	if endpoint == RateSearch {
 		c.protectSearch(now)
@@ -223,9 +245,9 @@ func (c *Client) Limits(endpoint RateEndpoint) RateSnapshot {
 	defer c.mu.Unlock()
 	c.updateRetry(time.Now())
 	state := &c.limits[endpoint]
-	s := RateSnapshot{Observed: state.observed, RetryUntil: state.retryUntil, Windows: make([]RateWindow, len(state.budgets))}
+	s := RateSnapshot{Observed: state.Observed, RetryUntil: state.retryUntil, ServerUntil: state.Penalty, Windows: make([]RateWindow, len(state.Budgets))}
 	extra := c.extra(endpoint)
-	for i, b := range state.budgets {
+	for i, b := range state.Budgets {
 		s.Windows[i] = b.RateWindow
 		s.Windows[i].Period += extra
 	}
@@ -245,6 +267,14 @@ func triple(raw string) (a, b, c uint32, ok bool) {
 		*dst = uint32(v)
 	}
 	return a, b, c, true
+}
+
+func logRule(rule string) string {
+	switch rule {
+	case "IP", "ACCOUNT", "CLIENT":
+		return rule
+	}
+	return "OTHER"
 }
 
 // Only numeric counters and known rule names go into the diagnostic log.
@@ -298,11 +328,7 @@ func (c *Client) recordLimits(endpoint RateEndpoint, resp *http.Response, now ti
 			rule := strings.ToUpper(name)
 			rules = append(rules, RateWindow{rule, min(used, allowed), allowed, duration})
 			if len(logged) < 16 {
-				switch rule {
-				case "IP", "ACCOUNT", "CLIENT":
-				default:
-					rule = "OTHER"
-				}
+				rule = logRule(rule)
 				logged = append(logged, rateLogWindow{rule, window, allowed, used, 0, penalty, blocked})
 			}
 		}
@@ -311,15 +337,22 @@ func (c *Client) recordLimits(endpoint RateEndpoint, resp *http.Response, now ti
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	state := &c.limits[endpoint]
-	if delay > 0 && now.Add(delay).After(state.penalty) {
-		state.penalty = now.Add(delay)
+	if delay > 0 && now.Add(delay).After(state.Penalty) {
+		state.Penalty = now.Add(delay)
 	}
-	applied := !now.Before(state.observed) && (len(rules) > 0 || len(state.budgets) == 0)
+	applied := !now.Before(state.Observed) && (len(rules) > 0 || len(state.Budgets) == 0)
 	if applied {
 		state.syncWindows(rules, now, c.extra(endpoint))
-		state.observed = now
+		state.Observed = now
 		if endpoint == RateSearch {
 			c.protectSearch(now)
+		}
+	}
+	if endpoint != scout && !now.Before(state.Observed) {
+		if len(rules) > 0 {
+			state.StartupUntil = time.Time{}
+		} else if next := now.Add(5 * time.Second); next.After(state.StartupUntil) {
+			state.StartupUntil = next
 		}
 	}
 	c.updateRetry(now)
@@ -328,7 +361,7 @@ func (c *Client) recordLimits(endpoint RateEndpoint, resp *http.Response, now ti
 	}
 	if applied {
 		for i := range logged {
-			logged[i].Local = state.budgets[i].Used
+			logged[i].Local = state.Budgets[i].Used
 		}
 	}
 	gate := c.requestLimit(endpoint)
@@ -338,7 +371,26 @@ func (c *Client) recordLimits(endpoint RateEndpoint, resp *http.Response, now ti
 		"retry_after_s", math.Ceil(retryAfter.Seconds()), "blocked_s", blockedFor.Seconds(),
 		"pause_seconds", max(0, math.Ceil(gate.Until.Sub(now).Seconds())), "safety", gate.Safety)
 	if resp.StatusCode == http.StatusTooManyRequests {
-		log.Warn("trade rate limited")
+		kind := "other"
+		switch strings.ToLower(strings.TrimSpace(strings.SplitN(h.Get("Content-Type"), ";", 2)[0])) {
+		case "application/json":
+			kind = "json"
+		case "text/html":
+			kind = "html"
+		case "":
+			kind = "absent"
+		}
+		// 429 can arrive without any rule headers. Keep the prior estimate
+		// separate from counters actually returned by the server.
+		var local []RateWindow
+		if len(rules) == 0 {
+			for _, b := range state.Budgets[:min(16, len(state.Budgets))] {
+				w := b.RateWindow
+				w.Rule = logRule(w.Rule)
+				local = append(local, w)
+			}
+		}
+		log.Warn("trade rate limited", "rate_headers", h.Get("X-Rate-Limit-Rules") != "", "policy_present", h.Get("X-Rate-Limit-Policy") != "", "response_type", kind, "retry_header", h.Get("Retry-After") != "", "local_estimate", local)
 	} else {
 		log.Info("trade limits")
 	}

@@ -31,6 +31,8 @@ var ErrNoPrice = errors.New("no matching market price")
 type Client struct {
 	http                            http.Client
 	offerSlot                       chan struct{}
+	listings                        map[listingKey]cachedListing
+	historyPath                     string
 	mu                              sync.Mutex
 	nextRequest, retry, searchPause time.Time
 	limits                          [rateEndpoints]rateState
@@ -93,10 +95,16 @@ func (c *Client) do(req *http.Request, endpoint RateEndpoint, policy requestPoli
 	req.Header.Set("Accept", "application/json")
 	resp, err := c.http.Do(req)
 	if err != nil {
+		if endpoint != scout {
+			c.saveLimitHistory()
+		}
 		return err
 	}
 	defer resp.Body.Close()
 	c.recordLimits(endpoint, resp, time.Now())
+	if endpoint != scout {
+		c.saveLimitHistory()
+	}
 	if resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden {
 		return ErrDenied
 	}

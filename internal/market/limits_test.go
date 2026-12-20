@@ -167,7 +167,7 @@ func TestConcurrentWindowsShareLastSearch(t *testing.T) {
 		sent := make(chan struct{}, 2)
 		c.http.Transport = roundTrip(func(req *http.Request) (*http.Response, error) {
 			sent <- struct{}{}
-			time.Sleep(2 * time.Second)
+			time.Sleep(1200 * time.Millisecond)
 			return &http.Response{StatusCode: 200, Header: h, Body: io.NopCloser(strings.NewReader(`{"result":[]}`))}, nil
 		})
 		done := make(chan error, 2)

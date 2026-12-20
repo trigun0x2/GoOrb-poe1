@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"path/filepath"
 	"time"
 
 	"github.com/ward-sentry/GoOrb/internal/market"
@@ -90,6 +91,13 @@ func (a *application) startMarket() func() {
 		a.offerClient = market.New()
 	}
 	a.applyLimitExtra()
+	if a.leaguePath != "" && !a.demo {
+		dir := filepath.Dir(a.leaguePath)
+		if a.offerClient != nil {
+			a.offerClient.EnableLimitHistory(dir, a.cfg.ListingsURL)
+		}
+		a.exchange.client.EnableLimitHistory(dir, "currency-exchange/poe2")
+	}
 	a.inbox = make(chan marketResult, 4)
 	ctx, stop := context.WithCancel(context.Background())
 	a.marketContext = ctx

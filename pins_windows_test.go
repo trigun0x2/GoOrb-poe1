@@ -38,6 +38,9 @@ func TestManualRefresh(t *testing.T) {
 	}
 	var calls atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Rate-Limit-Rules", "Ip")
+		w.Header().Set("X-Rate-Limit-Ip", "5:10:30")
+		w.Header().Set("X-Rate-Limit-Ip-State", "1:10:0")
 		b, _ := io.ReadAll(r.Body)
 		if r.URL.Path != "/search/poe2/Standard" || string(b) != string(body) {
 			t.Errorf("filter drift %s %s", r.URL, b)

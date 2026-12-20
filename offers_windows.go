@@ -55,7 +55,7 @@ func (a *application) setHits(rows []trade.Listing) {
 	var all []trade.Listing
 	if len(a.snapshot) != 0 {
 		all = s.Match(a.snapshot)
-	} else if cached, ok := a.root().offerCache[link]; ok && time.Since(cached.Fetched) < market.OfferTTL {
+	} else if cached, ok := a.root().offerCache[link]; ok && cached.Fresh() {
 		all = cached.Rows
 	}
 	unit := currencyFor(rows[0].Currency)
@@ -68,7 +68,7 @@ func (a *application) setHits(rows []trade.Listing) {
 
 func (a *application) needsOffers() bool {
 	o := a.prices.offers
-	return a.remoteOffers() && a.cancelOffers == nil && (time.Since(o.Fetched) >= market.OfferTTL || o.Pending())
+	return a.remoteOffers() && a.cancelOffers == nil && (!o.Fresh() || o.Pending())
 }
 
 func (a *application) showCachedOffers() {
@@ -80,7 +80,7 @@ func (a *application) showCachedOffers() {
 	if err != nil {
 		return
 	}
-	if o, ok := a.root().offerCache[link]; ok && time.Since(o.Fetched) < 5*market.OfferTTL {
+	if o, ok := a.root().offerCache[link]; ok && o.Fresh() {
 		p.link = link
 		p.offers = o
 		a.setHits(o.Rows)
@@ -122,7 +122,7 @@ func (a *application) requestOffers(action offerAction) {
 	}
 	o := p.offers
 	// Complete an interrupted fetch without spending a second search.
-	if time.Since(o.Fetched) < market.OfferTTL {
+	if o.Fresh() {
 		if o.Pending() {
 			action = loadNextPage
 		}
@@ -167,7 +167,11 @@ func (a *application) requestOffers(action offerAction) {
 		if action == loadNextPage {
 			r.offers, r.err = client.NextOffers(ctx, base, league, o)
 		} else {
-			r.offers, r.err = client.SearchOffers(ctx, base, league, payload, func(n int) {
+			search := client.SearchOffers
+			if action == searchOnClick {
+				search = client.RefreshOffers
+			}
+			r.offers, r.err = search(ctx, base, league, payload, func(n int) {
 				send(marketResult{offerSeq: seq, fetchCount: n})
 			})
 		}
@@ -215,7 +219,7 @@ func (a *application) cacheOffers(link string, offers market.Offers) {
 	if old, ok := a.offerCache[link]; ok && old.Fetched.After(offers.Fetched) {
 		return
 	}
-	if len(a.offerCache) >= 32 {
+	if _, exists := a.offerCache[link]; !exists && len(a.offerCache) >= 32 {
 		var oldestKey string
 		for k, o := range a.offerCache {
 			if oldestKey == "" || o.Fetched.Before(a.offerCache[oldestKey].Fetched) {

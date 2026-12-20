@@ -299,10 +299,16 @@ func (a *application) drawLimitBar(now time.Time, snapshots [3]market.RateSnapsh
 			fg := limitColor(pct)
 			if len(s.Windows) == 0 && now.Before(s.RetryUntil) {
 				value, fg = limitSummary(s, now)
+			} else if now.Before(s.ServerUntil) {
+				fg = red
 			}
 			countX := w/3 - 6
 			barX := w - pad - 97
-			u.text(pad, y, countX-pad, limitLineHeight, 5, white, label, false)
+			labelColor := uintptr(white)
+			if now.Before(s.ServerUntil) {
+				labelColor = red
+			}
+			u.text(pad, y, countX-pad, limitLineHeight, 5, labelColor, label, false)
 			u.text(countX, y, 88, limitLineHeight, 3, fg, count, true)
 			u.text(countX+88, y, barX-countX-88, limitLineHeight, 5, dim, period, true)
 			u.fill(barX, y+10, 47, 5, lineColor)
@@ -311,6 +317,13 @@ func (a *application) drawLimitBar(now time.Time, snapshots [3]market.RateSnapsh
 			}
 			u.text(barX+49, y, 48, limitLineHeight, 6, fg, value, true)
 			y += limitLineHeight
+		}
+	}
+	for i, s := range snapshots {
+		if now.Before(s.ServerUntil) {
+			seconds := int(math.Ceil(s.ServerUntil.Sub(now).Seconds()))
+			u.text(pad, y, w-2*pad, 24, 6, red, fmt.Sprintf(tr("%s · Server cooldown · %d s", "%s · Ограничение сервера · %d с"), names[i], seconds), false)
+			return
 		}
 	}
 	u.text(pad, y, w-2*pad, 24, 6, dim, tr("Used / limit per period  ·  Red timer = pause", "Запросы / лимит за период  ·  Таймер — пауза"), false)
