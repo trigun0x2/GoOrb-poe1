@@ -55,6 +55,7 @@ type stat struct {
 	}
 	Trade struct {
 		Inverted bool
+		Count    bool
 		IDs      map[string][]string
 		Option   any
 	}
@@ -78,7 +79,7 @@ func main() {
 			options := map[string][]string{}
 			for index, s := range entries {
 				explicit[s.Ref] = s.Trade.IDs["explicit"]
-				if s.Trade.Option != nil {
+				if s.Trade.Option != nil && !s.Trade.Count {
 					continue
 				}
 				flags := fmt.Sprint(s.Better)
@@ -108,6 +109,14 @@ func main() {
 					for k, ids := range s.Trade.IDs {
 						if len(ids) == 0 || !slices.Contains([]string{"explicit", "implicit", "fractured", "desecrated", "rune", "enchant", "crafted"}, k) {
 							continue
+						}
+						if s.Trade.Option != nil {
+							// Counted options (Mageblood) encode the option in the ID.
+							if m.Value == nil || len(ids) != 1 {
+								continue
+							}
+							ids = []string{ids[0] + "|" + fmt.Sprint(*m.Value)}
+							sign = ""
 						}
 						key := strings.TrimSpace(m.String) + "\t" + k + "\t" + sign + "\t" + flags
 						options[key] = append(options[key], ids...)

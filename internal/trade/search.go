@@ -30,12 +30,34 @@ func (m ListingMode) Normalize() ListingMode {
 	return Online
 }
 
+type Corruption uint8
+
+const (
+	AnyCorruption Corruption = iota
+	Corrupted
+	Uncorrupted
+	NotTwiceCorrupted
+)
+
 type Search struct {
-	Item  item.Item
-	Rows  []Row
-	Exact bool
-	Mode  ListingMode
+	Item       item.Item
+	Rows       []Row
+	Exact      bool
+	Mode       ListingMode
+	SameBase   bool
+	Corruption Corruption
 }
+
+// The shortcut and the editable range share one filter.
+func (s Search) LevelRow() *Row {
+	for i := range s.Rows {
+		if s.Rows[i].key == "ilvl" {
+			return &s.Rows[i]
+		}
+	}
+	return nil
+}
+
 type Row struct {
 	Label, Source, SourceText string
 	Kind                      string
@@ -66,7 +88,7 @@ func (r Row) Available() bool { return r.group != "" || len(r.ids) > 0 }
 func (r Row) Numeric() bool   { return r.Available() && r.value != nil }
 func (r Row) Secondary() bool {
 	switch r.key {
-	case "quality", "ilvl", "rune_sockets", "gem_sockets", "pdps", "edps":
+	case "quality", "ilvl", "rune_sockets", "gem_sockets", "dps", "pdps", "edps":
 		return true
 	}
 	return !r.Available()
@@ -83,23 +105,39 @@ func format(v float64) string { return strconv.FormatFloat(math.Round(v*100)/100
 
 func New(it item.Item) Search {
 	s := Search{Item: it, Mode: Online}
+	s.initScope()
+	qualityFactor := 1.0
+	if !it.Corrupted && !it.Mirrored && !it.Sanctified && it.Quality < 20 {
+		qualityFactor = 120 / (100 + float64(it.Quality))
+	}
 	add := func(label, group, key string, v float64, on bool) {
 		if v > 0 {
 			if it.Language == item.Russian && russianLabel[key] != "" {
 				label = russianLabel[key]
+			}
+			if qualityFactor > 1 && (key == "pdps" || key == "dps" && it.PhysicalDPS > 0 || key == "ar" || key == "ev" || key == "es") {
+				label += " (20%)"
 			}
 			s.Rows = append(s.Rows, Row{Label: label + "  " + format(v), group: group, key: key, value: &v, Enabled: on, Better: 1})
 		}
 	}
 	add("Gem level", "misc_filters", "gem_level", float64(it.GemLevel), true)
 	add("Waystone tier", "map_filters", "map_tier", float64(it.MapTier), true)
-	add("Total DPS", "equipment_filters", "dps", it.DPS, it.Rarity == "Rare")
-	add("Physical DPS", "equipment_filters", "pdps", it.PhysicalDPS, false)
-	add("Elemental DPS", "equipment_filters", "edps", it.ElementalDPS, false)
-	add("Armour", "equipment_filters", "ar", float64(it.Armour), false)
-	add("Evasion", "equipment_filters", "ev", float64(it.Evasion), false)
-	add("Energy Shield", "equipment_filters", "es", float64(it.Shield), false)
+	gear := !exactPreset(it)
+	pdps := it.PhysicalDPS * qualityFactor
+	damage := pdps + it.ElementalDPS
+	physical := gear && physicalWeapon(it) && pdps >= damage*0.67
+	add("Physical DPS", "equipment_filters", "pdps", pdps, physical)
+	add("Total DPS", "equipment_filters", "dps", it.DPS+pdps-it.PhysicalDPS, gear && it.ElementalDPS > 0)
+	add("Elemental DPS", "equipment_filters", "edps", it.ElementalDPS, gear && it.ElementalDPS >= damage*0.15)
+	add("Armour", "equipment_filters", "ar", float64(it.Armour)*qualityFactor, gear)
+	add("Evasion", "equipment_filters", "ev", float64(it.Evasion)*qualityFactor, gear)
+	add("Energy Shield", "equipment_filters", "es", float64(it.Shield)*qualityFactor, gear)
+	var totals statTotals
 	for _, m := range it.Mods {
+		if it.Name == "Mageblood" && len(m.IDs) == 1 && strings.HasPrefix(m.IDs[0], legacyPrefix) {
+			continue
+		}
 		source := m.Kind
 		if m.Affix != "" {
 			source += " / " + m.Affix
@@ -138,18 +176,27 @@ func New(it item.Item) Search {
 				r.Range = &[2]float64{lo / n, hi / n}
 			}
 		}
-		// Start broad on uniques. On rares select a few useful numeric rolls.
-		if it.Rarity == "Rare" && r.Numeric() && m.AutoSelect {
-			r.Enabled = true
+		if gear && (it.Rarity == "Rare" || it.Rarity == "Magic") {
+			totals.add(m)
+		} else if r.Available() && it.Rarity != "Unique" && it.MapTier == 0 {
+			r.Enabled = m.Kind == "implicit" && !it.Fractured || m.Kind == "fractured" ||
+				m.Kind == "explicit" && m.Tier > 0 && m.Tier <= 2 && !it.Fractured || it.Category() == "TowerAugment"
 		}
 		s.Rows = append(s.Rows, r)
 	}
+	if it.Name == "Mageblood" {
+		s.addLegacies()
+	} else if it.Rarity == "Unique" {
+		s.selectUniqueRolls()
+	} else {
+		s.addTotals(totals)
+	}
 	add("Item level", "type_filters", "ilvl", float64(it.Level), false)
-	add("Quality", "type_filters", "quality", float64(it.Quality), false)
+	add("Quality", "type_filters", "quality", float64(it.Quality), qualitySelected(it))
 	if it.Rarity == "Gem" {
 		add("Sockets", "misc_filters", "gem_sockets", float64(it.Sockets), false)
 	} else {
-		add("Sockets", "equipment_filters", "rune_sockets", float64(it.Sockets), false)
+		add("Sockets", "equipment_filters", "rune_sockets", float64(it.Sockets), it.Corrupted)
 	}
 	s.SetExact(false)
 	return s
@@ -171,6 +218,10 @@ func (s *Search) SetExact(exact bool) {
 		}
 		v := r.Original()
 		r.autoMin, r.autoMax = format(v), format(v)
+		if !exact && r.Fixed && len(r.ids) == 1 && strings.HasPrefix(r.ids[0], legacyPrefix) {
+			r.Min, r.Max = "", ""
+			continue
+		}
 		if exact || r.Fixed || r.Better == 0 || r.key == "map_tier" || r.key == "gem_level" {
 			r.Min, r.Max = r.autoMin, r.autoMax
 			continue
@@ -183,9 +234,12 @@ func (s *Search) SetExact(exact bool) {
 			delta = 0
 			if !perfect {
 				delta = (b[1] - b[0]) / 10
+				if s.Item.Name == "Mageblood" {
+					delta = (b[1] - b[0]) * 0.02
+				}
 			}
 		}
-		if r.key == "rune_sockets" || r.key == "gem_sockets" || r.key == "ilvl" || r.key == "quality" || r.perfectOnly && perfect {
+		if r.key == "rune_sockets" || r.key == "gem_sockets" || r.key == "ilvl" || r.key == "quality" || r.key == duplicatesKey || r.perfectOnly && perfect {
 			delta = 0
 		}
 		if delta > 0 {
@@ -269,7 +323,7 @@ func (s Search) URL(league string) (string, error) {
 // Payload contains only the effective filters, in ascending price order.
 func (s Search) Payload() ([]byte, error) {
 	it := s.Item
-	if !it.HasTradeName() {
+	if !s.HasTradeName() {
 		return nil, errors.New(it.Language.Text("No English name in the catalogue", "Нет английского названия в справочнике"))
 	}
 	groups := map[string]object{}
@@ -279,18 +333,31 @@ func (s Search) Payload() ([]byte, error) {
 		}
 		groups[group]["filters"].(object)[key] = value
 	}
-	q := object{"status": object{"option": s.Mode.Normalize()}, "type": it.Base, "filters": groups}
+	q := object{"status": object{"option": s.Mode.Normalize()}, "filters": groups}
+	if category := s.Category(); category != "" && !s.SameBase {
+		set("type_filters", "category", object{"option": category})
+	} else {
+		q["type"] = it.Base
+	}
 	if it.Rarity == "Unique" && it.Name != "" {
 		q["name"] = it.Name
 	}
 	if it.Rarity != "Currency" && it.Rarity != "Gem" {
-		set("type_filters", "rarity", object{"option": strings.ToLower(it.Rarity)})
+		set("type_filters", "rarity", object{"option": s.rarity()})
 	}
-	if it.Corrupted {
-		set("misc_filters", "corrupted", object{"option": "true"})
+	if s.Corruption == NotTwiceCorrupted {
+		set("misc_filters", "twice_corrupted", object{"option": "false"})
+	} else if s.Corruption != AnyCorruption {
+		set("misc_filters", "corrupted", object{"option": strconv.FormatBool(s.Corruption == Corrupted)})
 	}
-	if it.Fractured {
-		set("misc_filters", "fractured_item", object{"option": "true"})
+	if s.excludeMirrored() {
+		set("misc_filters", "mirrored", object{"option": "false"})
+	}
+	if s.excludeSanctified() {
+		set("misc_filters", "sanctified", object{"option": "false"})
+	}
+	if exactPreset(it) && !it.Fractured && it.Rarity != "Currency" && it.Rarity != "Gem" {
+		set("misc_filters", "fractured_item", object{"option": "false"})
 	}
 	and := []object{}
 	stats := []object{}
@@ -301,6 +368,16 @@ func (s Search) Payload() ([]byte, error) {
 		b, err := r.bounds(it.Language)
 		if err != nil {
 			return nil, fmt.Errorf("%w — %s", err, r.Label)
+		}
+		if r.key == duplicatesKey {
+			group, err := s.duplicateFilter(b)
+			if err != nil {
+				return nil, err
+			}
+			if group != nil {
+				stats = append(stats, group)
+			}
+			continue
 		}
 		if r.group != "" {
 			if len(b) > 0 {

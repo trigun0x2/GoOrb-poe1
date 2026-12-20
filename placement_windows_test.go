@@ -43,27 +43,27 @@ func TestPanelAlignment(t *testing.T) {
 }
 
 func TestOutsideClick(t *testing.T) {
-	u := overlay{visible: true, dpi: 144, box: rect{Left: -700, Top: 50, Right: -1, Bottom: 1080}}
+	a := application{ui: overlay{visible: true, dpi: 144, box: rect{Left: -700, Top: 50, Right: -1, Bottom: 1080}}}
 	for _, msg := range []uintptr{0x201, 0x204, 0x207, 0x20b} {
 		for _, p := range []point{{-700, 50}, {-2, 1079}, {-355, 251}} {
-			if u.outsideClick(msg, p) {
+			if a.outsideClick(msg, p) {
 				t.Fatal("click inside", msg, p)
 			}
 		}
 		for _, p := range []point{{-701, 50}, {-1, 200}, {-300, 49}, {-300, 1080}, {1250, 0}} {
-			if !u.outsideClick(msg, p) {
+			if !a.outsideClick(msg, p) {
 				t.Fatal("missed outside click", msg, p)
 			}
 		}
 	}
 	// Movement, releasing a dragged slider and scrolling never dismiss the panel.
 	for _, msg := range []uintptr{0x200, 0x202, 0x205, 0x208, 0x20a, 0x20c, 0x20e} {
-		if u.outsideClick(msg, point{1000, 500}) {
+		if a.outsideClick(msg, point{1000, 500}) {
 			t.Fatal("not a button press", msg)
 		}
 	}
-	u.visible = false
-	if u.outsideClick(0x201, point{}) {
+	a.ui.visible = false
+	if a.outsideClick(0x201, point{}) {
 		t.Fatal("hidden panel")
 	}
 }

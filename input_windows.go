@@ -3,8 +3,6 @@ package main
 import (
 	"errors"
 	"log/slog"
-	"path/filepath"
-	"strings"
 	"unsafe"
 
 	"github.com/ward-sentry/GoOrb/internal/item"
@@ -20,29 +18,6 @@ func pid(h uintptr) uint32 {
 	var id uint32
 	windows.GetWindowThreadProcessId(windows.HWND(h), &id)
 	return id
-}
-
-func isGame(h uintptr) bool {
-	var title [128]uint16
-	getText.Call(h, uintptr(unsafe.Pointer(&title[0])), uintptr(len(title)))
-	if windows.UTF16ToString(title[:]) != "Path of Exile 2" {
-		return false
-	}
-	process, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid(h))
-	if err != nil {
-		return false
-	}
-	defer windows.CloseHandle(process)
-	var buf [1024]uint16
-	n := uint32(len(buf))
-	if windows.QueryFullProcessImageName(process, 0, &buf[0], &n) != nil {
-		return false
-	}
-	switch strings.ToLower(filepath.Base(windows.UTF16ToString(buf[:n]))) {
-	case "pathofexile.exe", "pathofexile_x64.exe", "pathofexilesteam.exe", "pathofexile_x64steam.exe", "pathofexile2.exe", "pathofexile2steam.exe", "pathofexileegs.exe", "pathofexile_x64egs.exe":
-		return true
-	}
-	return false
 }
 
 // Decide ownership on the first keydown. Releasing Ctrl early must not turn
@@ -118,6 +93,7 @@ func (a *application) dispatchShortcut(hook uintptr, key uint32) {
 		return
 	}
 	a.queuedKey = 0
+	a.recordClient(clientCheck{a.lastClient.exe, clientReceived})
 	if key == a.shortcut.key {
 		a.copyItem()
 		return
@@ -166,19 +142,37 @@ func (a *application) bindShortcut() error {
 }
 
 func (a *application) focusChanged() {
-	h := foreground()
+	a.updateFocus(foreground(), false)
+}
+
+func (a *application) updateFocus(h uintptr, confirmed bool) {
+	if a.blurPending {
+		killTimer.Call(a.hwnd, timerBlur)
+		a.blurPending = false
+	}
 	if h != a.game {
 		a.cancelCopy()
 		a.unbind()
 		a.game = 0
-		if h == a.hwnd || a.pins[h] != nil {
-			return // Editing a filter or moving a GoOrb window.
-		}
 	}
-	if a.keyHook != 0 {
+	if h == a.hwnd || a.pins[h] != nil || a.keyHook != 0 {
 		return
 	}
-	if h == 0 || !isGame(h) {
+	client := inspectClient(h, true)
+	if client.state != clientRecognized {
+		a.recordClient(client)
+		// During activation GetForegroundWindow can briefly be NULL. Release
+		// shortcuts immediately, but confirm focus loss before hiding the UI.
+		// Explicit outside clicks and the close button still dismiss immediately.
+		if !confirmed && (a.ui.visible || len(a.pins) != 0) {
+			if id, _, _ := setTimer.Call(a.hwnd, timerBlur, 160, 0); id != 0 {
+				a.blurPending = true
+				return
+			}
+		}
+		if a.ui.visible {
+			slog.Info("panel dismissed", "reason", "focus left game")
+		}
 		a.hide()
 		for hwnd := range a.pins {
 			showWindow.Call(hwnd, 0)
@@ -190,11 +184,14 @@ func (a *application) focusChanged() {
 		showWindow.Call(hwnd, 8) // SW_SHOWNA
 	}
 	a.tooltip(a.language().Text("Price Check • ", "Проверка цены • ") + a.cfg.Hotkey)
+	client.state = clientReady
 	if err := a.bindShortcut(); err != nil {
+		client.state = clientHookFailed
 		slog.Warn("hotkey unavailable", "error", err)
 		a.tooltip(a.language().Text("Hotkey unavailable • ", "Комбинация недоступна • ") + a.cfg.Hotkey)
 		a.showError(a.language().Text("Hotkey unavailable • Check game privileges", "Проверь права игры и доступность сочетания клавиш"))
 	}
+	a.recordClient(client)
 	trayIcon.Call(1, uintptr(unsafe.Pointer(&a.tray)))
 }
 
@@ -236,6 +233,7 @@ func (a *application) copyItem() {
 	}
 	if sent, _, _ := sendInput.Call(2, uintptr(unsafe.Pointer(&keys[0])), unsafe.Sizeof(keys[0])); sent != 2 {
 		a.cancelCopy()
+		a.recordClient(clientCheck{a.lastClient.exe, clientBlocked})
 		a.showError(a.language().Text("Copy blocked • Check game privileges", "Копирование заблокировано. Проверь права игры"))
 	}
 }

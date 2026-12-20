@@ -48,6 +48,51 @@ func TestCopiedItemText(t *testing.T) {
 	}
 }
 
+func TestGameClients(t *testing.T) {
+	for _, tc := range []struct {
+		path, title string
+		native      bool
+		want        clientState
+	}{
+		{`D:\Games\PathOfExile.exe`, "Path of Exile 2", true, clientRecognized},
+		{`D:\Games\PathOfExile.exe`, "  Path of Exile 2 (Vulkan)  ", true, clientRecognized},
+		{`D:\Grinding Gear Games\Path of Exile 2\PathOfExile.exe`, "", true, clientRecognized},
+		{`D:\PoE2\bin\PathOfExile_x64.exe`, "Path of Exile", true, clientRecognized},
+		{"PathOfExileSteam.exe", "Path of Exile 2", false, clientRecognized},
+		{"PathOfExile_x64Steam.exe", "PATH OF EXILE 2 - DX12", true, clientRecognized},
+		{"PathOfExileEGS.exe", "Path of Exile 2", true, clientRecognized},
+		{"PathOfExile_x64EGS.exe", "Path of Exile 2", true, clientRecognized},
+		{"PathOfExile2.exe", "", true, clientRecognized},
+		{"PathOfExile2Steam.exe", "", true, clientRecognized},
+		{"PathOfExile_x64_KG.exe", "패스 오브 엑자일 2", true, clientRecognized},
+		{"PathOfExileTencent.exe", "流放之路2", true, clientRecognized},
+		{`D:\Games\Path of Exile\PathOfExile.exe`, "Path of Exile", true, clientUnconfirmed},
+		{"PathOfExile.exe", "Path of Exile 20", true, clientUnconfirmed},
+		{"PathOfExile.exe", "", false, clientWaiting},
+		{"PathOfExileLauncher.exe", "Path of Exile 2", true, clientWaiting},
+		{"PathOfExile.exe.bak", "Path of Exile 2", true, clientWaiting},
+		{"chrome.exe", "Path of Exile 2", false, clientWaiting},
+		{"notepad.exe", "Path of Exile 2", true, clientWaiting},
+	} {
+		c := identifyClient(tc.path, tc.native, gameTitle(tc.title))
+		if c.state != tc.want {
+			t.Errorf("%s %q got %v, want %v", tc.path, tc.title, c, tc.want)
+		}
+		if strings.Contains(c.label(item.English), "\\") {
+			t.Fatal("diagnostics exposed client path")
+		}
+	}
+}
+
+func TestClientStatusSurvivesTrayFocus(t *testing.T) {
+	a := application{}
+	a.recordClient(clientCheck{"PathOfExile.exe", clientElevated})
+	a.recordClient(clientCheck{})
+	if a.lastClient.state != clientElevated || !strings.Contains(a.lastClient.label(item.Russian), "администратора") {
+		t.Fatal(a.lastClient)
+	}
+}
+
 func TestPriceShortcut(t *testing.T) {
 	const up, injected = 0x80, 0x10
 	type step struct {

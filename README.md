@@ -49,10 +49,11 @@ Right-click the tray icon and open **Default search mode**. Choose **Online**, *
 
 | Goal | Action |
 | --- | --- |
+| Narrow the search | Select **Same base** or **iLvl**. Click **Corrupted** to cycle through the options. |
 | Change a roll’s range | Click the value on the right. Drag the slider or type a minimum and maximum. |
 | Match your exact rolls | Select **Exact**. Switch back to **±10%** for a wider range. |
 | Clear mod filters | Select **All**. |
-| Keep prices on screen | Click the pin next to **×**. Drag the compact list by its title bar. **Ctrl+D** opens a separate check. |
+| Keep prices on screen | Click the pin next to **×**. Drag the title bar to move the window or any edge or corner to resize it. **Ctrl+D** opens a separate check. |
 | Refresh listings | Click **↻** to search again with the same league, mode and filters. Click the pin again to edit the filters. |
 | See more listings | Click **Collapse** to hide the filters. Scroll down for more results. |
 | Open the trade site | Click **Trade ↗** to open the same search in your browser. |
@@ -88,12 +89,14 @@ The minimum and median use loaded listings in the first listing’s currency. Th
 
 For currency, **Ctrl+D** shows hourly averages from completed trades. Click a price to enter a current in-game rate and press **Enter**. Manual rates last 30 minutes. Comparisons exclude gold fees.
 
+Pin a currency to see one sell rate (**WTS**) and one buy rate (**WTB**). The **≈** symbol marks an estimate or a rounded price. Unpin to see the full rates.
+
 </details>
 
 <details>
 <summary><strong>What if the panel won’t open or no listings appear?</strong></summary>
 
-If nothing opens, check that the game is in focus and no other app uses **Ctrl+D**.
+If nothing opens, press **Ctrl+D** in the game and check the GoOrb tray menu. The last status appears below the client language. **Hotkeys registered** means GoOrb recognized the game. **Shortcut received** confirms the key combination reached GoOrb. If Windows blocks input, run both the game and GoOrb without administrator privileges.
 
 If the table is empty, check your league, try **All**, or click **Trade ↗** to search in your browser.
 

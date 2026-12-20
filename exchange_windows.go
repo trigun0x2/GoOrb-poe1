@@ -4,11 +4,13 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"math"
 	"os"
 	"path/filepath"
 	"strconv"
 	"time"
 
+	"github.com/ward-sentry/GoOrb/internal/item"
 	"github.com/ward-sentry/GoOrb/internal/market"
 )
 
@@ -183,6 +185,82 @@ func amount(value float64, estimate bool) string {
 	return text
 }
 
+// Keep the full panel's Ex, Chaos, Div order. For cheap items show the
+// smallest bundle per unit instead of rounding a fractional price to zero.
+func pinRate(asset string, rates [3]market.Rate, lang item.Language) (price, unit string, manual bool) {
+	idx := -1
+	for i, r := range rates {
+		if market.Units[i] == asset || !(r.Price > 0) || math.IsInf(r.Price, 0) {
+			continue
+		}
+		if r.Price >= 1 {
+			idx = i
+			break
+		}
+		if idx < 0 || r.Price > rates[idx].Price {
+			idx = i
+		}
+	}
+	if idx < 0 {
+		return "", "", false
+	}
+	r := rates[idx]
+	n, suffix := r.Price, ""
+	if n < 1 {
+		n, suffix = 1/n, lang.Text(" for 1", " шт. за 1")
+	}
+	whole := math.Round(n)
+	price = strconv.FormatFloat(whole, 'f', 0, 64) + suffix
+	if r.ManualAt.IsZero() || math.Abs(n-whole) > 1e-9 {
+		price = "≈ " + price
+	}
+	return price, market.Units[idx], !r.ManualAt.IsZero()
+}
+
+func (a *application) drawExchangePin() {
+	u, e := &a.ui, &a.root().exchange
+	w, h := u.panelWidth(), u.height()
+	lang, now := a.language(), time.Now()
+	tr := lang.Text
+	row := (h - titleHeight - 22) / 2
+	missing := false
+	manualRows := 0
+	for i, label := range []string{"WTS", "WTB"} {
+		y, tint := titleHeight+i*row, uintptr(listingGreen)
+		if i == 1 {
+			tint = listingBlue
+		}
+		u.text(14, y, 44, row, 3, tint, label, false)
+		price, unit, manual := pinRate(u.exchange, a.exchangeRates(i == 1, now), lang)
+		if manual {
+			manualRows++
+		}
+		if unit == "" {
+			missing = true
+			u.text(68, y, w-80, row, 3, dim, "—", false)
+		} else {
+			u.drawPrice(68, y, w-80, row, price, unit, white)
+		}
+		u.fill(12, y+row-1, w-24, 1, lineColor)
+	}
+	info, tint := tr("≈ Estimated or rounded", "≈ Оценка или округление"), uintptr(dim)
+	switch {
+	case e.loading:
+		info, tint = tr("Updating rates…", "Обновляем курсы…"), listingBlue
+	case manualRows == 2:
+		info = tr("Manual rates", "Курсы введены вручную")
+	case e.warning != nil:
+		info, tint = tr("Hourly update failed", "Нет свежей сводки за час"), listingAmber
+	case missing:
+		info = tr("Missing rate · unpin to enter", "Нет курса · открепи для ввода")
+	case manualRows == 1:
+		info = tr("Manual rate + estimate", "Ручной курс и оценка")
+	case !e.history.Hour.IsZero():
+		info = tr("Hourly average · ", "Среднее за час · ") + e.history.Hour.Local().Format("15:04")
+	}
+	u.text(14, h-22, w-32, 20, 6, tint, info, false)
+}
+
 func (a *application) drawExchange() {
 	u, e := &a.ui, &a.root().exchange
 	now := time.Now()
@@ -194,10 +272,8 @@ func (a *application) drawExchange() {
 	}
 	left := margin + u.drawCurrencyIcon(currencyFor(u.exchange), margin, 37, 34, 30)
 	u.text(left, 37, tradeLeft-left-6, 34, 1, 0xffdf80, "1 × "+name, false)
-	if a.parent == nil {
-		u.fill(tradeLeft, 41, tradeWidth, 28, 0x45536b)
-		u.text(tradeLeft, 41, tradeWidth, 28, 4, white, tr("Trade ↗", "Трейд ↗"), true)
-	}
+	u.fill(tradeLeft, 41, tradeWidth, 28, 0x45536b)
+	u.text(tradeLeft, 41, tradeWidth, 28, 4, white, tr("Trade ↗", "Трейд ↗"), true)
 	info, tint := "", uintptr(listingAmber)
 	if errors.Is(e.warning, market.ErrLimited) {
 		info = tr("GGG · rate limited, try again later", "GGG · лимит запросов, повтори позже")
@@ -261,7 +337,7 @@ func (a *application) drawExchange() {
 			} else if !r.ManualAt.IsZero() {
 				u.text(exchangeField-60, top, 54, exchangeRow, 2, listingAmber, r.ManualAt.Local().Format("15:04"), true)
 			}
-			if !self && a.parent == nil {
+			if !self {
 				u.fill(exchangeField, top+5, exchangeFieldWidth, 28, panel)
 			}
 			u.text(exchangeField, top+5, exchangeFieldWidth, 28, 3, fg, amount(r.Price, !self && r.ManualAt.IsZero()), true)
@@ -269,9 +345,6 @@ func (a *application) drawExchange() {
 		}
 	}
 	u.text(margin, exchangeFoot, width-2*margin, 21, 2, dim, tr("≈ Excludes gold · best estimated rate in green", "≈ Оценка без золота · зелёный — лучший по расчёту"), false)
-	if a.parent != nil {
-		return
-	}
 	tip, fg := tr("Click a price to enter an order book rate · Enter to save", "Нажми на цену для ввода из стакана · Enter для записи"), uintptr(white)
 	if u.edit != 0 {
 		tip = tr("Competing Trades · selling price per item", "Встречные предложения · цена продажи за 1 шт.")

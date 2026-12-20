@@ -14,9 +14,10 @@ func TestURL(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := New(it)
-	if len(s.Rows) != 4 || s.Rows[0].Min != "90" || s.Rows[0].Max != "" || s.Rows[0].Default(true) != "110" || !s.Rows[0].Enabled || s.Rows[2].Available() {
+	if len(s.Rows) != 5 || s.Rows[0].Min != "90" || s.Rows[0].Max != "" || s.Rows[0].Default(true) != "110" || s.Rows[0].Enabled || !s.Rows[3].Enabled || s.Rows[2].Available() {
 		t.Fatal(s.Rows)
 	}
+	s.Rows[0].Enabled = true
 	s.Rows[1].Enabled = true
 	s.Rows[2].Enabled = true
 	s.Rows[0].Max = ""
@@ -32,12 +33,12 @@ func TestURL(t *testing.T) {
 	if !json.Valid([]byte(q)) {
 		t.Fatal(q)
 	}
-	for _, part := range []string{`"type":"Ruby Ring"`, `"value":{"min":90}`, `"type":"count"`, `"explicit.stat_3299347043"`, `"corrupted":{"option":"true"}`, `"price":"asc"`} {
+	for _, part := range []string{`"category":{"option":"accessory.ring"}`, `"value":{"min":90}`, `"type":"count"`, `"explicit.stat_3299347043"`, `"twice_corrupted":{"option":"false"}`, `"price":"asc"`} {
 		if !strings.Contains(q, part) {
 			t.Errorf("missing %s from %s", part, q)
 		}
 	}
-	if strings.Contains(q, "Lost Orb") || strings.Contains(q, "Mystery") || strings.Contains(q, "ilvl") {
+	if strings.Contains(q, "Lost Orb") || strings.Contains(q, "Mystery") || strings.Contains(q, "ilvl") || strings.Contains(q, "Ruby Ring") {
 		t.Fatal(q)
 	}
 	s.SetExact(true)

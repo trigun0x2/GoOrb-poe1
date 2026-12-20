@@ -90,6 +90,53 @@ func TestManualRefresh(t *testing.T) {
 	}
 }
 
+func checkPinResize(t *testing.T, p *application, w, h int) {
+	t.Helper()
+	u := &p.ui
+	b := u.box
+	for _, tc := range []struct {
+		x, y int32
+		hit  uintptr
+	}{
+		{b.Left, b.Top, 13}, {b.Right - 1, b.Top, 14}, {b.Left, b.Bottom - 1, 16}, {b.Right - 1, b.Bottom - 1, 17},
+		{b.Left, b.Top + 25, 10}, {b.Right - 1, b.Top + 25, 11}, {b.Left + 30, b.Top, 12}, {b.Left + 30, b.Bottom - 1, 15},
+	} {
+		pos := uintptr(uint16(tc.x)) | uintptr(uint16(tc.y))<<16
+		if got, _, _ := sendMessage.Call(p.hwnd, 0x84, 0, pos); got != tc.hit {
+			t.Fatal("resize edge", tc, got)
+		}
+	}
+	var limits [5]point
+	sendMessage.Call(p.hwnd, 0x24, 0, uintptr(unsafe.Pointer(&limits)))
+	if limits[3] != u.pinMinimum() || limits[3].x <= 0 || limits[3].y <= 0 {
+		t.Fatal("incorrect minimum track size", limits)
+	}
+	b.Right, b.Bottom = b.Left+int32(u.px(w)), b.Top+int32(u.px(h))
+	sendMessage.Call(p.hwnd, 0x214, 8, uintptr(unsafe.Pointer(&b)))
+	setWindowPos.Call(p.hwnd, 0, 0, 0, uintptr(u.px(w)), uintptr(u.px(h)), 0x16)
+	updateWindow.Call(p.hwnd)
+	var client rect
+	getClientRect.Call(p.hwnd, uintptr(unsafe.Pointer(&client)))
+	if !u.userSized || u.box != b || u.dc == 0 || u.bufferWidth != int(client.Right) || u.bufferHeight != int(client.Bottom) || u.panelWidth() != w || u.height() < h-1 {
+		t.Fatal("resize", b, u.box, client, u.bufferWidth, u.bufferHeight, u.userSized)
+	}
+	sendMessage.Call(p.hwnd, 0x232, 0, 0) // WM_EXITSIZEMOVE
+	sendMessage.Call(p.hwnd, 0x85, 1, 0)  // WM_NCPAINT, whole frame
+	sendMessage.Call(p.hwnd, 0x86, 0, 0)  // WM_NCACTIVATE
+	// The resize frame must never cover pixels in the pin's client area.
+	dc, _, _ := getDC.Call(p.hwnd)
+	defer releaseDC.Call(p.hwnd, dc)
+	pixel := gdi.NewProc("GetPixel")
+	x, y := client.Right/2, client.Bottom/2
+	for _, pt := range []point{{x, 3}, {x, client.Bottom - 4}, {3, y}, {client.Right - 4, y}} {
+		want, _, _ := pixel.Call(u.dc, uintptr(pt.x), uintptr(pt.y))
+		got, _, _ := pixel.Call(dc, uintptr(pt.x), uintptr(pt.y))
+		if got != want {
+			t.Errorf("pin edge %v after resize: got %#x, want %#x", pt, got, want)
+		}
+	}
+}
+
 // Called with an actual GoOrb window on the interactive test desktop. No
 // injected mouse input, network requests or clipboard access.
 func checkPinnedWindows(t *testing.T) {
@@ -131,6 +178,15 @@ func checkPinnedWindows(t *testing.T) {
 	if p.prices.scroll != 1 {
 		t.Fatal("pin scrolling")
 	}
+	checkPinResize(t, p, 550, pinChrome+10*listingHeight)
+	if p.listingRows() != 10 || p.prices.scroll != 0 {
+		t.Fatal("large pin", p.listingRows(), p.prices.scroll)
+	}
+	checkPinResize(t, p, 370, pinHeight(3))
+	p.setHits(p.prices.hits)
+	if p.listingRows() != 3 || p.ui.panelWidth() != 370 {
+		t.Fatal("refresh reset pin size")
+	}
 	app.present(heartOfTheWell)
 	if !u.visible || !p.ui.visible || len(app.pins) != 1 || p.prices.link != want {
 		t.Fatal("new price check replaced pin")
@@ -147,7 +203,8 @@ func checkPinnedWindows(t *testing.T) {
 	if len(app.pins) != 1 || !p.ui.visible {
 		t.Fatal("close affected other window")
 	}
-	sendMessage.Call(p.hwnd, 0x201, 1, uintptr(p.ui.px(pinLeft+10))|uintptr(p.ui.px(15))<<16)
+	_, unpin, _ := p.ui.titleButtons()
+	sendMessage.Call(p.hwnd, 0x201, 1, uintptr(p.ui.px(unpin+10))|uintptr(p.ui.px(15))<<16)
 	got, err := u.search.URL(app.leagueName())
 	if err != nil || got != want || len(app.pins) != 0 || len(app.prices.hits) != 10 || !u.visible {
 		t.Fatal("unpin lost filters or rows", err)
@@ -159,9 +216,14 @@ func checkPinnedWindows(t *testing.T) {
 	}
 	for h, c := range app.pins {
 		updateWindow.Call(h)
-		if c.ui.exchange != "Divine Orb" || c.ui.dc == 0 {
+		if c.ui.exchange != "Divine Orb" || c.ui.dc == 0 || c.ui.panelWidth() != exchangePinWidth || c.ui.height() > exchangePinHeight+1 {
 			t.Fatal("currency rendering")
 		}
-		c.closePin()
+		checkPinResize(t, c, 320, 154)
+		_, unpin, _ := c.ui.titleButtons()
+		c.click(c.ui.px(unpin+12), c.ui.px(15))
+		if !u.visible || u.exchange != "Divine Orb" || u.panelWidth() != width || u.height() < exchangeHeight-1 {
+			t.Fatal("unpin did not restore full exchange")
+		}
 	}
 }

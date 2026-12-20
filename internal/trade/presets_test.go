@@ -1,0 +1,183 @@
+package trade
+
+import (
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/ward-sentry/GoOrb/internal/item"
+)
+
+func TestMageblood(t *testing.T) {
+	raw, err := os.ReadFile("../item/testdata/mageblood.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	it, err := item.Parse(string(raw))
+	if err != nil || len(it.Mods) != 7 {
+		t.Fatal(it, err)
+	}
+	s := New(it)
+	data, err := s.Payload()
+	if err != nil {
+		t.Fatal(err)
+	}
+	q := string(data)
+	for _, part := range []string{`"name":"Mageblood"`, `"type":"Utility Belt"`, `"type":"count","value":{"min":1}`, `"implicit.stat_1416292992","value":{"min":2}`, `"explicit.stat_3874491706","value":{"min":25}`} {
+		if !strings.Contains(q, part) {
+			t.Fatalf("missing %s in %s", part, q)
+		}
+	}
+	for _, id := range []string{"13", "8", "11"} {
+		if strings.Count(q, legacyPrefix+id+`"`) != 2 || !strings.Contains(q, legacyPrefix+id+`","value":{"min":2}`) {
+			t.Fatal(q)
+		}
+	}
+	if strings.Contains(q, "ilvl") || strings.Contains(q, "450") || strings.Contains(q, "(...)") {
+		t.Fatal(q)
+	}
+	var dup, silver *Row
+	for i := range s.Rows {
+		r := &s.Rows[i]
+		if r.key == duplicatesKey {
+			dup = r
+		}
+		if r.Label == "Legacy of Silver  ×2" {
+			silver = r
+		}
+	}
+	if dup == nil || dup.Min != "1" || silver == nil || !silver.Enabled || silver.Min != "" {
+		t.Fatal(s.Rows)
+	}
+	makeBelt := func(fourth string) Listing {
+		x := Listing{Online: true}
+		x.setItem(offerItem{Name: it.Name, BaseType: it.Base, Rarity: it.Rarity,
+			ImplicitMods: []modLine{{Description: "Has 2 Charm Slots"}},
+			ExplicitMods: []modLine{
+				{Description: "Legacy of Sulphur"}, {Description: "Legacy of Quicksilver"},
+				{Description: "Legacy of Silver", Hash: "explicit.stat_264262054"},
+				{Description: fourth}, {Description: "All Mage's Legacies have 25% increased effect per duplicate Mage's Legacy you have"},
+			}})
+		return x
+	}
+	lots := []Listing{makeBelt("Legacy of Silver"), makeBelt("Legacy of Sulphur"), makeBelt("Legacy of Ruby")}
+	if hits := s.Match(lots); len(hits) != 2 {
+		t.Fatal(hits)
+	}
+	s.SetExact(true)
+	if hits := s.Match(lots); len(hits) != 1 || hits[0].values[legacyPrefix+"11"] == nil || *hits[0].values[legacyPrefix+"11"] != 2 {
+		t.Fatal(hits)
+	}
+	if data, err = s.Payload(); err != nil || !strings.Contains(string(data), legacyPrefix+`11","value":{"max":2,"min":2}`) {
+		t.Fatal(string(data), err)
+	}
+	s.SetExact(false)
+	dup.Min = "2"
+	if _, err := s.Payload(); err == nil {
+		t.Fatal("three types and two duplicates exceed four slots")
+	}
+	dup.Enabled = false
+	if hits := s.Match(lots); len(hits) != 3 {
+		t.Fatal(hits)
+	}
+	for _, text := range []string{"Наследие - Серебро(...) — Неизменяемое значение", "Legacy of Silver(Amethyst-Topaz) — Unscalable Value"} {
+		m := item.ParseMod(text, item.Mod{Kind: "explicit"})
+		if len(m.IDs) != 1 || m.IDs[0] != legacyPrefix+"11" {
+			t.Fatal(m)
+		}
+	}
+}
+
+func TestEquipmentScope(t *testing.T) {
+	s := New(item.Item{Class: "Rings", Base: "Ruby Ring", Rarity: "Rare", Level: 82})
+	r := s.LevelRow()
+	if r == nil || r.Enabled || r.Min != "82" || s.SameBase || s.Corruption != Uncorrupted {
+		t.Fatal(s)
+	}
+	var lots []Listing
+	for _, it := range []offerItem{
+		{BaseType: "Ruby Ring", Rarity: "Rare", Ilvl: 81},
+		{BaseType: "Gold Ring", Rarity: "Magic", Ilvl: 83},
+		{BaseType: "Ruby Ring", Rarity: "Rare", Ilvl: 83, Corrupted: true},
+		{BaseType: "Ruby Ring", Rarity: "Unique", Ilvl: 83},
+		{BaseType: "Stellar Amulet", Rarity: "Rare", Ilvl: 83},
+	} {
+		x := Listing{Online: true}
+		x.setItem(it)
+		lots = append(lots, x)
+	}
+	if got := s.Match(lots); len(got) != 2 {
+		t.Fatal(got)
+	}
+	r.Enabled = true
+	if got := s.Match(lots); len(got) != 1 || got[0].base != "Gold Ring" {
+		t.Fatal(got)
+	}
+	s.SameBase = true
+	if got := s.Match(lots); len(got) != 0 {
+		t.Fatal(got)
+	}
+	s.Corruption = Corrupted
+	if got := s.Match(lots); len(got) != 1 || !got[0].corrupted {
+		t.Fatal(got)
+	}
+	s.Corruption = AnyCorruption
+	r.Enabled = false
+	if got := s.Match(lots); len(got) != 2 {
+		t.Fatal(got)
+	}
+}
+
+func TestInitialTotals(t *testing.T) {
+	it, err := item.Parse("Item Class: Rings\nRarity: Rare\nName\nGold Ring\n--------\n+100 to maximum Life\n+20 to Strength\n+10% to all Elemental Resistances\n+20% to Fire Resistance\n+30% to Chaos Resistance")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := New(it)
+	q, err := s.Payload()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, fragment := range []string{totalLife + `","value":{"min":126}`, totalElemental + `","value":{"min":45}`, totalChaos + `","value":{"min":27}`, `"rarity":{"option":"nonunique"}`} {
+		if !strings.Contains(string(q), fragment) || strings.Contains(string(q), "explicit.stat") {
+			t.Fatal(string(q))
+		}
+	}
+}
+
+func TestWeaponDPS(t *testing.T) {
+	for _, tc := range []struct {
+		phys, ele float64
+		p, e      bool
+	}{
+		{100, 0, true, false}, {86, 14, true, false}, {85, 15, true, true}, {67, 33, true, true}, {66, 34, false, true},
+	} {
+		s := New(item.Item{Class: "Bows", Base: "New Bow", Rarity: "Rare", Quality: 20, DPS: 100, PhysicalDPS: tc.phys, ElementalDPS: tc.ele})
+		q, err := s.Payload()
+		if err != nil || strings.Contains(string(q), `"pdps"`) != tc.p || strings.Contains(string(q), `"edps"`) != tc.e || strings.Contains(string(q), `"dps"`) != (tc.ele > 0) {
+			t.Fatal(string(q), err)
+		}
+	}
+	for _, tc := range []struct {
+		quality   int
+		corrupted bool
+		want      float64
+	}{
+		{0, false, 132}, {10, false, 120}, {25, false, 110}, {10, true, 110},
+	} {
+		s := New(item.Item{Class: "Bows", Base: "New Bow", Rarity: "Rare", Quality: tc.quality, Corrupted: tc.corrupted, DPS: 110, PhysicalDPS: 110})
+		if s.Rows[0].Original() != tc.want {
+			t.Fatal(tc, s.Rows[0])
+		}
+	}
+	var offer OfferDetails
+	offer.Price.Currency, offer.Price.Amount, offer.Account.Name = "divine", 1, "seller"
+	x, ok := offer.OnlineOffer([]byte(`{"extended":{"dps":620,"pdps":401.7,"edps":218.3}}`), "Standard")
+	if v, found := x.PhysicalDPS(); !ok || !found || v != 401.7 {
+		t.Fatal(x)
+	}
+	x, ok = offer.OnlineOffer([]byte(`{"extended":{"dps":500}}`), "Standard")
+	if _, found := x.PhysicalDPS(); !ok || found {
+		t.Fatal(x)
+	}
+}

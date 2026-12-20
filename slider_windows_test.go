@@ -64,9 +64,10 @@ Ruby Ring
 		t.Fatal(err)
 	}
 	s := trade.New(it)
-	if len(s.Rows) != 1 {
+	if len(s.Rows) != 2 || s.Rows[1].Kind != "pseudo" {
 		t.Fatal(s.Rows)
 	}
+	s.Rows[1].Enabled = false
 	r := &s.Rows[0]
 	r.Enabled = true
 	scale := scaleFor(*r)

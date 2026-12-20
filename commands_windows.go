@@ -101,6 +101,7 @@ func (a *application) sendCommand(command string) {
 		return
 	}
 	if n, _, err := sendInput.Call(uintptr(len(keys)), uintptr(unsafe.Pointer(&keys[0])), unsafe.Sizeof(keys[0])); n != uintptr(len(keys)) {
+		a.recordClient(clientCheck{a.lastClient.exe, clientBlocked})
 		slog.Warn("chat shortcut blocked", "sent", n, "error", err)
 		a.showError(a.language().Text("Chat command blocked • Check game privileges", "Команда заблокирована • Проверь права игры"))
 	}

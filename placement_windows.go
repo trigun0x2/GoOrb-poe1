@@ -44,10 +44,20 @@ func panelX(area rect, origin point, panelWidth int32) int32 {
 	return area.Left + inset
 }
 
-func (u *overlay) outsideClick(msg uintptr, p point) bool {
+// A low-level click may arrive before WM_MOVE updates the layout rectangle.
+// Check the actual desktop bounds on button presses, never on mouse moves.
+func (a *application) containsClick(p point) bool {
+	var b rect
+	if ok, _, _ := getWindowRect.Call(a.hwnd, uintptr(unsafe.Pointer(&b))); ok == 0 {
+		b = a.ui.box
+	}
+	return containsPoint(b, p)
+}
+
+func (a *application) outsideClick(msg uintptr, p point) bool {
 	switch msg {
 	case 0x201, 0x204, 0x207, 0x20b: // WM_L/R/M/XBUTTONDOWN
-		return u.visible && !containsPoint(u.box, p)
+		return a.ui.visible && !a.containsClick(p) && !a.overPin(p)
 	}
 	return false
 }
@@ -56,7 +66,7 @@ func (u *overlay) outsideClick(msg uintptr, p point) bool {
 // is open and always pass it through. MSLLHOOKSTRUCT starts with screen POINT.
 func onOverlayMouse(code int32, msg uintptr, p *point) uintptr {
 	a := &app
-	if code == 0 && a.outsideHook != 0 && a.ui.outsideClick(msg, *p) && !a.overPin(*p) {
+	if code == 0 && a.outsideHook != 0 && a.outsideClick(msg, *p) {
 		postMessage.Call(a.hwnd, wmOutsideClick, a.generation, 0)
 	}
 	result, _, _ := nextHook.Call(0, uintptr(code), msg, uintptr(unsafe.Pointer(p)))
@@ -65,7 +75,7 @@ func onOverlayMouse(code int32, msg uintptr, p *point) uintptr {
 
 func (a *application) overPin(p point) bool {
 	for _, pin := range a.pins {
-		if containsPoint(pin.ui.box, p) {
+		if pin.containsClick(p) {
 			return true
 		}
 	}

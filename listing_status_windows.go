@@ -23,7 +23,7 @@ func (a *application) listingStatus() listingStatus {
 	p := &a.prices
 	tr := a.language().Text
 	switch {
-	case !a.ui.search.Item.HasTradeName():
+	case !a.ui.search.HasTradeName():
 		return listingStatus{tr("Unknown name", "Нет перевода"), tr("Item name not found in the catalogue", "Название не найдено в справочнике"), tr("Copy the item from the English client to search.", "Для поиска скопируй предмет из английского клиента"), listingAmber}
 	case a.ui.status != "":
 		return listingStatus{"GoOrb", a.ui.status, "", white}

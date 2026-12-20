@@ -34,6 +34,8 @@ const (
 	wmShortcut     = 0x8003
 	wmOutsideClick = 0x8005
 	timerCopy      = 1
+	timerClient    = 5
+	timerBlur      = 6
 )
 
 type config struct {
@@ -88,6 +90,8 @@ type application struct {
 	updates                   updateState
 	updated                   bool
 	clientLanguage            item.Language
+	lastClient                clientCheck
+	blurPending               bool
 	hwnd, taskbar             uintptr
 	tray                      notifyIcon
 	game, sequence            uintptr
@@ -175,7 +179,9 @@ func (a *application) createOverlay() error {
 	if ok, _, err := registerClass.Call(uintptr(unsafe.Pointer(&wc))); ok == 0 {
 		return fmt.Errorf("register window: %w", err)
 	}
-	h, _, err := createWindow.Call(0x88, uintptr(unsafe.Pointer(wc.name)), uintptr(unsafe.Pointer(wide("GoOrb"))), 0x82000000, 0, 0, 1, 1, 0, 0, wc.instance, 0)
+	// Like pins, the panel must not take focus on a filter click. The numeric
+	// editor still requests activation explicitly in startEdit.
+	h, _, err := createWindow.Call(0x08000088, uintptr(unsafe.Pointer(wc.name)), uintptr(unsafe.Pointer(wide("GoOrb"))), 0x82000000, 0, 0, 1, 1, 0, 0, wc.instance, 0)
 	if h == 0 {
 		return fmt.Errorf("create window: %w", err)
 	}
@@ -222,10 +228,18 @@ func (a *application) run(demo bool) error {
 		stop := a.startMarket()
 		defer stop()
 		hook, _, e := hookEvent.Call(3, 3, 0, windows.NewCallback(onForeground), 0, 0, 0)
-		if hook == 0 {
-			return fmt.Errorf("foreground events: %w", e)
+		if hook != 0 {
+			defer unhookEvent.Call(hook)
+		} else {
+			slog.Warn("foreground events unavailable", "error", e)
 		}
-		defer unhookEvent.Call(hook)
+		// The standalone client can set the game title after gaining focus.
+		// Retry without requiring an Alt+Tab or installing a permanent keyboard hook.
+		if id, _, err := setTimer.Call(a.hwnd, timerClient, 1000, 0); id != 0 {
+			defer killTimer.Call(a.hwnd, timerClient)
+		} else if hook == 0 {
+			return fmt.Errorf("foreground polling: %w", err)
+		}
 		a.focusChanged()
 		defer a.cancelCopy()
 		defer a.unbind()
@@ -280,6 +294,26 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 	a := &app
 	if pin := a.pins[h]; pin != nil {
 		a = pin
+		switch msg {
+		// WS_THICKFRAME provides native sizing, but GoOrb paints every pixel.
+		// DefWindowProc would paint a light frame over the client after sizing.
+		case 0x83, 0x85: // WM_NCCALCSIZE, WM_NCPAINT
+			return 0
+		case 0x86: // WM_NCACTIVATE: process activation without frame painting.
+			result, _, _ := defWindowProc.Call(h, msg, w, ^uintptr(0))
+			return result
+		case 0x24: // WM_GETMINMAXINFO: ptMinTrackSize follows three POINTs.
+			size := pin.ui.pinMinimum()
+			moveMemory.Call(l+3*unsafe.Sizeof(size), uintptr(unsafe.Pointer(&size)), unsafe.Sizeof(size))
+			return 0
+		case 0x214: // WM_SIZING, only sent for interactive resizes.
+			pin.ui.userSized = true
+		case 0x05: // WM_SIZE
+			if w != 1 && pin.ui.visible {
+				pin.resizePin()
+			}
+			return 0
+		}
 	}
 	switch msg {
 	case 0x10: // WM_CLOSE
@@ -289,8 +323,16 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 			postQuit.Call(0)
 		}
 	case 0x84: // WM_NCHITTEST: Windows handles dragging by the title bar.
-		if a.ui.visible && a.hwnd == h && a.ui.titleHit(point{int32(int16(l)), int32(int16(l >> 16))}) {
-			return 2 // HTCAPTION
+		if a.ui.visible && a.hwnd == h {
+			pt := point{int32(int16(l)), int32(int16(l >> 16))}
+			if a.parent != nil {
+				if edge := a.ui.resizeHit(pt); edge != 0 {
+					return edge
+				}
+			}
+			if a.ui.titleHit(pt) {
+				return 2 // HTCAPTION
+			}
 		}
 		return 1 // HTCLIENT
 	case 0x03: // WM_MOVE
@@ -315,11 +357,20 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 		a.dispatchShortcut(w, uint32(l))
 	case wmOutsideClick:
 		if w == a.generation && a.outsideHook != 0 {
+			slog.Info("panel dismissed", "reason", "outside click")
 			a.hide()
 		}
 	case 0x31d:
 		a.received()
 	case 0x113:
+		if w == timerBlur && a.blurPending {
+			a.updateFocus(foreground(), true)
+		}
+		if w == timerClient && !a.demo && a.parent == nil {
+			if target := foreground(); target != a.game && (a.game != 0 || nativeGameWindow(target)) {
+				a.focusChanged()
+			}
+		}
 		if w == timerUpdate {
 			a.checkUpdate(false)
 		}

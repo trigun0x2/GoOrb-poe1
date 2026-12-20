@@ -176,6 +176,7 @@ func (a *application) menu() {
 	add(1, 0, "GoOrb "+version.Number+"    "+a.cfg.Hotkey)
 	add(1, 0, tr("Game client · EN", "Клиент игры · RU"))
 	if !a.demo {
+		add(1, 0, a.lastClient.label(a.language()))
 		a.addModeMenu(menu)
 		a.addCommandMenu(menu)
 	}

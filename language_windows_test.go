@@ -41,6 +41,11 @@ func TestRussianSword(t *testing.T) {
 	if *it.Mods[1].Rolls[0].Range != [2]float64{21, 32} || *it.Mods[1].Rolls[1].Range != [2]float64{36, 54} {
 		t.Fatal(it.Mods[1])
 	}
+	initial, err := s.Payload()
+	if err != nil || !strings.Contains(string(initial), `"category":{"option":"weapon.twosword"}`) || !strings.Contains(string(initial), `"pdps":{"min":231}`) || strings.Contains(string(initial), "Holy Longsword") || strings.Contains(string(initial), "ilvl") {
+		t.Fatal(string(initial), err)
+	}
+	s.SameBase = true
 	for i := range s.Rows {
 		s.Rows[i].Enabled = true
 	}
@@ -79,7 +84,7 @@ func TestMixedClient(t *testing.T) {
 	en, _ := item.Parse("Item Class: Rings\nRarity: Rare\nName\nRuby Ring\n--------\n+95 to maximum Life\n+32% to Fire Resistance\n--------\nCorrupted")
 	for _, it := range []item.Item{ru, en} {
 		s := trade.New(it)
-		if !s.Rows[0].Enabled || !s.Rows[1].Enabled {
+		if len(s.Rows) != 4 || s.Rows[0].Enabled || s.Rows[1].Enabled || !s.Rows[2].Enabled || !s.Rows[3].Enabled {
 			t.Fatal(s.Rows)
 		}
 	}

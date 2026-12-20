@@ -15,7 +15,7 @@ import (
 
 const (
 	width       = 466
-	header      = 148
+	header      = 184
 	rowHeight   = compactRow + 68
 	footer      = 204
 	margin      = 16
@@ -52,7 +52,8 @@ type overlay struct {
 	expanded                        *trade.Row
 	compared                        *trade.Listing
 	dpi, offset                     int
-	bufferHeight                    int
+	bufferWidth, bufferHeight       int
+	userSized                       bool
 	drag                            sliderDrag
 	box                             rect
 	edit                            uintptr
@@ -81,6 +82,12 @@ func screen(p point) (rect, int) {
 }
 func (u *overlay) px(n int) int { return (n*u.dpi + 48) / 96 }
 func (u *overlay) height() int  { return (int(u.box.Bottom-u.box.Top)*96 + u.dpi - 1) / u.dpi }
+func (u *overlay) panelWidth() int {
+	if u.bufferWidth == 0 {
+		return width
+	}
+	return (u.bufferWidth*96 + u.dpi/2) / u.dpi
+}
 
 func (u *overlay) tradeHit(x, y int) bool {
 	return x >= tradeLeft && x < tradeLeft+tradeWidth && y >= u.tradeTop()+7 && y < u.tradeTop()+barHeight-7
@@ -239,6 +246,7 @@ func (a *application) click(x, y int) {
 		return
 	}
 	x, y = x*96/u.dpi, y*96/u.dpi
+	refreshLeft, pinLeft, closeLeft := u.titleButtons()
 	a.finishEdit(true)
 	defer a.redraw()
 	if y < titleHeight && x >= closeLeft {
@@ -276,6 +284,10 @@ func (a *application) click(x, y int) {
 	}
 	top := u.tradeTop()
 	u.status = idleStatus
+	if y >= scopeTop && y < scopeTop+modeHeight {
+		a.clickScope(x)
+		return
+	}
 	statusHit := x >= margin && x < margin+statusWidth && y >= top+7 && y < top+barHeight-7
 	modeHit := y >= modeTop && y < modeTop+modeHeight && x >= modeLeft-modeWidth && x < modeLeft+modeWidth*2
 	if modeHit || statusHit {
@@ -345,35 +357,50 @@ const listingHeight = 40
 
 func (a *application) listingRows() int {
 	if a.parent != nil {
-		return pinRows
+		return max(1, (a.ui.height()-pinChrome)/listingHeight)
 	}
 	u := &a.ui
 	return max(1, (u.height()-u.tradeTop()-barHeight-52)/listingHeight)
 }
 func (a *application) drawPrices(y int, status listingStatus) {
 	u, p := &a.ui, &a.prices
-	const listed = 294
-	const seller = 152
+	w := u.panelWidth()
+	listed := w - 172
+	showMode := w >= 430
+	if !showMode {
+		listed = w - 100
+	}
+	seller, sellerEnd := 152, listed
+	withDPS := u.search.Item.DPS > 0
+	if withDPS {
+		seller, sellerEnd = 124, listed-71
+		if w < width {
+			seller = 102
+		}
+	}
 	lang := u.search.Item.Language
 	bg := uintptr(panel)
 	if p.hover {
 		bg = selected
 	}
-	u.fill(1, y, width-2, 26, bg)
+	u.fill(1, y, w-2, 26, bg)
 	u.text(margin, y, seller-margin, 25, 2, dim, lang.Text("Price", "Цена"), false)
-	u.text(seller, y, listed-seller, 25, 2, dim, lang.Text("Seller", "Продавец"), false)
+	u.text(seller, y, sellerEnd-seller, 25, 2, dim, lang.Text("Seller", "Продавец"), false)
+	if withDPS {
+		u.text(sellerEnd, y, listed-sellerEnd-4, 25, 6, dim, lang.Text("Phys. DPS", "Физ. DPS"), true)
+	}
 	u.text(listed, y, 92, 25, 2, dim, lang.Text("Listed", "Давность"), false)
 	if a.parent == nil {
 		u.text(382, y, 74, 25, 6, dim, lang.Text("Compare", "Сравнить"), true)
-	} else {
-		u.text(382, y, 74, 25, 6, mint, u.modeLabel(), true)
+	} else if showMode {
+		u.text(w-84, y, 74, 25, 6, mint, u.modeLabel(), true)
 	}
-	u.fill(margin, y+25, width-2*margin, 1, lineColor)
+	u.fill(margin, y+25, w-2*margin, 1, lineColor)
 	if len(p.hits) == 0 || u.status != "" || p.filterError != "" {
 		top := y + 34
-		u.rounded(margin, top, width-2*margin, 64, bg)
-		u.text(margin+6, top+4, width-2*margin-12, 28, 3, status.color, status.title, true)
-		u.text(margin+6, top+30, width-2*margin-12, 24, 2, dim, status.hint, true)
+		u.rounded(margin, top, w-2*margin, 64, bg)
+		u.text(margin+6, top+4, w-2*margin-12, 28, 3, status.color, status.title, true)
+		u.text(margin+6, top+30, w-2*margin-12, 24, 2, dim, status.hint, true)
 		return
 	}
 	for i, lot := range p.hits[p.scroll:] {
@@ -383,10 +410,10 @@ func (a *application) drawPrices(y int, status listingStatus) {
 		top := y + 27 + i*listingHeight
 		mark, tint := "›", uintptr(dim)
 		if u.compared == &p.hits[p.scroll+i] {
-			u.fill(1, top, width-2, listingHeight, selected)
+			u.fill(1, top, w-2, listingHeight, selected)
 			mark, tint = "✓", mint
 		}
-		u.fill(1, top+listingHeight-1, width-2, 1, lineColor)
+		u.fill(1, top+listingHeight-1, w-2, 1, lineColor)
 		if a.parent == nil {
 			u.text(382, top, 74, listingHeight, symbolFont, tint, mark, true)
 		}
@@ -406,7 +433,14 @@ func (a *application) drawPrices(y int, status listingStatus) {
 			}
 		}
 		u.text(listed, top, 90, listingHeight, 2, dim, age, false)
-		u.text(seller, top, listed-seller-8, listingHeight, 5, white, lot.Seller, false)
+		u.text(seller, top, sellerEnd-seller-8, listingHeight, 5, white, lot.Seller, false)
+		if withDPS {
+			value := "—"
+			if v, ok := lot.PhysicalDPS(); ok {
+				value = fmt.Sprintf("%.1f", v)
+			}
+			u.text(sellerEnd, top, listed-sellerEnd-4, listingHeight, 3, mint, value, true)
+		}
 	}
 	end := min(p.scroll+a.listingRows(), len(p.hits))
 	source := lang.Text("Imported listings", "Из сохранённых лотов")
@@ -424,7 +458,7 @@ func (a *application) drawPrices(y int, status listingStatus) {
 			source += lang.Text(" · More ↓", " · Ещё лоты ↓")
 		}
 	}
-	u.text(margin, y+28+(end-p.scroll)*listingHeight, width-margin*2, 22, 2, tint, fmt.Sprintf(lang.Text("%d–%d of %d  ·  %s", "%d–%d из %d  ·  %s"), p.scroll+1, end, len(p.hits), source), false)
+	u.text(margin, y+28+(end-p.scroll)*listingHeight, w-margin*2, 22, 2, tint, fmt.Sprintf(lang.Text("%d–%d of %d  ·  %s", "%d–%d из %d  ·  %s"), p.scroll+1, end, len(p.hits), source), false)
 }
 
 // The first offer determines the unit. Never order raw numbers across currencies.
@@ -519,17 +553,26 @@ func (u *overlay) release() {
 		}
 	}
 	u.currencyIcons = nil
+	u.releaseBuffer()
+	for i, f := range u.fonts {
+		if f != 0 {
+			deleteObject.Call(f)
+			u.fonts[i] = 0
+		}
+	}
+}
+func (u *overlay) releaseBuffer() {
 	if u.dc != 0 {
 		selectObject.Call(u.dc, u.old)
 		deleteObject.Call(u.bmp)
 		deleteDC.Call(u.dc)
 		u.dc = 0
 	}
-	for i, f := range u.fonts {
-		if f != 0 {
-			deleteObject.Call(f)
-			u.fonts[i] = 0
-		}
+}
+func (u *overlay) resizeBuffer(w, h int) {
+	if u.bufferWidth != w || u.bufferHeight != h {
+		u.releaseBuffer()
+		u.bufferWidth, u.bufferHeight = w, h
 	}
 }
 func (u *overlay) prepare(dpi, height int) {
@@ -538,6 +581,7 @@ func (u *overlay) prepare(dpi, height int) {
 	}
 	u.release()
 	u.dpi = dpi
+	u.bufferWidth = u.px(width)
 	u.bufferHeight = height
 	u.createFonts()
 }
@@ -562,7 +606,7 @@ func (a *application) warmUp() {
 func (u *overlay) buffer(dc uintptr) bool {
 	if u.dc == 0 {
 		u.dc, _, _ = createDC.Call(dc)
-		u.bmp, _, _ = bitmap.Call(dc, uintptr(u.px(width)), uintptr(u.bufferHeight))
+		u.bmp, _, _ = bitmap.Call(dc, uintptr(u.bufferWidth), uintptr(u.bufferHeight))
 		if u.dc == 0 || u.bmp == 0 {
 			if u.bmp != 0 {
 				deleteObject.Call(u.bmp)
@@ -594,7 +638,7 @@ func (a *application) paint(h uintptr) {
 	} else {
 		a.draw()
 	}
-	bitBlt.Call(dc, 0, 0, uintptr(u.px(width)), uintptr(u.box.Bottom-u.box.Top), u.dc, 0, 0, 0x00cc0020)
+	bitBlt.Call(dc, 0, 0, uintptr(u.bufferWidth), uintptr(u.box.Bottom-u.box.Top), u.dc, 0, 0, 0x00cc0020)
 }
 
 const (
@@ -631,11 +675,11 @@ func (u *overlay) text(x, y, w, h, style int, rgb uintptr, s string, center bool
 }
 func (a *application) draw() {
 	u := &a.ui
-	h := u.height()
+	w, h := u.panelWidth(), u.height()
 	it := u.search.Item
-	u.fill(0, 0, width, h, lineColor)
-	u.fill(1, 1, width-2, h-2, dark)
-	u.fill(1, 1, width-2, 33, panel)
+	u.fill(0, 0, w+1, h, lineColor)
+	u.fill(1, 1, w-2, h-2, dark)
+	u.fill(1, 1, w-2, 33, panel)
 	a.drawTitle()
 	if it.Base == "" {
 		u.text(margin, 44, width-2*margin, 34, 1, white, a.clientLanguage.Text("Copy unavailable", "Не удалось прочитать предмет"), false)
@@ -643,12 +687,21 @@ func (a *application) draw() {
 		u.text(margin, h-46, width-2*margin, 26, 0, dim, a.clientLanguage.Text("Hover an item (EN / RU) and press ", "Наведи на предмет (RU / EN) и нажми ")+a.cfg.Hotkey, false)
 		return
 	}
-	if u.exchange != "" {
-		a.drawExchange()
+	if a.parent != nil {
+		if u.exchange != "" {
+			a.drawExchangePin()
+		} else {
+			a.drawPrices(titleHeight, a.listingStatus())
+		}
+		for i := 0; i < 3; i++ {
+			for j := 0; j <= i; j++ {
+				u.fill(w-5-4*j, h-13+4*i, 2, 2, dim)
+			}
+		}
 		return
 	}
-	if a.parent != nil {
-		a.drawPrices(titleHeight, a.listingStatus())
+	if u.exchange != "" {
+		a.drawExchange()
 		return
 	}
 	a.drawFilters()

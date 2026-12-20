@@ -8,15 +8,23 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-const pinRows = 6
+const (
+	pinRows           = 6
+	pinChrome         = titleHeight + 52 // column headings and footer
+	exchangePinWidth  = 292
+	exchangePinHeight = 128
+)
 
 func pinHeight(rows int) int {
 	// Leave room for a two-line status even when the result set is empty.
-	return titleHeight + 52 + max(2, min(pinRows, rows))*listingHeight
+	return pinChrome + max(2, min(pinRows, rows))*listingHeight
 }
 
 func (p *application) fitListings(rows int) {
 	u := &p.ui
+	if u.userSized {
+		return
+	}
 	height := int32(u.px(pinHeight(rows)))
 	b := u.box
 	if b.Bottom-b.Top == height {
@@ -29,6 +37,56 @@ func (p *application) fitListings(rows int) {
 	}
 }
 
+func (u *overlay) pinMinimum() point {
+	w, h := 352, pinHeight(2)
+	if u.exchange != "" {
+		w, h = 252, 112
+	}
+	return point{int32(u.px(w)), int32(u.px(h))}
+}
+
+// HTLEFT through HTBOTTOMRIGHT let Windows handle capture, cursors and sizing.
+func (u *overlay) resizeHit(p point) uintptr {
+	b := u.box
+	if !containsPoint(b, p) {
+		return 0
+	}
+	d := int32(u.px(5))
+	left, right := p.x < b.Left+d, p.x >= b.Right-d
+	top, bottom := p.y < b.Top+d, p.y >= b.Bottom-d
+	switch {
+	case top && left:
+		return 13
+	case top && right:
+		return 14
+	case bottom && left:
+		return 16
+	case p.x >= b.Right-int32(u.px(15)) && p.y >= b.Bottom-int32(u.px(15)):
+		return 17
+	case left:
+		return 10
+	case right:
+		return 11
+	case top:
+		return 12
+	case bottom:
+		return 15
+	}
+	return 0
+}
+
+func (p *application) resizePin() {
+	u := &p.ui
+	var b rect
+	if ok, _, _ := getWindowRect.Call(p.hwnd, uintptr(unsafe.Pointer(&b))); ok == 0 || b.Right <= b.Left || b.Bottom <= b.Top {
+		return
+	}
+	u.box = b
+	u.resizeBuffer(int(b.Right-b.Left), int(b.Bottom-b.Top))
+	p.prices.scroll = min(p.prices.scroll, max(0, len(p.prices.hits)-p.listingRows()))
+	p.redraw()
+}
+
 func (a *application) root() *application {
 	if a.parent != nil {
 		return a.parent
@@ -36,8 +94,14 @@ func (a *application) root() *application {
 	return a
 }
 
+func (u *overlay) titleButtons() (refresh, pin, close int) {
+	shift := u.panelWidth() - width
+	return refreshLeft + shift, pinLeft + shift, closeLeft + shift
+}
+
 func (u *overlay) titleHit(p point) bool {
-	return containsPoint(u.box, p) && p.y-u.box.Top < int32(u.px(titleHeight)) && p.x-u.box.Left < int32(u.px(refreshLeft))
+	refresh, _, _ := u.titleButtons()
+	return containsPoint(u.box, p) && p.y-u.box.Top < int32(u.px(titleHeight)) && p.x-u.box.Left < int32(u.px(refresh))
 }
 
 func (u *overlay) modeLabel() string {
@@ -55,6 +119,7 @@ func (u *overlay) modeLabel() string {
 func (a *application) drawTitle() {
 	u := &a.ui
 	it := u.search.Item
+	refreshLeft, pinLeft, closeLeft := u.titleButtons()
 	u.text(closeLeft, 0, 38, titleHeight, 1, dim, "×", true)
 	if a.parent == nil {
 		size := uintptr(u.px(20))
@@ -74,6 +139,11 @@ func (a *application) drawTitle() {
 		}
 		if name == "" {
 			name = it.Base
+		}
+		if u.exchange != "" && u.textWidth(3, name) > refreshLeft-32 {
+			if symbol := currencyFor(u.exchange); symbol.image != "" {
+				name = symbol.label
+			}
 		}
 		u.text(28, 1, refreshLeft-32, 18, 3, gold, name, false)
 		u.text(28, 18, refreshLeft-32, 14, 6, dim, a.leagueName(), false)
@@ -170,7 +240,8 @@ func (a *application) pin() {
 		slog.Error("get window module", "error", err)
 		return
 	}
-	h, _, e := createWindow.Call(0x08000088, uintptr(unsafe.Pointer(wide("GoOrbOverlay"))), uintptr(unsafe.Pointer(wide("GoOrb · Pin"))), 0x82000000, 0, 0, 1, 1, 0, 0, uintptr(module), 0)
+	// WS_THICKFRAME provides native sizing. The entire popup stays client area.
+	h, _, e := createWindow.Call(0x08000088, uintptr(unsafe.Pointer(wide("GoOrbOverlay"))), uintptr(unsafe.Pointer(wide("GoOrb · Pin"))), 0x82040000, 0, 0, 1, 1, 0, 0, uintptr(module), 0)
 	if h == 0 {
 		slog.Error("create pin", "error", e)
 		return
@@ -180,14 +251,12 @@ func (a *application) pin() {
 		offerClient: a.offerClient, marketContext: a.marketContext, snapshot: a.snapshot, copyOrigin: a.copyOrigin,
 		ui: overlay{search: u.search, exchange: u.exchange, box: u.box, visible: true, hovered: -1},
 	}
-	height := pinHeight(len(a.prices.hits))
-	bufferHeight := pinHeight(pinRows)
+	pw, ph := u.px(width), u.px(pinHeight(len(a.prices.hits)))
 	if u.exchange != "" {
-		height = exchangeFoot + 25
-		bufferHeight = height
+		pw, ph = u.px(exchangePinWidth), u.px(exchangePinHeight)
 	}
-	ph := u.px(height)
-	p.ui.prepare(u.dpi, u.px(bufferHeight))
+	p.ui.prepare(u.dpi, ph)
+	p.ui.box.Right = p.ui.box.Left + int32(pw)
 	p.ui.box.Bottom = p.ui.box.Top + int32(ph)
 	bounds, _ := screen(point{u.box.Left, u.box.Top})
 	p.avoidPins(gameArea(a.game, bounds, p.copyOrigin))
@@ -196,7 +265,7 @@ func (a *application) pin() {
 	}
 	a.pins[h] = p
 	b := p.ui.box
-	if ok, _, err := setWindowPos.Call(h, ^uintptr(0), uintptr(b.Left), uintptr(b.Top), uintptr(b.Right-b.Left), uintptr(ph), 0x50); ok == 0 {
+	if ok, _, err := setWindowPos.Call(h, ^uintptr(0), uintptr(b.Left), uintptr(b.Top), uintptr(pw), uintptr(ph), 0x70); ok == 0 {
 		slog.Error("show pin", "error", err)
 		p.closePin()
 		return

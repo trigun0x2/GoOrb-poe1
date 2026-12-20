@@ -59,7 +59,9 @@ func TestImportedOffers(t *testing.T) {
 	if got := s.Match(rows); len(got) != 1 || got[0].Seller != "Fixture" {
 		t.Fatal(got)
 	}
-	s.Rows[0].Enabled = false
+	for i := range s.Rows {
+		s.Rows[i].Enabled = false
+	}
 	if got := s.Match(rows); len(got) != 2 {
 		t.Fatal(got)
 	}
@@ -67,7 +69,8 @@ func TestImportedOffers(t *testing.T) {
 	if got := s.Match(rows); len(got) != 1 || got[0].Seller != "Second" {
 		t.Fatal(got)
 	}
-	s.Item.Base = "Other Ring"
+	s.SameBase = true
+	s.Item.Base = "Gold Ring"
 	if got := s.Match(rows); len(got) != 0 {
 		t.Fatal(got)
 	}

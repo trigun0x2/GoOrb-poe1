@@ -17,6 +17,9 @@ const (
 	collapseEnd    = margin + 160
 	modsLeft       = width - margin - 100
 	labelLeft      = margin + 28
+	scopeTop       = modeTop - 43
+	levelLeft      = margin + 116
+	corruptionLeft = levelLeft + 156
 )
 
 // A filter's measured position is shared by drawing, hit testing and scrolling.
@@ -182,6 +185,96 @@ func (a *application) hoverFilter(x, y int) {
 	}
 }
 
+func (a *application) clickScope(x int) {
+	u := &a.ui
+	s := &u.search
+	switch {
+	case x >= margin && x < levelLeft-6 && s.Category() != "":
+		s.SameBase = !s.SameBase
+	case x >= levelLeft && x < corruptionLeft-6:
+		r := s.LevelRow()
+		if r == nil {
+			return
+		}
+		r.Enabled = !r.Enabled
+		if r.Enabled && r.Min == "" && r.Max == "" {
+			r.Min = r.Default(false)
+		}
+		if u.expanded == r {
+			u.expanded = nil
+		}
+		u.offset = 0
+		u.arrangeFilters()
+	case x >= corruptionLeft && x < width-margin && s.Item.Rarity != "Currency":
+		switch s.Corruption {
+		case trade.AnyCorruption:
+			s.Corruption = trade.Corrupted
+		case trade.Corrupted:
+			s.Corruption = trade.Uncorrupted
+		case trade.Uncorrupted:
+			if s.Item.Corrupted && !s.Item.TwiceCorrupted {
+				s.Corruption = trade.NotTwiceCorrupted
+			} else {
+				s.Corruption = trade.AnyCorruption
+			}
+		default:
+			s.Corruption = trade.AnyCorruption
+		}
+	default:
+		return
+	}
+	a.clearOffers()
+}
+
+func (u *overlay) drawScope() {
+	s := &u.search
+	tr := s.Item.Language.Text
+	button := func(x, w int, label string, on, locked bool) {
+		bg, fg := uintptr(panel), uintptr(dim)
+		if locked {
+			bg = dark
+		} else if on {
+			bg, fg = selected, mint
+		}
+		u.rounded(x, scopeTop, w, modeHeight, bg)
+		if !locked && x != corruptionLeft {
+			u.rounded(x+9, scopeTop+6, 14, 14, fg)
+			if on {
+				u.text(x+9, scopeTop, 14, modeHeight, symbolFont, dark, "✓", true)
+			} else {
+				u.rounded(x+10, scopeTop+7, 12, 12, bg)
+			}
+			x, w = x+22, w-22
+		}
+		u.text(x, scopeTop, w, modeHeight, 6, fg, label, true)
+	}
+	base := tr("Same base", "Та же база")
+	if s.Item.Rarity == "Unique" {
+		base = tr("Unique name", "По имени")
+	}
+	button(margin, levelLeft-margin-6, base, s.SameBase, s.Category() == "")
+	r := s.LevelRow()
+	level := tr("iLvl", "Ур. предмета")
+	if r == nil {
+		level += "  —"
+	} else if r.Enabled {
+		level = tr("iLvl", "Уровень") + "  " + threshold(r, tr("Any", "Любой"))
+	} else {
+		level += "  " + r.Default(false)
+	}
+	button(levelLeft, corruptionLeft-levelLeft-6, level, r != nil && r.Enabled, r == nil)
+	state := tr("Any", "Любое")
+	switch s.Corruption {
+	case trade.Corrupted:
+		state = tr("Yes", "Да")
+	case trade.Uncorrupted:
+		state = tr("No", "Нет")
+	case trade.NotTwiceCorrupted:
+		state = "≤ 1"
+	}
+	button(corruptionLeft, width-margin-corruptionLeft, tr("Corrupted", "Осквернение")+" · "+state, s.Corruption != trade.AnyCorruption, s.Item.Rarity == "Currency")
+}
+
 func (a *application) drawFilters() {
 	u := &a.ui
 	it := u.search.Item
@@ -207,6 +300,7 @@ func (a *application) drawFilters() {
 	}
 	u.text(margin, 67, baseWidth, 21, 2, dim, base, false)
 	a.drawEstimate()
+	u.drawScope()
 	u.fill(1, modeTop-10, width-2, 1, lineColor)
 	if u.compared != nil {
 		u.text(margin, modeTop, 252, modeHeight, 3, mint, "×  "+lang.Text("Comparing · ", "Сравнение · ")+u.compared.Seller, false)

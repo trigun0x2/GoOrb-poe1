@@ -10,6 +10,43 @@ import (
 	"time"
 )
 
+func TestPinRate(t *testing.T) {
+	for _, tc := range []struct {
+		asset       string
+		rates       [3]float64
+		price, unit string
+	}{
+		{"Divine Orb", [3]float64{310.7, 100, 1}, "≈ 311", "Exalted Orb"},
+		{"Exalted Orb", [3]float64{1, 0.25, 0.00003}, "≈ 4 for 1", "Chaos Orb"},
+		{"Vaal Orb", [3]float64{0.12, 3.2, 0.00003}, "≈ 3", "Chaos Orb"},
+		{"Mirror of Kalandra", [3]float64{0, 0, 210}, "≈ 210", "Divine Orb"},
+		{"Chaos Orb", [3]float64{0, 1, 0}, "", ""},
+		{"Vaal Orb", [3]float64{}, "", ""},
+	} {
+		var rates [3]market.Rate
+		for i, v := range tc.rates {
+			rates[i].Price = v
+		}
+		price, unit, manual := pinRate(tc.asset, rates, item.English)
+		if price != tc.price || unit != tc.unit || manual {
+			t.Errorf("%s %v returned %q %q", tc.asset, tc.rates, price, unit)
+		}
+	}
+	root := &application{}
+	root.exchange.book = market.Book{}
+	p := &application{parent: root, ui: overlay{exchange: "Divine Orb"}}
+	now := time.Now()
+	for i, want := range []string{"390", "400"} {
+		if err := root.exchange.book.Set(p.leagueName(), p.ui.exchange, 0, i == 1, want, now); err != nil {
+			t.Fatal(err)
+		}
+		got, unit, manual := pinRate(p.ui.exchange, p.exchangeRates(i == 1, now), item.English)
+		if got != want || unit != "Exalted Orb" || !manual {
+			t.Fatal("wrong trade direction", got, unit)
+		}
+	}
+}
+
 func TestExchangeOverlay(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()

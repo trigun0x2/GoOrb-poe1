@@ -8,14 +8,15 @@ import (
 )
 
 type Item struct {
-	Class, Rarity, Name, Base                  string
-	Language                                   Language
-	DisplayName, DisplayBase, DisplayClass     string
-	Level, Quality, Sockets, GemLevel, MapTier int
-	Armour, Evasion, Shield                    int
-	Corrupted, Fractured                       bool
-	PhysicalDPS, ElementalDPS, DPS             float64
-	Mods                                       []Mod
+	Class, Rarity, Name, Base                          string
+	Language                                           Language
+	DisplayName, DisplayBase, DisplayClass             string
+	Level, Quality, Sockets, GemLevel, MapTier         int
+	Armour, Evasion, Shield                            int
+	Corrupted, Fractured                               bool
+	TwiceCorrupted, Unidentified, Mirrored, Sanctified bool
+	PhysicalDPS, ElementalDPS, DPS                     float64
+	Mods                                               []Mod
 }
 type Roll struct {
 	Value float64
@@ -180,11 +181,21 @@ func Parse(text string) (Item, error) {
 			switch line {
 			case "Corrupted", "Twice Corrupted", "Осквернено", "Дважды осквернено":
 				it.Corrupted = true
+				it.TwiceCorrupted = line == "Twice Corrupted" || line == "Дважды осквернено"
 				continue
 			case "Fractured Item", "Fractured", "Расколотый предмет", "Расколото":
 				it.Fractured = true
 				continue
-			case "Unidentified", "Mirrored", "Requirements:", "You cannot use this item. Its stats will be ignored", "Неопознано", "Отражено", "Требования:", "Вы не можете использовать этот предмет, его параметры не будут учтены":
+			case "Unidentified", "Неопознано":
+				it.Unidentified = true
+				continue
+			case "Mirrored", "Отражено":
+				it.Mirrored = true
+				continue
+			case "Sanctified", "Освящено":
+				it.Sanctified = true
+				continue
+			case "Requirements:", "You cannot use this item. Its stats will be ignored", "Требования:", "Вы не можете использовать этот предмет, его параметры не будут учтены":
 				continue
 			}
 			if properties || it.Rarity == "Currency" || it.Rarity == "Gem" || strings.HasPrefix(line, "(") {
@@ -244,6 +255,12 @@ func parseMod(s string, m Mod, weapon bool) Mod {
 	m.Raw = s
 	s = strings.TrimSuffix(s, " — Unscalable Value")
 	s = strings.TrimSuffix(s, " — Неизменяемое значение")
+	if strings.HasPrefix(s, "Legacy of ") || strings.HasPrefix(s, "Наследие - ") {
+		// The client can append either (...) or the names of the roll endpoints.
+		if name, _, ok := strings.Cut(s, "("); ok && strings.HasSuffix(s, ")") {
+			s = strings.TrimSpace(name)
+		}
+	}
 	if strings.Contains(s, ",") {
 		s = commaDecimal.ReplaceAllString(s, "$1.$2")
 	}

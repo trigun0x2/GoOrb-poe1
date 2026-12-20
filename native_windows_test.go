@@ -75,7 +75,11 @@ func TestNativeOverlay(t *testing.T) {
 	defer runtime.UnlockOSThread()
 	windows.EnumWindows(windows.NewCallback(func(h, _ uintptr) uintptr {
 		if isGame(h) {
-			t.Log("Recognized a running PoE 2 client")
+			c := inspectClient(h, true)
+			if c.state != clientRecognized && c.state != clientElevated {
+				t.Error("inconsistent game detection", c)
+			}
+			t.Log("Recognized a running PoE 2 client", c.exe, "native window", nativeGameWindow(h), "elevated above GoOrb", c.state == clientElevated)
 			return 0
 		}
 		return 1
@@ -93,12 +97,13 @@ func TestNativeOverlay(t *testing.T) {
 	app.present(example)
 	first := time.Since(start)
 	u := &app.ui
-	if u.dc == 0 || u.bmp == 0 || !u.visible || app.outsideHook == 0 || len(u.search.Rows) != 8 {
+	if u.dc == 0 || u.bmp == 0 || !u.visible || app.outsideHook == 0 || len(u.search.Rows) != 10 {
 		t.Fatalf("paint failure: %+v", u)
 	}
 	if before != foreground() {
 		t.Fatal("overlay took focus")
 	}
+	checkPanelClicks(t)
 	if u.search.Mode != trade.Instant {
 		t.Fatal("missing tray default", u.search.Mode)
 	}
@@ -186,6 +191,62 @@ func TestNativeOverlay(t *testing.T) {
 	if u.visible || app.outsideHook != 0 {
 		t.Fatal("outside click did not dismiss the panel")
 	}
+}
+
+// Exercise the real window procedure without sending any input to the game.
+func checkPanelClicks(t *testing.T) {
+	t.Helper()
+	u := &app.ui
+	generation := app.generation
+	b := u.box
+	u.box = rect{} // WM_MOVE hasn't delivered the new position yet.
+	if app.outsideClick(0x201, point{b.Left + 10, b.Top + 50}) || !app.outsideClick(0x201, point{b.Right, b.Top}) {
+		t.Fatal("click did not use the current window bounds")
+	}
+	u.box = b
+	click := func(x, y int) {
+		t.Helper()
+		y = u.px(y)
+		px := u.px(x)
+		pt := point{u.box.Left + int32(px), u.box.Top + int32(y)}
+		if app.outsideClick(0x201, pt) {
+			t.Fatal("filter classified as outside", x)
+		}
+		if activate, _, _ := sendMessage.Call(app.hwnd, 0x21, 0, 1|0x201<<16); activate != 3 {
+			t.Fatal("filter activated overlay", activate)
+		}
+		coords := uintptr(px) | uintptr(y)<<16
+		sendMessage.Call(app.hwnd, 0x201, 1, coords)
+		sendMessage.Call(app.hwnd, 0x202, 0, coords)
+		updateWindow.Call(app.hwnd)
+		if !u.visible || app.generation != generation || app.outsideHook == 0 {
+			t.Fatal("click dismissed panel", x)
+		}
+	}
+	click(margin+16, 50)
+	for _, x := range []int{margin + 16, levelLeft + 16, corruptionLeft + 16} {
+		click(x, scopeTop+modeHeight/2)
+	}
+	click(margin+16, header+12)
+	if !u.search.SameBase || !u.search.LevelRow().Enabled || u.search.Corruption != trade.AnyCorruption {
+		t.Fatal("scope controls did not toggle")
+	}
+	// Windows may report no active window between two foreground events.
+	app.updateFocus(0, false)
+	if !app.blurPending || !u.visible || !u.search.SameBase {
+		t.Fatal("transient focus loss dismissed the panel")
+	}
+	app.updateFocus(app.hwnd, false)
+	sendMessage.Call(app.hwnd, 0x113, timerBlur, 0)
+	if app.blurPending || !u.visible || !u.search.SameBase || app.generation != generation {
+		t.Fatal("stale focus timer dismissed the panel")
+	}
+	app.updateFocus(0, false)
+	app.updateFocus(0, true)
+	if app.blurPending || u.visible || app.outsideHook != 0 {
+		t.Fatal("confirmed focus loss did not dismiss the panel")
+	}
+	app.present(example)
 }
 
 func BenchmarkLocalSearch(b *testing.B) {

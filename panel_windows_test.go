@@ -167,6 +167,49 @@ func TestCompactFilterControls(t *testing.T) {
 		}
 	}
 }
+func TestScopeControls(t *testing.T) {
+	it, err := item.Parse(swordRU)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, dpi := range []int{96, 120, 144, 192} {
+		a := application{ui: overlay{search: trade.New(it), visible: true, dpi: dpi, box: rect{Bottom: 1800}}}
+		u := &a.ui
+		u.arrangeFilters()
+		click := func(left int) {
+			t.Helper()
+			a.prices.link = "old"
+			a.prices.hits = []trade.Listing{{Seller: "stale"}}
+			u.compared = &a.prices.hits[0]
+			a.click(u.px(left+12), u.px(scopeTop+10))
+			if a.prices.link != "" || len(a.prices.hits) != 0 || u.compared != nil || a.cancelOffers != nil {
+				t.Fatal("old prices or automatic search", dpi)
+			}
+		}
+		click(margin)
+		click(levelLeft)
+		r := u.search.LevelRow()
+		if !u.search.SameBase || !r.Enabled || r.Min != "79" {
+			t.Fatal(u.search)
+		}
+		click(corruptionLeft)
+		q, err := u.search.Payload()
+		if err != nil || !strings.Contains(string(q), `"type":"Holy Longsword"`) || !strings.Contains(string(q), `"ilvl":{"min":79}`) || strings.Contains(string(q), "corrupted") || strings.Contains(string(q), "category") {
+			t.Fatal(string(q), err)
+		}
+		click(corruptionLeft)
+		if u.search.Corruption != trade.Corrupted {
+			t.Fatal(u.search)
+		}
+		click(levelLeft)
+		click(margin)
+		click(corruptionLeft)
+		if u.search.SameBase || r.Enabled || u.search.Corruption != trade.Uncorrupted {
+			t.Fatal(u.search)
+		}
+	}
+}
+
 func TestQuickCheck(t *testing.T) {
 	it, err := item.Parse(example)
 	if err != nil {

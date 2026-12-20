@@ -13,13 +13,13 @@ import (
 
 // Listing is a local snapshot. Keep only the fields needed for display and matching.
 type Listing struct {
-	Seller, Currency     string
-	Amount               float64
-	Indexed              time.Time
-	Instant, Online      bool
-	name, base, rarity   string
-	corrupted, fractured bool
-	values               map[string]*float64
+	Seller, Currency                                           string
+	Amount                                                     float64
+	Indexed                                                    time.Time
+	Instant, Online                                            bool
+	name, base, rarity                                         string
+	corrupted, twiceCorrupted, fractured, mirrored, sanctified bool
+	values                                                     map[string]*float64
 }
 
 type modLine struct{ Description, Hash string }
@@ -42,7 +42,9 @@ type offerItem struct {
 	Name, BaseType, TypeLine, League, Rarity                                                      string
 	FrameType                                                                                     *int
 	Corrupted, Fractured                                                                          bool
+	DoubleCorrupted, Duplicated, Mirrored, Sanctified                                             bool
 	Ilvl                                                                                          int
+	MapTier                                                                                       int
 	Sockets                                                                                       []json.RawMessage
 	ExplicitMods, ImplicitMods, RuneMods, FracturedMods, DesecratedMods, EnchantMods, CraftedMods []modLine
 	Extended                                                                                      struct{ Dps, Pdps, Edps, Ar, Ev, Es float64 }
@@ -138,14 +140,23 @@ func (x *Listing) setItem(it offerItem) {
 		it.Rarity = []string{"Normal", "Magic", "Rare", "Unique", "Gem", "Currency"}[*it.FrameType]
 	}
 	x.name, x.base, x.rarity = it.Name, it.BaseType, it.Rarity
-	x.corrupted, x.fractured = it.Corrupted, it.Fractured || len(it.FracturedMods) > 0
+	x.corrupted, x.twiceCorrupted = it.Corrupted || it.DoubleCorrupted, it.DoubleCorrupted
+	x.fractured, x.mirrored, x.sanctified = it.Fractured || len(it.FracturedMods) > 0, it.Mirrored || it.Duplicated, it.Sanctified
 	x.values = map[string]*float64{}
 	e := it.Extended
+	if it.MapTier == 0 && strings.HasPrefix(it.BaseType, "Waystone (Tier ") {
+		fmt.Sscanf(it.BaseType, "Waystone (Tier %d)", &it.MapTier)
+	}
+	if it.MapTier > 0 {
+		x.values["map_tier"] = new(float64(it.MapTier))
+	}
 	for k, v := range map[string]float64{"ilvl": float64(it.Ilvl), "rune_sockets": float64(len(it.Sockets)), "ar": e.Ar, "ev": e.Ev, "es": e.Es, "dps": e.Dps, "pdps": e.Pdps, "edps": e.Edps} {
 		if v > 0 {
 			x.values[k] = new(v)
 		}
 	}
+	var totals statTotals
+	legacies, distinct := 0, 0
 	for kind, lines := range map[string][]modLine{
 		"explicit": it.ExplicitMods, "implicit": it.ImplicitMods, "rune": it.RuneMods,
 		"fractured": it.FracturedMods, "desecrated": it.DesecratedMods,
@@ -159,11 +170,19 @@ func (x *Listing) setItem(it offerItem) {
 				continue
 			}
 			m := item.ParseMod(strings.TrimSpace(line.Description), item.Mod{Kind: kind})
+			totals.add(m)
 			for _, id := range m.IDs {
-				if line.Hash != "" && id != line.Hash {
+				if line.Hash != "" && id != line.Hash && !strings.HasPrefix(id, line.Hash+"|") {
 					continue
 				}
 				v := m.Value
+				if strings.HasPrefix(id, legacyPrefix) {
+					legacies++
+					if x.values[id] == nil {
+						distinct++
+					}
+					v = new(1.0)
+				}
 				if v != nil && m.Invert {
 					v = new(-*v)
 				}
@@ -174,6 +193,22 @@ func (x *Listing) setItem(it offerItem) {
 			}
 		}
 	}
+	for id, v := range map[string]float64{totalLife: totals.life + 2*totals.strength, totalElemental: totals.elemental, totalChaos: totals.chaos, totalSpeed: totals.speed} {
+		if v != 0 {
+			x.values[id] = new(v)
+		}
+	}
+	if legacies == 4 {
+		x.values[duplicatesKey] = new(float64(4 - distinct))
+	}
+}
+
+func (x Listing) PhysicalDPS() (float64, bool) {
+	v := x.values["pdps"]
+	if v == nil {
+		return 0, false
+	}
+	return *v, true
 }
 
 func (x Listing) Roll(r Row) (float64, bool) {
@@ -199,11 +234,23 @@ func (x Listing) Roll(r Row) (float64, bool) {
 func (s Search) Match(rows []Listing) []Listing {
 	var hits []Listing
 	mode := s.Mode.Normalize()
+	category := s.Category()
+	it := s.Item
+	rarity := s.rarity()
 	for _, x := range rows {
-		it := s.Item
 		available := x.Online && mode != Instant || x.Instant && mode != Online
-		if x.base != it.Base || !strings.EqualFold(x.rarity, it.Rarity) || it.Rarity == "Unique" && it.Name != x.name ||
-			it.Corrupted && !x.corrupted || it.Fractured && !x.fractured || !available {
+		if x.base != it.Base && (s.SameBase || category == "" || categoryFor(item.Item{Base: x.base}) != category) {
+			continue
+		}
+		sameRarity := strings.EqualFold(x.rarity, rarity)
+		if rarity == "nonunique" {
+			sameRarity = strings.EqualFold(x.rarity, "Normal") || strings.EqualFold(x.rarity, "Magic") || strings.EqualFold(x.rarity, "Rare")
+		}
+		if !sameRarity || it.Rarity == "Unique" && it.Name != x.name || !available ||
+			s.Corruption == Corrupted && !x.corrupted || s.Corruption == Uncorrupted && x.corrupted ||
+			s.Corruption == NotTwiceCorrupted && x.twiceCorrupted ||
+			s.excludeMirrored() && x.mirrored || s.excludeSanctified() && x.sanctified ||
+			exactPreset(it) && !it.Fractured && x.fractured {
 			continue
 		}
 		hits = append(hits, x)

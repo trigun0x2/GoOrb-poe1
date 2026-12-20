@@ -8600,6 +8600,34 @@ Leeches #% of Physical Damage as Mana	rune		rune.stat_669069897	1d
 Leeches #% of maximum Life when you Cast a Spell	explicit		explicit.stat_335699483	1a
 Left ring slot: Projectiles from Spells Fork	explicit	1	explicit.stat_2437476305	1
 Left ring slot: Projectiles from Spells cannot Chain	explicit	1	explicit.stat_3647242059	1
+Legacy of Amethyst	explicit		explicit.stat_264262054|1	1
+Legacy of Amethyst	fractured		fractured.stat_264262054|1	1
+Legacy of Basalt	explicit		explicit.stat_264262054|2	1
+Legacy of Basalt	fractured		fractured.stat_264262054|2	1
+Legacy of Bismuth	explicit		explicit.stat_264262054|3	1
+Legacy of Bismuth	fractured		fractured.stat_264262054|3	1
+Legacy of Diamond	explicit		explicit.stat_264262054|4	1
+Legacy of Diamond	fractured		fractured.stat_264262054|4	1
+Legacy of Gold	explicit		explicit.stat_264262054|5	1
+Legacy of Gold	fractured		fractured.stat_264262054|5	1
+Legacy of Granite	explicit		explicit.stat_264262054|6	1
+Legacy of Granite	fractured		fractured.stat_264262054|6	1
+Legacy of Jade	explicit		explicit.stat_264262054|7	1
+Legacy of Jade	fractured		fractured.stat_264262054|7	1
+Legacy of Quicksilver	explicit		explicit.stat_264262054|8	1
+Legacy of Quicksilver	fractured		fractured.stat_264262054|8	1
+Legacy of Ruby	explicit		explicit.stat_264262054|9	1
+Legacy of Ruby	fractured		fractured.stat_264262054|9	1
+Legacy of Sapphire	explicit		explicit.stat_264262054|10	1
+Legacy of Sapphire	fractured		fractured.stat_264262054|10	1
+Legacy of Silver	explicit		explicit.stat_264262054|11	1
+Legacy of Silver	fractured		fractured.stat_264262054|11	1
+Legacy of Stibnite	explicit		explicit.stat_264262054|12	1
+Legacy of Stibnite	fractured		fractured.stat_264262054|12	1
+Legacy of Sulphur	explicit		explicit.stat_264262054|13	1
+Legacy of Sulphur	fractured		fractured.stat_264262054|13	1
+Legacy of Topaz	explicit		explicit.stat_264262054|14	1
+Legacy of Topaz	fractured		fractured.stat_264262054|14	1
 Life Flasks gain # charges per Second	desecrated		desecrated.stat_1102738251	1d
 Life Flasks gain # charges per Second	enchant		enchant.stat_1102738251	1d
 Life Flasks gain # charges per Second	explicit		explicit.stat_1102738251	1d
@@ -12657,6 +12685,34 @@ gain Volatility on Kill	fractured	100	fractured.stat_3749502527	1
 Наносящие урон состояния наносят урон на #% быстрее	explicit		explicit.stat_538241406	1
 Наносящие урон состояния наносят урон на #% быстрее	fractured		fractured.stat_538241406	1
 Направленный выстрел	implicit		implicit.stat_815981827	1
+Наследие - Алмаз	explicit		explicit.stat_264262054|4	1
+Наследие - Алмаз	fractured		fractured.stat_264262054|4	1
+Наследие - Аметист	explicit		explicit.stat_264262054|1	1
+Наследие - Аметист	fractured		fractured.stat_264262054|1	1
+Наследие - Базальт	explicit		explicit.stat_264262054|2	1
+Наследие - Базальт	fractured		fractured.stat_264262054|2	1
+Наследие - Висмут	explicit		explicit.stat_264262054|3	1
+Наследие - Висмут	fractured		fractured.stat_264262054|3	1
+Наследие - Гранит	explicit		explicit.stat_264262054|6	1
+Наследие - Гранит	fractured		fractured.stat_264262054|6	1
+Наследие - Золото	explicit		explicit.stat_264262054|5	1
+Наследие - Золото	fractured		fractured.stat_264262054|5	1
+Наследие - Нефрит	explicit		explicit.stat_264262054|7	1
+Наследие - Нефрит	fractured		fractured.stat_264262054|7	1
+Наследие - Ртуть	explicit		explicit.stat_264262054|8	1
+Наследие - Ртуть	fractured		fractured.stat_264262054|8	1
+Наследие - Рубин	explicit		explicit.stat_264262054|9	1
+Наследие - Рубин	fractured		fractured.stat_264262054|9	1
+Наследие - Сапфир	explicit		explicit.stat_264262054|10	1
+Наследие - Сапфир	fractured		fractured.stat_264262054|10	1
+Наследие - Сера	explicit		explicit.stat_264262054|13	1
+Наследие - Сера	fractured		fractured.stat_264262054|13	1
+Наследие - Серебро	explicit		explicit.stat_264262054|11	1
+Наследие - Серебро	fractured		fractured.stat_264262054|11	1
+Наследие - Стибнит	explicit		explicit.stat_264262054|12	1
+Наследие - Стибнит	fractured		fractured.stat_264262054|12	1
+Наследие - Топаз	explicit		explicit.stat_264262054|14	1
+Наследие - Топаз	fractured		fractured.stat_264262054|14	1
 Начинает перезарядку энергетического щита при использовании	explicit		explicit.stat_1056492907	1
 Не восстанавливает ману	explicit		explicit.stat_1057926091	1
 Не имеет штрафа скорости передвижения от блокирующих умений	explicit		explicit.stat_585231074	1a
