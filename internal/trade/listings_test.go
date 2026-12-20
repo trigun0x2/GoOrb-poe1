@@ -1,10 +1,47 @@
 package trade
 
 import (
-	"github.com/ward-sentry/GoOrb/internal/item"
 	"strings"
 	"testing"
+
+	"github.com/ward-sentry/GoOrb/internal/item"
 )
+
+func TestListingModes(t *testing.T) {
+	s := New(item.Item{Rarity: "Rare", Base: "Ruby Ring"})
+	lots := []Listing{
+		{base: "Ruby Ring", rarity: "Rare", Seller: "A", Online: true},
+		{base: "Ruby Ring", rarity: "Rare", Seller: "B", Instant: true},
+		{base: "Ruby Ring", rarity: "Rare", Seller: "C", Instant: true, Online: true},
+		{base: "Ruby Ring", rarity: "Rare", Seller: "D"},
+	}
+	for _, tt := range []struct {
+		mode            ListingMode
+		status, sellers string
+	}{
+		{Online, "online", "AC"},
+		{Instant, "securable", "BC"},
+		{Available, "available", "ABC"},
+		{"unknown", "online", "AC"},
+	} {
+		s.Mode = tt.mode
+		body, err := s.Payload()
+		if err != nil || !strings.Contains(string(body), `"status":{"option":"`+tt.status+`"}`) {
+			t.Fatal(tt, string(body), err)
+		}
+		link, err := s.URL("Standard")
+		if err != nil || !strings.Contains(link, tt.status) {
+			t.Fatal(tt, link, err)
+		}
+		var sellers string
+		for _, lot := range s.Match(lots) {
+			sellers += lot.Seller
+		}
+		if sellers != tt.sellers {
+			t.Fatal(tt, sellers)
+		}
+	}
+}
 
 func TestImportedOffers(t *testing.T) {
 	const result = `{"id":"one","item":{"league":"Standard","rarity":"Rare","ilvl":80,"baseType":"Ruby Ring","explicitMods":[{"description":"+94 to maximum Life","hash":"explicit.stat_3299347043"}]},"listing":{"indexed":"2026-12-19T13:02:05Z","price":{"amount":10,"currency":"chaos"},"account":{"name":"Fixture","online":{}}}}`
@@ -26,7 +63,7 @@ func TestImportedOffers(t *testing.T) {
 	if got := s.Match(rows); len(got) != 2 {
 		t.Fatal(got)
 	}
-	s.Instant = true
+	s.Mode = Instant
 	if got := s.Match(rows); len(got) != 1 || got[0].Seller != "Second" {
 		t.Fatal(got)
 	}

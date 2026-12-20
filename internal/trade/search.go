@@ -14,11 +14,27 @@ import (
 	"github.com/ward-sentry/GoOrb/internal/item"
 )
 
+// ListingMode is the trade site's query.status.option.
+type ListingMode string
+
+const (
+	Online    ListingMode = "online"
+	Instant   ListingMode = "securable"
+	Available ListingMode = "available"
+)
+
+func (m ListingMode) Normalize() ListingMode {
+	if m == Instant || m == Available {
+		return m
+	}
+	return Online
+}
+
 type Search struct {
-	Item    item.Item
-	Rows    []Row
-	Exact   bool
-	Instant bool
+	Item  item.Item
+	Rows  []Row
+	Exact bool
+	Mode  ListingMode
 }
 type Row struct {
 	Label, Source, SourceText string
@@ -65,7 +81,7 @@ func (r Row) Original() float64 {
 func format(v float64) string { return strconv.FormatFloat(math.Round(v*100)/100, 'f', -1, 64) }
 
 func New(it item.Item) Search {
-	s := Search{Item: it}
+	s := Search{Item: it, Mode: Online}
 	add := func(label, group, key string, v float64, on bool) {
 		if v > 0 {
 			if it.Language == item.Russian && russianLabel[key] != "" {
@@ -259,11 +275,7 @@ func (s Search) Payload() ([]byte, error) {
 		}
 		groups[group]["filters"].(object)[key] = value
 	}
-	status := "online"
-	if s.Instant {
-		status = "securable"
-	}
-	q := object{"status": object{"option": status}, "type": it.Base, "filters": groups}
+	q := object{"status": object{"option": s.Mode.Normalize()}, "type": it.Base, "filters": groups}
 	if it.Rarity == "Unique" && it.Name != "" {
 		q["name"] = it.Name
 	}

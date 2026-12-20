@@ -81,6 +81,8 @@ func loadConfig(path string) (config, error) {
 
 type application struct {
 	cfg                       config
+	updates                   updateState
+	updated                   bool
 	clientLanguage            item.Language
 	hwnd, taskbar             uintptr
 	tray                      notifyIcon
@@ -121,6 +123,7 @@ var app application // Accessed only from the locked message thread.
 func main() {
 	runtime.LockOSThread()
 	demo := flag.Bool("demo", false, "Open a sample without reading the clipboard")
+	flag.BoolVar(&app.updated, "updated", false, "Signal readiness after installing an update")
 	tradeTest := flag.Bool("trade-test", false, "Use the default PoE 2 listing source for this session")
 	flag.Parse()
 	dir, err := os.UserConfigDir()
@@ -145,7 +148,9 @@ func main() {
 	}
 	if err != nil {
 		slog.Error("startup", "error", err)
-		windows.MessageBox(0, wide(err.Error()), wide("GoOrb"), 0x10)
+		if !app.updated {
+			windows.MessageBox(0, wide(err.Error()), wide("GoOrb"), 0x10)
+		}
 	}
 }
 
@@ -219,6 +224,14 @@ func (a *application) run(demo bool) error {
 		defer a.unbind()
 	}
 	slog.Info("ready", "demo", demo, "version", version.Number)
+	if !demo {
+		setTimer.Call(a.hwnd, timerUpdate, 6*60*60*1000, 0)
+		if a.updated {
+			fmt.Fprintln(os.Stdout, version.Number)
+		} else {
+			a.checkUpdate(false)
+		}
+	}
 	var msg message
 	for {
 		result, _, e := getMessage.Call(uintptr(unsafe.Pointer(&msg)), 0, 0, 0)
@@ -272,7 +285,11 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 	case wmTray:
 		if l == 0x205 {
 			a.menu()
+		} else if l == 0x405 { // NIN_BALLOONUSERCLICK
+			a.offerUpdate()
 		}
+	case wmUpdate:
+		a.receiveUpdate()
 	case wmMarket:
 		select {
 		case r := <-a.inbox:
@@ -288,6 +305,9 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 	case 0x31d:
 		a.received()
 	case 0x113:
+		if w == timerUpdate {
+			a.checkUpdate(false)
+		}
 		if w == timerHover {
 			a.startPrice()
 		}

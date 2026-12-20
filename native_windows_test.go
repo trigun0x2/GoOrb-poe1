@@ -81,6 +81,7 @@ func TestNativeOverlay(t *testing.T) {
 		return 1
 	}), nil)
 	app = application{cfg: config{Hotkey: "CTRL+D", Leagues: []string{"Standard", "Hardcore"}}}
+	app.leagues.Mode = trade.Instant
 	if err := app.createOverlay(); err != nil {
 		t.Fatal(err)
 	}
@@ -97,6 +98,13 @@ func TestNativeOverlay(t *testing.T) {
 	}
 	if before != foreground() {
 		t.Fatal("overlay took focus")
+	}
+	if u.search.Mode != trade.Instant {
+		t.Fatal("missing tray default", u.search.Mode)
+	}
+	app.click(u.px(margin+10), u.px(u.tradeTop()+12))
+	if u.search.Mode != trade.Available || app.leagues.Mode != trade.Instant {
+		t.Fatal("expected a temporary switch to both listing types")
 	}
 	initial := count()
 	app.track(app.hwnd)
@@ -117,6 +125,9 @@ func TestNativeOverlay(t *testing.T) {
 		start = time.Now()
 		app.present(example)
 		samples = append(samples, time.Since(start))
+		if u.search.Mode != trade.Instant {
+			t.Fatal("previous item's custom mode carried over")
+		}
 		if !u.visible {
 			t.Fatal("cursor left overlay during test")
 		}

@@ -124,7 +124,9 @@ func (a *application) present(text string) {
 		a.showError(a.clientLanguage.Text(err.Error(), "В буфере нет предмета PoE 2 (RU / EN)"))
 		return
 	}
-	a.display(trade.New(it), idleStatus)
+	search := trade.New(it)
+	search.Mode = a.leagues.Mode.Normalize()
+	a.display(search, idleStatus)
 	slog.Debug("text to paint", "duration", time.Since(start))
 	a.rememberLanguage(it.Language)
 }
@@ -343,7 +345,8 @@ func (a *application) click(x, y int) {
 	case u.tradeHit(x, y):
 		a.openTrade()
 	case statusHit:
-		u.search.Instant = !u.search.Instant
+		i := slices.Index(listingModes[:], u.search.Mode)
+		u.search.Mode = listingModes[(i+1)%len(listingModes)]
 	case u.scrollable() && y >= top+7 && y < top+barHeight-7 && x >= scrollLeft && x < scrollLeft+2*scrollWidth:
 		if x < scrollLeft+scrollWidth {
 			a.scroll(1)
@@ -677,9 +680,12 @@ func (a *application) draw() {
 	}
 	top := u.tradeTop()
 	u.fill(margin, top, width-2*margin, 1, lineColor)
-	listingType := it.Language.Text("Online", "Онлайн")
-	if u.search.Instant {
-		listingType = it.Language.Text("Instant", "Сразу")
+	listingType := tr("Online", "Онлайн")
+	switch u.search.Mode {
+	case trade.Instant:
+		listingType = tr("Instant", "Инста")
+	case trade.Available:
+		listingType = tr("Both", "Оба")
 	}
 	u.text(margin, top+7, 18, barHeight-14, symbolFont, dim, "⇄", true)
 	u.text(margin+20, top+7, statusWidth-20, barHeight-14, 5, dim, listingType, false)

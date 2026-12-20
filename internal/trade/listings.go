@@ -198,11 +198,12 @@ func (x Listing) Roll(r Row) (float64, bool) {
 // Match applies the current UI bounds to an imported batch, preserving the site's order.
 func (s Search) Match(rows []Listing) []Listing {
 	var hits []Listing
+	mode := s.Mode.Normalize()
 	for _, x := range rows {
 		it := s.Item
+		available := x.Online && mode != Instant || x.Instant && mode != Online
 		if x.base != it.Base || !strings.EqualFold(x.rarity, it.Rarity) || it.Rarity == "Unique" && it.Name != x.name ||
-			it.Corrupted && !x.corrupted || it.Fractured && !x.fractured ||
-			s.Instant && !x.Instant || !s.Instant && !x.Online {
+			it.Corrupted && !x.corrupted || it.Fractured && !x.fractured || !available {
 			continue
 		}
 		hits = append(hits, x)

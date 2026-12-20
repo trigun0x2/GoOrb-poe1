@@ -14,7 +14,8 @@
 
 <p align="center">
   <a href="https://github.com/ward-sentry/GoOrb/releases/latest/download/GoOrb.exe"><img src="docs/download-en.svg" width="268" alt="Download GoOrb.exe for Windows"></a><br>
-  Windows 10 / 11 x64 &nbsp;·&nbsp; No installation required &nbsp;·&nbsp; <a href="https://github.com/ward-sentry/GoOrb/releases/latest">Release notes, ZIP &amp; VirusTotal lookup</a>
+  Windows 10 / 11 x64 &nbsp;·&nbsp; No installation required<br>
+  <a href="https://github.com/ward-sentry/GoOrb/releases/latest">Release notes, ZIP &amp; VirusTotal lookup</a> &nbsp;·&nbsp; <a href="https://t.me/GoOrbushka">Telegram · @GoOrbushka</a>
 </p>
 
 ## Your first price check
@@ -44,6 +45,8 @@
 
 ## Adjust your search
 
+Right-click the tray icon and open **Default search mode**. Choose **Online**, **Instant buyout** or **Online + instant buyout**. GoOrb remembers your choice. Click **⇄** above the listings to switch modes for the current item only. **Both** includes online sellers and instant buyouts.
+
 | Goal | Action |
 | --- | --- |
 | Change a roll’s range | Click the value on the right. Drag the slider or type a minimum and maximum. |
@@ -66,6 +69,15 @@
 Right-click GoOrb in the system tray and choose **Chat commands**. Pick a command and assign **F1–F12** or **Off**. GoOrb saves your changes automatically.
 
 ## Common questions
+
+<details>
+<summary><strong>How do I update GoOrb?</strong></summary>
+
+GoOrb checks GitHub for stable releases at startup and every six hours. Click the notification or right-click the tray icon and choose **Check for updates**. If an update is already available, choose **Update to…**.
+
+Choose **Yes** to download the new EXE, verify its SHA-256 and restart GoOrb automatically. Your league, language and shortcuts are saved. You can keep playing.
+
+</details>
 
 <details>
 <summary><strong>How are prices calculated?</strong></summary>

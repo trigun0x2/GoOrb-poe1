@@ -63,6 +63,52 @@ func TestLeagueSelection(t *testing.T) {
 	}
 }
 
+func TestDefaultSearchMode(t *testing.T) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	path := filepath.Join(t.TempDir(), "leagues.json")
+	for _, old := range []string{`{"current":["Season"]}`, `{"current":["Season"],"listingMode":"any"}`} {
+		if err := os.WriteFile(path, []byte(old), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if prefs := loadLeagues(path, nil); prefs.Mode != trade.Online || prefs.Current[0] != "Season" {
+			t.Fatal(prefs)
+		}
+	}
+	a := application{leaguePath: path, leagues: loadLeagues(path, nil)}
+	for _, mode := range []trade.ListingMode{trade.Instant, trade.Available, trade.Online} {
+		prefs := a.leagues
+		prefs.Mode = mode
+		a.applyLeagues(prefs)
+		if loadLeagues(path, nil).Mode != mode {
+			t.Fatal("not saved", mode)
+		}
+		a.marketResult(marketResult{leagues: []string{"Next"}})
+		a.leagues = loadLeagues(path, nil)
+		if a.leagues.Mode != mode {
+			t.Fatal("lost after league refresh", mode)
+		}
+		menu, _, err := createMenu.Call()
+		if menu == 0 {
+			t.Fatal(err)
+		}
+		defer destroyMenu.Call(menu)
+		a.addModeMenu(menu)
+		sub, _, _ := user.NewProc("GetSubMenu").Call(menu, 0)
+		n, _, _ := user.NewProc("GetMenuItemCount").Call(sub)
+		if n != 3 {
+			t.Fatal("missing mode choices", n)
+		}
+		for i, m := range listingModes {
+			id, _, _ := user.NewProc("GetMenuItemID").Call(sub, uintptr(i))
+			flags, _, _ := user.NewProc("GetMenuState").Call(sub, uintptr(i), 0x400)
+			if id != firstMode+uintptr(i) || (flags&8 != 0) != (m == mode) {
+				t.Fatal(mode, m, id, flags)
+			}
+		}
+	}
+}
+
 func TestHover(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -110,13 +156,25 @@ func TestHover(t *testing.T) {
 	}
 	a.priceHover(margin+10, u.tradeTop()+12)
 	a.click(margin+10, u.tradeTop()+12)
-	if !u.search.Instant || a.prices.link != "" {
+	if u.search.Mode != trade.Instant || a.prices.link != "" {
 		t.Fatal("stale link after listing type change")
 	}
 	a.priceHover(110, y)
 	a.startPrice()
 	if !strings.Contains(a.prices.link, "securable") {
 		t.Fatal("lack of instant buyout filter")
+	}
+	a.leagues.Mode = trade.Instant
+	for _, mode := range []trade.ListingMode{trade.Available, trade.Online, trade.Instant} {
+		a.click(margin+10, u.tradeTop()+12)
+		if u.search.Mode != mode || a.prices.link != "" || a.leagues.Mode != trade.Instant {
+			t.Fatal("temporary mode change", u.search.Mode, a.prices.link, a.leagues.Mode)
+		}
+		a.priceHover(110, y)
+		a.startPrice()
+		if !strings.Contains(a.prices.link, string(mode)) {
+			t.Fatal(mode, a.prices.link)
+		}
 	}
 	old := a.prices.link
 	a.priceHover(150, modeTop+1)

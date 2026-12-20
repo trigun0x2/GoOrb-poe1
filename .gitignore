@@ -1,6 +1,7 @@
 /.idea/
 /.vscode/
 /*.exe
+/*.exe.goorb-previous
 *.test.exe
 *.prof
 *.log

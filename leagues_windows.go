@@ -11,17 +11,19 @@ import (
 	"unsafe"
 
 	"github.com/ward-sentry/GoOrb/internal/trade"
+	"github.com/ward-sentry/GoOrb/internal/version"
 	"golang.org/x/sys/windows"
 )
 
 type leaguePrefs struct {
-	Current  []string  `json:"current"`
-	Updated  time.Time `json:"updated"`
-	Selected string    `json:"selected,omitempty"`
+	Current  []string          `json:"current"`
+	Updated  time.Time         `json:"updated"`
+	Selected string            `json:"selected,omitempty"`
+	Mode     trade.ListingMode `json:"listingMode,omitempty"`
 }
 
 func loadLeagues(path string, extra []string) leaguePrefs {
-	fallback := leaguePrefs{Current: []string{"Conquerors of Wraeclast", "HC Conquerors of Wraeclast"}}
+	fallback := leaguePrefs{Current: []string{"Conquerors of Wraeclast", "HC Conquerors of Wraeclast"}, Mode: trade.Online}
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return fallback
@@ -44,6 +46,7 @@ func (p leaguePrefs) public(name string) bool {
 }
 
 func (p *leaguePrefs) checkSelection(extra []string) {
+	p.Mode = p.Mode.Normalize()
 	if !p.public(p.Selected) && !slices.Contains(extra, p.Selected) {
 		p.Selected = ""
 	}
@@ -97,6 +100,7 @@ func (a *application) leagueName() string {
 
 func (a *application) applyLeagues(p leaguePrefs) {
 	previous := a.leagueName()
+	previousMode := a.leagues.Mode
 	p.checkSelection(a.cfg.Leagues)
 	a.leagues = p
 	if previous != a.leagueName() {
@@ -111,6 +115,8 @@ func (a *application) applyLeagues(p leaguePrefs) {
 		slog.Warn("league settings not saved", "error", err)
 		if previous != a.leagueName() {
 			windows.MessageBox(0, wide(a.language().Text("League selected for this session. Could not save leagues.json.", "Лига выбрана до выхода из программы. Не удалось сохранить leagues.json.")), wide("GoOrb"), 0x30)
+		} else if previousMode != p.Mode {
+			windows.MessageBox(0, wide(a.language().Text("Could not save the default search mode. It will apply until you exit GoOrb.", "Не удалось сохранить режим поиска. Он будет действовать до выхода из GoOrb.")), wide("GoOrb"), 0x30)
 		}
 	}
 }
@@ -119,6 +125,39 @@ func addMenuItem(menu, flags, id uintptr, label string) bool {
 	label = strings.ReplaceAll(label, "&", "&&")
 	ok, _, _ := appendMenu.Call(menu, flags, id, uintptr(unsafe.Pointer(wide(label))))
 	return ok != 0
+}
+
+var listingModes = [...]trade.ListingMode{trade.Online, trade.Instant, trade.Available}
+
+const (
+	firstMode   = endCommands
+	firstLeague = firstMode + uintptr(len(listingModes))
+)
+
+func (a *application) addModeMenu(parent uintptr) {
+	tr := a.language().Text
+	menu, _, _ := createMenu.Call()
+	if menu == 0 {
+		return
+	}
+	if !addMenuItem(parent, 0x10, menu, tr("Default search mode", "Режим поиска по умолчанию")) {
+		destroyMenu.Call(menu)
+		return
+	}
+	for i, mode := range listingModes {
+		var flags uintptr
+		if mode == a.leagues.Mode {
+			flags = 8
+		}
+		label := tr("Online", "Онлайн")
+		switch mode {
+		case trade.Instant:
+			label = tr("Instant buyout", "Инста")
+		case trade.Available:
+			label = tr("Online + instant buyout", "Онлайн + инста")
+		}
+		addMenuItem(menu, flags, firstMode+uintptr(i), label)
+	}
 }
 
 // Take a snapshot before TrackPopupMenu starts its nested Windows message loop.
@@ -134,10 +173,10 @@ func (a *application) menu() {
 	add := func(flags, id uintptr, label string) {
 		addMenuItem(menu, flags, id, label)
 	}
-	const firstLeague = endCommands
-	add(1, 0, "GoOrb    "+a.cfg.Hotkey)
+	add(1, 0, "GoOrb "+version.Number+"    "+a.cfg.Hotkey)
 	add(1, 0, tr("Game client · EN", "Клиент игры · RU"))
 	if !a.demo {
+		a.addModeMenu(menu)
 		a.addCommandMenu(menu)
 	}
 	add(0x800, 0, "")
@@ -165,6 +204,18 @@ func (a *application) menu() {
 			}
 		}
 	}
+	if !a.demo {
+		add(0x800, 0, "")
+		switch {
+		case a.updates.busy != "":
+			add(1, 0, a.updates.busy)
+		case a.updates.available.Version != "":
+			add(0, 7, tr("Update to ", "Обновить до ")+a.updates.available.Version+"…")
+		default:
+			add(0, 7, tr("Check for updates", "Проверить обновления"))
+		}
+	}
+	add(0, 8, tr("Telegram channel", "Канал в Telegram")+" · @GoOrbushka")
 	add(0, 2, tr("About / License", "О программе и лицензия"))
 	add(0, 6, tr("Montserrat font license", "Лицензия шрифта Montserrat"))
 	add(0, 3, tr("Exit", "Выход"))
@@ -176,6 +227,12 @@ func (a *application) menu() {
 		a.selectCommand(id)
 		return
 	}
+	if !a.demo && id >= firstMode && id < firstLeague {
+		prefs := a.leagues
+		prefs.Mode = listingModes[id-firstMode]
+		a.applyLeagues(prefs)
+		return
+	}
 	if id >= firstLeague && id < firstLeague+uintptr(len(names)) {
 		prefs := a.leagues
 		prefs.Selected = names[id-firstLeague]
@@ -183,6 +240,17 @@ func (a *application) menu() {
 		return
 	}
 	switch id {
+	case 8:
+		const channel = "https://t.me/GoOrbushka"
+		if err := windows.ShellExecute(0, wide("open"), wide(channel), nil, nil, 1); err != nil {
+			windows.MessageBox(0, wide(tr("Could not open ", "Не удалось открыть ")+channel), wide("GoOrb"), 0x30)
+		}
+	case 7:
+		if a.updates.available.Version != "" {
+			a.offerUpdate()
+		} else {
+			a.checkUpdate(true)
+		}
 	case 2:
 		a.about()
 	case 6:
