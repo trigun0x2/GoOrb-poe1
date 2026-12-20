@@ -291,6 +291,8 @@ func (a *application) drawExchange() {
 			info = tr("Cached ", "Кеш ") + stamp + " · " + info
 		} else if len(e.history.Rates[league]) == 0 {
 			info = tr("No data for this league · ", "Нет данных для этой лиги · ") + stamp
+		} else if !e.history.HasRates(league, u.exchange) {
+			info = tr("No hourly rate for this item · ", "Нет курса для предмета за этот час · ") + stamp
 		} else {
 			info, tint = tr("GGG  ·  hourly average  ·  ", "GGG  ·  среднее за час  ·  ")+stamp, uintptr(dim)
 		}

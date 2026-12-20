@@ -4,7 +4,7 @@ Adept Rune	Metadata/Items/SoulCores/RuneDexterity
 Ahn's Citadel	Metadata/Items/Gems/SupportGemAhnsCitadel
 Ailith's Chimes	Metadata/Items/Gems/SupportGemAilithLineage
 Aldur's Legacy	Metadata/Items/SoulCores/RuneWarpingOlrothsLegacy
-Aldur's Saga
+Aldur's Saga	Metadata/Items/Expedition/Expedition2LogbookSpecial
 Altered Collarbone	Metadata/Items/Currency/AbyssalBenchTicketBreach
 Amanamu's Gaze	Metadata/Items/SoulCores/AmanamusGaze
 Amanamu's Tithe	Metadata/Items/Gem/SupportGemAmanamusTithe
@@ -28,14 +28,14 @@ Ancient Potent Liquid Ferocity	Metadata/Items/Currency/EndgameDistilledEmotionTi
 Ancient Potent Liquid Melancholy	Metadata/Items/Currency/EndgameDistilledEmotionTimeLost1
 Ancient Rib	Metadata/Items/Currency/AbyssalBenchTicketArmourHigh
 Ancient Rune of Animosity	Metadata/Items/SoulCores/RuneOfTheAncients11
-Ancient Rune of Blades
+Ancient Rune of Blades	Metadata/Items/SoulCores/RuneOfTheAncients28
 Ancient Rune of Control	Metadata/Items/SoulCores/RuneOfTheAncients6
 Ancient Rune of Decay	Metadata/Items/SoulCores/RuneOfTheAncients8
 Ancient Rune of Detonation	Metadata/Items/SoulCores/RuneOfTheAncients12
 Ancient Rune of Discovery	Metadata/Items/SoulCores/RuneOfTheAncients7
 Ancient Rune of Dueling	Metadata/Items/SoulCores/RuneOfTheAncients2
-Ancient Rune of Extraction
-Ancient Rune of Mechanism
+Ancient Rune of Extraction	Metadata/Items/SoulCores/RuneOfTheAncients27
+Ancient Rune of Mechanism	Metadata/Items/SoulCores/RuneOfTheAncients29
 Ancient Rune of Prowess	Metadata/Items/SoulCores/RuneOfTheAncients5
 Ancient Rune of Retaliation	Metadata/Items/SoulCores/RuneOfTheAncients13
 Ancient Rune of Shattering	Metadata/Items/SoulCores/RuneOfTheAncients4
@@ -58,25 +58,25 @@ Atmohua's Soul Core of Retreat	Metadata/Items/SoulCores/SoulCoreSpecial4
 Atziri's Allure	Metadata/Items/Gem/SupportGemAtzirisAllure
 Atziri's Communion	Metadata/Items/Gem/SupportGemAtzirisCommunion
 Atziri's Impatience	Metadata/Items/Gem/SupportGemAtzirisImpatience
-Atziri's Soul Core of Alacrity
-Atziri's Soul Core of Devotion
-Atziri's Soul Core of Inoculation
-Atziri's Soul Core of Vitality
-Auric Gold
+Atziri's Soul Core of Alacrity	Metadata/Items/SoulCores/SoulCoreSpecial31
+Atziri's Soul Core of Devotion	Metadata/Items/SoulCores/SoulCoreSpecial29
+Atziri's Soul Core of Inoculation	Metadata/Items/SoulCores/SoulCoreSpecial32
+Atziri's Soul Core of Vitality	Metadata/Items/SoulCores/SoulCoreSpecial30
+Auric Gold	Metadata/Items/Currency/ConquerorsReforgeJewellery
 Azmeri Reliquary Key	Metadata/Items/MapFragments/VaultKeyAzmeriSpirits
-Banded Wombgift
+Banded Wombgift	Metadata/Items/Brequel/FruitBelt
 Bear Idol	Metadata/Items/SoulCores/TalismanBear
 Bear Talisman
 Betrayal of Aldur	Metadata/Items/SoulCores/RuneConvertChaos
 Bhatair's Vengeance	Metadata/Items/Gems/SupportGemBhatairsVengeance
-Black Scythe Artifact
+Black Scythe Artifact	Metadata/Items/Expedition/ExpeditionVendorCurrencyFaction2
 Blacksmith's Whetstone	Metadata/Items/Currency/CurrencyWeaponQuality
 Blazing Flux	Metadata/Items/Currency/CurrencyArcaneFluxFire
-Bloodstone of Sevira
-Bloodvial of Eldra
-Bloodvial of Komaki
-Bloodvial of Rithva
-Bloodvial of Sevira
+Bloodstone of Sevira	Metadata/Items/Currency/ConquerorsReforgeVampireJewel
+Bloodvial of Eldra	Metadata/Items/Currency/ConquerorsReforgeEzomyte
+Bloodvial of Komaki	Metadata/Items/Currency/ConquerorsReforgeKarui
+Bloodvial of Rithva	Metadata/Items/Currency/ConquerorsReforgeMaraketh
+Bloodvial of Sevira	Metadata/Items/Currency/ConquerorsReforgeVampireJewellery
 Boar Idol	Metadata/Items/SoulCores/TalismanBoar
 Boar Talisman
 Body Rune	Metadata/Items/SoulCores/RuneLife
@@ -86,7 +86,7 @@ Breachlord's Amalgam	Metadata/Items/Gem/SupportGemBreachlordsAmalgam
 Breachlord's Rift	Metadata/Items/Gem/SupportGemBreachlordsRift
 Breachstone	Metadata/Items/MapFragments/CurrencyBreachFragment
 Breath of Aldur	Metadata/Items/SoulCores/RuneConvertCold
-Broken Circle Artifact
+Broken Circle Artifact	Metadata/Items/Expedition/ExpeditionVendorCurrencyFaction1
 Brutus' Brain
 Cadigan's Epiphany	Metadata/Items/SoulCores/RuneWarpingCreateJewelSocket
 Call of the Shadows	Metadata/Items/Pinnacle/RitualPinnacleEffigyPiece
@@ -112,7 +112,7 @@ Concentrated Liquid Fear	Metadata/Items/Currency/DistilledEmotion8
 Concentrated Liquid Isolation	Metadata/Items/Currency/DistilledEmotion10
 Concentrated Liquid Suffering	Metadata/Items/Currency/DistilledEmotion9
 Core Destabiliser	Metadata/Items/Currency/CurrencyIncursionModifySoulCore
-Corrupted Verisium
+Corrupted Verisium	Metadata/Items/Currency/CurrencyVerisiumMetalVaal1
 Countess Seske's Rune of Archery	Metadata/Items/SoulCores/RuneSpecial18
 Courtesan Mannan's Rune of Cruelty	Metadata/Items/SoulCores/RuneSpecial15
 Cowardly Fate	Metadata/Items/Ultimatum/TrialmasterKey1
@@ -120,13 +120,14 @@ Crackling Flux	Metadata/Items/Currency/CurrencyArcaneFluxLightning
 Craiceann's Rune of Recovery	Metadata/Items/SoulCores/RuneSpecial14
 Craiceann's Rune of Warding	Metadata/Items/SoulCores/RuneSpecial10
 Crimson Copper
-Crimson Iron
+Crimson Iron	Metadata/Items/Currency/ConquerorsReforgeWeaponLow
 Crimson Leather
 Crimson Silver
 Cryptic Key	Metadata/Items/Currency/StrongboxKey
 Crystallised Corruption	Metadata/Items/Currency/CurrencyIncursionDoubleCorruptGem
 Cyclonic Alloy	Metadata/Items/Currency/CurrencyVerisiumAlloy6
 Daresso's Passion	Metadata/Items/Gem/SupportGemDaressosPassion
+Darktongue's Reproach	Metadata/Items/Gem/SupportGemDarktonguesReproach
 Deadly Fate	Metadata/Items/Ultimatum/TrialmasterKey2
 Desert Rune	Metadata/Items/SoulCores/RuneFire
 Dialla's Desire	Metadata/Items/Gem/SupportGemDiallasDesire
@@ -151,6 +152,7 @@ Emergent Instinct	Metadata/Items/SoulCores/EmergentInstinct
 Emergent Possibility	Metadata/Items/SoulCores/EmergentPossibility
 Emergent Protection	Metadata/Items/SoulCores/EmergentProtection
 Emergent Vigour	Metadata/Items/SoulCores/EmergentVigour
+Eonyr's Thunder	Metadata/Items/Gems/SupportGemEonyrsThunder
 Esh's Catalyst	Metadata/Items/Currency/CurrencyJewelleryQualityLightning
 Esh's Prowess	Metadata/Items/Gem/SupportGemEshsProwess
 Esh's Radiance	Metadata/Items/Gem/SupportGemEshsRadiance
@@ -181,10 +183,10 @@ Essence of the Breach	Metadata/Items/Currency/CurrencyCorruptedEssenceBreach
 Essence of the Infinite	Metadata/Items/Currency/CurrencyEssenceAttribute
 Essence of the Mind	Metadata/Items/Currency/CurrencyEssenceMana
 Estazunti's Soul Core of Convalescence	Metadata/Items/SoulCores/SoulCoreSpecial11
-Eternal Gold
+Eternal Gold	Metadata/Items/Currency/ConquerorsReforgeJewelleryHigh
 Exalted Orb	Metadata/Items/Currency/CurrencyAddModToRare
 Exceptional Verisium	Metadata/Items/Currency/CurrencyVerisiumMetal2
-Exotic Coinage
+Exotic Coinage	Metadata/Items/Currency/CurrencyRefreshExpedition
 Expansive Alloy	Metadata/Items/Currency/CurrencyVerisiumAlloy4
 Expedition Logbook	Metadata/Items/Expedition/Expedition2Logbook
 Faded Crisis Fragment	Metadata/Items/Pinnacle/BurningMonolithKey2
@@ -194,11 +196,13 @@ Farrul's Rune of the Hunt	Metadata/Items/SoulCores/RuneSpecial13
 Fenumus' Rune of Agony	Metadata/Items/SoulCores/RuneSpecial7
 Fenumus' Rune of Draining	Metadata/Items/SoulCores/RuneSpecial20
 Fenumus' Rune of Spinning	Metadata/Items/SoulCores/RuneSpecial17
+Flamepierce	Metadata/Items/Gem/SupportGemFlamepierce
 Flesh Catalyst	Metadata/Items/Currency/CurrencyJewelleryQualityLife
-Founders Verisium
-Fox Idol
+Founders Verisium	Metadata/Items/Currency/CurrencyVerisiumMetalKalguur1
+Fox Idol	Metadata/Items/SoulCores/TalismanFox
 Fox Talisman
 Fracturing Orb	Metadata/Items/Currency/CurrencyFractureRare
+Freezefork	Metadata/Items/Gem/SupportGemFreezefork
 Garukhan's Resolve	Metadata/Items/Gem/SupportGemGarukhansResolve
 Gemcutter's Prism	Metadata/Items/Currency/CurrencyGemQuality
 Glacial Rune	Metadata/Items/SoulCores/RuneCold
@@ -251,20 +255,24 @@ Greater Stone Rune	Metadata/Items/SoulCores/RuneStunGreater
 Greater Storm Rune	Metadata/Items/SoulCores/RuneLightningGreater
 Greater Vision Rune	Metadata/Items/SoulCores/RuneAccuracyGreater
 Greater Ward Rune	Metadata/Items/SoulCores/RuneWard1Greater
+Greatwolf's Bane	Metadata/Items/Gems/SupportGemGreatwolfsBane
 Guatelitzi's Ablation	Metadata/Items/Gem/SupportGemGuatelitzi
 Guatelitzi's Soul Core of Endurance	Metadata/Items/SoulCores/SoulCoreSpecial9
 Guatelitzi's Thesis	Metadata/Items/SoulCores/ThesisOfBlood
+Hawk Idol	Metadata/Items/SoulCores/IdolHawk
 Hayoxi's Fulmination	Metadata/Items/Gem/SupportGemHayoxisFulmination
 Hayoxi's Soul Core of Heatproofing	Metadata/Items/SoulCores/SoulCoreSpecial1
 Head of the King	Metadata/Items/Currency/Ritual/RitualPinnacleKey
 Hedgewitch Assandra's Rune of Wisdom	Metadata/Items/SoulCores/RuneSpecial5
+Helbrym's Hide	Metadata/Items/Gem/SupportGemHelbrymsHide
 Her Declaration	Metadata/Items/Gem/SupportGemHerDeclaration
 Hinekora's Lock	Metadata/Items/Currency/CurrencyHinekorasLock
+Hyrri's Draw	Metadata/Items/Gems/SupportGemHyrrisDraw
 Idol of Alira	Metadata/Items/SoulCores/IdolSpecial5
 Idol of Eeshta	Metadata/Items/SoulCores/TalismanSpecial4
 Idol of Egrin	Metadata/Items/SoulCores/TalismanSpecial5
-Idol of Eramir
-Idol of Estazunti
+Idol of Eramir	Metadata/Items/SoulCores/IdolSpecial3
+Idol of Estazunti	Metadata/Items/Currency/Atlas/VaalAtlasKey
 Idol of Greust	Metadata/Items/SoulCores/IdolSpecial1
 Idol of Grold	Metadata/Items/SoulCores/TalismanSpecial3
 Idol of Kraityn	Metadata/Items/SoulCores/IdolSpecial6
@@ -278,24 +286,24 @@ Idol of Yeena	Metadata/Items/SoulCores/IdolSpecial2
 Idol of the Martyr	Metadata/Items/SoulCores/IdolCorrupted2
 Idol of the Pharisee	Metadata/Items/SoulCores/IdolCorrupted3
 Idol of the Sycophant	Metadata/Items/SoulCores/IdolCorrupted1
-Incurable Hide
+Incurable Hide	Metadata/Items/Currency/ConquerorsReforgeArmour
 Inspiration Rune	Metadata/Items/SoulCores/RuneManaRecovery
 Ire of Aldur	Metadata/Items/SoulCores/RuneConvertLightning
 Iron Rune	Metadata/Items/SoulCores/RuneEnhance
 Ixchel's Torment	Metadata/Items/Gem/SupportGemFlukeTwo
-Jiquani's Soul Core of Abundance
-Jiquani's Soul Core of Automation
-Jiquani's Soul Core of Malediction
-Jiquani's Soul Core of Munitions
-Jiquani's Soul Core of Quaking
-Jiquani's Soul Core of Radiance
-Jiquani's Soul Core of Rallying
-Jiquani's Soul Core of Rippling
-Jiquani's Soul Core of Severing
-Jiquani's Soul Core of Snares
-Jiquani's Soul Core of Squalls
-Jiquani's Soul Core of Targeting
-Jiquani's Soul Core of Thundering
+Jiquani's Soul Core of Abundance	Metadata/Items/SoulCores/SoulCoreSpecial26
+Jiquani's Soul Core of Automation	Metadata/Items/SoulCores/SoulCoreSpecial16
+Jiquani's Soul Core of Malediction	Metadata/Items/SoulCores/SoulCoreSpecial17
+Jiquani's Soul Core of Munitions	Metadata/Items/SoulCores/SoulCoreSpecial24
+Jiquani's Soul Core of Quaking	Metadata/Items/SoulCores/SoulCoreSpecial23
+Jiquani's Soul Core of Radiance	Metadata/Items/SoulCores/SoulCoreSpecial20
+Jiquani's Soul Core of Rallying	Metadata/Items/SoulCores/SoulCoreSpecial19
+Jiquani's Soul Core of Rippling	Metadata/Items/SoulCores/SoulCoreSpecial22
+Jiquani's Soul Core of Severing	Metadata/Items/SoulCores/SoulCoreSpecial21
+Jiquani's Soul Core of Snares	Metadata/Items/SoulCores/SoulCoreSpecial25
+Jiquani's Soul Core of Squalls	Metadata/Items/SoulCores/SoulCoreSpecial27
+Jiquani's Soul Core of Targeting	Metadata/Items/SoulCores/SoulCoreSpecial18
+Jiquani's Soul Core of Thundering	Metadata/Items/SoulCores/SoulCoreSpecial28
 Jiquani's Thesis	Metadata/Items/SoulCores/ThesisOfSouls
 Kalisa's Crescendo	Metadata/Items/Gem/SupportGemKalisasCrescendo
 Kamasa's Orb of Sacrifice	Metadata/Items/Currency/CurrencyIncursionMutateCorruptionEnchantJewellery
@@ -309,73 +317,85 @@ Kulemak's Invitation	Metadata/Items/Currency/Abyss/AbyssPinnacleKey
 Kurgal's Gaze	Metadata/Items/SoulCores/KurgalsGaze
 Kurgal's Leash	Metadata/Items/Gem/SupportGemKurgalsLeash
 Lady Hestra's Rune of Winter	Metadata/Items/SoulCores/RuneSpecial22
-Lavish Wombgift
+Lavish Wombgift	Metadata/Items/Brequel/FruitCurrency
 Legacy of A Worthy Foe
-Legacy of Adonia's Ego
-Legacy of Alkem Eira
-Legacy of Amor Mandragora
-Legacy of Ashrend
-Legacy of Blackbraid
-Legacy of Brain Rattler
-Legacy of Bramblejack
-Legacy of Briarpatch
-Legacy of Briskwrap
-Legacy of Bristleboar
-Legacy of Brynhand's Mark
-Legacy of Bushwhack
-Legacy of Candlemaker
-Legacy of Chernobog's Pillar
-Legacy of Crown of Thorns
-Legacy of Cursecarver
-Legacy of Deathblow
-Legacy of Deidbell
-Legacy of Dionadair
-Legacy of Duality
-Legacy of Dunkelhalt
-Legacy of Dusk Vigil
-Legacy of Edyrns Tusks
-Legacy of Elevore
-Legacy of Erian's Cobble
-Legacy of Ezomyte Peak
-Legacy of Facebreaker
-Legacy of Foxshade
-Legacy of Greymake
-Legacy of Hoghunt
+Legacy of Adonia's Ego	Metadata/Items/SoulCores/RuneOlrothsLegacyAdoniasEgo
+Legacy of Aegis Aurora	Metadata/Items/SoulCores/RuneOlrothsLegacyAegisAurora
+Legacy of Alkem Eira	Metadata/Items/SoulCores/RuneOlrothsLegacyAlkemEira
+Legacy of Amor Mandragora	Metadata/Items/SoulCores/RuneOlrothsLegacyAmorMandragora
+Legacy of Ashrend	Metadata/Items/SoulCores/RuneOlrothsLegacyAshrend
+Legacy of Blackbraid	Metadata/Items/SoulCores/RuneOlrothsLegacyBlackbraid
+Legacy of Bluetongue	Metadata/Items/SoulCores/RuneOlrothsLegacyBluetongue
+Legacy of Brain Rattler	Metadata/Items/SoulCores/RuneOlrothsLegacyBrainRattler
+Legacy of Bramblejack	Metadata/Items/SoulCores/RuneOlrothsLegacyBramblejack
+Legacy of Briarpatch	Metadata/Items/SoulCores/RuneOlrothsLegacyBriarpatch
+Legacy of Briskwrap	Metadata/Items/SoulCores/RuneOlrothsLegacyBriskwrap
+Legacy of Bristleboar	Metadata/Items/SoulCores/RuneOlrothsLegacyBristleboar
+Legacy of Brynhand's Mark	Metadata/Items/SoulCores/RuneOlrothsLegacyBrynhandsMark
+Legacy of Bushwhack	Metadata/Items/SoulCores/RuneOlrothsLegacyBushwhack
+Legacy of Candlemaker	Metadata/Items/SoulCores/RuneOlrothsLegacyCandlemaker
+Legacy of Chernobog's Pillar	Metadata/Items/SoulCores/RuneOlrothsLegacyChernobogsPillar
+Legacy of Crown of Thorns	Metadata/Items/SoulCores/RuneOlrothsLegacyCrownofThorns
+Legacy of Cursecarver	Metadata/Items/SoulCores/RuneOlrothsLegacyCursecarver
+Legacy of Deathblow	Metadata/Items/SoulCores/RuneOlrothsLegacyDeathblow
+Legacy of Deidbell	Metadata/Items/SoulCores/RuneOlrothsLegacyDeidbell
+Legacy of Dionadair	Metadata/Items/SoulCores/RuneOlrothsLegacyDionadair
+Legacy of Duality	Metadata/Items/SoulCores/RuneOlrothsLegacyDuality
+Legacy of Dunkelhalt	Metadata/Items/SoulCores/RuneOlrothsLegacyDunkelhalt
+Legacy of Dusk Vigil	Metadata/Items/SoulCores/RuneOlrothsLegacyDuskVigil
+Legacy of Edyrns Tusks	Metadata/Items/SoulCores/RuneOlrothsLegacyEdyrnsTusks
+Legacy of Elevore	Metadata/Items/SoulCores/RuneOlrothsLegacyElevore
+Legacy of Erian's Cobble	Metadata/Items/SoulCores/RuneOlrothsLegacyEriansCobble
+Legacy of Ervig's Cane	Metadata/Items/SoulCores/RuneOlrothsLegacyErvigsCane
+Legacy of Eyes of the Runefather	Metadata/Items/SoulCores/RuneOlrothsLegacyEyesOfTheRunefather
+Legacy of Ezomyte Peak	Metadata/Items/SoulCores/RuneOlrothsLegacyEzomytePeak
+Legacy of Facebreaker	Metadata/Items/SoulCores/RuneOlrothsLegacyFacebreaker
+Legacy of Foxshade	Metadata/Items/SoulCores/RuneOlrothsLegacyFoxshade
+Legacy of Gatecrasher	Metadata/Items/SoulCores/RuneOlrothsLegacyGatecrasher
+Legacy of Greentusk	Metadata/Items/SoulCores/RuneOlrothsLegacyGreentusk
+Legacy of Greymake	Metadata/Items/SoulCores/RuneOlrothsLegacyGreymake
+Legacy of Hoghunt	Metadata/Items/SoulCores/RuneOlrothsLegacyHoghunt
+Legacy of Horns of Brynden	Metadata/Items/SoulCores/RuneOlrothsLegacyHornsofBynden
 Legacy of Horns of Bynden
-Legacy of Hrimnor's Hymn
-Legacy of Ironbound
-Legacy of Keeper of the Arc
-Legacy of Kingsguard
-Legacy of Legionstride
-Legacy of Lifesprig
-Legacy of Mjölner
-Legacy of Northpaw
-Legacy of Oaksworn
-Legacy of Obern's Bastion
-Legacy of Olrovasara
-Legacy of Quill Rain
-Legacy of Rondel de Ezo
-Legacy of Runeseeker's Call
-Legacy of Serle's Grit
-Legacy of Spiteful Floret
-Legacy of Starkonja's Head
-Legacy of Svalinn
-Legacy of The Blood Thorn
-Legacy of The Knight-errant
-Legacy of The Sentry
-Legacy of The Smiling Knight
-Legacy of The Unleashed
-Legacy of The Vile Knight
-Legacy of Trampletoe
-Legacy of Trenchtimbre
-Legacy of Twisted Empyrean
-Legacy of Tyranny's Grip
-Legacy of Wanderlust
-Legacy of Wings of Caelyn
-Legacy of Wulfsbane
+Legacy of Hrimnor's Hymn	Metadata/Items/SoulCores/RuneOlrothsLegacyHrimnorsHymn
+Legacy of Ironbound	Metadata/Items/SoulCores/RuneOlrothsLegacyIronbound
+Legacy of Keeper of the Arc	Metadata/Items/SoulCores/RuneOlrothsLegacyKeeperoftheArc
+Legacy of Kingsguard	Metadata/Items/SoulCores/RuneOlrothsLegacyKingsguard
+Legacy of Legionstride	Metadata/Items/SoulCores/RuneOlrothsLegacyLegionstride
+Legacy of Lifesprig	Metadata/Items/SoulCores/RuneOlrothsLegacyLifesprig
+Legacy of Mjölner	Metadata/Items/SoulCores/RuneOlrothsLegacyMjölner
+Legacy of Northpaw	Metadata/Items/SoulCores/RuneOlrothsLegacyNorthpaw
+Legacy of Oaksworn	Metadata/Items/SoulCores/RuneOlrothsLegacyOaksworn
+Legacy of Obern's Bastion	Metadata/Items/SoulCores/RuneOlrothsLegacyObernsBastion
+Legacy of Olrovasara	Metadata/Items/SoulCores/RuneOlrothsLegacyOlrovasara
+Legacy of Quill Rain	Metadata/Items/SoulCores/RuneOlrothsLegacyQuillRain
+Legacy of Redbeak	Metadata/Items/SoulCores/RuneOlrothsLegacyRedbeak
+Legacy of Rondel de Ezo	Metadata/Items/SoulCores/RuneOlrothsLegacyRondeldeEzo
+Legacy of Runeseeker's Call	Metadata/Items/SoulCores/RuneOlrothsLegacyRuneseekersCall
+Legacy of Serle's Grit	Metadata/Items/SoulCores/RuneOlrothsLegacySerlesGrit
+Legacy of Seske's Spoon	Metadata/Items/SoulCores/RuneOlrothsLegacySeskesSpoon
+Legacy of Shiversting	Metadata/Items/SoulCores/RuneOlrothsLegacyShiversting
+Legacy of Spiteful Floret	Metadata/Items/SoulCores/RuneOlrothsLegacySpitefulFloret
+Legacy of Starkonja's Head	Metadata/Items/SoulCores/RuneOlrothsLegacyStarkonjasHead
+Legacy of Svalinn	Metadata/Items/SoulCores/RuneOlrothsLegacySvalinn
+Legacy of The Blood Thorn	Metadata/Items/SoulCores/RuneOlrothsLegacyTheBloodThorn
+Legacy of The Fallen Formation	Metadata/Items/SoulCores/RuneOlrothsLegacyTheFallenFormation
+Legacy of The Knight-errant	Metadata/Items/SoulCores/RuneOlrothsLegacyTheKnight-errant
+Legacy of The Sentry	Metadata/Items/SoulCores/RuneOlrothsLegacyTheSentry
+Legacy of The Smiling Knight	Metadata/Items/SoulCores/RuneOlrothsLegacyTheSmilingKnight
+Legacy of The Unleashed	Metadata/Items/SoulCores/RuneOlrothsLegacyTheUnleashed
+Legacy of The Vile Knight	Metadata/Items/SoulCores/RuneOlrothsLegacyTheVileKnight
+Legacy of Trampletoe	Metadata/Items/SoulCores/RuneOlrothsLegacyTrampletoe
+Legacy of Trenchtimbre	Metadata/Items/SoulCores/RuneOlrothsLegacyTrenchtimbre
+Legacy of Twisted Empyrean	Metadata/Items/SoulCores/RuneOlrothsLegacyTwistedEmpyrean
+Legacy of Tyranny's Grip	Metadata/Items/SoulCores/RuneOlrothsLegacyTyrannysGrip
+Legacy of Wanderlust	Metadata/Items/SoulCores/RuneOlrothsLegacyWanderlust
+Legacy of Wings of Caelyn	Metadata/Items/SoulCores/RuneOlrothsLegacyWingsofCaelyn
+Legacy of Winter's Bite	Metadata/Items/SoulCores/RuneOlrothsLegacyWintersBite
+Legacy of Wulfsbane	Metadata/Items/SoulCores/RuneOlrothsLegacyWulfsbane
 Lesser Adept Rune	Metadata/Items/SoulCores/RuneDexterityLesser
 Lesser Body Rune	Metadata/Items/SoulCores/RuneLifeLesser
-Lesser Charging Rune
+Lesser Charging Rune	Metadata/Items/SoulCores/RuneWard2Lesser
 Lesser Desert Rune	Metadata/Items/SoulCores/RuneFireLesser
 Lesser Essence of Abrasion	Metadata/Items/Currency/CurrencyLesserEssencePhysical
 Lesser Essence of Alacrity	Metadata/Items/Currency/CurrencyLesserEssenceSpeedCaster
@@ -406,26 +426,30 @@ Lesser Resolve Rune	Metadata/Items/SoulCores/RuneIntelligenceLesser
 Lesser Robust Rune	Metadata/Items/SoulCores/RuneStrengthLesser
 Lesser Stone Rune	Metadata/Items/SoulCores/RuneStunLesser
 Lesser Storm Rune	Metadata/Items/SoulCores/RuneLightningLesser
-Lesser Vision Rune
+Lesser Vision Rune	Metadata/Items/SoulCores/RuneAccuracyLesser
 Lesser Ward Rune	Metadata/Items/SoulCores/RuneWard1Lesser
 Liquid Despair	Metadata/Items/Currency/DistilledEmotion7
 Liquid Disgust	Metadata/Items/Currency/DistilledEmotion6
 Liquid Envy	Metadata/Items/Currency/DistilledEmotion5
 Liquid Paranoia	Metadata/Items/Currency/DistilledEmotion4
 Liquid Verisium	Metadata/Items/Currency/CurrencyRerollRemnant
+Lundara's Gale	Metadata/Items/Gem/SupportGemLundarasGale
+Mark of Silas	Metadata/Items/Currency/ConquerorsBloodmoon
 Masterwork Rune	Metadata/Items/SoulCores/RuneUpgrade
 Medved's Crest of the Circle	Metadata/Items/Currency/CurrencyVerisiumMetalUnique1
 Medved's Felling	Metadata/Items/Gem/SupportGemMedvedsFelling
 Medved's Saga	Metadata/Items/Expedition/Expedition2LogbookMedved
 Medved's Tending	Metadata/Items/SoulCores/RuneWarpingSoulInfluence
+Meginord's Pride	Metadata/Items/Gem/SupportGemMeginordsPride
 Mind Rune	Metadata/Items/SoulCores/RuneMana
 Mirror of Kalandra	Metadata/Items/Currency/CurrencyDuplicate
 Morgana's Tempest	Metadata/Items/Gem/SupportGemMorganasTempest
-Mutated Verisium
+Mutated Verisium	Metadata/Items/Currency/CurrencyVerisiumMetalBreach1
 Mystic Alloy	Metadata/Items/Currency/CurrencyVerisiumAlloy8
 Mórrigan's Insight	Metadata/Items/Gem/SupportGemMorrigansInsight
 Necrotic Catalyst	Metadata/Items/Currency/CurrencyJewelleryQualityMinion
 Neural Catalyst	Metadata/Items/Currency/CurrencyJewelleryQualityMana
+Ngamahu's Fire	Metadata/Items/Gems/SupportGemNgamahusFire
 Oisín's Oath	Metadata/Items/Gems/SupportGemOisinsOath
 Olroth's Conviction	Metadata/Items/Gems/SupportOlrothsConviction
 Olroth's Crest of the Sun	Metadata/Items/Currency/CurrencyVerisiumMetalUnique4
@@ -434,7 +458,7 @@ Olroth's Reliquary Key	Metadata/Items/MapFragments/VaultKeyExpedition
 Olroth's Saga	Metadata/Items/Expedition/Expedition2LogbookOlroth
 Omen of Abyssal Echoes	Metadata/Items/Currency/OmenOnAbyssRerollOptions
 Omen of Amelioration	Metadata/Items/Currency/OmenOnDeathPreventExpLoss
-Omen of Answered Prayers
+Omen of Answered Prayers	Metadata/Items/Currency/OmenShrineAdditionalEffect
 Omen of Bartering	Metadata/Items/Currency/OmenSellVendorRandomise
 Omen of Catalysing Exaltation	Metadata/Items/Currency/OmenOnExaltConsumeQuality
 Omen of Chance	Metadata/Items/Currency/OmenOnChanceNotDestroy
@@ -442,30 +466,30 @@ Omen of Chaotic Effectiveness	Metadata/Items/Currency/OmenOnChaosMapMonsterEffec
 Omen of Chaotic Monsters	Metadata/Items/Currency/OmenOnChaosMapMonsterRarity
 Omen of Chaotic Quantity	Metadata/Items/Currency/OmenOnChaosMapPackSize
 Omen of Chaotic Rarity	Metadata/Items/Currency/OmenOnChaosMapItemRarity
-Omen of Corruption
-Omen of Dextral Alchemy
+Omen of Corruption	Metadata/Items/Currency/OmenOnVaalRemoveDoNothingOutcome
+Omen of Dextral Alchemy	Metadata/Items/Currency/OmenOnAlchemyMaximumSuffixes
 Omen of Dextral Annulment	Metadata/Items/Currency/OmenOnAnnulRemoveSuffixes
-Omen of Dextral Coronation
+Omen of Dextral Coronation	Metadata/Items/Currency/OmenOnRegalSuffix
 Omen of Dextral Crystallisation	Metadata/Items/Currency/OmenOnPerfectEssenceSuffix
 Omen of Dextral Erasure	Metadata/Items/Currency/OmenOnChaosSuffix
 Omen of Dextral Exaltation	Metadata/Items/Currency/OmenOnExaltAddSuffixes
 Omen of Dextral Necromancy	Metadata/Items/Currency/OmenOnAbyssAddSuffixes
 Omen of Gambling	Metadata/Items/Currency/OmenGambleNoGoldCost
-Omen of Greater Annulment
+Omen of Greater Annulment	Metadata/Items/Currency/OmenOnAnnulRemoveTwoMods
 Omen of Greater Exaltation	Metadata/Items/Currency/OmenOnExaltAddTwoMods
-Omen of Homogenising Coronation
-Omen of Homogenising Exaltation
+Omen of Homogenising Coronation	Metadata/Items/Currency/OmenOnRegalAddExistingModType
+Omen of Homogenising Exaltation	Metadata/Items/Currency/OmenOnExaltAddExistingModType
 Omen of Light	Metadata/Items/Currency/OmenOnAnnulRemoveAbyssMod
 Omen of Putrefaction	Metadata/Items/Currency/OmenOnAbyssVeilAllAndCorrupt
-Omen of Recombination
+Omen of Recombination	Metadata/Items/Currency/OmenRecombination
 Omen of Refreshment	Metadata/Items/Currency/OmenOnLowLifeRecoverCharges
-Omen of Reinforcements
+Omen of Reinforcements	Metadata/Items/Currency/OmenRogueExileSummonsPartyMember
 Omen of Resurgence	Metadata/Items/Currency/OmenOnLowLifeFullyHeal
 Omen of Sanctification	Metadata/Items/Currency/OmenOnDivineSanctify
 Omen of Secret Compartments	Metadata/Items/Currency/OmenStrongboxOpenableAgain
-Omen of Sinistral Alchemy
+Omen of Sinistral Alchemy	Metadata/Items/Currency/OmenOnAlchemyMaximumPrefixes
 Omen of Sinistral Annulment	Metadata/Items/Currency/OmenOnAnnulRemovePrefixes
-Omen of Sinistral Coronation
+Omen of Sinistral Coronation	Metadata/Items/Currency/OmenOnRegalPrefix
 Omen of Sinistral Crystallisation	Metadata/Items/Currency/OmenOnPerfectEssencePrefix
 Omen of Sinistral Erasure	Metadata/Items/Currency/OmenOnChaosPrefix
 Omen of Sinistral Exaltation	Metadata/Items/Currency/OmenOnExaltAddPrefixes
@@ -484,15 +508,16 @@ Orb of Augmentation	Metadata/Items/Currency/CurrencyAddModToMagic
 Orb of Chance	Metadata/Items/Currency/CurrencyUpgradeRandomly
 Orb of Extraction	Metadata/Items/Currency/CurrencyIncursionExtractAllSocketablesCurrency
 Orb of Transmutation	Metadata/Items/Currency/CurrencyUpgradeToMagic
-Order Artifact
+Order Artifact	Metadata/Items/Expedition/ExpeditionVendorCurrencyFaction3
 Origin Core	Metadata/Items/Pinnacle/MothersoulCombined
 Origin Cradle	Metadata/Items/Pinnacle/MothersoulEgg
 Origin Spark	Metadata/Items/Pinnacle/MothersoulEmbryo
-Ornate Wombgift
+Ornate Wombgift	Metadata/Items/Brequel/FruitAmulet
 Owl Idol	Metadata/Items/SoulCores/TalismanOwl
 Owl Talisman
 Ox Idol	Metadata/Items/SoulCores/TalismanOx
 Ox Talisman
+Panther Idol	Metadata/Items/SoulCores/IdolPanther
 Paquate's Pact	Metadata/Items/Gems/SupportGemCorruptingCryThree
 Passion of Aldur	Metadata/Items/SoulCores/RuneConvertFire
 Perfect Adept Rune	Metadata/Items/SoulCores/RuneDexterityPerfect
@@ -536,7 +561,7 @@ Perfect Stone Rune	Metadata/Items/SoulCores/RuneStunPerfect
 Perfect Storm Rune	Metadata/Items/SoulCores/RuneLightningPerfect
 Perfect Vision Rune	Metadata/Items/SoulCores/RuneAccuracyPerfect
 Perfect Ward Rune	Metadata/Items/SoulCores/RuneWard1Perfect
-Petition Splinter
+Petition Splinter	Metadata/Items/Currency/CurrencyRitualShard
 Piety's Mercy
 Potent Liquid Contempt	Metadata/Items/Currency/EndgameDistilledEmotion3
 Potent Liquid Ferocity	Metadata/Items/Currency/EndgameDistilledEmotion2
@@ -545,8 +570,8 @@ Preserved Collarbone	Metadata/Items/Currency/AbyssalBenchTicketJewellery
 Preserved Cranium	Metadata/Items/Currency/AbyssalBenchTicketJewel
 Preserved Jawbone	Metadata/Items/Currency/AbyssalBenchTicketWeapon
 Preserved Rib	Metadata/Items/Currency/AbyssalBenchTicketArmour
-Preserved Vertebrae
-Primary Calamity Fragment
+Preserved Vertebrae	Metadata/Items/Currency/AbyssalBenchTicketWaystone
+Primary Calamity Fragment	Metadata/Items/Pinnacle/PinnacleKeyUber1
 Primate Idol	Metadata/Items/SoulCores/TalismanMonkey
 Primate Talisman
 Prismatic Alloy	Metadata/Items/Currency/CurrencyVerisiumAlloy7
@@ -558,8 +583,9 @@ Rabbit Idol	Metadata/Items/SoulCores/TalismanRabbit
 Rabbit Talisman
 Rakiata's Flow	Metadata/Items/Gem/SupportGemRakiatasFlow
 Ratha's Assault	Metadata/Items/Gem/SupportGemCombatReload
+Raven's Reflection	Metadata/Items/Currency/Delirium/DeliriumPinnacleKey
 Raven-Touched Shard	Metadata/Items/SoulCores/AugmentAnoint
-Raw Bloodstone
+Raw Bloodstone	Metadata/Items/Currency/ConquerorsReforgeJewel
 Reaver Catalyst	Metadata/Items/Currency/CurrencyJewelleryQualityAttack
 Rebirth Rune	Metadata/Items/SoulCores/RuneLifeRecovery
 Refined Adaptive Catalyst	Metadata/Items/Currency/CurrencyJewelQualityAttribute
@@ -578,7 +604,7 @@ Refined Xoph's Catalyst	Metadata/Items/Currency/CurrencyJewelQualityFire
 Regal Orb	Metadata/Items/Currency/CurrencyUpgradeMagicToRare
 Regal Shard	Metadata/Items/Currency/CurrencyUpgradeMagicToRareShard
 Resolve Rune	Metadata/Items/SoulCores/RuneIntelligence
-Revelatory Wombgift
+Revelatory Wombgift	Metadata/Items/Brequel/FruitBreachstone
 Revered Starlit Ore	Metadata/Items/Currency/CurrencyVerisiumOreUniqueTheUnleashed
 Rigwald's Ferocity	Metadata/Items/Gem/SupportGemRigwaldsFerocity
 Ritualistic Reliquary Key	Metadata/Items/MapFragments/VaultKeyRitual
@@ -598,28 +624,36 @@ Rune of the Blossom	Metadata/Items/SoulCores/RuneOfTheAncients22
 Rune of the Hunt	Metadata/Items/SoulCores/RuneOfTheAncients15
 Rune of the Prism	Metadata/Items/SoulCores/RuneOfTheAncients21
 Runic Alloy	Metadata/Items/Currency/CurrencyVerisiumAlloy1
-Runic Splinter
-Sacred Bloom
-Sanguine Iron
+Runic Splinter	Metadata/Items/Currency/CurrencyExpeditionShard
+Sacred Bloom	Metadata/Items/MapFragments/CurrencyWildwoodFragment
+Sanguar Oil	Metadata/Items/Currency/ConquerorsReforgeJewelleryModTier
+Sanguar Resin	Metadata/Items/Currency/ConquerorsReforgeWeaponModTier
+Sanguar Thread	Metadata/Items/Currency/ConquerorsReforgeArmourModTier
+Sanguine Iron	Metadata/Items/Currency/ConquerorsReforgeWeapon
 Saqawal's Rune of Erosion	Metadata/Items/SoulCores/RuneSpecial12
 Saqawal's Rune of Memory	Metadata/Items/SoulCores/RuneSpecial11
 Saqawal's Rune of the Sky	Metadata/Items/SoulCores/RuneSpecial6
-Scarlet Hide
+Scarlet Hide	Metadata/Items/Currency/ConquerorsReforgeArmourLow
 Scroll of Wisdom	Metadata/Items/Currency/CurrencyIdentification
-Secondary Calamity Fragment
+Secondary Calamity Fragment	Metadata/Items/Pinnacle/PinnacleKeyUber2
 Seraph's Heart	Metadata/Items/Gem/SupportGemSeraphsHeart
 Serle's Triumph	Metadata/Items/SoulCores/RuneWarpingAdditionalSuffix
 Serpent Talisman
-Sevira's First Signet
-Sevira's Second Signet
-Sevira's Third Signet
+Sevira's Devotion	Metadata/Items/Gems/SupportGemSevirasDevotion
+Sevira's First Signet	Metadata/Items/Currency/Conquerors/EzomyteKey
+Sevira's Malice	Metadata/Items/Gems/SupportGemSevirasMalice
+Sevira's Second Signet	Metadata/Items/Currency/Conquerors/MarakethKey
+Sevira's Third Signet	Metadata/Items/Currency/Conquerors/KaruiKey
+Shattered Triskelion	Metadata/Items/Currency/Expedition/ExpeditionPinnacleKeyShard
 Sibilant Catalyst	Metadata/Items/Currency/CurrencyJewelleryQualityCaster
-Signet Wombgift
+Signet Wombgift	Metadata/Items/Brequel/FruitRing
+Silas' Hunger	Metadata/Items/Gems/SupportGemSilasHunger
 Simulacrum	Metadata/Items/MapFragments/CurrencyAfflictionFragment
 Simulacrum Splinter	Metadata/Items/Currency/CurrencyAfflictionShard
 Sione's Temper	Metadata/Items/Gem/SupportGemWildshardsThree
 Skittering Catalyst	Metadata/Items/Currency/CurrencyJewelleryQualitySpeed
 Snake Idol	Metadata/Items/SoulCores/TalismanSnake
+Solerai's Spite	Metadata/Items/Gems/SupportGemSoleraisSpite
 Soul Core of Atmohua	Metadata/Items/SoulCores/SoulCoreStrength
 Soul Core of Azcapa	Metadata/Items/SoulCores/SoulCoreLight
 Soul Core of Cholotl	Metadata/Items/SoulCores/SoulCoreDexterity
@@ -636,16 +670,17 @@ Soul Core of Xopec	Metadata/Items/SoulCores/SoulCoreShock
 Soul Core of Zalatl	Metadata/Items/SoulCores/SoulCoreMaxMana
 Soul Core of Zantipi	Metadata/Items/SoulCores/SoulCoreIntelligence
 Sovereign Alloy	Metadata/Items/Currency/CurrencyVerisiumAlloy9
-Sovereign Iron
+Sovereign Iron	Metadata/Items/Currency/ConquerorsReforgeWeaponHigh
 Stag Idol	Metadata/Items/SoulCores/TalismanStag
 Stag Talisman
-Starlit Ore
+Starlit Ore	Metadata/Items/Currency/CurrencyVerisiumOreUniqueSerlesGrit
+Stoat Idol	Metadata/Items/SoulCores/IdolStoat
 Stone Rune	Metadata/Items/SoulCores/RuneStun
 Storm Rune	Metadata/Items/SoulCores/RuneLightning
 Styrn's Anthem
 Styrn's Ferocity	Metadata/Items/Gem/SupportGemStyrnsFerocity
 Styrn's Mountain	Metadata/Items/Gem/SupportGemStyrnsMountain
-Sun Artifact
+Sun Artifact	Metadata/Items/Expedition/ExpeditionVendorCurrencyFaction4
 Swift Alloy	Metadata/Items/Currency/CurrencyVerisiumAlloy5
 Tacati's Ire	Metadata/Items/Gem/SupportGemTacatisIre
 Tacati's Soul Core of Affliction	Metadata/Items/SoulCores/SoulCoreSpecial12
@@ -662,36 +697,37 @@ Tasalio's Rhythm	Metadata/Items/Gem/SupportGemTasaliosRhythm
 Tawhoa's Tending	Metadata/Items/Gem/SupportGemHardyTotemsThree
 Tecrod's Gaze	Metadata/Items/SoulCores/TecrodsGaze
 Tecrod's Revenge	Metadata/Items/Gem/SupportGemTecrodsRevenge
-Tertiary Calamity Fragment
+Tertiary Calamity Fragment	Metadata/Items/Pinnacle/PinnacleKeyUber3
 Thane Girt's Rune of Wildness	Metadata/Items/SoulCores/RuneSpecial19
 Thane Grannell's Rune of Mastery	Metadata/Items/SoulCores/RuneSpecial16
 Thane Leld's Rune of Spring	Metadata/Items/SoulCores/RuneSpecial23
 Thane Myrk's Rune of Summer	Metadata/Items/SoulCores/RuneSpecial21
-Thaumaturgic Flux (Level 10)
-Thaumaturgic Flux (Level 11)
-Thaumaturgic Flux (Level 12)
+Thaumaturgic Flux (Level 10)	Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel10
+Thaumaturgic Flux (Level 11)	Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel11
+Thaumaturgic Flux (Level 12)	Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel12
 Thaumaturgic Flux (Level 13)	Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel13
-Thaumaturgic Flux (Level 14)
+Thaumaturgic Flux (Level 14)	Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel14
 Thaumaturgic Flux (Level 15)	Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel15
 Thaumaturgic Flux (Level 16)	Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel16
 Thaumaturgic Flux (Level 17)	Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel17
 Thaumaturgic Flux (Level 18)	Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel18
 Thaumaturgic Flux (Level 19)	Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel19
-Thaumaturgic Flux (Level 2)
+Thaumaturgic Flux (Level 2)	Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel2
 Thaumaturgic Flux (Level 20)	Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel20
-Thaumaturgic Flux (Level 3)
-Thaumaturgic Flux (Level 4)
-Thaumaturgic Flux (Level 5)
-Thaumaturgic Flux (Level 6)
-Thaumaturgic Flux (Level 7)
-Thaumaturgic Flux (Level 8)
-Thaumaturgic Flux (Level 9)
+Thaumaturgic Flux (Level 3)	Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel3
+Thaumaturgic Flux (Level 4)	Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel4
+Thaumaturgic Flux (Level 5)	Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel5
+Thaumaturgic Flux (Level 6)	Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel6
+Thaumaturgic Flux (Level 7)	Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel7
+Thaumaturgic Flux (Level 8)	Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel8
+Thaumaturgic Flux (Level 9)	Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel9
 The Arbiter's Reliquary Key	Metadata/Items/MapFragments/VaultKeyPinnacle
 The Greatwolf's Rune of Claws	Metadata/Items/SoulCores/RuneSpecial24
 The Greatwolf's Rune of Willpower	Metadata/Items/SoulCores/RuneSpecial25
 The Runebinder's Alloy	Metadata/Items/Currency/CurrencyVerisiumAlloy12
 The Runefather's Alloy	Metadata/Items/Currency/CurrencyVerisiumAlloy13
 The Trialmaster's Reliquary Key	Metadata/Items/MapFragments/VaultKeyUltimatum
+The Triskelion Reforged	Metadata/Items/Currency/Expedition/ExpeditionPinnacleKey
 Thrud's Might	Metadata/Items/SoulCores/RuneWarpingDestructionInfluence
 Topotante's Soul Core of Dampening	Metadata/Items/SoulCores/SoulCoreSpecial3
 Transcendent Alloy	Metadata/Items/Currency/CurrencyVerisiumAlloy11
@@ -753,7 +789,7 @@ Uncut Support Gem (Level 2)	Metadata/Items/Gems/SupportGemUncut2
 Uncut Support Gem (Level 3)	Metadata/Items/Gems/SupportGemUncut3
 Uncut Support Gem (Level 4)	Metadata/Items/Gems/SupportGemUncut4
 Uncut Support Gem (Level 5)	Metadata/Items/Gems/SupportGemUncut5
-Undying Hide
+Undying Hide	Metadata/Items/Currency/ConquerorsReforgeArmourHigh
 Uromoti's Soul Core of Attenuation	Metadata/Items/SoulCores/SoulCoreSpecial7
 Uruk's Smelting	Metadata/Items/Gems/SupportGemUruksSmelting
 Uul-Netol's Catalyst	Metadata/Items/Currency/CurrencyJewelleryQualityPhysical
@@ -770,9 +806,10 @@ Varashta's Blessing	Metadata/Items/Gem/SupportGemVarashtasBlessing
 Venerable Starlit Ore	Metadata/Items/Currency/CurrencyVerisiumOreUniqueEyesOfTheRunefather
 Veridical Starlit Ore	Metadata/Items/Currency/CurrencyVerisiumOreUniqueEventidePetals
 Verisium	Metadata/Items/Currency/CurrencyVerisiumMetal1
-Vermilion Gold
+Vermilion Gold	Metadata/Items/Currency/ConquerorsReforgeJewelleryLow
 Victorious Fate	Metadata/Items/Ultimatum/TrialmasterKey3
 Vilenta's Propulsion	Metadata/Items/Gems/SupportGemVilentasPropulsion
+Viridi's Lead	Metadata/Items/Gems/SupportGemLineageViridisLead
 Vision Rune	Metadata/Items/SoulCores/RuneAccuracy
 Void Flux	Metadata/Items/Currency/CurrencyArcaneFluxChaos
 Vorana's Carnage	Metadata/Items/SoulCores/RuneWarpingBerserkerInfluence
@@ -814,9 +851,9 @@ Yugul's Orb of Sacrifice	Metadata/Items/Currency/CurrencyIncursionMutateCorrupti
 Zalatl's Soul Core of Insulation	Metadata/Items/SoulCores/SoulCoreSpecial2
 Zarokh's Refrain	Metadata/Items/Gem/SupportGemZarokhsRefrain
 Zarokh's Reliquary Key: Against the Darkness	Metadata/Items/MapFragments/VaultKeySanctumRelic2
-Zarokh's Reliquary Key: Blessed Bonds
-Zarokh's Reliquary Key: Sandstorm Visage
-Zarokh's Reliquary Key: Sekhema's Resolve
-Zarokh's Reliquary Key: Temporalis
+Zarokh's Reliquary Key: Blessed Bonds	Metadata/Items/MapFragments/VaultKeySanctumRelic4
+Zarokh's Reliquary Key: Sandstorm Visage	Metadata/Items/MapFragments/VaultKeySanctumRelic3
+Zarokh's Reliquary Key: Sekhema's Resolve	Metadata/Items/MapFragments/VaultKeySanctumRelic5
+Zarokh's Reliquary Key: Temporalis	Metadata/Items/MapFragments/VaultKeySanctumRelic6
 Zarokh's Revolt	Metadata/Items/Gems/SupportGemZarokhsRevolt
 Zerphi's Infamy	Metadata/Items/Gem/SupportGemZerphisLegacy

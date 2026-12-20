@@ -14,7 +14,8 @@ import (
 	"github.com/ward-sentry/GoOrb/internal/item"
 )
 
-// English names and base item IDs from the public PoE2Scout currency catalogue.
+// English names and metadata IDs from PoE2Scout and PoE2Wiki (items.metadata_id).
+// Use the exact IDs in GGG's hourly digest, including the Gem/Gems distinction.
 // Names without a mapped ID support manual rates only.
 //
 //go:embed exchange.tsv
@@ -48,6 +49,11 @@ func HasHistoryID(name string) bool { return exchangeIDs[name] != "" }
 type History struct {
 	Hour  time.Time
 	Rates map[string]map[string][3]float64
+}
+
+func (h History) HasRates(league, name string) bool {
+	_, ok := h.Rates[league][exchangeIDs[name]]
+	return ok
 }
 
 type digest struct {

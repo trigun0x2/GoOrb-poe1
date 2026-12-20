@@ -24,6 +24,66 @@ func TestExchangeCatalogue(t *testing.T) {
 	}
 }
 
+func TestConquerorsExchange(t *testing.T) {
+	const clipboard = `Item Class: Stackable Currency
+Rarity: Currency
+Bloodvial of Eldra
+--------
+Stack Size: 4/20
+Minimum Modifier Level: 65
+--------
+Applies a Bloodmark in place of a suffix modifier of your choice
+on an Armour Item
+--------
+Right click this item then left click an armour or belt to apply it.
+Shift click to unstack.`
+	const body = `{"next_change_id":1797771600,"markets":[
+		{"league":"Season","market_pair":["Metadata/Items/Currency/ConquerorsReforgeEzomyte","Metadata/Items/Currency/CurrencyAddModToRare"],"volume_traded":{"Metadata/Items/Currency/ConquerorsReforgeEzomyte":427,"Metadata/Items/Currency/CurrencyAddModToRare":41362}},
+		{"league":"Season","market_pair":["Metadata/Items/Currency/CurrencyRerollRare","Metadata/Items/Currency/ConquerorsReforgeEzomyte"],"volume_traded":{"Metadata/Items/Currency/CurrencyRerollRare":18471,"Metadata/Items/Currency/ConquerorsReforgeEzomyte":2341}},
+		{"league":"Season","market_pair":["Metadata/Items/Currency/CurrencyModValues","Metadata/Items/Currency/ConquerorsReforgeEzomyte"],"volume_traded":{"Metadata/Items/Currency/CurrencyModValues":107,"Metadata/Items/Currency/ConquerorsReforgeEzomyte":269}}
+	]}`
+	hour := time.Unix(1797768000, 0)
+	h, err := stub(body, nil).Exchange(t.Context(), hour)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, raw := range []string{clipboard, "Класс предмета: Валюта\nРедкость: Валюта\nСосуд крови Эльдры"} {
+		it, err := item.Parse(raw)
+		name := ExchangeItem(it)
+		if err != nil || name != "Bloodvial of Eldra" || !h.HasRates("Season", name) || h.HasRates("HC Season", name) {
+			t.Fatal(name, err)
+		}
+		for _, buy := range []bool{false, true} {
+			rates := h.Compare(nil, "Season", name, 0, buy, hour)
+			for i, want := range []float64{41362.0 / 427, 18471.0 / 2341, 107.0 / 269} {
+				if rates[i].Price != want || rates[i].Via != "" {
+					t.Errorf("buy=%v, %s: got %+v, want %g per item", buy, Units[i], rates[i], want)
+				}
+			}
+		}
+	}
+	if h.HasRates("Season", "Bloodvial of Komaki") {
+		t.Fatal("unexpected quote for another bloodvial")
+	}
+}
+
+func TestExchangeMetadata(t *testing.T) {
+	for name, id := range map[string]string{
+		"Bloodvial of Komaki": "ConquerorsReforgeKarui",
+		"Bloodvial of Rithva": "ConquerorsReforgeMaraketh",
+		"Bloodvial of Sevira": "ConquerorsReforgeVampireJewellery",
+		"Камень крови Севиры": "ConquerorsReforgeVampireJewel",
+		"Метка Сайласа":       "ConquerorsBloodmoon",
+		"Sanguar Resin":       "ConquerorsReforgeWeaponModTier",
+		"Чародейский расплав (Уровень 5)": "CurrencySetKalguuranSkillGemLevel5",
+	} {
+		it, err := item.Parse("Класс предмета: Валюта\nРедкость: Валюта\n" + name)
+		if got := exchangeIDs[ExchangeItem(it)]; err != nil || got != "Metadata/Items/Currency/"+id {
+			t.Errorf("%s: got %q, %v", name, got, err)
+		}
+	}
+}
+
 func TestExchangeHistory(t *testing.T) {
 	hour := time.Unix(1797706800, 0)
 	const body = `{"next_change_id":1797710400,"markets":[{"league":"Season","market_pair":["Metadata/Items/Currency/CurrencyModValues","Metadata/Items/Currency/CurrencyAddModToRare"],"volume_traded":{"Metadata/Items/Currency/CurrencyModValues":10,"Metadata/Items/Currency/CurrencyAddModToRare":3090},"highest_ratio":{"unused":1}},{"league":"Season","market_pair":["Metadata/Items/Currency/CurrencyModValues","Metadata/Items/Currency/CurrencyRerollRare"],"volume_traded":{}}]}`
@@ -107,4 +167,17 @@ func TestLiveExchange(t *testing.T) {
 		t.Fatal(r)
 	}
 	t.Log(h.Hour, len(h.Rates), r)
+	// Flag newly traded assets when checking the catalogue against a live digest.
+	known := make(map[string]bool)
+	for _, id := range exchangeIDs {
+		known[id] = true
+	}
+	for _, rates := range h.Rates {
+		for id := range rates {
+			if !known[id] {
+				t.Errorf("missing from exchange.tsv: %s", id)
+				known[id] = true
+			}
+		}
+	}
 }

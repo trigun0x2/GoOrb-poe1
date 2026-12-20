@@ -1555,6 +1555,7 @@ ITEM	Каменный нагрудник	Stone Cuirass	Body Armour
 ITEM	Каменный оберег	Stone Charm	Charm
 ITEM	Каменный ростовой щит	Stone Tower Shield	Shield
 ITEM	Каменный тарджет	Stone Targe	Targe
+ITEM	Камень крови Севиры	Bloodstone of Sevira	Currency
 ITEM	Камень Разлома	Breachstone	Breachstone
 ITEM	Камень Разлома	Breachstone	QuestItem
 ITEM	Камзол мага стихий	Elementalist Robe	Body Armour
@@ -1818,6 +1819,7 @@ ITEM	Мелодичный фокус	Tonal Focus	Focus
 ITEM	Мемориальная секира	Monument Greataxe	Two Hand Axe
 ITEM	Мессер	Messer	One Hand Sword
 ITEM	Металлический самострел	Alloy Crossbow	Crossbow
+ITEM	Метка Сайласа	Mark of Silas	Currency
 ITEM	Механизированная ловушка	Mechanised Trap	TrapTool
 ITEM	Меховой доспех	Fur Plate	Body Armour
 ITEM	Меховые сапоги	Secured Leggings	Boots
@@ -3465,7 +3467,13 @@ ITEM	Чародейский расплав (Уровень 16)	Thaumaturgic Flux
 ITEM	Чародейский расплав (Уровень 17)	Thaumaturgic Flux (Level 17)	Currency
 ITEM	Чародейский расплав (Уровень 18)	Thaumaturgic Flux (Level 18)	Currency
 ITEM	Чародейский расплав (Уровень 19)	Thaumaturgic Flux (Level 19)	Currency
+ITEM	Чародейский расплав (Уровень 2)	Thaumaturgic Flux (Level 2)	Currency
 ITEM	Чародейский расплав (Уровень 20)	Thaumaturgic Flux (Level 20)	Currency
+ITEM	Чародейский расплав (Уровень 3)	Thaumaturgic Flux (Level 3)	Currency
+ITEM	Чародейский расплав (Уровень 4)	Thaumaturgic Flux (Level 4)	Currency
+ITEM	Чародейский расплав (Уровень 5)	Thaumaturgic Flux (Level 5)	Currency
+ITEM	Чародейский расплав (Уровень 6)	Thaumaturgic Flux (Level 6)	Currency
+ITEM	Чародейский расплав (Уровень 7)	Thaumaturgic Flux (Level 7)	Currency
 ITEM	Чародейский расплав (Уровень 8)	Thaumaturgic Flux (Level 8)	Currency
 ITEM	Чародейский расплав (Уровень 9)	Thaumaturgic Flux (Level 9)	Currency
 ITEM	Червлёная шкура	Scarlet Hide	Currency
