@@ -84,6 +84,10 @@ func (a *application) click(x, y int) {
 		a.clickBinding(x, y)
 		return
 	}
+	if u.sellerEditor != nil {
+		a.clickSellers(x, y)
+		return
+	}
 	if u.stash != nil {
 		if y < titleHeight && x >= pinLeft && u.stash.fields[0] == 0 {
 			if a.parent == nil {

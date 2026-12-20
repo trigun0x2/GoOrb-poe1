@@ -42,6 +42,7 @@ type overlay struct {
 	search                          trade.Search
 	stash                           *stashPanel
 	binding                         *bindingEditor
+	sellerEditor                    *sellerEditor
 	exchange                        string
 	status                          string
 	visible, tracking               bool
@@ -122,6 +123,8 @@ func (u *overlay) layout(p point, area rect, dpi int) {
 		height := 190
 		if u.binding != nil {
 			height = bindingHeight
+		} else if u.sellerEditor != nil {
+			height = sellerHeight
 		} else if u.stash != nil {
 			height = stashHeight
 		} else if u.exchange != "" {
@@ -174,7 +177,7 @@ func (a *application) display(s trade.Search, status string) {
 	a.marker.hide()
 	u := &a.ui
 	u.altHidden, u.restoreMarker = false, false
-	if u.stash != nil || u.binding != nil {
+	if u.stash != nil || u.binding != nil || u.sellerEditor != nil {
 		a.hide()
 	}
 	u.tracking = false
@@ -311,6 +314,14 @@ func (a *application) hide() {
 			destroyWindow.Call(u.binding.field)
 		}
 		u.binding = nil
+	}
+	if e := u.sellerEditor; e != nil {
+		u.sellerEditor = nil
+		for _, field := range []uintptr{e.self, e.friends} {
+			if field != 0 {
+				destroyWindow.Call(field)
+			}
+		}
 	}
 	if u.stash != nil {
 		u.stash.closeEditors()

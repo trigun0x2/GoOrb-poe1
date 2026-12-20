@@ -215,6 +215,10 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 	case 0x20a:
 		a.scroll(int(int16(w >> 16)))
 	case 0x111:
+		if e := a.ui.sellerEditor; e != nil && e.err != "" && w>>16 == 0x300 && (l == e.self || l == e.friends) {
+			e.err = ""
+			a.redraw()
+		}
 		if e := a.ui.binding; e != nil && l != 0 && l == e.field && (w>>16 == 0x100 || w>>16 == 0x300) {
 			e.recording, e.confirmDelete, e.err = false, false, ""
 			a.redraw()
@@ -234,7 +238,7 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 			}
 		}
 	case 0x133: // WM_CTLCOLOREDIT
-		if a.ui.stash != nil || a.ui.binding != nil {
+		if a.ui.stash != nil || a.ui.binding != nil || a.ui.sellerEditor != nil {
 			textColor.Call(w, color(white))
 			editBackground.Call(w, color(panel))
 			brushColor.Call(w, color(panel))

@@ -134,7 +134,7 @@ func (a *application) drawTitle() {
 		size := uintptr(u.px(20))
 		drawIcon.Call(u.dc, uintptr(u.px(12)), uintptr(u.px(7)), a.tray.icon, size, size, 0, 0, 3)
 		u.text(39, 0, 62, titleHeight, 4, white, "GoOrb", false)
-		if u.binding == nil {
+		if u.binding == nil && u.sellerEditor == nil {
 			u.text(102, 0, refreshLeft-106, titleHeight, 5, dim, a.leagues.Name(), true)
 		}
 	} else {

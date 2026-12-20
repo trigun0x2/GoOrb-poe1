@@ -32,9 +32,13 @@ func (a *application) startEdit(field *string, x, y int, fallback string) {
 	sendMessage.Call(edit, 0xb1, 0, ^uintptr(0))
 }
 func (a *application) textField(value string, y int, limit uintptr) uintptr {
+	return a.editField(value, y, 23, limit, 0x50000080)
+}
+
+func (a *application) editField(value string, y, height int, limit, style uintptr) uintptr {
 	u := &a.ui
 	h, _, _ := createWindow.Call(0, uintptr(unsafe.Pointer(wide("EDIT"))), uintptr(unsafe.Pointer(wide(value))),
-		0x50000080, uintptr(u.px(margin+9)), uintptr(u.px(y)), uintptr(u.px(width-2*margin-18)), uintptr(u.px(23)), a.hwnd, 0, 0, 0)
+		style, uintptr(u.px(margin+9)), uintptr(u.px(y)), uintptr(u.px(width-2*margin-18)), uintptr(u.px(height)), a.hwnd, 0, 0, 0)
 	if h != 0 {
 		sendMessage.Call(h, 0x30, u.fonts[0], 1)
 		sendMessage.Call(h, 0xc5, limit, 0)

@@ -156,6 +156,7 @@ func (a *application) menu() {
 			a.addLoginMenu(menu)
 		}
 		a.addModeMenu(menu)
+		add(0, 5, tr("Me & friends…", "Я и друзья…"))
 		var checked uintptr
 		if a.leagues.ShowRateLimit {
 			checked = 8
@@ -244,5 +245,7 @@ func (a *application) menu() {
 		postQuit.Call(0)
 	case 4:
 		a.openDiagnostics()
+	case 5:
+		a.openSellers()
 	}
 }

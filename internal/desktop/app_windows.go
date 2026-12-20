@@ -36,6 +36,7 @@ type application struct {
 	commands       commandKeys
 	custom         []commandBinding
 	customInvalid  bool
+	sellers        sellerAccounts
 	columns        map[string]string
 	updates        updateState
 	login          loginState
@@ -136,6 +137,7 @@ func (a *application) start(opts Options) error {
 	a.configDir = dir
 	a.commands = loadCommandKeys(a.commandPath())
 	a.loadBindings()
+	a.loadSellers()
 	a.clientLanguage = loadLanguage(filepath.Join(dir, "client.json"))
 	a.leagues = config.LoadLeagues(a.leaguePath(), a.cfg.Leagues)
 	a.loadColumns()
@@ -257,6 +259,9 @@ func (a *application) run(demo bool) error {
 			continue
 		}
 		if msg.msg == 0x100 {
+			if a.ui.sellerEditor != nil && a.sellerKey(msg.hwnd, msg.w) {
+				continue
+			}
 			if a.ui.stash != nil && a.stashEditorKey(msg.hwnd, msg.w) {
 				continue
 			}

@@ -33,7 +33,7 @@ func (a *application) drawPrices(y int, status listingStatus) {
 	if withDPS {
 		seller, sellerEnd = 124, listed-71
 		if w < width {
-			seller = 102
+			seller = min(102, sellerEnd-52) // Leave room for "Friend" on narrow pins.
 		}
 	}
 	lang := u.search.Item.Language
@@ -100,7 +100,14 @@ func (a *application) drawPrices(y int, status listingStatus) {
 			}
 		}
 		u.text(listed, top, ageWidth, listingHeight, 2, dim, age, false)
-		u.text(seller, top, sellerEnd-seller-8, listingHeight, 5, white, lot.Seller, false)
+		nameWidth := sellerEnd - seller - 8
+		if label, tint := a.sellerLabel(lot.Seller); label != "" {
+			u.fill(seller-5, top+6, 2, listingHeight-12, tint)
+			u.text(seller, top+2, nameWidth, 20, 3, tint, lot.Seller, false)
+			u.text(seller, top+20, nameWidth, 16, 6, tint, label, false)
+		} else {
+			u.text(seller, top, nameWidth, listingHeight, 5, white, lot.Seller, false)
+		}
 		if withDPS {
 			value := "—"
 			if v, ok := lot.PhysicalDPS(); ok {

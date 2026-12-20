@@ -156,6 +156,10 @@ func (a *application) draw() {
 		a.drawBinding()
 		return
 	}
+	if u.sellerEditor != nil {
+		a.drawSellers()
+		return
+	}
 	if u.stash != nil {
 		a.drawStash()
 		return
