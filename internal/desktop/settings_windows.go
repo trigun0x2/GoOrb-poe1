@@ -1,0 +1,415 @@
+package desktop
+
+import (
+	"errors"
+	"log/slog"
+	"unsafe"
+
+	"golang.org/x/sys/windows"
+)
+
+// This is a regular desktop window. It never participates in game focus,
+// outside-click handling or the lifetime of a price check.
+type settingsWindow struct {
+	hwnd         uintptr
+	canvas       canvas
+	tracking     bool
+	focus        int
+	binding      *bindingEditor
+	sellerEditor *sellerEditor
+	list         *settingsList
+}
+
+const (
+	settingsWidth  = 568
+	settingsHeight = 504
+	settingsAction = settingsWidth - margin - 134
+	settingsStyle  = 0x02c80000 // WS_CLIPCHILDREN | WS_CAPTION | WS_SYSMENU
+)
+const (
+	settingLeague = iota + 1
+	settingMode
+	settingSellers
+	settingPrice
+	settingRegex
+	settingChat
+	settingLimits
+	settingExtra
+	settingPing
+	settingClient
+)
+const firstSetting = settingLeague
+
+// Hidden until GoOrb has a registered public client.
+const showOAuthMenu = false
+
+var (
+	settingsCallback   uintptr
+	adjustSettingsRect = user.NewProc("AdjustWindowRectExForDpi")
+	darkTitle          = windows.NewLazySystemDLL("dwmapi.dll").NewProc("DwmSetWindowAttribute")
+)
+
+func centeredBox(anchor, work rect, w, h int32) rect {
+	x := max(work.Left, min(work.Right-w, anchor.Left+(anchor.Right-anchor.Left-w)/2))
+	y := max(work.Top, min(work.Bottom-h, anchor.Top+(anchor.Bottom-anchor.Top-h)/2))
+	return rect{Left: x, Top: y, Right: x + w, Bottom: y + h}
+}
+
+func (a *application) openSettings() {
+	a.refreshLeagues()
+	s := &a.settings
+	if s.hwnd == 0 {
+		if err := s.create(a); err != nil {
+			slog.Error("open settings", "error", err)
+			showMessage("GoOrb", a.language().Text("Could not open settings.", "Не удалось открыть настройки."), 0x30)
+			return
+		}
+	}
+	showWindow.Call(s.hwnd, 9) // SW_RESTORE
+	setForeground.Call(s.hwnd)
+	s.redraw()
+}
+
+func (s *settingsWindow) create(a *application) error {
+	if settingsCallback == 0 {
+		settingsCallback = windows.NewCallback(settingsProc)
+	}
+	var module windows.Handle
+	if err := windows.GetModuleHandleEx(2, nil, &module); err != nil {
+		return err
+	}
+	icon, _, _ := loadIcon.Call(uintptr(module), iconResource)
+	arrow, _, _ := loadCursor.Call(0, 32512)
+	wc := wndClass{callback: settingsCallback, instance: uintptr(module), icon: icon, cursor: arrow, name: wide("GoOrbSettings")}
+	if ok, _, err := registerClass.Call(uintptr(unsafe.Pointer(&wc))); ok == 0 && !errors.Is(err, windows.ERROR_CLASS_ALREADY_EXISTS) {
+		return err
+	}
+	m, dpi := monitorAt(cursor())
+	box := s.layout(m.work, m.work, dpi)
+	w, h := box.Right-box.Left, box.Bottom-box.Top
+	title := wide(a.settingsTitle())
+	hwnd, _, err := createWindow.Call(0, uintptr(unsafe.Pointer(wc.name)), uintptr(unsafe.Pointer(title)), settingsStyle, uintptr(box.Left), uintptr(box.Top), uintptr(w), uintptr(h), 0, 0, wc.instance, 0)
+	if hwnd == 0 {
+		s.canvas.release()
+		*s = settingsWindow{}
+		return err
+	}
+	s.hwnd = hwnd
+	if darkTitle.Find() == nil {
+		enabled := uint32(1)
+		darkTitle.Call(hwnd, 20, uintptr(unsafe.Pointer(&enabled)), 4)
+	}
+	return nil
+}
+
+// Use the monitor DPI for the non-client frame even if the contents
+// must be scaled down to fit a small work area.
+func (s *settingsWindow) layout(anchor, work rect, dpi int) rect {
+	frame := rect{}
+	if adjustSettingsRect.Find() == nil {
+		adjustSettingsRect.Call(uintptr(unsafe.Pointer(&frame)), settingsStyle, 0, 0, uintptr(dpi))
+	} else {
+		user.NewProc("AdjustWindowRectEx").Call(uintptr(unsafe.Pointer(&frame)), settingsStyle, 0, 0)
+	}
+	fw, fh := frame.Right-frame.Left, frame.Bottom-frame.Top
+	scale := max(1, min(dpi, int(work.Right-work.Left-fw)*96/settingsWidth, int(work.Bottom-work.Top-fh)*96/settingsHeight))
+	u := &s.canvas
+	if scale != u.dpi {
+		old := *u
+		*u = canvas{}
+		u.init(scale)
+		u.resizeBuffer(u.px(settingsWidth), u.px(settingsHeight))
+		// Reuse child HWNDs so text, selection, undo and keyboard focus survive.
+		if e := s.sellerEditor; e != nil {
+			u.placeEdit(e.self, settingsWidth, selfY+31, 23)
+			u.placeEdit(e.friends, settingsWidth, friendsY+31, listHeight-14)
+			u.placeEdit(e.enemies, settingsWidth, enemiesY+31, listHeight-14)
+		}
+		if e := s.binding; e != nil {
+			u.placeEdit(e.field, settingsWidth, commandFieldY, 23)
+		}
+		old.release()
+	}
+	return centeredBox(anchor, work, int32(u.bufferWidth)+fw, int32(u.bufferHeight)+fh)
+}
+
+func (s *settingsWindow) changeDPI(dpi int, suggested rect) {
+	m, _ := monitorAt(point{(suggested.Left + suggested.Right) / 2, (suggested.Top + suggested.Bottom) / 2})
+	b := s.layout(suggested, m.work, dpi)
+	setWindowPos.Call(s.hwnd, 0, uintptr(b.Left), uintptr(b.Top), uintptr(b.Right-b.Left), uintptr(b.Bottom-b.Top), swpKeepFocus)
+	s.redraw()
+}
+
+func (a *application) editorKey(msg message) bool {
+	s := &a.settings
+	if e := s.binding; e != nil && (msg.hwnd == s.hwnd || msg.hwnd == e.field) {
+		if msg.l&keyWasDown != 0 && (e.recording || msg.w == vkEnter || msg.w == vkEscape || msg.w == vkTab) {
+			return true
+		}
+		return a.bindingKey(msg.hwnd, uint32(msg.w))
+	}
+	return s.sellerEditor != nil && msg.msg == wmKeyDown && a.sellerKey(msg.hwnd, msg.w)
+}
+
+func (s *settingsWindow) redraw() {
+	if s.hwnd != 0 {
+		invalidate.Call(s.hwnd, 0, 0)
+	}
+}
+
+func (a *application) settingsTitle() string {
+	return "GoOrb  ·  " + a.language().Text("Settings", "Настройки")
+}
+
+func (a *application) refreshSettingsLanguage() {
+	s := &a.settings
+	if s.hwnd != 0 {
+		sendMessage.Call(s.hwnd, wmSetText, 0, uintptr(unsafe.Pointer(wide(a.settingsTitle()))))
+	}
+	if d := s.list; d != nil {
+		a.openList(d.id, d.command)
+		if fresh := s.list; fresh != nil && len(fresh.choices) == len(d.choices) {
+			fresh.index, fresh.offset = d.index, d.offset
+		}
+	}
+	s.redraw()
+}
+
+func (a *application) settingsKey(key uintptr, repeat bool) bool {
+	s := &a.settings
+	if repeat && (key == vkEnter || key == vkSpace || key == vkEscape) {
+		return true
+	}
+	if s.list != nil {
+		a.listKey(key)
+		return true
+	}
+	if s.binding != nil || s.sellerEditor != nil {
+		return true
+	}
+	switch key {
+	case vkTab, vkUp, vkDown:
+		delta := 1
+		if key == vkUp || key == vkTab && pressed(vkShift) {
+			delta = -1
+		}
+		next := s.focus + delta
+		if next > settingClient {
+			next = firstSetting
+		} else if next < firstSetting {
+			next = settingClient
+		}
+		s.highlight(next)
+	case vkEnter, vkSpace:
+		if s.focus != 0 {
+			a.activateSetting(s.focus)
+		}
+	default:
+		return false
+	}
+	return true
+}
+
+func settingsProc(h, msg, w, l uintptr) uintptr {
+	s := &app.settings
+	if h == s.hwnd {
+		switch msg {
+		case wmDestroy: // WM_DESTROY does not quit the tray application.
+			s.canvas.release()
+			*s = settingsWindow{}
+			return 0
+		case wmEraseBackground:
+			return 1
+		case wmPaint:
+			app.paintSettings()
+			return 0
+		case wmSetFocus:
+			s.redraw()
+		case wmEditColor:
+			textColor.Call(w, color(white))
+			editBackground.Call(w, color(panel))
+			brushColor.Call(w, color(panel))
+			brush, _, _ := stockObject.Call(18)
+			return brush
+		case wmCommand:
+			if e := s.sellerEditor; e != nil && w>>16 == enChange {
+				e.err = ""
+				s.redraw()
+			}
+			if e := s.binding; e != nil && l != 0 && l == e.field && (w>>16 == enSetFocus || w>>16 == enChange) {
+				e.recording, e.confirmDelete, e.err = false, false, ""
+				s.redraw()
+			}
+			return 0
+		case wmMouseWheel:
+			if d := s.list; d != nil {
+				d.scroll(-int(int16(w >> 16)))
+				s.redraw()
+			}
+			return 0
+		case wmMouseMove, wmLeftUp:
+			if msg == wmMouseMove && !s.tracking {
+				t := tracking{size: uint32(unsafe.Sizeof(tracking{})), flags: 2, hwnd: h}
+				ok, _, _ := mouseTrack.Call(uintptr(unsafe.Pointer(&t)))
+				s.tracking = ok != 0
+			}
+			pt := point{int32(int16(l)), int32(int16(l >> 16))}
+			app.settingsPointer(pt, msg == wmLeftUp)
+			return 0
+		case wmMouseLeave:
+			s.tracking = false
+			s.highlight(0)
+			return 0
+		case wmKeyDown:
+			if app.settingsKey(w, l&keyWasDown != 0) {
+				return 0
+			}
+		case wmDPIChanged:
+			if l != 0 {
+				var suggested rect
+				moveMemory.Call(uintptr(unsafe.Pointer(&suggested)), l, unsafe.Sizeof(suggested))
+				s.changeDPI(int(w&0xffff), suggested)
+			}
+			return 0
+		}
+	}
+	result, _, _ := defWindowProc.Call(h, msg, w, l)
+	return result
+}
+
+func (s *settingsWindow) highlight(id int) {
+	if id != s.focus {
+		s.focus = id
+		s.redraw()
+	}
+}
+
+func settingY(id int) int {
+	if id == settingClient {
+		return 458
+	}
+	i := id - firstSetting
+	return 36 + i*38 + i/3*34
+}
+
+func (s *settingsWindow) hit(pt point) int {
+	for id := firstSetting; id <= settingClient; id++ {
+		if containsPoint(s.canvas.area(20, settingY(id), settingsWidth-40, 38), pt) {
+			return id
+		}
+	}
+	return 0
+}
+
+func (a *application) activateSetting(id int) {
+	s := &a.settings
+	defer s.redraw()
+	switch id {
+	case settingSellers:
+		a.openSellers()
+	case settingPrice:
+		a.openBinding(bindPrice)
+	case settingRegex:
+		a.openBinding(bindRegex)
+	case settingLimits:
+		a.setLimitMode(!a.leagues.ShowRateLimit)
+	case settingPing:
+		a.openDiagnostics()
+	case settingClient, settingLeague, settingMode, settingExtra, settingChat:
+		if id == settingClient && a.lastClient.state == clientElevated {
+			a.showAdminHelp()
+			return
+		}
+		if id == settingClient && !showOAuthMenu {
+			return
+		}
+		if id == settingLeague {
+			a.refreshLeagues()
+		}
+		a.openList(id, -1)
+	}
+}
+
+func (a *application) paintSettings() {
+	s := &a.settings
+	u := &s.canvas
+	var ps paintStruct
+	dc, _, _ := beginPaint.Call(s.hwnd, uintptr(unsafe.Pointer(&ps)))
+	defer endPaint.Call(s.hwnd, uintptr(unsafe.Pointer(&ps)))
+	if dc == 0 || !u.buffer(dc) {
+		return
+	}
+	a.drawSettings()
+	bitBlt.Call(dc, 0, 0, uintptr(u.bufferWidth), uintptr(u.bufferHeight), u.dc, 0, 0, 0x00cc0020)
+}
+
+func (a *application) drawSettings() {
+	s := &a.settings
+	u := &s.canvas
+	tr := a.language().Text
+	u.fill(0, 0, settingsWidth, settingsHeight, dark)
+	if s.binding != nil || s.sellerEditor != nil {
+		u.text(margin, 5, settingsWidth-2*margin, 30, 3, mint, tr("‹  Settings", "‹  Настройки"), false)
+		if s.binding != nil {
+			a.drawBinding()
+		} else {
+			a.drawSellers()
+		}
+		return
+	}
+	if a.refreshing {
+		u.text(300, 5, 246, 30, 2, dim, tr("Updating leagues…", "Обновление лиг…"), true)
+	} else if a.leagueOffline {
+		u.text(300, 5, 246, 30, 2, dim, tr("Offline · saved leagues", "Нет соединения · сохранённые лиги"), true)
+	}
+	for i, label := range []string{tr("TRADE", "ТОРГОВЛЯ"), tr("SHORTCUTS", "ГОРЯЧИЕ КЛАВИШИ"), tr("REQUESTS", "ЗАПРОСЫ")} {
+		u.text(22, 5+i*148, 300, 30, 6, mint, label, false)
+	}
+	row := func(id int, label, value, arrow string) {
+		y := settingY(id)
+		bg := uintptr(panel)
+		if s.list != nil && s.list.id == id {
+			arrow = "⌃"
+		}
+		if id == s.focus {
+			bg = 0x293742
+			u.fill(17, y, 3, 37, mint)
+		}
+		u.fill(20, y, settingsWidth-40, 37, bg)
+		w := min(242, u.textWidth(3, value)+4)
+		u.text(34, y, settingsWidth-102-w, 37, 0, white, label, false)
+		u.text(settingsWidth-58-w, y, w, 37, 3, gold, value, false)
+		u.text(settingsWidth-54, y, 30, 37, symbolFont, dim, arrow, true)
+	}
+	keys := a.shortcuts()
+	row(settingLeague, tr("Trade league", "Лига торговли"), a.leagues.Name(), "⌄")
+	row(settingMode, tr("Default search mode", "Режим поиска по умолчанию"), a.modeLabel(a.leagues.Mode), "⌄")
+	row(settingSellers, tr("Me, friends & enemies", "Я, друзья и враги"), tr("Edit", "Изменить"), "›")
+	row(settingPrice, tr("Price check", "Проверка цены"), keys.Price.String(), "›")
+	row(settingRegex, "Regex", keys.Regex.String(), "›")
+	row(settingChat, tr("Chat commands", "Команды чата"), tr("Configure", "Настроить"), "⌄")
+	limit := tr("Off", "Выкл.")
+	if a.leagues.ShowRateLimit {
+		limit = tr("On", "Вкл.")
+	}
+	row(settingLimits, tr("Show rate limit", "Показывать лимиты запросов"), limit, "")
+	row(settingExtra, tr("Extra time to prevent spurious rate limiting", "Запас времени для лимитов запросов"), a.limitExtraLabel(a.leagues.LimitExtra()), "⌄")
+	ping := tr("Run test", "Запустить")
+	if a.diagnostics != nil {
+		ping = tr("Open", "Открыто")
+	} else if a.offerClient == nil {
+		ping = tr("Unavailable", "Недоступно")
+	}
+	row(settingPing, "Ping Trade", ping, "↗")
+	tint := uintptr(dim)
+	status := a.lastClient.label(a.language())
+	if a.lastClient.state == clientElevated {
+		tint = gold
+		status += "  ›"
+	}
+	u.fill(20, 450, settingsWidth-40, 1, lineColor)
+	u.text(22, 458, settingsWidth-44, 38, 2, tint, tr("EN", "RU")+"    ·    "+status, false)
+	if s.list != nil {
+		s.list.draw(u)
+	}
+}

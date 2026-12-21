@@ -10,9 +10,6 @@ import (
 
 const wmLogin = 0x8007
 
-// Keep profile sign-in hidden until GoOrb has a registered public client.
-const showOAuthMenu = false
-
 type loginState struct {
 	profile string
 	cancel  context.CancelFunc
@@ -23,18 +20,17 @@ type loginResult struct {
 	err  error
 }
 
-func (a *application) addLoginMenu(menu uintptr) {
+func (a *application) loginChoices() []settingChoice {
 	tr := a.language().Text
 	switch {
 	case a.login.cancel != nil:
-		addMenuItem(menu, 0, cancelLoginMenu, tr("Cancel PoE sign-in", "Отменить вход в PoE"))
+		return []settingChoice{{id: cancelLoginMenu, label: tr("Cancel PoE sign-in", "Отменить вход в PoE")}}
 	case a.login.profile != "":
-		addMenuItem(menu, 1, 0, "PoE · "+a.login.profile)
-		addMenuItem(menu, 0, forgetProfileMenu, tr("Forget profile", "Забыть профиль"))
+		return []settingChoice{{label: "PoE · " + a.login.profile, disabled: true}, {id: forgetProfileMenu, label: tr("Forget profile", "Забыть профиль")}}
 	case a.cfg.OAuthClientID == "" || a.cfg.OAuthRedirectURI == "":
-		addMenuItem(menu, 0, loginMenu, tr("PoE OAuth · setup…", "PoE OAuth · настройка…"))
+		return []settingChoice{{id: loginMenu, label: tr("PoE OAuth · setup…", "PoE OAuth · настройка…")}}
 	default:
-		addMenuItem(menu, 0, loginMenu, tr("Sign in with Path of Exile…", "Войти через Path of Exile…"))
+		return []settingChoice{{id: loginMenu, label: tr("Sign in with Path of Exile…", "Войти через Path of Exile…")}}
 	}
 }
 

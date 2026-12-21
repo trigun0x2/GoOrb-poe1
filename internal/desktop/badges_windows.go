@@ -99,19 +99,6 @@ func sourceBadge(it item.Item, r *trade.Row) badge {
 	return badge{}
 }
 
-func (u *overlay) rounded(x, y, w, h int, rgb uintptr) {
-	r := u.area(x, y, w, h)
-	brush, _, _ := stockObject.Call(18) // DC_BRUSH
-	pen, _, _ := stockObject.Call(8)    // NULL_PEN
-	oldBrush, _, _ := selectObject.Call(u.dc, brush)
-	oldPen, _, _ := selectObject.Call(u.dc, pen)
-	brushColor.Call(u.dc, color(rgb))
-	diameter := uintptr(u.px(8))
-	roundRect.Call(u.dc, uintptr(r.Left), uintptr(r.Top), uintptr(r.Right+1), uintptr(r.Bottom+1), diameter, diameter)
-	selectObject.Call(u.dc, oldPen)
-	selectObject.Call(u.dc, oldBrush)
-}
-
 func (u *overlay) drawBadges(l filterLine, end int) int {
 	stack := l.tag.label != "" && l.tier.label != ""
 	left := end

@@ -6,6 +6,37 @@ import (
 )
 
 const (
+	wmDestroy         = 0x02
+	wmSetFocus        = 0x07
+	wmSetText         = 0x0c
+	wmSetFont         = 0x30
+	swpKeepFocus      = 0x14 // SWP_NOZORDER | SWP_NOACTIVATE
+	wmPaint           = 0x0f
+	wmEraseBackground = 0x14
+	wmKeyDown         = 0x100
+	wmSysKeyDown      = 0x104
+	wmCommand         = 0x111
+	wmEditColor       = 0x133
+	wmMouseMove       = 0x200
+	wmLeftUp          = 0x202
+	wmMouseWheel      = 0x20a
+	wmMouseLeave      = 0x2a3
+	wmDPIChanged      = 0x2e0
+	enSetFocus        = 0x100
+	enChange          = 0x300
+	keyWasDown        = 1 << 30
+	vkTab             = 0x09
+	vkEnter           = 0x0d
+	vkShift           = 0x10
+	vkSpace           = 0x20
+	vkEnd             = 0x23
+	vkHome            = 0x24
+	vkLeft            = 0x25
+	vkUp              = 0x26
+	vkDown            = 0x28
+)
+
+const (
 	wmTray              = 0x8001
 	wmOpened            = 0x8002
 	wmShortcut          = 0x8003
@@ -48,6 +79,9 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 	case 0x10: // WM_CLOSE
 		if a.parent != nil {
 			a.closePin()
+		} else if a.settings.binding != nil || a.settings.sellerEditor != nil {
+			// A dev restart can arrive while recording a shortcut without an EDIT control.
+			setForeground.Call(a.settings.hwnd)
 		} else {
 			postQuit.Call(0)
 		}
@@ -72,7 +106,9 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 			}
 		}
 	case wmTray:
-		if l == 0x205 {
+		if l == wmLeftUp { // WM_LBUTTONUP
+			a.openSettings()
+		} else if l == 0x205 {
 			a.menu()
 		} else if l == 0x405 && a.balloonClick != nil { // NIN_BALLOONUSERCLICK
 			click := a.balloonClick
@@ -87,6 +123,7 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 		select {
 		case err := <-a.diagnostics:
 			a.diagnostics = nil
+			a.settings.redraw()
 			if err != nil {
 				slog.Warn("trade diagnostics closed", "error", err)
 				a.notify("GoOrb · Ping Trade", a.language().Text("Could not open the console.", "Не удалось открыть консоль."), 2, nil)
@@ -114,8 +151,8 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 			slog.Info("panel dismissed", "reason", reason)
 			a.hide()
 		}
-	case 0x100: // WM_KEYDOWN when focus stayed in GoOrb after an edit.
-		if w == vkEscape && l&(1<<30) == 0 && a.parent == nil && a.ui.visible && activeModifiers() == 0 {
+	case wmKeyDown: // WM_KEYDOWN when focus stayed in GoOrb after an edit.
+		if w == vkEscape && l&keyWasDown == 0 && a.parent == nil && a.ui.visible && activeModifiers() == 0 {
 			a.hide()
 			return 0
 		}
@@ -159,13 +196,13 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 		if w == timerCopy && a.pending {
 			a.received()
 		}
-	case 0xf:
+	case wmPaint:
 		a.paint(h)
-	case 0x14:
+	case wmEraseBackground:
 		return 1
 	case 0x21:
 		return 3 // MA_NOACTIVATE. Only a deliberate number edit takes focus.
-	case 0x200:
+	case wmMouseMove:
 		if a.ui.altHidden {
 			return 0
 		}
@@ -183,7 +220,7 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 			ok, _, _ := mouseTrack.Call(uintptr(unsafe.Pointer(&t)))
 			a.ui.tracking = ok != 0
 		}
-	case 0x2a3: // WM_MOUSELEAVE ends hover, not the price check.
+	case wmMouseLeave: // WM_MOUSELEAVE ends hover, not the price check.
 		a.ui.tracking = false
 		if a.ui.altHidden {
 			return 0
@@ -212,23 +249,15 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 		}
 	case 0x1f, 0x215: // WM_CANCELMODE, WM_CAPTURECHANGED
 		a.endDrag()
-	case 0x20a:
+	case wmMouseWheel:
 		a.scroll(int(int16(w >> 16)))
-	case 0x111:
-		if e := a.ui.sellerEditor; e != nil && e.err != "" && w>>16 == 0x300 && (l == e.self || l == e.friends || l == e.enemies) {
-			e.err = ""
-			a.redraw()
-		}
-		if e := a.ui.binding; e != nil && l != 0 && l == e.field && (w>>16 == 0x100 || w>>16 == 0x300) {
-			e.recording, e.confirmDelete, e.err = false, false, ""
-			a.redraw()
-		}
+	case wmCommand:
 		if l != 0 && l == a.ui.edit {
 			switch w >> 16 {
 			case 0x200: // EN_KILLFOCUS
 				a.finishEdit(true)
 				a.redraw()
-			case 0x300: // EN_CHANGE
+			case enChange: // EN_CHANGE
 				if a.ui.exchange == "" {
 					if a.prices.hover {
 						setTimer.Call(a.hwnd, timerHover, hoverDelay, 0)
@@ -237,8 +266,8 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 				}
 			}
 		}
-	case 0x133: // WM_CTLCOLOREDIT
-		if a.ui.stash != nil || a.ui.binding != nil || a.ui.sellerEditor != nil {
+	case wmEditColor: // WM_CTLCOLOREDIT
+		if a.ui.stash != nil {
 			textColor.Call(w, color(white))
 			editBackground.Call(w, color(panel))
 			brushColor.Call(w, color(panel))

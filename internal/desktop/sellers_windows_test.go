@@ -63,7 +63,9 @@ func TestSellerEditor(t *testing.T) {
 	}
 	defer destroyWindow.Call(h)
 	a := application{hwnd: h, configDir: t.TempDir()}
-	defer a.ui.release()
+	a.settings.hwnd = h
+	a.settings.canvas.init(96)
+	defer a.settings.canvas.release()
 	if !a.loadSellers() {
 		t.Fatal("first run")
 	}
@@ -71,26 +73,24 @@ func TestSellerEditor(t *testing.T) {
 		t.Fatal("could not load pre-enemy settings", err)
 	}
 	edit := func(self, friends, enemies string) {
-		a.ui.sellerEditor = &sellerEditor{}
-		a.ui.layout(point{}, rect{Right: 1920, Bottom: 1080}, 96)
-		a.ui.visible = true
-		if !a.createSellerFields(self, friends, enemies) || a.ui.height() != sellerHeight {
+		a.settings.sellerEditor = &sellerEditor{}
+		if !a.createSellerFields(self, friends, enemies) {
 			t.Fatal("seller editor unavailable")
 		}
 	}
 	edit("Me#0001", "Иван#1234\r\nAnna#5678", "Rival#1234")
-	a.click(stashAction+5, sellerButtons+5)
+	a.settingsPointer(point{settingsAction + 5, sellerButtons + 5}, true)
 	restart := application{configDir: a.configDir}
-	if a.ui.visible || a.ui.sellerEditor != nil || !restart.loadSellers() || restart.sellers.Self != "Me#0001" ||
+	if a.ui.visible || a.settings.sellerEditor != nil || !restart.loadSellers() || restart.sellers.Self != "Me#0001" ||
 		!slices.Equal(restart.sellers.Friends, []string{"Иван#1234", "Anna#5678"}) || !slices.Equal(restart.sellers.Enemies, []string{"Rival#1234"}) {
 		t.Fatal("save or reload", restart.sellers)
 	}
 	edit("", "Anna", "anna")
 	a.saveSellers()
-	if !a.ui.visible || a.ui.sellerEditor.err == "" {
+	if a.settings.sellerEditor == nil || a.settings.sellerEditor.err == "" {
 		t.Fatal("conflicting accounts accepted")
 	}
-	a.sellerKey(a.ui.sellerEditor.enemies, vkEscape)
+	a.sellerKey(a.settings.sellerEditor.enemies, vkEscape)
 	if !restart.loadSellers() || restart.sellers.Self != "Me#0001" {
 		t.Fatal("cancel changed settings")
 	}

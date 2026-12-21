@@ -43,11 +43,11 @@ func (a *application) sellerLabel(name string) (string, uintptr) {
 }
 
 const (
-	sellerHeight  = 470
+	sellerHeight  = settingsHeight
 	selfY         = 96
 	friendsY      = 160
-	enemiesY      = 275
-	listHeight    = 86
+	enemiesY      = 288
+	listHeight    = 98
 	sellerButtons = sellerHeight - 52
 	// Reserve the last character of the edit buffer to detect oversized pastes.
 	accountListLimit = 4095
@@ -129,17 +129,12 @@ func (a *application) openSellers() {
 		showMessage("GoOrb", tr("Could not read sellers.json", "Не удалось прочитать sellers.json"), 0x30)
 		return
 	}
-	a.hide()
 	e := &sellerEditor{}
-	a.ui.sellerEditor = e
-	a.generation++
-	a.showPanel(cursor())
-	if !a.ui.visible {
-		return
-	}
-	setForeground.Call(a.hwnd)
+	a.settings.sellerEditor = e
+	a.settings.redraw()
 	if !a.createSellerFields(a.sellers.Self, strings.Join(a.sellers.Friends, "\r\n"), strings.Join(a.sellers.Enemies, "\r\n")) {
-		a.showError(tr("Editor unavailable", "Не удалось открыть редактор"))
+		a.settings.closeEditor()
+		showMessage("GoOrb", tr("Editor unavailable", "Не удалось открыть редактор"), 0x30)
 		return
 	}
 	setFocus.Call(e.self)
@@ -147,16 +142,16 @@ func (a *application) openSellers() {
 }
 
 func (a *application) createSellerFields(self, friends, enemies string) bool {
-	e := a.ui.sellerEditor
-	e.self = a.textField(self, selfY+31, 129)
+	e := a.settings.sellerEditor
+	e.self = a.settings.canvas.editField(a.settings.hwnd, settingsWidth, self, selfY+31, 23, 129, 0x50000080)
 	// Multiline EDIT with a vertical scrollbar, automatic scrolling and Enter.
-	e.friends = a.editField(friends, friendsY+31, listHeight-14, accountListLimit+1, 0x50201044)
-	e.enemies = a.editField(enemies, enemiesY+31, listHeight-14, accountListLimit+1, 0x50201044)
+	e.friends = a.settings.canvas.editField(a.settings.hwnd, settingsWidth, friends, friendsY+31, listHeight-14, accountListLimit+1, 0x50201044)
+	e.enemies = a.settings.canvas.editField(a.settings.hwnd, settingsWidth, enemies, enemiesY+31, listHeight-14, accountListLimit+1, 0x50201044)
 	return e.self != 0 && e.friends != 0 && e.enemies != 0
 }
 
 func (a *application) saveSellers() {
-	e := a.ui.sellerEditor
+	e := a.settings.sellerEditor
 	if e == nil || e.self == 0 || e.friends == 0 || e.enemies == 0 {
 		return
 	}
@@ -167,37 +162,38 @@ func (a *application) saveSellers() {
 		if errors.Is(err, errAccountConflict) {
 			e.err = tr("Keep each account in only one list", "Один аккаунт есть и в друзьях, и во врагах")
 		}
-		a.redraw()
+		a.settings.redraw()
 		return
 	}
 	if err := localfile.WriteJSON(a.sellerPath(), next); err != nil {
 		e.err = tr("Could not save sellers.json", "Не удалось сохранить sellers.json")
-		a.redraw()
+		a.settings.redraw()
 		return
 	}
 	a.sellers = next
-	a.hide()
+	a.redraw()
+	a.settings.closeEditor()
 	for _, pin := range a.pins {
 		pin.redraw()
 	}
 }
 
 func (a *application) sellerKey(h, key uintptr) bool {
-	e := a.ui.sellerEditor
-	if h != e.self && h != e.friends && h != e.enemies && h != a.hwnd {
+	e := a.settings.sellerEditor
+	if h != e.self && h != e.friends && h != e.enemies && h != a.settings.hwnd {
 		return false
 	}
 	switch {
 	case key == vkEscape:
-		a.hide()
-	case key == 13 && pressed(0x11):
+		a.settings.closeEditor()
+	case key == vkEnter && pressed(0x11):
 		a.saveSellers()
-	case key == 13 && h == e.self:
+	case key == vkEnter && h == e.self:
 		setFocus.Call(e.friends)
-	case key == 9:
+	case key == vkTab:
 		fields := []uintptr{e.self, e.friends, e.enemies}
 		step := 1
-		if pressed(0x10) {
+		if pressed(vkShift) {
 			step = -1
 		}
 		i := slices.Index(fields, h)
@@ -209,10 +205,10 @@ func (a *application) sellerKey(h, key uintptr) bool {
 }
 
 func (a *application) clickSellers(x, y int) {
-	if x < margin || x >= width-margin {
+	if x < margin || x >= settingsWidth-margin {
 		return
 	}
-	e := a.ui.sellerEditor
+	e := a.settings.sellerEditor
 	switch {
 	case y >= selfY && y < selfY+60:
 		setFocus.Call(e.self)
@@ -222,18 +218,18 @@ func (a *application) clickSellers(x, y int) {
 		setFocus.Call(e.friends)
 	case y >= sellerButtons && y < sellerButtons+34:
 		switch {
-		case x >= stashAction:
+		case x >= settingsAction:
 			a.saveSellers()
-		case x >= stashAction-110 && x < stashAction-10:
-			a.hide()
+		case x >= settingsAction-110 && x < settingsAction-10:
+			a.settings.closeEditor()
 		}
 	}
 }
 
 func (a *application) drawSellers() {
-	u := &a.ui
+	u := &a.settings.canvas
 	tr := a.language().Text
-	w := width - 2*margin
+	w := settingsWidth - 2*margin
 	u.text(margin, 39, w, 32, 1, white, tr("Me, friends & enemies", "Я, друзья и враги"), false)
 	u.text(margin, 71, w, 20, 5, dim, tr("Account name from Seller, e.g. Exile#1234", "Аккаунт из столбца «Продавец», например Exile#1234"), false)
 	field := func(y, height int, tint uintptr, label string) {
@@ -246,12 +242,12 @@ func (a *application) drawSellers() {
 	field(enemiesY, listHeight, red, tr("Enemies  ·  one per line", "Враги  ·  по одному на строку"))
 	field(friendsY, listHeight, listingBlue, tr("Friends  ·  one per line", "Друзья  ·  по одному на строку"))
 	hint, tint := tr("Saved on this PC  ·  Ctrl+Enter to save", "Хранится на этом ПК  ·  Ctrl+Enter для сохранения"), uintptr(dim)
-	if u.sellerEditor.err != "" {
-		hint, tint = u.sellerEditor.err, red
+	if a.settings.sellerEditor.err != "" {
+		hint, tint = a.settings.sellerEditor.err, red
 	}
 	u.text(margin, sellerButtons-31, w, 28, 5, tint, hint, false)
-	u.rounded(stashAction-110, sellerButtons, 100, 34, panel)
-	u.text(stashAction-110, sellerButtons, 100, 34, 3, white, tr("Cancel", "Отмена"), true)
-	u.rounded(stashAction, sellerButtons, 134, 34, mint)
-	u.text(stashAction, sellerButtons, 134, 34, 3, dark, tr("Save", "Сохранить"), true)
+	u.rounded(settingsAction-110, sellerButtons, 100, 34, panel)
+	u.text(settingsAction-110, sellerButtons, 100, 34, 3, white, tr("Cancel", "Отмена"), true)
+	u.rounded(settingsAction, sellerButtons, 134, 34, mint)
+	u.text(settingsAction, sellerButtons, 134, 34, 3, dark, tr("Save", "Сохранить"), true)
 }

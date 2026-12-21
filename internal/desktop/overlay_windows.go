@@ -39,10 +39,9 @@ const (
 )
 
 type overlay struct {
+	canvas
 	search                          trade.Search
 	stash                           *stashPanel
-	binding                         *bindingEditor
-	sellerEditor                    *sellerEditor
 	exchange                        string
 	status                          string
 	visible, tracking               bool
@@ -60,17 +59,14 @@ type overlay struct {
 	compareLines                    []trade.ListingLine
 	compareOffset                   int
 	compareHover                    bool
-	dpi, offset                     int
-	bufferWidth, bufferHeight       int
+	offset                          int
 	userSized                       bool
 	drag                            sliderDrag
 	box                             rect
 	edit                            uintptr
 	wheelDelta                      int
 	field                           *string
-	fonts                           [actionFont + 1]uintptr
 	currencyIcons                   map[iconKey]uintptr
-	dc, bmp, old                    uintptr
 }
 
 func cursor() point {
@@ -79,6 +75,10 @@ func cursor() point {
 	return p
 }
 func screen(p point) (rect, int) {
+	m, dpi := monitorAt(p)
+	return m.bounds, dpi
+}
+func monitorAt(p point) (monitor, int) {
 	packed := uintptr(uint32(p.x)) | uintptr(uint32(p.y))<<32
 	h, _, _ := monitorFromPoint.Call(packed, 2)
 	m := monitor{size: uint32(unsafe.Sizeof(monitor{}))}
@@ -88,10 +88,9 @@ func screen(p point) (rect, int) {
 	if dx == 0 {
 		dx = 96
 	}
-	return m.bounds, int(dx)
+	return m, int(dx)
 }
-func (u *overlay) px(n int) int { return (n*u.dpi + 48) / 96 }
-func (u *overlay) height() int  { return (int(u.box.Bottom-u.box.Top)*96 + u.dpi - 1) / u.dpi }
+func (u *overlay) height() int { return (int(u.box.Bottom-u.box.Top)*96 + u.dpi - 1) / u.dpi }
 func (u *overlay) panelWidth() int {
 	if u.bufferWidth == 0 {
 		return width
@@ -121,11 +120,7 @@ func (u *overlay) layout(p point, area rect, dpi int) {
 	u.arrangeFilters()
 	if u.search.Item.Base == "" || u.exchange != "" {
 		height := 190
-		if u.binding != nil {
-			height = bindingHeight
-		} else if u.sellerEditor != nil {
-			height = sellerHeight
-		} else if u.stash != nil {
+		if u.stash != nil {
 			height = stashHeight
 		} else if u.exchange != "" {
 			height = exchangeHeight + u.limitBar
@@ -177,7 +172,7 @@ func (a *application) display(s trade.Search, status string) {
 	a.marker.hide()
 	u := &a.ui
 	u.altHidden, u.restoreMarker = false, false
-	if u.stash != nil || u.binding != nil || u.sellerEditor != nil {
+	if u.stash != nil {
 		a.hide()
 	}
 	u.tracking = false
@@ -308,20 +303,6 @@ func (a *application) hide() {
 	if u.sideBox() != (rect{}) {
 		setWindowRgn.Call(a.hwnd, 0, 0)
 		u.limitSide, u.compareSide = rect{}, rect{}
-	}
-	if u.binding != nil {
-		if u.binding.field != 0 {
-			destroyWindow.Call(u.binding.field)
-		}
-		u.binding = nil
-	}
-	if e := u.sellerEditor; e != nil {
-		u.sellerEditor = nil
-		for _, field := range []uintptr{e.self, e.friends, e.enemies} {
-			if field != 0 {
-				destroyWindow.Call(field)
-			}
-		}
 	}
 	if u.stash != nil {
 		u.stash.closeEditors()

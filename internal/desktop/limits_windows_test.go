@@ -63,23 +63,16 @@ func TestRateExtraMenu(t *testing.T) {
 		if a.leagues.LimitExtra().Milliseconds() != ms {
 			t.Fatal("wrong saved buffer", a.leagues)
 		}
-		menu, _, err := createMenu.Call()
-		if menu == 0 {
-			t.Fatal(err)
+		a.openList(settingExtra, -1)
+		choices := a.settings.list.choices
+		if len(choices) != 20 {
+			t.Fatal(len(choices))
 		}
-		defer destroyMenu.Call(menu)
-		a.addLimitExtraMenu(menu)
-		sub, _, _ := user.NewProc("GetSubMenu").Call(menu, 0)
-		n, _, _ := user.NewProc("GetMenuItemCount").Call(sub)
-		if n != 20 {
-			t.Fatal("missing buffer choices", n)
-		}
-		for i := range n {
-			id, _, _ := user.NewProc("GetMenuItemID").Call(sub, i)
-			flags, _, _ := user.NewProc("GetMenuState").Call(sub, i, 0x400)
+		for index, c := range choices {
+			i, id := uintptr(index), c.id
 			want := int64(i+1) * 500
-			if id != firstExtra+i || extraForMenu(id).Milliseconds() != want || (flags&8 != 0) != (ms == want) {
-				t.Fatal(ms, want, id, flags)
+			if id != firstExtra+i || extraForMenu(id).Milliseconds() != want || c.selected != (ms == want) {
+				t.Fatal(ms, want, id, c)
 			}
 		}
 	}
@@ -140,7 +133,7 @@ func TestLimitPosition(t *testing.T) {
 	area := rect{Left: -1920, Top: -100, Bottom: 980}
 	for _, dpi := range []int{96, 120, 144, 192} {
 		for _, x := range []int32{-1900, -5} {
-			u := overlay{dpi: dpi}
+			u := overlay{canvas: canvas{dpi: dpi}}
 			pw := int32(u.px(width))
 			left := panelX(area, point{x: x}, pw)
 			u.box = rect{Left: left, Top: area.Top, Right: left + pw, Bottom: area.Bottom}

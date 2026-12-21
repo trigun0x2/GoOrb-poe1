@@ -3,7 +3,6 @@ package desktop
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -151,45 +150,6 @@ func (a *application) commandAvailable(index int, key uint8) bool {
 		}
 	}
 	return a.commands.available(index, key)
-}
-
-func (a *application) addCommandMenu(parent uintptr) {
-	tr := a.language().Text
-	menu := addSubmenu(parent, tr("Chat commands", "Команды чата"))
-	if menu == 0 {
-		return
-	}
-	addMenuItem(menu, 1, 0, tr("Use with chat closed", "Нажимай при закрытом чате"))
-	label := func(k uint8) string {
-		if k == 0 {
-			return tr("Off", "Выкл.")
-		}
-		return fmt.Sprintf("F%d", k)
-	}
-	for i, cmd := range chatCommands {
-		sub := addSubmenu(menu, cmd+"\t"+label(a.commands[i]))
-		if sub == 0 {
-			continue
-		}
-		for k := uint8(0); k < commandChoices; k++ {
-			var flags uintptr
-			if a.commands[i] == k {
-				flags = 8
-			} else if !a.commandAvailable(i, k) {
-				flags = 1
-			}
-			addMenuItem(sub, flags, uintptr(firstCommand+i*commandChoices+int(k)), label(k))
-		}
-	}
-	addMenuItem(menu, 0x800, 0, "")
-	if a.customInvalid {
-		addMenuItem(menu, 1, 0, tr("Check bindings.json", "Проверь bindings.json"))
-		return
-	}
-	for i, b := range a.custom {
-		addMenuItem(menu, 0, customCommandMenu+1+uintptr(i), b.Command+"\t"+b.String())
-	}
-	addMenuItem(menu, 0, customCommandMenu, tr("+ Add command…", "+ Добавить команду…"))
 }
 
 func (a *application) selectCommand(id uintptr) {

@@ -45,6 +45,7 @@ func (a *application) rememberLanguage(lang item.Language) {
 		return
 	}
 	a.clientLanguage = lang
+	a.refreshSettingsLanguage()
 	if a.hwnd != 0 {
 		a.priceTooltip()
 		trayIcon.Call(1, uintptr(unsafe.Pointer(&a.tray)))

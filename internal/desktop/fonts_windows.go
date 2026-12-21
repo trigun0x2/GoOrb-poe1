@@ -36,7 +36,7 @@ var priceFonts = sync.OnceValue(func() [2]string {
 const symbolFont = 8
 const actionFont = 9
 
-func (u *overlay) createFonts() {
+func (u *canvas) createFonts() {
 	faces := priceFonts()
 	for i, size := range [...]int{14, 19, 12, 13, 14, 13, 11, 15, 14, 16} {
 		name := faces[0]
@@ -52,7 +52,7 @@ func (u *overlay) createFonts() {
 	}
 }
 
-func (u *overlay) textWidth(style int, s string) int {
+func (u *canvas) textWidth(style int, s string) int {
 	if s == "" {
 		return 0
 	}

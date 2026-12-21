@@ -53,7 +53,7 @@ func TestManualRefresh(t *testing.T) {
 	}))
 	defer server.Close()
 	a := &application{hwnd: h, marketContext: t.Context(), inbox: make(chan marketResult, 4), cfg: config.Config{ListingsURL: server.URL}, offerClient: market.New()}
-	a.ui = overlay{visible: true, dpi: 96, search: s, box: rect{Right: width, Bottom: 850}}
+	a.ui = overlay{visible: true, canvas: canvas{dpi: 96}, search: s, box: rect{Right: width, Bottom: 850}}
 	defer a.resetPrices()
 	a.click(refreshLeft+12, 15)
 	if a.cancelOffers == nil || a.prices.hover {

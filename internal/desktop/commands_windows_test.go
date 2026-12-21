@@ -147,54 +147,56 @@ func checkCommandEditor(t *testing.T) {
 	t.Helper()
 	app.commands = commandKeys{5, 6, 7, 8, 3}
 	app.configDir = t.TempDir()
-	u := &app.ui
+	app.openSettings()
+	u := &app.settings
+	defer destroyWindow.Call(u.hwnd)
 	app.openBinding(-1)
 	e := u.binding
-	if !u.visible || e == nil || e.field == 0 {
+	if e == nil || e.field == 0 {
 		t.Fatal("missing command editor")
 	}
 	sendMessage.Call(e.field, 0xc, 0, uintptr(unsafe.Pointer(wide("/whois Имя"))))
-	app.click(u.px(margin+12), u.px(bindingKeysY+10))
-	if !e.recording || !app.bindingKey(app.hwnd, 0x20) || e.err == "" {
+	app.clickBinding(margin+12, bindingKeysY+10)
+	if !e.recording || !app.bindingKey(u.hwnd, 0x20) || e.err == "" {
 		t.Fatal("invalid binding accepted")
 	}
-	app.bindingKey(app.hwnd, vkF1+9)
+	app.bindingKey(u.hwnd, vkF1+9)
 	if e.recording || e.keys.Key != vkF1+9 {
 		t.Fatal("failed to capture", e)
 	}
-	app.click(u.px(stashAction+8), u.px(bindingButtons+8))
+	app.clickBinding(settingsAction+8, bindingButtons+8)
 	app.loadBindings()
-	if u.visible || len(app.custom) != 1 || app.custom[0].Command != "/whois Имя" || app.custom[0].chord != e.keys {
+	if u.binding != nil || len(app.custom) != 1 || app.custom[0].Command != "/whois Имя" || app.custom[0].chord != e.keys {
 		t.Fatal(app.custom, e)
 	}
 	app.openBinding(0)
 	if editorText(u.binding.field) != "/whois Имя" {
 		t.Fatal("lost text")
 	}
-	app.click(u.px(margin+8), u.px(bindingButtons+8))
-	if !u.visible || !u.binding.confirmDelete {
+	app.clickBinding(margin+8, bindingButtons+8)
+	if !u.binding.confirmDelete {
 		t.Fatal("no delete confirmation")
 	}
-	app.click(u.px(margin+8), u.px(bindingButtons+8))
+	app.clickBinding(margin+8, bindingButtons+8)
 	app.loadBindings()
-	if u.visible || app.customInvalid || len(app.custom) != 0 {
+	if u.binding != nil || app.customInvalid || len(app.custom) != 0 {
 		t.Fatal("delete failed")
 	}
 	app.openBinding(bindPrice)
-	if !u.visible || u.binding == nil || !u.binding.recording || u.binding.field != 0 {
+	if u.binding == nil || !u.binding.recording || u.binding.field != 0 {
 		t.Fatal("missing shortcut editor")
 	}
-	app.bindingKey(app.hwnd, vkF1+9)
-	app.click(u.px(stashAction+8), u.px(bindingButtons+8))
+	app.bindingKey(u.hwnd, vkF1+9)
+	app.clickBinding(settingsAction+8, bindingButtons+8)
 	app.openBinding(bindRegex)
-	app.bindingKey(app.hwnd, vkF1+9)
+	app.bindingKey(u.hwnd, vkF1+9)
 	if u.binding.err == "" || !u.binding.recording {
 		t.Fatal("duplicate key accepted")
 	}
-	app.bindingKey(app.hwnd, vkF1+10)
-	app.bindingKey(app.hwnd, 13)
+	app.bindingKey(u.hwnd, vkF1+10)
+	app.bindingKey(u.hwnd, 13)
 	app.loadHotkeys()
-	if u.visible || app.shortcuts().Price.String() != "F10" || app.shortcuts().Regex.String() != "F11" {
+	if u.binding != nil || app.shortcuts().Price.String() != "F10" || app.shortcuts().Regex.String() != "F11" {
 		t.Fatal("hotkey editor did not save both shortcuts", app.shortcuts())
 	}
 }
@@ -296,32 +298,20 @@ func TestCommandInput(t *testing.T) {
 	}
 }
 
-func TestCommandTray(t *testing.T) {
+func TestCommandMenu(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	a := application{configDir: t.TempDir(), commands: commandKeys{5, 6, 7, 8, 3}}
-	root, _, err := createMenu.Call()
-	if root == 0 {
-		t.Fatal(err)
-	}
-	defer destroyMenu.Call(root)
-	a.addCommandMenu(root)
-	sub := user.NewProc("GetSubMenu")
-	cmds, _, _ := sub.Call(root, 0)
-	if cmds == 0 {
-		t.Fatal("missing chat menu")
-	}
+	a.openList(settingChat, -1)
 	for i, k := range a.commands {
-		choices, _, _ := sub.Call(cmds, uintptr(i+1))
-		n, _, _ := user.NewProc("GetMenuItemCount").Call(choices)
-		if n != commandChoices {
-			t.Fatal(i, n)
+		a.openList(settingChat, i)
+		choices := a.settings.list.choices[1:]
+		if len(choices) != commandChoices {
+			t.Fatal(i, len(choices))
 		}
-		for j := uintptr(0); j < n; j++ {
-			id, _, _ := user.NewProc("GetMenuItemID").Call(choices, j)
-			flags, _, _ := user.NewProc("GetMenuState").Call(choices, j, 0x400)
-			if id != firstCommand+uintptr(i)*commandChoices+j || (flags&8 != 0) != (j == uintptr(k)) || (flags&1 == 0) != a.commands.available(i, uint8(j)) {
-				t.Fatal(i, j, id, flags)
+		for j, c := range choices {
+			if c.id != uintptr(firstCommand+i*commandChoices+j) || c.selected != (int(k) == j) || c.disabled == a.commands.available(i, uint8(j)) {
+				t.Fatal(i, j, c)
 			}
 		}
 	}

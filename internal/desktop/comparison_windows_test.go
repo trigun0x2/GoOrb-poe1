@@ -13,7 +13,7 @@ func TestComparisonLayout(t *testing.T) {
 	for _, dpi := range []int{96, 120, 144, 192} {
 		for _, x := range []int32{-1900, -50} {
 			area := rect{Left: -1920, Right: 0, Bottom: 960}
-			u := overlay{dpi: dpi, compared: &trade.Listing{}, compareLines: make([]trade.ListingLine, 80)}
+			u := overlay{canvas: canvas{dpi: dpi}, compared: &trade.Listing{}, compareLines: make([]trade.ListingLine, 80)}
 			w := int32(u.px(width))
 			left := panelX(area, point{x: x}, w)
 			u.box = rect{Left: left, Right: left + w, Bottom: area.Bottom}

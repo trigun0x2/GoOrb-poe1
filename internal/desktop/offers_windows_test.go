@@ -246,7 +246,7 @@ func TestSearchPauseAcrossWindows(t *testing.T) {
 	}
 	a := application{hwnd: h, cfg: config.Config{ListingsURL: server.URL}, offerClient: market.New(), marketContext: t.Context(), inbox: make(chan marketResult, 4), leagues: config.Leagues{Selected: "Standard"}}
 	defer a.resetPrices()
-	a.ui = overlay{visible: true, dpi: 96, box: rect{Right: width, Bottom: 850}, search: trade.New(it), limitBar: limitBarHeight}
+	a.ui = overlay{visible: true, canvas: canvas{dpi: 96}, box: rect{Right: width, Bottom: 850}, search: trade.New(it), limitBar: limitBarHeight}
 	a.ui.arrangeFilters()
 	if _, e = a.offerClient.SearchOffers(t.Context(), server.URL, "Standard", nil, nil); e != nil {
 		t.Fatal(e)
@@ -368,7 +368,7 @@ func TestListingsHoverEndToEnd(t *testing.T) {
 	}
 	a := application{hwnd: h, cfg: config.Config{ListingsURL: server.URL + "/api/trade2"}, offerClient: market.New(), marketContext: t.Context(), inbox: make(chan marketResult, 4), leagues: config.Leagues{Selected: "HC Season"}}
 	defer a.resetPrices()
-	a.ui = overlay{visible: true, dpi: 96, box: rect{Right: width, Bottom: 850}, search: trade.New(it)}
+	a.ui = overlay{visible: true, canvas: canvas{dpi: 96}, box: rect{Right: width, Bottom: 850}, search: trade.New(it)}
 	a.ui.arrangeFilters()
 	y := a.ui.tradeTop() + barHeight + 10
 	receive := func() {

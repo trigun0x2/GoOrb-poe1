@@ -64,34 +64,18 @@ func TestLeagueSelection(t *testing.T) {
 	}
 }
 
-func TestLeagueSubmenu(t *testing.T) {
-	runtime.LockOSThread()
-	defer runtime.UnlockOSThread()
-	menu, _, err := createMenu.Call()
-	if menu == 0 {
-		t.Fatal(err)
-	}
-	defer destroyMenu.Call(menu)
+func TestLeagueMenu(t *testing.T) {
 	a := application{leagueOffline: true, leagues: config.Leagues{Selected: "Hardcore"}}
-	names := a.leagues.Options(nil)
-	a.addLeagueMenu(menu, names)
-	count := user.NewProc("GetMenuItemCount")
-	top, _, _ := count.Call(menu)
-	sub, _, _ := user.NewProc("GetSubMenu").Call(menu, 0)
-	n, _, _ := count.Call(sub)
-	if top != 1 || sub == 0 || n != uintptr(len(names)+1) {
-		t.Fatal("expected one submenu with leagues and offline status", top, sub, n)
+	a.openList(settingLeague, -1)
+	d := a.settings.list
+	if len(d.choices) != len(d.names)+1 || !d.choices[len(d.names)].disabled {
+		t.Fatal("missing offline status")
 	}
-	state := user.NewProc("GetMenuState")
-	for i, name := range names {
-		id, _, _ := user.NewProc("GetMenuItemID").Call(sub, uintptr(i))
-		flags, _, _ := state.Call(sub, uintptr(i), 0x400)
-		if id != firstLeague+uintptr(i) || (flags&8 != 0) != (name == "Hardcore") {
-			t.Fatal(name, id, flags)
+	for i, name := range d.names {
+		c := d.choices[i]
+		if c.id != firstLeague+uintptr(i) || c.selected != (name == "Hardcore") || c.label != name {
+			t.Fatal(name, c)
 		}
-	}
-	if flags, _, _ := state.Call(sub, n-1, 0x400); flags&1 == 0 {
-		t.Fatal("offline status should be disabled")
 	}
 }
 
@@ -120,22 +104,15 @@ func TestDefaultSearchMode(t *testing.T) {
 		if a.leagues.Mode != mode {
 			t.Fatal("lost after league refresh", mode)
 		}
-		menu, _, err := createMenu.Call()
-		if menu == 0 {
-			t.Fatal(err)
-		}
-		defer destroyMenu.Call(menu)
-		a.addModeMenu(menu)
-		sub, _, _ := user.NewProc("GetSubMenu").Call(menu, 0)
-		n, _, _ := user.NewProc("GetMenuItemCount").Call(sub)
-		if n != 3 {
-			t.Fatal("missing mode choices", n)
+		a.openList(settingMode, -1)
+		choices := a.settings.list.choices
+		if len(choices) != 3 {
+			t.Fatal("missing mode choices")
 		}
 		for i, m := range listingModes {
-			id, _, _ := user.NewProc("GetMenuItemID").Call(sub, uintptr(i))
-			flags, _, _ := user.NewProc("GetMenuState").Call(sub, uintptr(i), 0x400)
-			if id != firstMode+uintptr(i) || (flags&8 != 0) != (m == mode) {
-				t.Fatal(mode, m, id, flags)
+			c := choices[i]
+			if c.id != firstMode+uintptr(i) || c.selected != (m == mode) {
+				t.Fatal(mode, m, c)
 			}
 		}
 	}

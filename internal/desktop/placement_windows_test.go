@@ -43,7 +43,7 @@ func TestPanelAlignment(t *testing.T) {
 }
 
 func TestOutsideClick(t *testing.T) {
-	a := application{ui: overlay{visible: true, dpi: 144, box: rect{Left: -700, Top: 50, Right: -1, Bottom: 1080}}}
+	a := application{ui: overlay{visible: true, canvas: canvas{dpi: 144}, box: rect{Left: -700, Top: 50, Right: -1, Bottom: 1080}}}
 	for _, msg := range []uintptr{0x201, 0x204, 0x207, 0x20b} {
 		for _, p := range []point{{-700, 50}, {-2, 1079}, {-355, 251}} {
 			if a.outsideClick(msg, p) {

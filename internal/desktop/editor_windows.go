@@ -32,18 +32,26 @@ func (a *application) startEdit(field *string, x, y int, fallback string) {
 	sendMessage.Call(edit, 0xb1, 0, ^uintptr(0))
 }
 func (a *application) textField(value string, y int, limit uintptr) uintptr {
-	return a.editField(value, y, 23, limit, 0x50000080)
+	return a.ui.editField(a.hwnd, width, value, y, 23, limit, 0x50000080)
 }
 
-func (a *application) editField(value string, y, height int, limit, style uintptr) uintptr {
-	u := &a.ui
+func (u *canvas) editField(parent uintptr, fieldWidth int, value string, y, height int, limit, style uintptr) uintptr {
 	h, _, _ := createWindow.Call(0, uintptr(unsafe.Pointer(wide("EDIT"))), uintptr(unsafe.Pointer(wide(value))),
-		style, uintptr(u.px(margin+9)), uintptr(u.px(y)), uintptr(u.px(width-2*margin-18)), uintptr(u.px(height)), a.hwnd, 0, 0, 0)
+		style, 0, 0, 0, 0, parent, 0, 0, 0)
 	if h != 0 {
-		sendMessage.Call(h, 0x30, u.fonts[0], 1)
+		u.placeEdit(h, fieldWidth, y, height)
 		sendMessage.Call(h, 0xc5, limit, 0)
 	}
 	return h
+}
+
+func (u *canvas) placeEdit(h uintptr, fieldWidth, y, height int) {
+	if h == 0 {
+		return
+	}
+	sendMessage.Call(h, wmSetFont, u.fonts[0], 0)
+	setWindowPos.Call(h, 0, uintptr(u.px(margin+9)), uintptr(u.px(y)), uintptr(u.px(fieldWidth-2*margin-18)), uintptr(u.px(height)), swpKeepFocus)
+	invalidate.Call(h, 0, 1)
 }
 
 func editorText(h uintptr) string {

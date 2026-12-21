@@ -226,7 +226,7 @@ func (a *application) drawExchangePin() {
 	row := (h - titleHeight - 22) / 2
 	missing := false
 	manualRows := 0
-	for i, label := range []string{"WTS", "WTB"} {
+	for i, label := range []string{"Sell", "Buy"} {
 		y, tint := titleHeight+i*row, uintptr(listingGreen)
 		if i == 1 {
 			tint = listingBlue
@@ -307,9 +307,9 @@ func (a *application) drawExchange() {
 		buy := section == 1
 		rates := a.exchangeRates(buy, now)
 		y := exchangeHead + section*exchangeSection
-		title, verb, color := tr("WTS  ·  Sell", "Продать"), tr("You receive", "Получишь"), uintptr(listingGreen)
+		title, verb, color := tr("Sell", "Продать"), tr("You receive", "Получишь"), uintptr(listingGreen)
 		if buy {
-			title, verb, color = tr("WTB  ·  Buy", "Купить"), tr("You pay", "Заплатишь"), listingBlue
+			title, verb, color = tr("Buy", "Купить"), tr("You pay", "Заплатишь"), listingBlue
 		}
 		u.fill(margin, y, width-2*margin, 31, panel)
 		u.text(margin+9, y, 150, 31, 4, color, title, false)

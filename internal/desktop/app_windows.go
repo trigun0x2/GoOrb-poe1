@@ -30,6 +30,7 @@ type application struct {
 	tray          notifyIcon
 	balloonClick  func()
 	ui            overlay
+	settings      settingsWindow
 	marker        itemMarker
 	generation    uintptr
 
@@ -194,6 +195,9 @@ func (a *application) createOverlay() error {
 }
 
 func (a *application) destroyOverlay() {
+	if a.settings.hwnd != 0 {
+		destroyWindow.Call(a.settings.hwnd)
+	}
 	a.stopWatchingClicks()
 	a.marker.close()
 	for _, p := range a.pins {
@@ -260,17 +264,14 @@ func (a *application) run(demo bool) error {
 		if result == 0 {
 			return nil
 		}
-		if a.ui.binding != nil && (msg.msg == 0x100 || msg.msg == 0x104) && a.bindingKey(msg.hwnd, uint32(msg.w)) {
+		if (msg.msg == wmKeyDown || msg.msg == wmSysKeyDown) && a.editorKey(msg) {
 			continue
 		}
-		if msg.msg == 0x20a && a.ui.edit != 0 && msg.hwnd == a.ui.edit && a.ui.exchange == "" {
+		if msg.msg == wmMouseWheel && a.ui.edit != 0 && msg.hwnd == a.ui.edit && a.ui.exchange == "" {
 			a.scroll(int(int16(msg.w >> 16)))
 			continue
 		}
-		if msg.msg == 0x100 {
-			if a.ui.sellerEditor != nil && a.sellerKey(msg.hwnd, msg.w) {
-				continue
-			}
+		if msg.msg == wmKeyDown {
 			if a.ui.stash != nil && a.stashEditorKey(msg.hwnd, msg.w) {
 				continue
 			}
@@ -278,7 +279,7 @@ func (a *application) run(demo bool) error {
 				continue
 			}
 		}
-		if a.ui.edit != 0 && msg.hwnd == a.ui.edit && msg.msg == 0x100 && (msg.w == 13 || msg.w == vkEscape || msg.w == 9) {
+		if a.ui.edit != 0 && msg.hwnd == a.ui.edit && msg.msg == wmKeyDown && (msg.w == vkEnter || msg.w == vkEscape || msg.w == vkTab) {
 			a.finishEdit(msg.w != vkEscape)
 			setFocus.Call(a.hwnd)
 			if a.prices.hover {

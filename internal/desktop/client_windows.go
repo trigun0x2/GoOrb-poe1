@@ -77,6 +77,7 @@ func (a *application) recordClient(c clientCheck) bool {
 		return false
 	}
 	a.lastClient = c
+	a.settings.redraw()
 	// No paths, window titles, clipboard contents or individual keys.
 	slog.Info("PoE 2 input", "status", c.label(item.English))
 	return true

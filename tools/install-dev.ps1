@@ -23,6 +23,14 @@ namespace GoOrb {
         public static extern IntPtr FindWindow(string cls, string title);
         [DllImport("user32.dll", CharSet=CharSet.Unicode)]
         public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr prev, string cls, string title);
+        public static bool HasEditor(IntPtr overlay, uint pid) {
+            if (FindWindowEx(overlay, IntPtr.Zero, "EDIT", null) != IntPtr.Zero) return true;
+            var settings = FindWindow("GoOrbSettings", null);
+            uint owner;
+            return settings != IntPtr.Zero &&
+                GetWindowThreadProcessId(settings, out owner) != 0 && owner == pid &&
+                FindWindowEx(settings, IntPtr.Zero, "EDIT", null) != IntPtr.Zero;
+        }
         [DllImport("user32.dll")]
         public static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
         [DllImport("user32.dll", CharSet=CharSet.Unicode)]
@@ -37,11 +45,11 @@ namespace GoOrb {
     [void][GoOrb.DevWindow]::GetWindowThreadProcessId($hwnd, [ref]$owner)
     if (!$owner -or $owner -ne $local[0].Id) { throw 'Cannot verify the local window.' }
     if ([GoOrb.DevWindow]::FindWindow('GoOrbOverlay', "GoOrb $([char]183) Pin") -ne $zero -or
-        [GoOrb.DevWindow]::FindWindowEx($hwnd, $zero, 'EDIT', $null) -ne $zero) {
+        [GoOrb.DevWindow]::HasEditor($hwnd, $owner)) {
         throw 'Close pinned windows and finish editing before restarting.'
     }
     if (![GoOrb.DevWindow]::PostMessage($hwnd, 0x10, [UIntPtr]::Zero, $zero) -or !$local[0].WaitForExit(5000)) {
-        throw 'GoOrb did not close. The running process was left alone.'
+        throw 'GoOrb did not close. Finish any shortcut or settings edits before restarting.'
     }
 }
 

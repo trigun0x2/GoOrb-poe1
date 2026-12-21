@@ -25,7 +25,7 @@ func TestListingColumn(t *testing.T) {
 	}
 	a := application{configDir: t.TempDir()}
 	u := &a.ui
-	*u = overlay{dpi: 96, box: rect{Right: width, Bottom: 960}, search: parse(string(raw))}
+	*u = overlay{canvas: canvas{dpi: 96}, box: rect{Right: width, Bottom: 960}, search: parse(string(raw))}
 	u.arrangeFilters()
 	pin := &application{parent: &a}
 	pin.ui.search = parse(string(raw))

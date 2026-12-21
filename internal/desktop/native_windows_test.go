@@ -77,7 +77,7 @@ func TestStashLeftPlacement(t *testing.T) {
 
 func TestStashAvoidPinsKeepsHeight(t *testing.T) {
 	b := rect{Left: 666, Top: 497, Right: 1132, Bottom: 883}
-	a := application{ui: overlay{stash: &stashPanel{}, box: b, dpi: 96}}
+	a := application{ui: overlay{stash: &stashPanel{}, box: b, canvas: canvas{dpi: 96}}}
 	// Only the area above the pin is free.
 	a.pins = map[uintptr]*application{1: {ui: overlay{box: rect{Left: 0, Top: 480, Right: 1920, Bottom: 900}}}}
 	a.avoidPins(rect{Right: 1920, Bottom: 1080})

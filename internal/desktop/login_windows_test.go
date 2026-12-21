@@ -11,14 +11,9 @@ func TestLoginMenu(t *testing.T) {
 	var a application
 	check := func(want uintptr, position uintptr) {
 		t.Helper()
-		menu, _, err := createMenu.Call()
-		if menu == 0 {
-			t.Fatal(err)
-		}
-		defer destroyMenu.Call(menu)
-		a.addLoginMenu(menu)
-		count, _, _ := user.NewProc("GetMenuItemCount").Call(menu)
-		id, _, _ := user.NewProc("GetMenuItemID").Call(menu, position)
+		choices := a.loginChoices()
+		count := uintptr(len(choices))
+		id := choices[position].id
 		if count != position+1 || id != want {
 			t.Fatal("login menu", count, id, want)
 		}

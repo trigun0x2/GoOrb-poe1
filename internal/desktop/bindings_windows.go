@@ -210,7 +210,7 @@ func (a *application) runQueuedShortcut() {
 }
 
 const (
-	bindingHeight  = 338
+	commandFieldY  = 120
 	bindingKeysY   = 191
 	bindingButtons = 286
 )
@@ -227,8 +227,7 @@ func (a *application) openBinding(index int) {
 	if index < bindRegex || index >= len(a.custom) || a.customInvalid && index >= -1 {
 		return
 	}
-	a.hide()
-	u := &a.ui
+	s := &a.settings
 	e := &bindingEditor{index: index}
 	value := ""
 	switch {
@@ -241,20 +240,16 @@ func (a *application) openBinding(index int) {
 		value, e.keys = b.Command, b.chord
 	}
 	e.recording = index < -1
-	u.binding = e
-	a.generation++
-	a.showPanel(cursor())
-	if !u.visible {
-		return
-	}
-	setForeground.Call(a.hwnd)
+	s.binding = e
+	s.redraw()
 	if e.recording {
-		setFocus.Call(a.hwnd)
+		setFocus.Call(a.settings.hwnd)
 		return
 	}
-	e.field = a.textField(value, 120, 255)
+	e.field = s.canvas.editField(s.hwnd, settingsWidth, value, commandFieldY, 23, 255, 0x50000080)
 	if e.field == 0 {
-		a.showError(a.language().Text("Editor unavailable", "Не удалось открыть редактор"))
+		s.closeEditor()
+		showMessage("GoOrb", a.language().Text("Editor unavailable", "Не удалось открыть редактор"), 0x30)
 		return
 	}
 	setFocus.Call(e.field)
@@ -263,11 +258,11 @@ func (a *application) openBinding(index int) {
 }
 
 func (a *application) saveBinding(remove bool) {
-	e := a.ui.binding
+	e := a.settings.binding
 	if e == nil || e.recording {
 		return
 	}
-	defer a.redraw()
+	defer a.settings.redraw()
 	tr := a.language().Text
 	if e.index < -1 {
 		if e.err = a.chordError(e.keys, e.index); e.err != "" {
@@ -288,9 +283,10 @@ func (a *application) saveBinding(remove bool) {
 			a.clearQueuedShortcut()
 			a.bindOverlayKeys()
 		}
+		a.settings.redraw()
 		a.priceTooltip()
 		trayIcon.Call(1, uintptr(unsafe.Pointer(&a.tray)))
-		a.hide()
+		a.settings.closeEditor()
 		return
 	}
 	if a.customInvalid || e.field == 0 {
@@ -331,34 +327,34 @@ func (a *application) saveBinding(remove bool) {
 		a.clearQueuedShortcut()
 		a.bindCommands()
 	}
-	a.hide()
+	a.settings.closeEditor()
 }
 
 func (a *application) recordBinding(on bool) {
-	e := a.ui.binding
+	e := a.settings.binding
 	e.recording, e.confirmDelete, e.err = on, false, ""
 	if on || e.field == 0 {
-		setFocus.Call(a.hwnd)
+		setFocus.Call(a.settings.hwnd)
 	} else {
 		setFocus.Call(e.field)
 	}
-	a.redraw()
+	a.settings.redraw()
 }
 
 func (a *application) bindingKey(h uintptr, key uint32) bool {
-	e := a.ui.binding
-	if h != a.hwnd && h != e.field {
+	e := a.settings.binding
+	if h != a.settings.hwnd && h != e.field {
 		return false
 	}
-	if key == 27 {
+	if key == vkEscape {
 		if e.recording {
 			a.recordBinding(false)
 		} else {
-			a.hide()
+			a.settings.closeEditor()
 		}
 		return true
 	}
-	if key == 9 {
+	if key == vkTab {
 		a.recordBinding(!e.recording)
 		return true
 	}
@@ -371,10 +367,10 @@ func (a *application) bindingKey(h uintptr, key uint32) bool {
 		if e.err = a.chordError(c, e.index); e.err == "" {
 			e.keys, e.recording = c, false
 		}
-		a.redraw()
+		a.settings.redraw()
 		return true
 	}
-	if key == 13 {
+	if key == vkEnter {
 		a.saveBinding(false)
 		return true
 	}
@@ -382,8 +378,8 @@ func (a *application) bindingKey(h uintptr, key uint32) bool {
 }
 
 func (a *application) clickBinding(x, y int) {
-	e := a.ui.binding
-	if x < margin || x >= width-margin {
+	e := a.settings.binding
+	if x < margin || x >= settingsWidth-margin {
 		return
 	}
 	if e.field != 0 && y >= 113 && y < 149 {
@@ -398,22 +394,22 @@ func (a *application) clickBinding(x, y int) {
 		return
 	}
 	switch {
-	case x >= stashAction:
+	case x >= settingsAction:
 		if !e.recording {
 			a.saveBinding(false)
 		}
-	case x >= stashAction-110 && x < stashAction-10:
-		a.hide()
+	case x >= settingsAction-110 && x < settingsAction-10:
+		a.settings.closeEditor()
 	case x < margin+136 && e.index >= 0:
 		a.saveBinding(true)
 	}
 }
 
 func (a *application) drawBinding() {
-	u := &a.ui
-	e := u.binding
+	u := &a.settings.canvas
+	e := a.settings.binding
 	tr := a.language().Text
-	w := width - 2*margin
+	w := settingsWidth - 2*margin
 	title := tr("New chat command", "Новая команда чата")
 	if e.index == bindPrice {
 		title = tr("Price check", "Проверка цены")
@@ -463,10 +459,10 @@ func (a *application) drawBinding() {
 		}
 		button(margin, 136, label, panel, red)
 	}
-	button(stashAction-110, 100, tr("Cancel", "Отмена"), panel, white)
+	button(settingsAction-110, 100, tr("Cancel", "Отмена"), panel, white)
 	bg, fg = mint, dark
 	if e.recording {
 		bg, fg = panel, dim
 	}
-	button(stashAction, 134, tr("Save", "Сохранить"), bg, fg)
+	button(settingsAction, 134, tr("Save", "Сохранить"), bg, fg)
 }

@@ -129,6 +129,7 @@ func (a *application) marketResult(r marketResult) {
 	}
 	if r.query == (market.Query{}) {
 		a.refreshing = false
+		defer a.refreshLeagueList()
 		a.leagueOffline = r.err != nil
 		if r.err != nil {
 			a.retryLeagues = time.Now().Add(5 * time.Minute)

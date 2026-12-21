@@ -44,7 +44,7 @@ func TestSwordBadges(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	u := overlay{search: trade.New(it), box: rect{Bottom: 900}, dpi: 96}
+	u := overlay{search: trade.New(it), box: rect{Bottom: 900}, canvas: canvas{dpi: 96}}
 	u.arrangeFilters()
 	if len(u.lines) != 6 {
 		t.Fatal(u.lines)

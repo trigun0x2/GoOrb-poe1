@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 366" width="1200" height="366" role="img" aria-labelledby="title">
+  <title id="title">GoOrb · Path of Exile 2 · Ctrl + D</title>
+  <defs>
+    <linearGradient id="space" x2="1" y2=".35">
+      <stop stop-color="#080a10"/><stop offset=".6" stop-color="#0d131b"/><stop offset="1" stop-color="#071014"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#5aefd5" stop-opacity=".72"/><stop offset=".42" stop-color="#27c4ad" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#0cc3a6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="silver" x2=".28" y2="1">
+      <stop stop-color="#fff"/><stop offset=".55" stop-color="#f6fffe"/><stop offset="1" stop-color="#a8bfca"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="1" y2=".1">
+      <stop stop-color="#12252d"/><stop offset=".055" stop-color="#558a92"/><stop offset=".19" stop-color="#132934"/>
+      <stop offset=".64" stop-color="#081820"/><stop offset=".91" stop-color="#346466"/><stop offset="1" stop-color="#101e29"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2=".68" y2="1">
+      <stop stop-color="#5b717d"/><stop offset=".16" stop-color="#354451"/><stop offset=".63" stop-color="#19222e"/><stop offset="1" stop-color="#0e1620"/>
+    </linearGradient>
+    <linearGradient id="rim" x1=".15" y1="0" x2=".62" y2="1">
+      <stop stop-color="#cafbf6"/><stop offset=".24" stop-color="#64808a"/><stop offset=".72" stop-color="#1c2a34"/><stop offset="1" stop-color="#6ce2ce"/>
+    </linearGradient>
+    <linearGradient id="aqua" x1=".1" x2=".67" y2="1">
+      <stop stop-color="#dcfff8"/><stop offset=".34" stop-color="#85ffdd"/><stop offset="1" stop-color="#4cc8bc"/>
+    </linearGradient>
+    <filter id="soft" x="-60%" y="-120%" width="220%" height="340%"><feGaussianBlur stdDeviation="13"/></filter>
+    <clipPath id="frame"><rect width="1200" height="366" rx="32"/></clipPath>
+    <g id="key">
+      <rect x="-2" y="46" width="204" height="154" rx="38" fill="#05090e" filter="url(#soft)"/>
+      <rect y="27" width="200" height="165" rx="35" fill="#5cfce1" filter="url(#soft)" opacity=".55"/>
+      <rect y="4" width="200" height="185" rx="34" fill="url(#edge)" stroke="#82eee3" stroke-width="1.3"/>
+      <rect width="200" height="162" rx="34" fill="url(#face)" stroke="url(#rim)" stroke-width="2.6"/>
+      <rect x="7" y="7" width="186" height="148" rx="28" fill="none" stroke="#90bbc8" opacity=".14"/>
+    </g>
+  </defs>
+  <g clip-path="url(#frame)" font-family="Arial, Helvetica, sans-serif">
+    <rect width="1200" height="366" fill="url(#space)"/>
+    <ellipse cx="912" cy="247" rx="496" ry="316" fill="url(#light)" transform="rotate(-16 912 247)"/>
+    <g fill="none" stroke="#9bf6e6" transform="rotate(-21 905 190)">
+      <ellipse cx="905" cy="190" rx="418" ry="145" opacity=".19"/>
+      <ellipse cx="905" cy="190" rx="467" ry="181" opacity=".12"/>
+      <ellipse cx="905" cy="190" rx="534" ry="224" opacity=".08"/>
+    </g>
+    <g transform="translate(639 133) rotate(-12) skewX(5)">
+      <use xlink:href="#key"/>
+      <text x="100" y="104" fill="url(#silver)" text-anchor="middle" font-size="66" font-weight="bold" letter-spacing="-3">Ctrl</text>
+      <path d="M225 92h34m-17-17v34" fill="none" stroke="#c3fff1" stroke-width="6" stroke-linecap="round"/>
+      <use xlink:href="#key" x="284"/>
+      <text x="384" y="115" fill="url(#aqua)" text-anchor="middle" font-size="94" font-weight="bold">D</text>
+    </g>
+    <text x="82" y="102" fill="#8debd5" font-size="21" font-weight="bold" letter-spacing="6">PATH OF EXILE 2</text>
+    <text x="70" y="257" fill="url(#silver)" font-size="159" font-weight="bold" letter-spacing="-7">GoOrb</text>
+  </g>
+</svg>

@@ -2,7 +2,6 @@ package desktop
 
 import (
 	"fmt"
-	"log/slog"
 	"time"
 	"unsafe"
 )
@@ -14,37 +13,15 @@ func (u *overlay) release() {
 		}
 	}
 	u.currencyIcons = nil
-	u.releaseBuffer()
-	for i, f := range u.fonts {
-		if f != 0 {
-			deleteObject.Call(f)
-			u.fonts[i] = 0
-		}
-	}
-}
-func (u *overlay) releaseBuffer() {
-	if u.dc != 0 {
-		selectObject.Call(u.dc, u.old)
-		deleteObject.Call(u.bmp)
-		deleteDC.Call(u.dc)
-		u.dc = 0
-	}
-}
-func (u *overlay) resizeBuffer(w, h int) {
-	if u.bufferWidth != w || u.bufferHeight != h {
-		u.releaseBuffer()
-		u.bufferWidth, u.bufferHeight = w, h
-	}
+	u.canvas.release()
 }
 func (u *overlay) prepare(dpi, height int) {
 	if u.dpi == dpi && u.bufferHeight == height {
 		return
 	}
 	u.release()
-	u.dpi = dpi
-	u.bufferWidth = u.px(width)
-	u.bufferHeight = height
-	u.createFonts()
+	u.init(dpi)
+	u.resizeBuffer(u.px(width), height)
 }
 
 // Realize fonts and allocate the bitmap without showing a window or reading pixels.
@@ -62,27 +39,6 @@ func (a *application) warmUp() {
 			u.text(0, 0, width, 32, i, white, "GoOrb  0123456789  ±%  ✓ ↑ ↓ ↗ × ›", false)
 		}
 	}
-}
-
-func (u *overlay) buffer(dc uintptr) bool {
-	if u.dc == 0 {
-		u.dc, _, _ = createDC.Call(dc)
-		u.bmp, _, _ = bitmap.Call(dc, uintptr(u.bufferWidth), uintptr(u.bufferHeight))
-		if u.dc == 0 || u.bmp == 0 {
-			if u.bmp != 0 {
-				deleteObject.Call(u.bmp)
-			}
-			if u.dc != 0 {
-				deleteDC.Call(u.dc)
-			}
-			u.dc = 0
-			slog.Error("GDI back buffer unavailable")
-			return false
-		}
-		u.old, _, _ = selectObject.Call(u.dc, u.bmp)
-		bgMode.Call(u.dc, 1)
-	}
-	return true
 }
 
 func (a *application) paint(h uintptr) {
@@ -112,38 +68,6 @@ func (a *application) paint(h uintptr) {
 	}
 }
 
-const (
-	white     = 0xf1f3f5
-	dim       = 0xabb6c3
-	red       = 0xff6368
-	dark      = 0x14191f
-	panel     = 0x1c222b
-	lineColor = 0x333e49
-	mint      = 0x77e3c2
-	gold      = 0xf4c783
-	selected  = 0x1a2a29
-)
-
-func color(rgb uintptr) uintptr { return rgb>>16 | rgb&0xff00 | (rgb&255)<<16 }
-func (u *overlay) area(x, y, w, h int) rect {
-	return rect{Left: int32(u.px(x)), Top: int32(u.px(y)), Right: int32(u.px(x + w)), Bottom: int32(u.px(y + h))}
-}
-func (u *overlay) fill(x, y, w, h int, rgb uintptr) {
-	r := u.area(x, y, w, h)
-	brush, _, _ := stockObject.Call(18)
-	brushColor.Call(u.dc, color(rgb))
-	fillRect.Call(u.dc, uintptr(unsafe.Pointer(&r)), brush)
-}
-func (u *overlay) text(x, y, w, h, style int, rgb uintptr, s string, center bool) {
-	r := u.area(x, y, w, h)
-	selectObject.Call(u.dc, u.fonts[style])
-	textColor.Call(u.dc, color(rgb))
-	flags := uintptr(0x8824) // single line, vertical centre, ellipsis, literal ampersands
-	if center {
-		flags++
-	}
-	drawText.Call(u.dc, uintptr(unsafe.Pointer(wide(s))), ^uintptr(0), uintptr(unsafe.Pointer(&r)), flags)
-}
 func (a *application) draw() {
 	u := &a.ui
 	w, h := u.panelWidth(), u.height()
@@ -152,14 +76,6 @@ func (a *application) draw() {
 	u.fill(1, 1, w-2, h-2, dark)
 	u.fill(1, 1, w-2, 33, panel)
 	a.drawTitle()
-	if u.binding != nil {
-		a.drawBinding()
-		return
-	}
-	if u.sellerEditor != nil {
-		a.drawSellers()
-		return
-	}
 	if u.stash != nil {
 		a.drawStash()
 		return

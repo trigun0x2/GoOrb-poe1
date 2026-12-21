@@ -61,7 +61,7 @@ func TestTradeButtonAndFilters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	u := overlay{search: trade.New(it), dpi: 96, box: rect{Bottom: 900, Right: width}}
+	u := overlay{search: trade.New(it), canvas: canvas{dpi: 96}, box: rect{Bottom: 900, Right: width}}
 	u.search.SetBounds(trade.BoundSuggested)
 	u.arrangeFilters()
 	if len(u.search.Rows) != 4 || len(u.lines) != 4 || u.tradeTop() != header+4*rowHeight+controlsHeight {
@@ -210,7 +210,7 @@ func TestScopeControls(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, dpi := range []int{96, 120, 144, 192} {
-		a := application{ui: overlay{search: trade.New(it), visible: true, dpi: dpi, box: rect{Bottom: 1800}}}
+		a := application{ui: overlay{search: trade.New(it), visible: true, canvas: canvas{dpi: dpi}, box: rect{Bottom: 1800}}}
 		u := &a.ui
 		u.arrangeFilters()
 		click := func(left int) {
@@ -265,7 +265,7 @@ func TestPropertyButtons(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, dpi := range []int{96, 144} {
-		a := application{ui: overlay{visible: true, dpi: dpi, search: trade.New(it)}}
+		a := application{ui: overlay{visible: true, canvas: canvas{dpi: dpi}, search: trade.New(it)}}
 		u := &a.ui
 		r := &u.search.Rows[0]
 		if u.search.Bounds != trade.BoundMin || r.Min != "100" || r.Max != "" {
@@ -297,7 +297,7 @@ func TestQuickCheck(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	a := application{ui: overlay{visible: true, dpi: 96, box: rect{Bottom: 800}, search: trade.New(it)}}
+	a := application{ui: overlay{visible: true, canvas: canvas{dpi: 96}, box: rect{Bottom: 800}, search: trade.New(it)}}
 	u := &a.ui
 	u.arrangeFilters()
 	const raw = `{"result":[{"id":"a","item":{"baseType":"Ruby Ring","rarity":"Rare","explicitMods":["+94 to maximum Life"]},"listing":{"account":{"name":"A","online":true},"price":{"currency":"exalted","amount":27}}},{"id":"b","item":{"baseType":"Ruby Ring","rarity":"Rare"},"listing":{"account":{"name":"B","online":true},"price":{"currency":"ex","amount":12}}}]}`
