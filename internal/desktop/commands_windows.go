@@ -141,8 +141,12 @@ func (a *application) commandAvailable(index int, key uint8) bool {
 	if key == 0 {
 		return true
 	}
+	c := chord{Key: vkF1 + uint32(key) - 1}
+	if keys := a.shortcuts(); c == keys.Price || c == keys.Regex {
+		return false
+	}
 	for _, b := range a.custom {
-		if b.Mods == 0 && b.Key == vkF1+uint32(key)-1 {
+		if b.chord == c {
 			return false
 		}
 	}
@@ -205,7 +209,7 @@ func (a *application) selectCommand(id uintptr) {
 	}
 	a.commands = next
 	if a.keyHook != 0 {
-		a.clearQueuedCommand()
+		a.clearQueuedShortcut()
 		a.bindCommands()
 	}
 }

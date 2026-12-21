@@ -199,6 +199,7 @@ func (x *Listing) setItem(it offerItem) {
 	}
 	x.addProperties(&it)
 	var totals statTotals
+	source := item.Item{Base: x.base, Rarity: x.rarity}
 	legacies, distinct := 0, 0
 	for _, block := range []struct {
 		kind  string
@@ -217,7 +218,7 @@ func (x *Listing) setItem(it offerItem) {
 				continue
 			}
 			x.Details = append(x.Details, ListingLine{block.kind, text})
-			m := item.ParseMod(text, item.Mod{Kind: block.kind})
+			m := source.ParseMod(text, item.Mod{Kind: block.kind})
 			// Trade2 prefixes mod hashes with "stat." (e.g. stat.explicit.stat_123).
 			// Keep the domain and any option suffix when matching catalog IDs.
 			line.Hash = strings.TrimPrefix(line.Hash, "stat.")

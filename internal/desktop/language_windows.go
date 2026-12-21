@@ -46,7 +46,7 @@ func (a *application) rememberLanguage(lang item.Language) {
 	}
 	a.clientLanguage = lang
 	if a.hwnd != 0 {
-		a.tooltip(lang.Text("Price Check • ", "Проверка цены • ") + a.cfg.Hotkey)
+		a.priceTooltip()
 		trayIcon.Call(1, uintptr(unsafe.Pointer(&a.tray)))
 	}
 	path := filepath.Join(a.configDir, "client.json")

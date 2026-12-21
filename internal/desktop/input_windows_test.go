@@ -212,10 +212,51 @@ func TestPriceShortcut(t *testing.T) {
 }
 
 func TestUnbindCancelsQueuedCheck(t *testing.T) {
-	a := application{shortcut: keyShortcut{key: 'D', held: true, consumed: true}, queuedKey: 'D'}
+	a := application{shortcut: keyShortcut{key: 'D', held: true, consumed: true}, queuedShortcut: chord{'D', modCtrl}}
 	a.unbind()
-	if a.queuedKey != 0 || a.shortcut != (keyShortcut{}) {
+	if a.queuedShortcut.Key != 0 || a.shortcut != (keyShortcut{}) {
 		t.Fatal("shortcut state survived focus change")
+	}
+}
+
+func TestRegexCtrlR(t *testing.T) {
+	a := application{configDir: t.TempDir()}
+	if err := os.WriteFile(a.hotkeyPath(), []byte(`{"priceCheck":{"key":68,"mods":1},"regex":{"key":82,"mods":1}}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	a.loadHotkeys()
+	a.bindOverlayKeys()
+	s := a.shortcutFor('R')
+	if s == nil || s != &a.stashShortcut || a.shortcutFor(0x20) != nil {
+		t.Fatal("Ctrl+R not installed", a.shortcuts())
+	}
+	s.held = false
+	// Chat state inferred from Enter can outlive a chat closed with the mouse.
+	a.observeChatKey(&keyboardEvent{vk: 13}, false)
+	if _, ok := a.shortcutAction('R', 0); ok {
+		t.Fatal("plain R was intercepted")
+	}
+	cmd, match := a.shortcutAction('R', modCtrl)
+	if consume, fire := s.handle(&keyboardEvent{vk: 'R'}, match); !consume || !fire || cmd != "" {
+		t.Fatal("Ctrl+R failed to open the regex picker while chat state was stale")
+	}
+	if consume, fire := s.handle(&keyboardEvent{vk: 'R'}, match); !consume || fire {
+		t.Fatal("key repeat would immediately close the picker")
+	}
+	if consume, fire := s.handle(&keyboardEvent{vk: 'R', flags: 0x80}, false); !consume || fire {
+		t.Fatal("missing matching keyup")
+	}
+	if !a.chatLikelyOpen {
+		t.Fatal("opening the picker must preserve chat input protection")
+	}
+	a.ui.stash = &stashPanel{}
+	a.applyStash(stashEntry{Regex: "ring"})
+	if !strings.Contains(a.ui.stash.err, "Esc") {
+		t.Fatal("expected chat recovery hint", a.ui.stash.err)
+	}
+	a.hotkeys.Regex = chord{Key: 'R'}
+	if _, ok := a.shortcutAction('R', 0); ok {
+		t.Fatal("a printable shortcut must not interrupt typing in chat")
 	}
 }
 

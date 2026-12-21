@@ -21,6 +21,9 @@ var basesEN string
 //go:embed stats.tsv
 var statTemplates string
 
+//go:embed jewel-options.tsv
+var jewelOptions string
+
 //go:embed variants.tsv
 var variantsEN string
 
@@ -38,6 +41,9 @@ func (it Item) Variant(m Mod) bool {
 	if it.Rarity != "Unique" || m.Kind != "explicit" || len(m.IDs) == 0 {
 		return false
 	}
+	if it.Category() == "Jewel" && strings.Contains(m.IDs[0], "|") {
+		return true
+	}
 	ids, ok := fixedStats[[2]string{it.Name, it.Base}]
 	return ok && !slices.Contains(ids, m.IDs[0])
 }
@@ -46,7 +52,16 @@ func init() {
 	for line := range strings.Lines(basesEN) {
 		bases[strings.TrimSpace(line)] = true
 	}
-	for line := range strings.Lines(statTemplates) {
+	loadStats(statTemplates)
+	loadStats(jewelOptions)
+	for line := range strings.Lines(variantsEN) {
+		f := strings.Split(strings.TrimSpace(line), "\t")
+		fixedStats[[2]string{f[0], f[1]}] = f[2:]
+	}
+}
+
+func loadStats(data string) {
+	for line := range strings.Lines(data) {
 		fields := strings.Split(strings.TrimSpace(line), "\t")
 		key := fields[0] + "\t" + fields[1]
 		// Ambiguous translations must never silently select the wrong stat.
@@ -55,10 +70,6 @@ func init() {
 			continue
 		}
 		stats[key] = mapping{strings.Split(fields[3], ","), fields[2], fields[4]}
-	}
-	for line := range strings.Lines(variantsEN) {
-		f := strings.Split(strings.TrimSpace(line), "\t")
-		fixedStats[[2]string{f[0], f[1]}] = f[2:]
 	}
 }
 
@@ -80,10 +91,22 @@ func magicBase(name string) string {
 }
 
 // Resolve only unambiguous templates. A two-endpoint damage roll uses its mean.
-func (m *Mod) resolve(weapon bool) {
+func (m *Mod) resolve(it *Item) {
 	pattern := number.ReplaceAllString(m.Text, "#")
 	lookup := func(kind string) (mapping, bool) {
-		if weapon {
+		// Keystone names can also occur on equipment with a different trade ID.
+		if it.Rarity == "Unique" && it.Category() == "Jewel" && m.Kind == "explicit" {
+			// Advanced descriptions can include the names of the roll endpoints.
+			label := m.Text
+			if strings.Contains(label, "(") {
+				label = strings.TrimSpace(namedRange.ReplaceAllString(label, ""))
+			}
+			if exact, ok := stats[number.ReplaceAllString(label, "#")+"\tjewel.explicit"]; ok {
+				m.Text = label
+				return exact, true
+			}
+		}
+		if it.weapon() {
 			if exact, ok := stats[pattern+"\tweapon."+kind]; ok {
 				return exact, true
 			}

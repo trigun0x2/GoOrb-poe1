@@ -167,7 +167,7 @@ func (a *application) draw() {
 	if it.Base == "" {
 		u.text(margin, 44, width-2*margin, 34, 1, white, a.clientLanguage.Text("Copy unavailable", "Не удалось прочитать предмет"), false)
 		u.text(margin, 80, width-2*margin, 42, 0, red, u.status, false)
-		u.text(margin, h-46, width-2*margin, 26, 0, dim, a.clientLanguage.Text("Hover an item (EN / RU) and press ", "Наведи на предмет (RU / EN) и нажми ")+a.cfg.Hotkey, false)
+		u.text(margin, h-46, width-2*margin, 26, 0, dim, a.clientLanguage.Text("Hover an item (EN / RU) and press ", "Наведи на предмет (RU / EN) и нажми ")+a.shortcuts().Price.String(), false)
 		return
 	}
 	if a.parent != nil {

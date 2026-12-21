@@ -14,8 +14,8 @@ import (
 func TestSellerLabels(t *testing.T) {
 	a := application{clientLanguage: item.Russian}
 	pin := application{parent: &a}
-	s, ok := sellerNames("  Мой#0123 ", "Friend#4444\r\n\r\n мой#0123\nДруг\n FRIEND#4444 ")
-	if !ok || !slices.Equal(s.Friends, []string{"Friend#4444", "Друг"}) {
+	s, err := sellerNames("  Мой#0123 ", "Friend#4444\r\n\r\n мой#0123\nДруг\n FRIEND#4444 ", " Rival#0001\nRIVAL#0001\nмой#0123 ")
+	if err != nil || !slices.Equal(s.Friends, []string{"Friend#4444", "Друг"}) || !slices.Equal(s.Enemies, []string{"Rival#0001"}) {
 		t.Fatal(s)
 	}
 	a.sellers = s
@@ -26,6 +26,8 @@ func TestSellerLabels(t *testing.T) {
 		{"МОЙ#0123", "Вы", gold},
 		{"friend#4444", "Друг", listingBlue},
 		{"друг", "Друг", listingBlue},
+		{"rival#0001", "Враг", red},
+		{"rival#0002", "", white},
 		{"Друг#1234", "", white},
 		{"Мой#0124", "", white},
 		{"Мой", "", white},
@@ -42,8 +44,11 @@ func TestSellerLabels(t *testing.T) {
 	if label, color := pin.sellerLabel("Друг"); label != "Friend" || color != listingBlue {
 		t.Fatal(label, color)
 	}
+	if label, color := pin.sellerLabel("RIVAL#0001"); label != "Enemy" || color != red {
+		t.Fatal(label, color)
+	}
 	for _, invalid := range []string{"A\tB", strings.Repeat("x", 129), strings.Repeat("a\n", 2048)} {
-		if _, ok := sellerNames("", invalid); ok {
+		if _, err := sellerNames("", "", invalid); err == nil {
 			t.Fatal("invalid list accepted")
 		}
 	}
@@ -62,29 +67,36 @@ func TestSellerEditor(t *testing.T) {
 	if !a.loadSellers() {
 		t.Fatal("first run")
 	}
-	edit := func(self, friends string) {
+	if err := os.WriteFile(a.sellerPath(), []byte(`{"self":"Old","friends":["Bob"]}`), 0600); err != nil || !a.loadSellers() || a.sellers.Self != "Old" || !slices.Equal(a.sellers.Friends, []string{"Bob"}) || len(a.sellers.Enemies) != 0 {
+		t.Fatal("could not load pre-enemy settings", err)
+	}
+	edit := func(self, friends, enemies string) {
 		a.ui.sellerEditor = &sellerEditor{}
 		a.ui.layout(point{}, rect{Right: 1920, Bottom: 1080}, 96)
 		a.ui.visible = true
-		if !a.createSellerFields(self, friends) || a.ui.height() != sellerHeight {
+		if !a.createSellerFields(self, friends, enemies) || a.ui.height() != sellerHeight {
 			t.Fatal("seller editor unavailable")
 		}
 	}
-	edit("Me#0001", "Иван#1234\r\nAnna#5678")
+	edit("Me#0001", "Иван#1234\r\nAnna#5678", "Rival#1234")
 	a.click(stashAction+5, sellerButtons+5)
 	restart := application{configDir: a.configDir}
 	if a.ui.visible || a.ui.sellerEditor != nil || !restart.loadSellers() || restart.sellers.Self != "Me#0001" ||
-		!slices.Equal(restart.sellers.Friends, []string{"Иван#1234", "Anna#5678"}) {
+		!slices.Equal(restart.sellers.Friends, []string{"Иван#1234", "Anna#5678"}) || !slices.Equal(restart.sellers.Enemies, []string{"Rival#1234"}) {
 		t.Fatal("save or reload", restart.sellers)
 	}
-	edit("", "")
-	a.sellerKey(a.ui.sellerEditor.self, vkEscape)
+	edit("", "Anna", "anna")
+	a.saveSellers()
+	if !a.ui.visible || a.ui.sellerEditor.err == "" {
+		t.Fatal("conflicting accounts accepted")
+	}
+	a.sellerKey(a.ui.sellerEditor.enemies, vkEscape)
 	if !restart.loadSellers() || restart.sellers.Self != "Me#0001" {
 		t.Fatal("cancel changed settings")
 	}
-	edit("", "")
+	edit("", "", "")
 	a.saveSellers()
-	if !restart.loadSellers() || restart.sellers.Self != "" || len(restart.sellers.Friends) != 0 {
+	if !restart.loadSellers() || restart.sellers.Self != "" || len(restart.sellers.Friends) != 0 || len(restart.sellers.Enemies) != 0 {
 		t.Fatal("clear failed")
 	}
 	if err := os.WriteFile(a.sellerPath(), []byte("{"), 0600); err != nil {

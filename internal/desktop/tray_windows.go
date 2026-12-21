@@ -17,6 +17,10 @@ func (a *application) tooltip(label string) {
 	copy(a.tray.tip[:], windows.StringToUTF16("GoOrb "+version.Number+"  •  "+label))
 }
 
+func (a *application) priceTooltip() {
+	a.tooltip(a.language().Text("Price Check • ", "Проверка цены • ") + a.shortcuts().Price.String())
+}
+
 // Windows sends the same NIN_BALLOONUSERCLICK for every notification on an icon.
 func (a *application) notify(title, body string, icon uint32, onClick func()) {
 	n := a.tray
@@ -51,7 +55,9 @@ const (
 	loginMenu         = rateLimitMenu + 1
 	cancelLoginMenu   = loginMenu + 1
 	forgetProfileMenu = cancelLoginMenu + 1
-	firstExtra        = forgetProfileMenu + 1
+	priceBindMenu     = forgetProfileMenu + 1
+	regexBindMenu     = priceBindMenu + 1
+	firstExtra        = regexBindMenu + 1
 	firstMode         = firstExtra + uintptr((market.MaxLimitExtra-market.MinLimitExtra)/config.LimitStep+1)
 	firstLeague       = firstMode + uintptr(len(listingModes))
 )
@@ -144,7 +150,8 @@ func (a *application) menu() {
 	add := func(flags, id uintptr, label string) {
 		addMenuItem(menu, flags, id, label)
 	}
-	add(1, 0, "GoOrb "+version.Number+"    "+a.cfg.Hotkey)
+	keys := a.shortcuts()
+	add(1, 0, "GoOrb "+version.Number+"    "+keys.Price.String())
 	add(1, 0, tr("Game client · EN", "Клиент игры · RU"))
 	if !a.demo {
 		if a.lastClient.state == clientElevated {
@@ -156,7 +163,7 @@ func (a *application) menu() {
 			a.addLoginMenu(menu)
 		}
 		a.addModeMenu(menu)
-		add(0, 5, tr("Me & friends…", "Я и друзья…"))
+		add(0, 5, tr("Me, friends & enemies…", "Я, друзья и враги…"))
 		var checked uintptr
 		if a.leagues.ShowRateLimit {
 			checked = 8
@@ -169,6 +176,10 @@ func (a *application) menu() {
 			} else {
 				add(0, 4, "Ping Trade…")
 			}
+		}
+		if sub := addSubmenu(menu, "Bind"); sub != 0 {
+			addMenuItem(sub, 0, priceBindMenu, tr("Price check", "Проверка цены")+" ("+keys.Price.String()+")")
+			addMenuItem(sub, 0, regexBindMenu, "Regex ("+keys.Regex.String()+")")
 		}
 		a.addCommandMenu(menu)
 	}
@@ -217,6 +228,10 @@ func (a *application) menu() {
 		return
 	}
 	switch id {
+	case priceBindMenu:
+		a.openBinding(bindPrice)
+	case regexBindMenu:
+		a.openBinding(bindRegex)
 	case loginMenu:
 		a.startLogin()
 	case cancelLoginMenu:

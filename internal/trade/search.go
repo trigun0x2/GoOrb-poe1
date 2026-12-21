@@ -242,7 +242,7 @@ func New(it item.Item) Search {
 	} else {
 		s.addTotals(totals)
 	}
-	add("Item level", "type_filters", "ilvl", float64(it.Level), false)
+	add("Item level", "type_filters", "ilvl", float64(it.Level), it.Rarity == "Normal")
 	add("Quality", "type_filters", "quality", float64(it.Quality), qualitySelected(it))
 	if it.Rarity == "Gem" {
 		add("Sockets", "misc_filters", "gem_sockets", float64(it.Sockets), false)

@@ -70,9 +70,9 @@ func TestCustomBindings(t *testing.T) {
 		t.Fatal("command when chat open")
 	}
 	a.queuedCommand = "/clear"
-	a.queuedKey = vkF1 + 2
+	a.queuedShortcut.Key = vkF1 + 2
 	a.unbind()
-	if a.queuedCommand != "" || a.queuedKey != 0 || a.shortcutFor('T') != nil {
+	if a.queuedCommand != "" || a.queuedShortcut.Key != 0 || a.shortcutFor('T') != nil {
 		t.Fatal("unbind failed")
 	}
 	if err := localfile.WriteJSON(a.bindingPath(), append(want, want[0])); err != nil {
@@ -81,6 +81,65 @@ func TestCustomBindings(t *testing.T) {
 	a.loadBindings()
 	if !a.customInvalid || len(a.custom) != 0 {
 		t.Fatal("duplicate key loaded")
+	}
+}
+
+func TestOverlayHotkeys(t *testing.T) {
+	a := application{configDir: t.TempDir(), cfg: config.Config{Hotkey: "CTRL+G"}, commands: commandKeys{5, 6, 7, 8, 3}}
+	a.loadHotkeys()
+	old := a.shortcuts()
+	if old.Price.String() != "Ctrl+G" || old.Regex.String() != "Shift+Space" {
+		t.Fatal("legacy configuration", old)
+	}
+	for _, invalid := range []overlayHotkeys{
+		{old.Regex, old.Regex}, {old.Price, chord{'C', modCtrl}}, {chord{vkF1 + 4, 0}, old.Regex}, {},
+	} {
+		if err := localfile.WriteJSON(a.hotkeyPath(), invalid); err != nil {
+			t.Fatal(err)
+		}
+		a.loadHotkeys()
+		if a.shortcuts() != old {
+			t.Fatal("invalid shortcut accepted", invalid)
+		}
+	}
+	keys := overlayHotkeys{chord{'Q', modCtrl}, chord{'Q', modShift}}
+	if err := localfile.WriteJSON(a.hotkeyPath(), keys); err != nil {
+		t.Fatal(err)
+	}
+	a.loadHotkeys()
+	a.bindOverlayKeys()
+	if a.shortcuts() != keys || a.shortcutFor('G') != nil || a.shortcutFor(0x20) != nil {
+		t.Fatal("incorrect keys after reload", a.shortcuts())
+	}
+	for _, c := range []chord{keys.Price, keys.Regex} {
+		if _, ok := a.shortcutAction(c.Key, c.Mods); !ok || a.shortcutFor(c.Key) == nil || a.chordError(c, -1) == "" {
+			t.Fatal("key not bound or available for chat", c)
+		}
+	}
+	if _, ok := a.shortcutAction('Q', 0); ok {
+		t.Fatal("plain Q must pass through")
+	}
+	a.hotkeys.Price = chord{vkF1 + 9, 0}
+	a.custom = []commandBinding{{chord{'Z', modAlt}, "/help"}}
+	if a.commandAvailable(0, 10) || a.chordError(a.custom[0].chord, bindRegex) == "" || a.chordError(old.Regex, -1) != "" {
+		t.Fatal("shortcut conflicts")
+	}
+}
+
+func TestCopyInput(t *testing.T) {
+	c := []keyInput{{kind: 1, vk: 'C'}, {kind: 1, vk: 'C', flags: 2}}
+	if !slices.Equal(copyInput(modCtrl), c) {
+		t.Fatal("must not release physical Ctrl")
+	}
+	full := copyInput(0)
+	if len(full) != 4 || full[0].vk != 0x11 || full[0].flags != 0 || !slices.Equal(full[1:3], c) ||
+		full[3].vk != 0x11 || full[3].flags != 2 {
+		t.Fatal(full)
+	}
+	for _, mods := range []uint8{modAlt, modShift, modCtrl | modShift, modWin} {
+		if copyInput(mods) != nil {
+			t.Fatal("copy with incompatible modifiers", mods)
+		}
 	}
 }
 
@@ -121,6 +180,23 @@ func checkCommandEditor(t *testing.T) {
 	if u.visible || app.customInvalid || len(app.custom) != 0 {
 		t.Fatal("delete failed")
 	}
+	app.openBinding(bindPrice)
+	if !u.visible || u.binding == nil || !u.binding.recording || u.binding.field != 0 {
+		t.Fatal("missing shortcut editor")
+	}
+	app.bindingKey(app.hwnd, vkF1+9)
+	app.click(u.px(stashAction+8), u.px(bindingButtons+8))
+	app.openBinding(bindRegex)
+	app.bindingKey(app.hwnd, vkF1+9)
+	if u.binding.err == "" || !u.binding.recording {
+		t.Fatal("duplicate key accepted")
+	}
+	app.bindingKey(app.hwnd, vkF1+10)
+	app.bindingKey(app.hwnd, 13)
+	app.loadHotkeys()
+	if u.visible || app.shortcuts().Price.String() != "F10" || app.shortcuts().Regex.String() != "F11" {
+		t.Fatal("hotkey editor did not save both shortcuts", app.shortcuts())
+	}
 }
 
 func TestCommandKeys(t *testing.T) {
@@ -160,13 +236,13 @@ func TestCommandKeys(t *testing.T) {
 			}
 		}
 	}
-	a.queuedKey = 0x74
+	a.queuedShortcut.Key = 0x74
 	a.dispatchShortcut(1, 0x74) // no active hook
-	if a.queuedKey == 0 {
+	if a.queuedShortcut.Key == 0 {
 		t.Fatal("accepted stale event")
 	}
 	a.unbind()
-	if a.shortcutFor(0x74) != nil || a.queuedKey != 0 {
+	if a.shortcutFor(0x74) != nil || a.queuedShortcut.Key != 0 {
 		t.Fatal("command survived loss of focus")
 	}
 }

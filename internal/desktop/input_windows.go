@@ -66,14 +66,15 @@ func (a *application) shortcutFor(key uint32) *keyShortcut {
 }
 
 func (a *application) shortcutAction(key uint32, mods uint8) (string, bool) {
-	if key == a.shortcut.key && mods == modCtrl {
+	keys := a.shortcuts()
+	c := chord{key, mods}
+	// Enter only approximates chat state. Opening the picker sends no text.
+	// Keep printable keys available for typing and guard insertion in applyStash.
+	if (c == keys.Price || c == keys.Regex) && (!a.chatLikelyOpen || mods == modCtrl) {
 		return "", true
 	}
 	if a.chatLikelyOpen {
 		return "", false
-	}
-	if key == a.stashShortcut.key && mods == modShift {
-		return "", true
 	}
 	if mods == 0 {
 		for i, s := range a.commandShortcuts {
@@ -82,7 +83,7 @@ func (a *application) shortcutAction(key uint32, mods uint8) (string, bool) {
 			}
 		}
 	}
-	cmd, ok := a.customActions[chord{key, mods}]
+	cmd, ok := a.customActions[c]
 	return cmd, ok
 }
 
@@ -124,8 +125,8 @@ func onShortcut(code int32, msg uintptr, event *keyboardEvent) uintptr {
 				postMessage.Call(a.hwnd, wmInspect, a.generation, held)
 			}
 		}
-		if a.queuedCommand != "" && event.flags&0x90 == 0 && event.vk != a.queuedKey {
-			a.clearQueuedCommand()
+		if a.queuedShortcut.Key != 0 && event.flags&0x90 == 0 && event.vk != a.queuedShortcut.Key {
+			a.clearQueuedShortcut()
 		}
 		if (event.vk == 13 || event.vk == vkEscape) && foreground() == a.game {
 			if event.vk == vkEscape && a.consumeEscape(event) {
@@ -136,14 +137,17 @@ func onShortcut(code int32, msg uintptr, event *keyboardEvent) uintptr {
 		}
 		if s := a.shortcutFor(event.vk); s != nil && foreground() == a.game {
 			var command string
+			var mods uint8
 			var match bool
 			if !s.held && event.flags&0x90 == 0 {
-				command, match = a.shortcutAction(event.vk, activeModifiers())
+				mods = activeModifiers()
+				command, match = a.shortcutAction(event.vk, mods)
 			}
 			consume, trigger := s.handle(event, match)
-			if trigger && !a.pending && a.queuedKey == 0 {
+			keys := chord{event.vk, mods}
+			if trigger && a.queuedShortcut.Key == 0 && (!a.pending || keys == a.shortcuts().Regex) {
 				if ok, _, _ := postMessage.Call(a.hwnd, wmShortcut, a.keyHook, uintptr(event.vk)); ok != 0 {
-					a.queuedKey = event.vk
+					a.queuedShortcut = keys
 					a.queuedCommand = command
 				}
 			}
@@ -157,23 +161,17 @@ func onShortcut(code int32, msg uintptr, event *keyboardEvent) uintptr {
 }
 
 func (a *application) dispatchShortcut(hook uintptr, key uint32) {
-	if hook == 0 || hook != a.keyHook || key == 0 || key != a.queuedKey {
+	if hook == 0 || hook != a.keyHook || key == 0 || key != a.queuedShortcut.Key {
 		return
 	}
 	a.recordClient(clientCheck{a.lastClient.exe, clientReceived})
-	if a.queuedCommand != "" {
-		a.runQueuedCommand()
-		return
-	}
-	a.queuedKey = 0
-	if key == a.shortcut.key {
-		a.copyItem()
-		return
-	}
-	if key == a.stashShortcut.key {
+	// Both actions may share the same physical key with different modifiers.
+	if a.queuedShortcut == a.shortcuts().Regex {
+		a.clearQueuedShortcut()
 		a.toggleStash()
 		return
 	}
+	a.runQueuedShortcut()
 }
 
 func (a *application) unbind() {
@@ -181,7 +179,7 @@ func (a *application) unbind() {
 		removeHook.Call(a.keyHook)
 		a.keyHook = 0
 	}
-	a.clearQueuedCommand()
+	a.clearQueuedShortcut()
 	a.customKeys, a.customActions = nil, nil
 	a.shortcut = keyShortcut{}
 	a.stashShortcut = keyShortcut{}
@@ -201,11 +199,15 @@ func installInputHook(kind, callback uintptr) (uintptr, error) {
 	return hook, nil
 }
 
+func (a *application) bindOverlayKeys() {
+	keys := a.shortcuts()
+	a.shortcut = keyShortcut{key: keys.Price.Key, held: pressed(uintptr(keys.Price.Key))}
+	a.stashShortcut = keyShortcut{key: keys.Regex.Key, held: pressed(uintptr(keys.Regex.Key))}
+}
+
 func (a *application) bindShortcut() error {
 	const whKeyboardLL = 13
-	key := a.cfg.Hotkey[5]
-	a.shortcut = keyShortcut{key: uint32(key), held: pressed(uintptr(key))}
-	a.stashShortcut = keyShortcut{key: 0x20, held: pressed(0x20)}
+	a.bindOverlayKeys()
 	a.escapeShortcut = keyShortcut{key: vkEscape, held: pressed(vkEscape)}
 	a.bindCommands()
 	hook, err := installInputHook(whKeyboardLL, windows.NewCallback(onShortcut))
@@ -264,12 +266,12 @@ func (a *application) updateFocus(h uintptr, confirmed bool) {
 	for hwnd := range a.pins {
 		showWindow.Call(hwnd, 8) // SW_SHOWNA
 	}
-	a.tooltip(a.language().Text("Price Check • ", "Проверка цены • ") + a.cfg.Hotkey)
+	a.priceTooltip()
 	client.state = clientReady
 	if err := a.bindShortcut(); err != nil {
 		client.state = clientHookFailed
 		slog.Warn("hotkey unavailable", "error", err)
-		a.tooltip(a.language().Text("Hotkey unavailable • ", "Комбинация недоступна • ") + a.cfg.Hotkey)
+		a.tooltip(a.language().Text("Hotkey unavailable • ", "Комбинация недоступна • ") + a.shortcuts().Price.String())
 		a.showError(a.language().Text("Hotkey unavailable • Check game privileges", "Проверь права игры и доступность сочетания клавиш"))
 	}
 	a.recordClient(client)
@@ -287,11 +289,25 @@ func (a *application) cancelCopy() {
 }
 
 func pressed(key uintptr) bool { v, _, _ := keyState.Call(key); return v&0x8000 != 0 }
+
+// Release only a Ctrl key we injected ourselves.
+func copyInput(mods uint8) []keyInput {
+	switch mods {
+	case modCtrl:
+		return []keyInput{{kind: 1, vk: 'C'}, {kind: 1, vk: 'C', flags: 2}}
+	case 0:
+		return []keyInput{{kind: 1, vk: 0x11}, {kind: 1, vk: 'C'}, {kind: 1, vk: 'C', flags: 2}, {kind: 1, vk: 0x11, flags: 2}}
+	}
+	return nil
+}
+
 func (a *application) copyItem() {
 	if a.pending || a.keyHook == 0 || a.game == 0 || foreground() != a.game || !isGame(a.game) {
 		return
 	}
-	if activeModifiers() != modCtrl {
+	mods := activeModifiers()
+	keys := copyInput(mods)
+	if len(keys) == 0 {
 		return
 	}
 	a.hide()
@@ -310,13 +326,12 @@ func (a *application) copyItem() {
 		a.showError(a.language().Text("Copy timer unavailable", "Не удалось запустить таймер копирования"))
 		return
 	}
-	// Ctrl is physically down. Do not release or synthesize the user's modifiers.
-	keys := [2]keyInput{{kind: 1, vk: 'C'}, {kind: 1, vk: 'C', flags: 2}}
-	if foreground() != a.game || activeModifiers() != modCtrl {
+	if foreground() != a.game || activeModifiers() != mods {
 		a.cancelCopy()
 		return
 	}
-	if sent, _, _ := sendInput.Call(2, uintptr(unsafe.Pointer(&keys[0])), unsafe.Sizeof(keys[0])); sent != 2 {
+	n := uintptr(len(keys))
+	if sent, _, _ := sendInput.Call(n, uintptr(unsafe.Pointer(&keys[0])), unsafe.Sizeof(keys[0])); sent != n {
 		a.cancelCopy()
 		a.recordClient(clientCheck{a.lastClient.exe, clientBlocked})
 		a.showError(a.language().Text("Copy blocked • Check game privileges", "Копирование заблокировано. Проверь права игры"))

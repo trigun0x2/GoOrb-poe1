@@ -39,6 +39,7 @@ var (
 	number       = regexp.MustCompile(`[+-]?[0-9]+(?:\.[0-9]+)?`)
 	damage       = regexp.MustCompile(`(\d+)\s*[-–]\s*(\d+)`)
 	roll         = regexp.MustCompile(`([+-]?\d+(?:\.\d+)?)(?:\(([+-]?\d+(?:\.\d+)?)-([+-]?\d+(?:\.\d+)?)\))?`)
+	namedRange   = regexp.MustCompile(`\([^()0-9]+-[^()0-9]+\)`)
 	tier         = regexp.MustCompile(`Tier:? (\d+)`)
 	rank         = regexp.MustCompile(`Rank:? (\d+)`)
 	gem          = regexp.MustCompile(` \((?:Level|[Уу]ровень) (\d+)\)$`)
@@ -118,7 +119,6 @@ func Parse(text string) (Item, error) {
 	if strings.HasPrefix(it.Base, "Waystone (Tier ") {
 		it.MapTier = integer(it.Base)
 	}
-	weapon := it.weapon()
 	var physical, elemental, split, chaos, aps float64
 	for _, section := range sections[1:] {
 		meta := Mod{Kind: "explicit"}
@@ -204,7 +204,7 @@ func Parse(text string) (Item, error) {
 			if it.Language == Russian {
 				line = groupSpace.ReplaceAllString(line, "$1$2")
 			}
-			m := parseMod(line, meta, weapon)
+			m := it.ParseMod(line, meta)
 			if m.Kind == "fractured" {
 				it.Fractured = true
 			}
@@ -249,13 +249,15 @@ func metadata(s string) Mod {
 var kinds = []string{"fractured", "desecrated", "crafted", "rune", "implicit", "enchant"}
 
 func ParseMod(s string, m Mod) Mod {
-	return parseMod(s, m, false)
+	return (&Item{}).ParseMod(s, m)
 }
 
-func parseMod(s string, m Mod, weapon bool) Mod {
+// ParseMod uses the same item-specific trade IDs for clipboard text and listings.
+func (it *Item) ParseMod(s string, m Mod) Mod {
 	m.Raw = s
 	s = strings.TrimSuffix(s, " — Unscalable Value")
 	s = strings.TrimSuffix(s, " — Неизменяемое значение")
+	s = strings.TrimSpace(strings.ReplaceAll(s, "(...)", ""))
 	if strings.HasPrefix(s, "Legacy of ") || strings.HasPrefix(s, "Наследие - ") {
 		// The client can append either (...) or the names of the roll endpoints.
 		if name, _, ok := strings.Cut(s, "("); ok && strings.HasSuffix(s, ")") {
@@ -288,6 +290,6 @@ func parseMod(s string, m Mod, weapon bool) Mod {
 		m.Rolls = append(m.Rolls, r)
 	}
 	m.Text = roll.ReplaceAllString(s, "$1")
-	m.resolve(weapon)
+	m.resolve(it)
 	return m
 }

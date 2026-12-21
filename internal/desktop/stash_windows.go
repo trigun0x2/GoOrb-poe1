@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"slices"
@@ -87,18 +88,24 @@ func loadStash(path string) ([]stashEntry, error) {
 }
 
 func (a *application) toggleStash() {
-	if a.demo || a.pending || a.game == 0 || foreground() != a.game || !isGame(a.game) {
+	if a.demo || a.game == 0 || foreground() != a.game || !isGame(a.game) {
+		slog.Info("regex shortcut ignored", "reason", "game not active")
 		return
 	}
+	// A late clipboard update must not replace the newly opened picker.
+	a.cancelCopy()
 	if p := a.stashPin(); p != nil {
 		setWindowPos.Call(p.hwnd, ^uintptr(0), 0, 0, 0, 0, 0x53)
+		slog.Info("regex shortcut", "action", "show pinned list")
 		return
 	}
 	if a.ui.stash != nil {
 		a.hide()
+		slog.Info("regex shortcut", "action", "close")
 		return
 	}
 	a.openStash()
+	slog.Info("regex shortcut", "action", "open", "visible", a.ui.visible, "chat_guard", a.chatLikelyOpen)
 }
 
 func (a *application) openStash() {
@@ -142,11 +149,15 @@ func (a *application) applyStash(e stashEntry) {
 		return
 	}
 	tr := a.language().Text
-	keys := stashInput(e.Regex)
-	if root.chatLikelyOpen || p.game == 0 || p.game != root.game || !isGame(p.game) || foreground() != p.game {
-		p.err = tr("Focus PoE 2 and close chat first", "Вернись в PoE 2 и закрой чат")
+	if root.chatLikelyOpen {
+		p.err = tr("Close the panel, press Esc in PoE 2 and retry", "Закрой панель, нажми Esc в PoE 2 и повтори")
 		return
 	}
+	if p.game == 0 || p.game != root.game || !isGame(p.game) || foreground() != p.game {
+		p.err = tr("Focus PoE 2 first", "Вернись в PoE 2")
+		return
+	}
+	keys := stashInput(e.Regex)
 	if activeModifiers() != 0 || pressed(13) {
 		p.err = tr("Release modifier keys and try again", "Отпусти клавиши и повтори выбор")
 		return

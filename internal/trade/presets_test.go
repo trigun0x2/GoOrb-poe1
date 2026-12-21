@@ -2,6 +2,7 @@ package trade
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -118,7 +119,7 @@ func TestExceptionalVest(t *testing.T) {
 		var rows []Listing
 		for _, n := range []int{2, 3} {
 			lot := Listing{Online: true}
-			lot.setItem(offerItem{BaseType: it.Base, Rarity: it.Rarity, Sockets: make([]json.RawMessage, n)})
+			lot.setItem(offerItem{BaseType: it.Base, Rarity: it.Rarity, Ilvl: it.Level, Sockets: make([]json.RawMessage, n)})
 			rows = append(rows, lot)
 		}
 		if got := s.Match(rows); len(got) != 1 || *got[0].values["rune_sockets"] != 3 {
@@ -132,6 +133,28 @@ func TestExceptionalVest(t *testing.T) {
 		if len(s.Match(rows)) != 2 {
 			t.Fatal("manual deselection ignored")
 		}
+	}
+}
+
+func TestNormalPreset(t *testing.T) {
+	for _, n := range []int{1, 2, 3} {
+		it := item.Item{Class: "Body Armours", Base: "Slipstrike Vest", Level: 81, Sockets: n, Rarity: "Normal"}
+		s := New(it)
+		body, err := s.Payload()
+		if err != nil || !strings.Contains(string(body), `"rarity":{"option":"normal"}`) ||
+			!strings.Contains(string(body), `"ilvl":{"min":81}`) ||
+			!strings.Contains(string(body), fmt.Sprintf(`"rune_sockets":{"min":%d}`, n)) {
+			t.Fatal(string(body), err)
+		}
+		s.LevelRow().Enabled = false
+		body, err = s.Payload()
+		if err != nil || strings.Contains(string(body), "ilvl") {
+			t.Fatal(string(body), err)
+		}
+	}
+	s := New(item.Item{Base: "Slipstrike Vest", Rarity: "Normal"})
+	if s.LevelRow() != nil || len(s.Rows) != 0 {
+		t.Fatal("missing values should not create filters", s.Rows)
 	}
 }
 

@@ -34,6 +34,7 @@ type application struct {
 	clientLanguage item.Language
 	leagues        config.Leagues
 	commands       commandKeys
+	hotkeys        overlayHotkeys
 	custom         []commandBinding
 	customInvalid  bool
 	sellers        sellerAccounts
@@ -56,9 +57,9 @@ type application struct {
 	customKeys       map[uint32]*keyShortcut
 	customActions    map[chord]string
 	queuedCommand    string
-	commandDeadline  time.Time
+	shortcutDeadline time.Time
 	chatLikelyOpen   bool
-	queuedKey        uint32
+	queuedShortcut   chord
 
 	pending      bool
 	sequence     uintptr
@@ -136,6 +137,7 @@ func (a *application) start(opts Options) error {
 	}
 	a.configDir = dir
 	a.commands = loadCommandKeys(a.commandPath())
+	a.loadHotkeys()
 	a.loadBindings()
 	a.loadSellers()
 	a.clientLanguage = loadLanguage(filepath.Join(dir, "client.json"))
@@ -183,7 +185,7 @@ func (a *application) createOverlay() error {
 	a.warmUp()
 	a.taskbar, _, _ = registerMessage.Call(uintptr(unsafe.Pointer(wide("TaskbarCreated"))))
 	a.tray = notifyIcon{size: uint32(unsafe.Sizeof(a.tray)), hwnd: h, id: 1, flags: 7, callback: wmTray, icon: small}
-	a.tooltip(a.language().Text("Price Check • ", "Проверка цены • ") + a.cfg.Hotkey)
+	a.priceTooltip()
 	return nil
 }
 

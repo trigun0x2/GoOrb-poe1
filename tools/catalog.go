@@ -62,6 +62,10 @@ type stat struct {
 }
 
 func main() {
+	if len(os.Args) == 4 && os.Args[1] == "jewels" {
+		writeJewelOptions(os.Args[2], os.Args[3])
+		return
+	}
 	if len(os.Args) != 2 {
 		panic("usage: go run ./tools <EE2 checkout>")
 	}
@@ -79,6 +83,7 @@ func main() {
 			options := map[string][]string{}
 			for index, s := range entries {
 				explicit[s.Ref] = s.Trade.IDs["explicit"]
+				// Jewel options come from trade's per-option IDs in jewel-options.tsv.
 				if s.Trade.Option != nil && !s.Trade.Count {
 					continue
 				}

@@ -317,7 +317,7 @@ func (a *application) hide() {
 	}
 	if e := u.sellerEditor; e != nil {
 		u.sellerEditor = nil
-		for _, field := range []uintptr{e.self, e.friends} {
+		for _, field := range []uintptr{e.self, e.friends, e.enemies} {
 			if field != 0 {
 				destroyWindow.Call(field)
 			}

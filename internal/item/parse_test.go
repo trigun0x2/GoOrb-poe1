@@ -54,6 +54,29 @@ func TestModifiers(t *testing.T) {
 		t.Fatal(m)
 	}
 }
+
+func TestJewelOptionCatalogue(t *testing.T) {
+	jewel := Item{Rarity: "Unique", Base: "Diamond"}
+	seen := map[string]bool{}
+	for line := range strings.Lines(jewelOptions) {
+		f := strings.Split(line, "\t")
+		mod := jewel.ParseMod(strings.ReplaceAll(f[0], "#", "3")+"(...) — Unscalable Value", Mod{Kind: "explicit"})
+		if strings.Join(mod.IDs, ",") != f[3] || !jewel.Variant(mod) {
+			t.Fatalf("unreachable option: %s", line)
+		}
+		if strings.HasSuffix(f[0], " Affinity") {
+			seen[f[3]] = true
+		}
+	}
+	if len(seen) < 97 {
+		t.Fatalf("only %d distinct affinities", len(seen))
+	}
+	gear := Item{Rarity: "Unique", Base: "Gold Ring"}
+	m := gear.ParseMod("Avatar of Fire", Mod{Kind: "explicit"})
+	if len(m.IDs) != 1 || m.IDs[0] != "explicit.stat_346029096" {
+		t.Fatalf("jewel option leaked onto equipment: %+v", m)
+	}
+}
 func TestDamage(t *testing.T) {
 	for _, test := range []struct {
 		text string

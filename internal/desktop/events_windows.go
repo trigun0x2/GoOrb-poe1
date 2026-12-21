@@ -16,7 +16,7 @@ const (
 	timerCopy           = 1
 	timerClient         = 5
 	timerBlur           = 6
-	timerCommand        = 7
+	timerShortcut       = 7
 )
 
 func wndProc(h, msg, w, l uintptr) uintptr {
@@ -124,8 +124,8 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 	case 0x31d:
 		a.received()
 	case 0x113:
-		if w == timerCommand && !a.commandDeadline.IsZero() {
-			a.runQueuedCommand()
+		if w == timerShortcut && !a.shortcutDeadline.IsZero() {
+			a.runQueuedShortcut()
 		}
 		if w == timerBlur && a.blurPending {
 			a.updateFocus(foreground(), true)
@@ -215,7 +215,7 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 	case 0x20a:
 		a.scroll(int(int16(w >> 16)))
 	case 0x111:
-		if e := a.ui.sellerEditor; e != nil && e.err != "" && w>>16 == 0x300 && (l == e.self || l == e.friends) {
+		if e := a.ui.sellerEditor; e != nil && e.err != "" && w>>16 == 0x300 && (l == e.self || l == e.friends || l == e.enemies) {
 			e.err = ""
 			a.redraw()
 		}
