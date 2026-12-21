@@ -1,16 +1,20 @@
 # Only the tag job receives write access. Re-running it can resume a partial draft.
 #requires -Version 7.0
+param([switch]$ValidateTagOnly)
+
 $ErrorActionPreference = 'Stop'
 $tag = $env:GITHUB_REF_NAME
 $repo = $env:GITHUB_REPOSITORY
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:GITHUB_REF_TYPE -ne 'tag' -or
-    $tag -notmatch '^v\d+\.\d+\.\d+$' -or !$env:GH_TOKEN -or !$repo) {
-    throw 'Expected a GitHub Actions release tag and token.'
+    $tag -notmatch '^v\d+\.\d+\.\d+$' -or !$repo) {
+    throw 'Expected a GitHub Actions release tag.'
 }
 $commit = git rev-parse HEAD
 if ($LASTEXITCODE -or (git rev-list -1 "refs/tags/$tag") -ne $commit) { throw 'Wrong checkout.' }
 git merge-base --is-ancestor HEAD origin/master
 if ($LASTEXITCODE) { throw 'Release commit must be on master.' }
+if ($ValidateTagOnly) { return }
+if (!$env:GH_TOKEN) { throw 'Missing release token.' }
 $dir = Join-Path $PSScriptRoot "../dist/packages/$tag"
 $assets = [ordered]@{
     'GoOrb.exe' = 'application/octet-stream'
@@ -27,6 +31,8 @@ $url = "https://github.com/$repo/releases/download/$tag"
 $lookup = "https://www.virustotal.com/gui/search/$($hashes['GoOrb.exe'])"
 $body = @"
 **[Download GoOrb.exe · Скачать для Windows x64]($url/GoOrb.exe)** · [ZIP]($url/GoOrb-windows-amd64.zip) · [SHA-256]($url/SHA256SUMS.txt) · [VirusTotal · EXE hash lookup / Поиск по хешу]($lookup)
+
+[Verify build provenance · Проверить происхождение сборки](https://github.com/$repo/blob/$tag/docs/development.md#verify-build-provenance)
 
 [![Downloads Count](https://raw.githubusercontent.com/$repo/master/docs/downloads.svg)](https://github.com/$repo/releases)
 
