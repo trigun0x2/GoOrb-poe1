@@ -1,16 +1,16 @@
 <p align="center">
-  <strong>English</strong> &nbsp;·&nbsp; <a href="README.ru.md">Русский</a>
+  <strong>English</strong> &nbsp;·&nbsp; <a href="README.ru.md">Русский</a> &nbsp;·&nbsp; <a href="https://ward-sentry.github.io/GoOrb/">GoOrb website</a>
 </p>
 
 <p align="center">
   <img src="docs/goorb.svg" width="100%" alt="GoOrb · Path of Exile 2 · Ctrl + D">
 </p>
 
-<h1 align="center">What’s your drop worth?</h1>
+<h1 align="center">GoOrb — Path of Exile 2 Price Checker</h1>
 
 <p align="center">
-  Hover over an item and press <kbd>Ctrl</kbd> + <kbd>D</kbd>.<br>
-  Compare trade listings and currency rates right beside your inventory in <strong>Path of Exile 2</strong>.
+  GoOrb is a free, open-source <strong>PoE 2 trade overlay for Windows</strong>.<br>
+  Hover over a drop and press <kbd>Ctrl</kbd> + <kbd>D</kbd> to compare listings, filter item rolls or check currency exchange rates.
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
 
 <br>
 
-<h2 align="center">Seven rings. One roll that matters.</h2>
+<h2 align="center">Compare item prices by roll</h2>
 
 <p align="center">
   Right-click the checkbox beside <strong>+85 to maximum Life</strong>.<br>
@@ -50,7 +50,7 @@
 
 <br>
 
-<h2 align="center">One Divine. Two ways to pay.</h2>
+<h2 align="center">Compare currency exchange rates</h2>
 
 <p align="center">
   <strong>314 Exalted or 100 Chaos?</strong><br>

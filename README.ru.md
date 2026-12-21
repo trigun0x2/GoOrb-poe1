@@ -1,16 +1,16 @@
 <p align="center">
-  <a href="README.md">English</a> &nbsp;·&nbsp; <strong>Русский</strong>
+  <a href="README.md">English</a> &nbsp;·&nbsp; <strong>Русский</strong> &nbsp;·&nbsp; <a href="https://ward-sentry.github.io/GoOrb/ru.html">Сайт GoOrb</a>
 </p>
 
 <p align="center">
   <img src="docs/goorb.svg" width="100%" alt="GoOrb · Path of Exile 2 · Ctrl + D">
 </p>
 
-<h1 align="center">Сколько стоит ваш дроп?</h1>
+<h1 align="center">GoOrb — проверка цен в Path of Exile 2</h1>
 
 <p align="center">
-  Наведите курсор на предмет и нажмите <kbd>Ctrl</kbd> + <kbd>D</kbd>.<br>
-  Сравнивайте цены и курсы валют прямо у инвентаря в <strong>Path of Exile 2</strong>.
+  GoOrb — бесплатный <strong>прайсчекер для PoE 2</strong> с открытым исходным кодом для Windows.<br>
+  Наведите курсор на предмет и нажмите <kbd>Ctrl</kbd> + <kbd>D</kbd>, чтобы сравнить цены, выбрать свойства или проверить курс валюты прямо в игре.
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
 
 <br>
 
-<h2 align="center">Семь колец. Один важный ролл.</h2>
+<h2 align="center">Сравнение цен по свойствам предмета</h2>
 
 <p align="center">
   Нажмите правой кнопкой на флажок <strong>+85 к максимуму здоровья</strong>.<br>
@@ -50,7 +50,7 @@
 
 <br>
 
-<h2 align="center">Один Divine Orb. Два способа заплатить.</h2>
+<h2 align="center">Сравнение курсов валют</h2>
 
 <p align="center">
   <strong>314 Exalted или 100 Chaos?</strong><br>
