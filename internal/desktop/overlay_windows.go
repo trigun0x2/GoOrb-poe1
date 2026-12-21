@@ -12,9 +12,9 @@ import (
 
 const (
 	width       = 466
-	header      = 216
+	header      = 252
 	rowHeight   = 52
-	footer      = 204
+	footer      = 168
 	margin      = 16
 	fieldWidth  = 62
 	fieldMax    = width - margin - fieldWidth - 4
@@ -52,6 +52,7 @@ type overlay struct {
 	collapsed, showHidden, showMods bool
 	lines                           []filterLine
 	extra, more                     bool
+	filterCount                     string
 	hovered                         int
 	compared                        *trade.Listing
 	column, hoverColumn             *trade.Row
@@ -62,9 +63,12 @@ type overlay struct {
 	offset                          int
 	userSized                       bool
 	drag                            sliderDrag
+	hoverSlider                     *trade.Row
+	hoverHandle                     boundSide
 	box                             rect
 	edit                            uintptr
 	wheelDelta                      int
+	wheelField, exactPeer           *string
 	field                           *string
 	currencyIcons                   map[iconKey]uintptr
 }
@@ -315,6 +319,7 @@ func (a *application) hide() {
 	u.tracking = false
 	u.compared = nil
 	u.column, u.hoverColumn = nil, nil
+	u.wheelField = nil
 	u.search = trade.Search{}
 	u.lines = u.lines[:0]
 	u.exchange = ""

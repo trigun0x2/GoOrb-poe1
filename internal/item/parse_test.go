@@ -10,6 +10,42 @@ import (
 //go:embed testdata/sword-ru.txt
 var swordRU string
 
+func TestUnusableEquipmentHeader(t *testing.T) {
+	const crossbow = `Item Class: Crossbows
+Rarity: Rare
+You cannot use this item. Its stats will be ignored
+--------
+Foe Core
+Infernal Crossbow
+--------
+Quality: +20% (augmented)
+Physical Damage: 22-127 (augmented)
+Fire Damage: 266-442 (fire)
+Attacks per Second: 1.50
+--------
+Sockets: S S
+--------
+Item Level: 83
+--------
+{ Implicit Modifier }
+20% more Ignite duration`
+	it, err := Parse(strings.ReplaceAll(crossbow, "\n", "\r\n"))
+	if err != nil || it.Name != "Foe Core" || it.DisplayName != it.Name || it.Base != "Infernal Crossbow" || it.DisplayBase != it.Base ||
+		it.Class != "Crossbows" || it.Level != 83 || it.Sockets != 2 || it.DPS != 642.75 || len(it.Mods) != 1 {
+		t.Fatal(it, err)
+	}
+	ru, err := Parse(strings.Replace(swordRU, "Скорбящий голод", unusableRU+"\n--------\nСкорбящий голод", 1))
+	if err != nil || ru.DisplayName != "Скорбящий голод" || ru.DisplayBase != "Святой длинный меч" || ru.Level != 79 {
+		t.Fatal(ru, err)
+	}
+	if _, err := Parse("Item Class: Crossbows\nRarity: Rare\n" + unusableEN); err == nil {
+		t.Fatal("accepted a warning without an item")
+	}
+	if _, err := Parse("Item Class: Crossbows\nRarity: Rare\n" + unusableEN + "\n--------\nItem Level: 83\n--------\nSockets: S S"); err == nil {
+		t.Fatal("accepted item level as a base")
+	}
+}
+
 func TestRussianModifierMarkup(t *testing.T) {
 	for _, tc := range []struct {
 		text, kind, id string

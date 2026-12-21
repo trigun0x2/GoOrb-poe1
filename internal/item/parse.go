@@ -60,6 +60,11 @@ func averageDamage(s string) float64 {
 	return total
 }
 
+const (
+	unusableEN = "You cannot use this item. Its stats will be ignored"
+	unusableRU = "Вы не можете использовать этот предмет, его параметры не будут учтены"
+)
+
 // Parse detects the client from its header, independently of the language
 // of the item name and of each individual modifier.
 func Parse(text string) (Item, error) {
@@ -78,6 +83,20 @@ func Parse(text string) (Item, error) {
 		it.DisplayClass = strings.TrimSpace(value)
 		it.Class = translate(classesRU, it.DisplayClass)
 		header = header[1:]
+	}
+	// Unusable equipment can have a separator between rarity and the actual name.
+	if len(header) >= 2 && (header[1] == unusableEN || header[1] == unusableRU) {
+		names := header[2:]
+		if len(names) == 0 && len(sections) > 1 {
+			sections = sections[1:]
+			names = strings.Split(strings.TrimSuffix(sections[0], "\n--------"), "\n")
+		}
+		for _, name := range names {
+			if strings.TrimSpace(name) == "" || strings.Contains(name, ": ") || strings.HasPrefix(name, "{") {
+				return it, errInvalid
+			}
+		}
+		header = append(header[:1], names...)
 	}
 	if len(header) < 2 || len(header) > 3 {
 		return it, errInvalid
@@ -213,7 +232,7 @@ func Parse(text string) (Item, error) {
 			case "Sanctified", "Освящено":
 				it.Sanctified = true
 				continue
-			case "Requirements:", "You cannot use this item. Its stats will be ignored", "Требования:", "Вы не можете использовать этот предмет, его параметры не будут учтены":
+			case "Requirements:", unusableEN, "Требования:", unusableRU:
 				continue
 			}
 			if (properties && !hasColon) || it.Rarity == "Currency" || it.Rarity == "Gem" || strings.HasPrefix(line, "(") {

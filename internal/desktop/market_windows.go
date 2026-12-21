@@ -40,8 +40,9 @@ type pricesPanel struct {
 	quoteStarted             time.Time
 	cached                   bool
 	hits                     []trade.Listing
+	summary                  priceSummary
 	unfiltered               float64
-	scroll                   int
+	scroll, hoverRow         int
 	filterError              string
 	hover, loading           bool
 	blockedHover, limitShown bool
@@ -218,6 +219,14 @@ func (a *application) priceHover(x, y int) {
 		a.prices.moved = true
 	}
 	inside := !onLimits && x >= 0 && x < u.px(width) && y >= u.px(u.tradeTop()+barHeight) && y < int(u.box.Bottom-u.box.Top) && u.drag.row == nil
+	row := 0 // 1-based visible row, zero outside the listings.
+	if inside {
+		row = a.listingSlot(u.logical(y))
+	}
+	if a.prices.hoverRow != row {
+		a.prices.hoverRow = row
+		a.redraw()
+	}
 	if inside == a.prices.hover {
 		return
 	}

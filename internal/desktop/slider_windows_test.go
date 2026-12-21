@@ -9,6 +9,38 @@ import (
 	"github.com/ward-sentry/GoOrb/internal/trade"
 )
 
+func TestSliderOriginMarker(t *testing.T) {
+	s := sliderScale{low: 0, high: 67, origin: 67}
+	if s.position("80", sliderLeft) != s.pixel(s.origin) || s.atOrigin("80") || !s.atOrigin("67.0") {
+		t.Fatal("only the original value should highlight the marker, even at a clamped endpoint")
+	}
+	s.origin = 0
+	if s.atOrigin("") || s.atOrigin("-") || !s.atOrigin("0") {
+		t.Fatal("missing or partial input must not match a zero roll")
+	}
+}
+
+func TestSliderHoverAndGrab(t *testing.T) {
+	a := application{}
+	u := &a.ui
+	u.dpi, u.visible = 96, true
+	u.search = trade.New(item.Item{Level: 82})
+	r := &u.search.Rows[0]
+	r.Min, r.Max = "82", "82"
+	u.lines = []filterLine{{index: 0, top: header, height: rowHeight, slider: true, fields: true}}
+	x := scaleFor(*r).pixel(82)
+	for _, dx := range []int{-20, 0, 20} {
+		a.hoverFilter(x+dx, header+sliderY)
+		if u.hoverSlider != r || u.hoverHandle != newDrag(r, x+dx, header).handle {
+			t.Fatal("highlight differs from drag target", dx)
+		}
+	}
+	a.hoverFilter(fieldMin+10, header+fieldY+fieldHeight-1)
+	if u.hoverSlider != r || u.hoverHandle != -1 {
+		t.Fatal("minimum input should highlight the lower bound")
+	}
+}
+
 func TestSlider(t *testing.T) {
 	for _, tc := range []struct {
 		name       string
@@ -142,5 +174,71 @@ func TestGrabKeepsFractionalPreset(t *testing.T) {
 	}
 	if !d.move(sliderCenter) || r.Min != "1.25" || r.Max != "" {
 		t.Fatal("did not snap", r.Min)
+	}
+}
+
+func wheelAtField(a *application, x, delta int) {
+	u := &a.ui
+	sx := uint16(int(u.box.Left) + u.px(x+10))
+	sy := uint16(int(u.box.Top) + u.px(header+fieldY+12))
+	a.mouseWheel(uintptr(uint16(delta))<<16, uintptr(sx)|uintptr(sy)<<16)
+}
+
+func TestWheelRange(t *testing.T) {
+	var a application
+	u := &a.ui
+	u.dpi, u.visible = 96, true
+	u.box = rect{Bottom: 960, Right: width}
+	u.search = trade.New(item.Item{Class: "Crossbows", Base: "Infernal Crossbow", Rarity: "Rare", Level: 83})
+	u.search.SetBounds(trade.BoundExact)
+	u.arrangeFilters()
+	r := &u.search.Rows[0]
+	wheelAtField(&a, fieldMin, 120)
+	if _, err := u.search.Payload(); err != nil || r.Min != "84" || r.Max != "84" || u.filterCount != "1 / 1" {
+		t.Fatal(r, err, u.filterCount)
+	}
+	wheelAtField(&a, fieldMax, -120)
+	if r.Min != "83" || r.Max != "83" {
+		t.Fatal(r)
+	}
+	u.search.SetBounds(trade.BoundMin)
+	r.Min, r.Max, r.Enabled = "83", "83", true
+	a.prices.link = "cached"
+	wheelAtField(&a, fieldMin, 120)
+	wheelAtField(&a, fieldMax, -120)
+	if r.Min != "83" || r.Max != "83" || a.prices.link != "cached" {
+		t.Fatal("crossed bounds or discarded results", r)
+	}
+}
+
+func TestWheelWithoutClick(t *testing.T) {
+	for _, dpi := range []int{96, 120, 144, 192} {
+		a := application{}
+		u := &a.ui
+		u.dpi, u.visible = dpi, true
+		u.box = rect{Left: -1900, Top: -900, Bottom: 1000}
+		u.search = trade.New(item.Item{Level: 82})
+		u.arrangeFilters()
+		r := &u.search.Rows[0]
+		r.Min, r.Max, r.Enabled = "80", "90", false
+		a.prices.link = "old"
+		wheelAtField(&a, fieldMin, 60)
+		wheelAtField(&a, fieldMax, 60)
+		if r.Enabled || a.prices.link != "old" {
+			t.Fatal("partial steps crossed fields")
+		}
+		wheelAtField(&a, fieldMax, 60)
+		if r.Max != "91" || r.Min != "80" || !r.Enabled || a.prices.link != "" || u.edit != 0 {
+			t.Fatal("hovered max", dpi, r)
+		}
+		wheelAtField(&a, fieldMin, -240)
+		if r.Min != "78" || r.Max != "91" {
+			t.Fatal("hovered min", dpi, r)
+		}
+		r.Decimal = true
+		wheelAtField(&a, fieldMin, 120)
+		if r.Min != "78.01" {
+			t.Fatal("decimal step", dpi, r)
+		}
 	}
 }

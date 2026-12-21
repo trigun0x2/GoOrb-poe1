@@ -1,7 +1,6 @@
 package desktop
 
 import (
-	"fmt"
 	"time"
 	"unsafe"
 )
@@ -105,39 +104,20 @@ func (a *application) draw() {
 		return
 	}
 	a.drawFilters()
-	unit, low, median, count := priceStats(a.prices.hits)
-	tr := it.Language.Text
-	u.text(318, 38, 132, 22, 2, dim, tr("Min. price", "Мин. цена"), true)
-	if count > 0 {
-		symbol := currencyFor(unit)
-		if base := a.prices.unfiltered; base > 0 {
-			u.text(330, 84, 130, 18, 6, dim, fmt.Sprintf(tr("All · %g %s", "Все · %g %s"), base, symbol.label), true)
-		}
-		label := fmt.Sprintf("%g %s", low, symbol.label)
-		w := u.textWidth(1, label)
-		if w <= 100 {
-			x := 318 + (132-w-29)/2
-			x += u.drawCurrencyIcon(symbol, x, 57, 30, 24)
-			u.text(x, 57, 450-x, 30, 1, white, label, false)
-		} else {
-			u.drawPrice(318, 57, 132, 30, fmt.Sprintf("%g", low), unit, white)
-		}
-	} else {
-		u.text(318, 57, 132, 30, 1, dim, "—", true)
-	}
+	a.drawPriceSummary()
 	top := u.tradeTop()
 	u.fill(margin, top, width-2*margin, 1, lineColor)
-	u.text(margin, top+7, 18, barHeight-14, symbolFont, dim, "⇄", true)
-	u.text(margin+20, top+7, statusWidth-20, barHeight-14, 5, dim, u.modeLabel(), false)
+	u.rounded(margin, top+7, statusWidth, barHeight-14, selected)
+	u.text(margin, top+7, 18, barHeight-14, symbolFont, mint, "⇄", true)
+	u.text(margin+20, top+7, statusWidth-20, barHeight-14, 5, mint, u.modeLabel(), false)
 	status := a.listingStatus()
 	left := margin + statusWidth + 10
-	if count > 0 && a.cancelOffers == nil && a.prices.offerError == nil && !u.scrollable() {
-		u.text(left, top, 105, barHeight, 2, dim, fmt.Sprintf(tr("Median · %d", "Медиана · %d"), count), false)
-		u.drawPrice(left+105, top, tradeLeft-left-108, barHeight, fmt.Sprintf("%.6g", median), unit, white)
-	} else {
-		u.fill(left, top+17, 6, 6, status.color)
-		u.text(left+12, top, scrollLeft-left-12, barHeight, 5, status.color, status.badge, false)
+	u.rounded(left, top+17, 6, 6, status.color)
+	right := tradeLeft
+	if u.scrollable() {
+		right = scrollLeft
 	}
+	u.text(left+12, top, right-left-16, barHeight, 5, status.color, status.badge, false)
 	if u.scrollable() {
 		for i, label := range []string{"↑", "↓"} {
 			x := scrollLeft + i*scrollWidth

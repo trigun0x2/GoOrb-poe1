@@ -23,6 +23,50 @@ Gain 9(7-13)% of Damage as Extra Cold Damage
 Gain 1 Rage on Melee Hit
 +1% to Maximum Cold Resistance`
 
+func TestOffersUnderStationaryCursor(t *testing.T) {
+	var a application
+	u := &a.ui
+	u.visible, u.dpi = true, 96
+	u.box = rect{Bottom: 960, Right: width}
+	u.search = trade.New(item.Item{Base: "Infernal Crossbow"})
+	u.arrangeFilters()
+	y := u.tradeTop() + barHeight + 37
+	a.prices.moved = true
+	a.priceHover(100, y)
+	if a.listingRow(y) != 0 {
+		t.Fatal("empty row is clickable")
+	}
+	a.setHits([]trade.Listing{{Currency: "chaos", Amount: 4}, {Currency: "chaos", Amount: 10}, {Currency: "chaos", Amount: 10}, {Currency: "divine", Amount: 1}})
+	if a.prices.hoverRow != 1 || a.listingRow(y) != 1 {
+		t.Fatal("first listing not highlighted")
+	}
+	s := a.prices.summary
+	if s.count != 3 || s.low != 4 || s.median != 10 || s.peak != 2 || s.bins[0] != 1 || s.bins[11] != 2 {
+		t.Fatal(s)
+	}
+	a.clearOffers()
+	if a.prices.summary != (priceSummary{}) {
+		t.Fatal("stale summary")
+	}
+}
+
+func TestListingRowAfterScroll(t *testing.T) {
+	a := application{}
+	a.ui.dpi = 96
+	a.ui.box.Bottom = 900
+	a.prices.hits = make([]trade.Listing, 4)
+	a.prices.scroll = 2
+	first := a.ui.tradeTop() + barHeight + 27
+	for y, want := range map[int]int{
+		first - 1: 0, first: 1, first + listingHeight - 1: 1,
+		first + listingHeight: 2, first + 2*listingHeight: 0,
+	} {
+		if got := a.listingRow(y); got != want {
+			t.Errorf("listingRow(%d) = %d, want %d", y, got, want)
+		}
+	}
+}
+
 func TestUnmappedFilterIsVisibleAndReadOnly(t *testing.T) {
 	it, err := item.Parse(heartOfTheWell + "\n{ Unique Modifier }\n7(7-9)% increased Strength and Dexterity")
 	if err != nil {
@@ -342,7 +386,7 @@ func TestQuickCheck(t *testing.T) {
 		}
 	}
 	rows := []trade.Listing{{Currency: "exalted", Amount: 32}, {Currency: "divine", Amount: 1}, {Currency: "ex", Amount: 12}, {Currency: "greater-exalted-orb", Amount: 3}}
-	if unit, lo, median, n := priceStats(rows); unit != "exalted" || lo != 12 || median != 22 || n != 2 || rows[0].Amount != 32 {
-		t.Fatal(unit, lo, median, n)
+	if stats := priceStats(rows); stats.unit != "exalted" || stats.low != 12 || stats.median != 22 || stats.count != 2 || rows[0].Amount != 32 {
+		t.Fatal(stats)
 	}
 }

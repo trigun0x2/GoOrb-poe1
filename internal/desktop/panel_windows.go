@@ -17,10 +17,6 @@ func (a *application) scroll(delta int) {
 		a.redraw()
 		return
 	}
-	if u.visible && u.stepBound(delta) {
-		a.redraw()
-		return
-	}
 	if u.visible && u.limitHover {
 		if delta > 0 {
 			u.limitOffset = max(0, u.limitOffset-1)
@@ -53,13 +49,15 @@ func (a *application) scroll(delta int) {
 	if u.collapsed || delta > 0 && u.offset == 0 || delta <= 0 && !u.more {
 		return
 	}
-	u.finishEdit(true)
 	if delta > 0 {
 		u.offset--
 	} else {
 		u.offset++
 	}
 	u.arrangeFilters()
+	if u.edit != 0 {
+		u.alignBoundEditor()
+	}
 	a.redraw()
 }
 func (a *application) click(x, y int) {
@@ -67,7 +65,7 @@ func (a *application) click(x, y int) {
 	if !u.visible || u.drag.row != nil {
 		return
 	}
-	x, y = x*96/u.dpi, y*96/u.dpi
+	x, y = u.logical(x), u.logical(y)
 	if u.limitBar > 0 && y >= u.height()-u.limitBar {
 		return
 	}
@@ -146,10 +144,8 @@ func (a *application) click(x, y int) {
 	case modeHit:
 		u.search.SetBounds(trade.BoundMode((x - modeLeft) / modeWidth))
 	case y >= top+barHeight+27 && a.prices.filterError == "":
-		i := (y - top - barHeight - 27) / listingHeight
-		idx := i + a.prices.scroll
-		if i < a.listingRows() && idx < len(a.prices.hits) {
-			lot := &a.prices.hits[idx]
+		if row := a.listingRow(y); row > 0 {
+			lot := &a.prices.hits[a.prices.scroll+row-1]
 			if u.compared == lot {
 				a.setComparison(nil)
 			} else {
@@ -189,3 +185,21 @@ func (a *application) click(x, y int) {
 }
 
 const listingHeight = 40
+
+func (a *application) listingRow(y int) int {
+	row := a.listingSlot(y)
+	if a.prices.scroll+row > len(a.prices.hits) {
+		return 0
+	}
+	return row
+}
+
+// Hover targets exist before a cached or asynchronous page fills the table.
+func (a *application) listingSlot(y int) int {
+	y -= a.ui.tradeTop() + barHeight + 27
+	i := y / listingHeight
+	if y < 0 || i >= a.listingRows() {
+		return 0
+	}
+	return i + 1
+}

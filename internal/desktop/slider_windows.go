@@ -16,7 +16,21 @@ const (
 	tierStart    = sliderLeft + (sliderRight-sliderLeft)/3
 	sliderY      = 39
 	snapDistance = 4
+	grabRadius   = 6
 )
+
+type boundSide int
+
+const (
+	lowerBound boundSide = -1
+	noBound    boundSide = 0
+	upperBound boundSide = 1
+)
+
+func (l *filterLine) sliderAt(x, y int) bool {
+	return l.slider && y >= l.top+fieldY+fieldHeight && y < l.top+l.height-1 &&
+		x >= sliderLeft-grabRadius && x <= sliderRight+grabRadius
+}
 
 // Keep the scale fixed during a drag, including after a custom numeric edit.
 type sliderScale struct {
@@ -25,43 +39,98 @@ type sliderScale struct {
 	decimal           bool
 }
 
-// Keep wheel edits in the native control until commit, so Esc still restores
-// the original bound. Apply wheel steps in whole units or hundredths.
-func (u *overlay) stepBound(delta int) bool {
-	if u.edit == 0 || u.exchange != "" || u.field == nil {
-		return false
+// WM_MOUSEWHEEL carries screen coordinates, even when sent to the child EDIT.
+func (a *application) mouseWheel(w, l uintptr) {
+	u := &a.ui
+	delta := int(int16(w >> 16))
+	if !u.visible || u.altHidden || u.drag.row != nil {
+		return
 	}
-	for i := range u.search.Rows {
-		r := &u.search.Rows[i]
-		if u.field != &r.Min && u.field != &r.Max {
-			continue
+	if a.parent != nil || u.stash != nil || u.exchange != "" {
+		a.scroll(delta)
+		return
+	}
+	x := u.logical(int(int16(l)) - int(u.box.Left))
+	y := u.logical(int(int16(l>>16)) - int(u.box.Top))
+	if line := u.lineAt(y); line != nil {
+		if side := line.inputAt(x, y); side != noBound {
+			a.wheelBound(&u.search.Rows[line.index], side == upperBound, delta)
+			return
 		}
-		u.wheelDelta += delta
-		steps := u.wheelDelta / 120
-		u.wheelDelta %= 120
-		if steps == 0 {
-			return true
-		}
-		raw := u.boundText()
-		v := bound(raw, bound(r.Default(u.field == &r.Max), r.Original()))
-		units := 100
-		if r.Decimal {
-			units = 1
-		}
-		v = (math.Round(v*100) + float64(steps*units)) / 100
-		if r.AllowZeroMin {
-			v = max(0, v)
-		}
-		if lo, hi, ok := r.Limits(); ok && u.search.Item.Rarity == "Unique" {
-			v = max(lo, min(hi, v))
-		}
-		v = min(1e9, max(-1e9, v))
-		value := strconv.FormatFloat(v, 'f', -1, 64)
+	}
+	u.wheelField = nil
+	a.scroll(delta)
+}
+
+func (a *application) wheelBound(r *trade.Row, upper bool, delta int) {
+	u := &a.ui
+	field, peer := &r.Min, &r.Max
+	if upper {
+		field, peer = &r.Max, &r.Min
+	}
+	steps := u.wheelSteps(field, delta)
+	if steps == 0 {
+		return
+	}
+	if u.edit != 0 && u.field != field {
+		u.finishEdit(true)
+	}
+	exact := u.search.Bounds == trade.BoundExact
+	if u.edit != 0 {
+		// Keep keyboard edits in the native control so Esc still restores the original.
+		value := u.steppedBound(r, u.boundText(), upper, steps)
 		sendMessage.Call(u.edit, 0xc, 0, uintptr(unsafe.Pointer(wide(value))))
+		if exact {
+			u.exactPeer = peer
+		}
 		sendMessage.Call(u.edit, 0xb1, 0, ^uintptr(0))
-		return true
+		return
 	}
-	return false
+	next := u.steppedBound(r, *field, upper, steps)
+	if *field != next || !r.Enabled || exact && *peer != next {
+		if exact {
+			*peer = next
+		}
+		*field, r.Enabled = next, true
+		u.status = idleStatus
+		u.updateFilterCount()
+		a.clearOffers()
+		a.redraw()
+	}
+}
+
+func (u *overlay) wheelSteps(field *string, delta int) int {
+	if field != u.wheelField {
+		u.wheelField, u.wheelDelta = field, 0
+	}
+	u.wheelDelta += delta
+	steps := u.wheelDelta / 120
+	u.wheelDelta %= 120
+	return steps
+}
+
+func (u *overlay) steppedBound(r *trade.Row, raw string, upper bool, steps int) string {
+	v := bound(raw, bound(r.Default(upper), r.Original()))
+	units := 100
+	if r.Decimal {
+		units = 1
+	}
+	v = (math.Round(v*100) + float64(steps*units)) / 100
+	if r.AllowZeroMin {
+		v = max(0, v)
+	}
+	if lo, hi, ok := r.Limits(); ok && u.search.Item.Rarity == "Unique" {
+		v = max(lo, min(hi, v))
+	}
+	if u.search.Bounds != trade.BoundExact {
+		if upper {
+			v = max(v, bound(r.Min, v))
+		} else {
+			v = min(v, bound(r.Max, v))
+		}
+	}
+	v = min(1e9, max(-1e9, v))
+	return strconv.FormatFloat(v, 'f', -1, 64)
 }
 
 func bound(text string, fallback float64) float64 {
@@ -95,6 +164,10 @@ func scaleFor(r trade.Row) sliderScale {
 	}
 	radius = max(radius, math.Abs(bound(r.Min, v)-v), math.Abs(bound(r.Max, v)-v))
 	return sliderScale{origin: v, low: v - radius, high: v + radius, decimal: r.Decimal}
+}
+
+func (s sliderScale) atOrigin(text string) bool {
+	return text != "" && bound(text, math.NaN()) == s.origin
 }
 
 func (s sliderScale) position(text string, fallback int) int {
@@ -132,11 +205,12 @@ func (s sliderScale) value(x int, upper bool) float64 {
 }
 
 type sliderDrag struct {
-	row                *trade.Row
-	scale              sliderScale
-	top, start, handle int
-	grabOffset         int
-	moved              bool
+	row        *trade.Row
+	scale      sliderScale
+	top, start int
+	handle     boundSide
+	grabOffset int
+	moved      bool
 }
 
 func newDrag(r *trade.Row, x, top int) sliderDrag {
@@ -144,24 +218,25 @@ func newDrag(r *trade.Row, x, top int) sliderDrag {
 	d := sliderDrag{row: r, scale: s, top: top, start: x}
 	lo, hi := s.position(r.Min, sliderLeft), s.position(r.Max, sliderRight)
 	// With coincident handles, wait for the user to choose a direction.
-	if r.Min != "" && r.Max != "" && lo == hi && x >= lo-snapDistance && x <= hi+snapDistance {
+	if r.Min != "" && r.Max != "" && lo == hi && x >= lo-grabRadius && x <= hi+grabRadius {
+		d.grabOffset = lo - x
 		return d
 	}
 	if (r.Min == "") != (r.Max == "") {
-		d.handle = 1
+		d.handle = upperBound
 		if r.Max == "" {
-			d.handle = -1
+			d.handle = lowerBound
 		}
 	} else if x*2 <= lo+hi {
-		d.handle = -1
+		d.handle = lowerBound
 	} else {
-		d.handle = 1
+		d.handle = upperBound
 	}
 	thumb := lo
-	if d.handle == 1 {
+	if d.handle == upperBound {
 		thumb = hi
 	}
-	if x >= thumb-5 && x <= thumb+5 {
+	if x > thumb-grabRadius && x < thumb+grabRadius {
 		d.grabOffset = thumb - x
 	} else {
 		d.moved = true // A click on the track moves the nearest handle immediately.
@@ -174,20 +249,20 @@ func (d *sliderDrag) move(x int) bool {
 		return false
 	}
 	d.moved = true
-	if d.handle == 0 {
+	if d.handle == noBound {
 		if x < d.start {
-			d.handle = -1
+			d.handle = lowerBound
 		} else {
-			d.handle = 1
+			d.handle = upperBound
 		}
 	}
 	r := d.row
 	if x > sliderLeft && x < sliderRight {
 		x += d.grabOffset
 	}
-	v := d.scale.value(x, d.handle > 0)
+	v := d.scale.value(x, d.handle == upperBound)
 	field := &r.Min
-	if d.handle < 0 {
+	if d.handle == lowerBound {
 		v = min(v, bound(r.Max, v))
 	} else {
 		field = &r.Max
@@ -203,7 +278,7 @@ func (d *sliderDrag) move(x int) bool {
 
 func (a *application) moveDrag(pixelX int) {
 	u := &a.ui
-	if u.drag.move(pixelX * 96 / u.dpi) {
+	if u.drag.move(u.logical(pixelX)) {
 		dirty := u.area(0, u.drag.top, width, rowHeight)
 		inset := int32(u.mainInset())
 		dirty.Left += inset
@@ -217,6 +292,7 @@ func (u *overlay) cancelDrag() {
 		return
 	}
 	u.drag = sliderDrag{}
+	u.hoverSlider = nil
 	releaseMouse.Call()
 }
 

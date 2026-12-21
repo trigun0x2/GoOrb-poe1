@@ -209,13 +209,17 @@ func TestNativeOverlay(t *testing.T) {
 		t.Fatal("edit unavailable")
 	}
 	sendMessage.Call(u.edit, 0xc, 0, uintptr(unsafe.Pointer(wide("12"))))
-	app.scroll(60)
+	wheelAtField(&app, fieldMin, 60)
 	if editorText(u.edit) != "12" {
 		t.Fatal("partial wheel tick")
 	}
-	app.scroll(60)
+	wheelAtField(&app, fieldMin, 60)
 	if editorText(u.edit) != "13" {
 		t.Fatal("missed wheel tick")
+	}
+	wheelAtField(&app, margin, 120)
+	if u.edit == 0 || u.search.Rows[0].Min != "28" || editorText(u.edit) != "13" {
+		t.Fatal("scrolling over the label committed the draft")
 	}
 	u.finishEdit(false)
 	if u.search.Rows[0].Min != "28" {
@@ -223,7 +227,7 @@ func TestNativeOverlay(t *testing.T) {
 	}
 	app.click(u.px(fieldMin+12), u.px(header+fieldY+15))
 	sendMessage.Call(u.edit, 0xc, 0, uintptr(unsafe.Pointer(wide("14"))))
-	app.scroll(-240)
+	wheelAtField(&app, fieldMin, -240)
 	app.priceHover(u.px(120), u.px(u.tradeTop()+barHeight+12))
 	if u.edit == 0 || app.prices.link != "" {
 		t.Fatal("lookup before hover delay")
@@ -237,7 +241,7 @@ func TestNativeOverlay(t *testing.T) {
 	u.search.Rows[0].Decimal = true
 	app.click(u.px(fieldMax+12), u.px(header+fieldY+15))
 	sendMessage.Call(u.edit, 0xc, 0, uintptr(unsafe.Pointer(wide("27,99"))))
-	app.scroll(120)
+	wheelAtField(&app, fieldMax, 120)
 	if editorText(u.edit) != "28" {
 		t.Fatal("decimal step", editorText(u.edit))
 	}

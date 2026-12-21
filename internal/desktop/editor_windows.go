@@ -72,11 +72,33 @@ func (u *overlay) finishEdit(commit bool) {
 	if commit {
 		if u.exchange == "" {
 			*u.field = u.boundText()
+			if u.exactPeer != nil {
+				*u.exactPeer = *u.field
+			}
 		} else {
 			*u.field = editorText(edit)
 		}
 	}
 	u.edit = 0
-	u.field = nil
+	if u.wheelField == u.field {
+		u.wheelField = nil
+	}
+	u.field, u.exactPeer = nil, nil
 	destroyWindow.Call(edit)
+}
+
+// Keep unfinished input attached to its row. Scrolling it out of view cancels the draft.
+func (u *overlay) alignBoundEditor() {
+	for _, line := range u.lines {
+		r := &u.search.Rows[line.index]
+		x := fieldMin
+		if u.field == &r.Max {
+			x = fieldMax
+		} else if u.field != &r.Min {
+			continue
+		}
+		setWindowPos.Call(u.edit, 0, uintptr(u.mainInset()+u.px(x)), uintptr(u.px(line.top+fieldY)), uintptr(u.px(fieldWidth)), uintptr(u.px(fieldHeight)), swpKeepFocus)
+		return
+	}
+	u.finishEdit(false)
 }

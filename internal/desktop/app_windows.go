@@ -270,7 +270,7 @@ func (a *application) run(demo bool) error {
 			continue
 		}
 		if msg.msg == wmMouseWheel && a.ui.edit != 0 && msg.hwnd == a.ui.edit && a.ui.exchange == "" {
-			a.scroll(int(int16(msg.w >> 16)))
+			a.mouseWheel(msg.w, msg.l)
 			continue
 		}
 		if msg.msg == wmKeyDown {

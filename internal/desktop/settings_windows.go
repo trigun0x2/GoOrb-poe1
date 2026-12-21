@@ -369,7 +369,7 @@ func (a *application) drawSettings() {
 		y := settingY(id)
 		bg := uintptr(panel)
 		if s.list != nil && s.list.id == id {
-			arrow = "⌃"
+			arrow = chevronUp
 		}
 		if id == s.focus {
 			bg = 0x293742
@@ -379,28 +379,34 @@ func (a *application) drawSettings() {
 		w := min(242, u.textWidth(3, value)+4)
 		u.text(34, y, settingsWidth-102-w, 37, 0, white, label, false)
 		u.text(settingsWidth-58-w, y, w, 37, 3, gold, value, false)
-		u.text(settingsWidth-54, y, 30, 37, symbolFont, dim, arrow, true)
+		if arrow != "" {
+			tint := uintptr(dim)
+			if id == s.focus || arrow == chevronUp {
+				tint = mint
+			}
+			u.text(settingsWidth-54, y, 30, 37, navigationFont, tint, arrow, true)
+		}
 	}
 	keys := a.shortcuts()
-	row(settingLeague, tr("Trade league", "Лига торговли"), a.leagues.Name(), "⌄")
-	row(settingMode, tr("Default search mode", "Режим поиска по умолчанию"), a.modeLabel(a.leagues.Mode), "⌄")
-	row(settingSellers, tr("Me, friends & enemies", "Я, друзья и враги"), tr("Edit", "Изменить"), "›")
-	row(settingPrice, tr("Price check", "Проверка цены"), keys.Price.String(), "›")
-	row(settingRegex, "Regex", keys.Regex.String(), "›")
-	row(settingChat, tr("Chat commands", "Команды чата"), tr("Configure", "Настроить"), "⌄")
+	row(settingLeague, tr("Trade league", "Лига торговли"), a.leagues.Name(), chevronDown)
+	row(settingMode, tr("Default search mode", "Режим поиска по умолчанию"), a.modeLabel(a.leagues.Mode), chevronDown)
+	row(settingSellers, tr("Me, friends & enemies", "Я, друзья и враги"), tr("Edit", "Изменить"), chevronRight)
+	row(settingPrice, tr("Price check", "Проверка цены"), keys.Price.String(), chevronRight)
+	row(settingRegex, "Regex", keys.Regex.String(), chevronRight)
+	row(settingChat, tr("Chat commands", "Команды чата"), tr("Configure", "Настроить"), chevronDown)
 	limit := tr("Off", "Выкл.")
 	if a.leagues.ShowRateLimit {
 		limit = tr("On", "Вкл.")
 	}
 	row(settingLimits, tr("Show rate limit", "Показывать лимиты запросов"), limit, "")
-	row(settingExtra, tr("Extra time to prevent spurious rate limiting", "Запас времени для лимитов запросов"), a.limitExtraLabel(a.leagues.LimitExtra()), "⌄")
+	row(settingExtra, tr("Extra time to prevent spurious rate limiting", "Запас времени для лимитов запросов"), a.limitExtraLabel(a.leagues.LimitExtra()), chevronDown)
 	ping := tr("Run test", "Запустить")
 	if a.diagnostics != nil {
 		ping = tr("Open", "Открыто")
 	} else if a.offerClient == nil {
 		ping = tr("Unavailable", "Недоступно")
 	}
-	row(settingPing, "Ping Trade", ping, "↗")
+	row(settingPing, "Ping Trade", ping, "\ue8a7")
 	tint := uintptr(dim)
 	status := a.lastClient.label(a.language())
 	if a.lastClient.state == clientElevated {

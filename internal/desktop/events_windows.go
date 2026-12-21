@@ -240,7 +240,7 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 		}
 	case 0x204: // WM_RBUTTONDOWN
 		if u := &a.ui; a.parent == nil && u.visible && u.exchange == "" && u.drag.row == nil {
-			a.clickFilter((int(int16(l))-u.mainInset())*96/u.dpi, int(int16(l>>16))*96/u.dpi, true)
+			a.clickFilter(u.logical(int(int16(l))-u.mainInset()), u.logical(int(int16(l>>16))), true)
 		}
 	case 0x202: // WM_LBUTTONUP
 		if a.ui.drag.row != nil {
@@ -250,7 +250,7 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 	case 0x1f, 0x215: // WM_CANCELMODE, WM_CAPTURECHANGED
 		a.endDrag()
 	case wmMouseWheel:
-		a.scroll(int(int16(w >> 16)))
+		a.mouseWheel(w, l)
 	case wmCommand:
 		if l != 0 && l == a.ui.edit {
 			switch w >> 16 {
@@ -258,6 +258,7 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 				a.finishEdit(true)
 				a.redraw()
 			case enChange: // EN_CHANGE
+				a.ui.exactPeer = nil // Manual typing edits one field again.
 				if a.ui.exchange == "" {
 					if a.prices.hover {
 						setTimer.Call(a.hwnd, timerHover, hoverDelay, 0)

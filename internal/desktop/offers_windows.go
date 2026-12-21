@@ -42,6 +42,7 @@ func (a *application) setHits(rows []trade.Listing) {
 	rows = a.ui.search.Refine(rows)
 	p.scroll = min(p.scroll, max(0, len(rows)-1))
 	p.hits, p.unfiltered = rows, 0
+	p.summary = priceStats(rows)
 	if a.parent != nil && a.ui.visible && a.ui.exchange == "" {
 		a.fitListings(len(rows))
 	}

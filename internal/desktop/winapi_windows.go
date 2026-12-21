@@ -90,6 +90,7 @@ var (
 	addFontMemory    = gdi.NewProc("AddFontMemResourceEx")
 	textExtent       = gdi.NewProc("GetTextExtentPoint32W")
 	roundRect        = gdi.NewProc("RoundRect")
+	gradientFill     = windows.NewLazySystemDLL("msimg32.dll").NewProc("GradientFill")
 	stockObject      = gdi.NewProc("GetStockObject")
 	brushColor       = gdi.NewProc("SetDCBrushColor")
 	textColor        = gdi.NewProc("SetTextColor")

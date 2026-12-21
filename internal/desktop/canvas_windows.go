@@ -9,11 +9,13 @@ import (
 type canvas struct {
 	dpi                       int
 	bufferWidth, bufferHeight int
-	fonts                     [actionFont + 1]uintptr
+	fonts                     [navigationFont + 1]uintptr
 	dc, bmp, old              uintptr
 }
 
 func (u *canvas) px(n int) int { return (n*u.dpi + 48) / 96 }
+
+func (u *canvas) logical(px int) int { return px * 96 / u.dpi }
 
 func (u *canvas) init(dpi int) {
 	u.dpi = dpi
@@ -66,15 +68,26 @@ func (u *canvas) buffer(dc uintptr) bool {
 }
 
 const (
-	white     = 0xf1f3f5
-	dim       = 0xabb6c3
-	red       = 0xff6368
-	dark      = 0x14191f
-	panel     = 0x1c222b
-	lineColor = 0x333e49
-	mint      = 0x77e3c2
-	gold      = 0xf4c783
-	selected  = 0x1a2a29
+	white             = 0xf1f3f5
+	dim               = 0xabb6c3
+	red               = 0xff6368
+	dark              = 0x14191f
+	panel             = 0x1c222b
+	lineColor         = 0x333e49
+	mint              = 0x77e3c2
+	gold              = 0xf4c783
+	selected          = 0x1a2a29
+	listingHighlight  = 0x26323c
+	listingStripe     = 0x181e26
+	boundFocus        = 0x223e3a
+	sliderBackground  = 0x323d4c
+	sliderMutedStart  = 0x596a7d
+	sliderMutedEnd    = 0x94a5b7
+	sliderActiveStart = 0x3c847a
+	sliderActiveEnd   = 0x91e8d0
+	sliderTick        = 0x8795a5
+	toggleOn          = 0x507491
+	tooltipBackground = 0x46546b
 )
 
 func color(rgb uintptr) uintptr { return rgb>>16 | rgb&0xff00 | (rgb&255)<<16 }
@@ -99,13 +112,34 @@ func (u *canvas) text(x, y, w, h, style int, rgb uintptr, s string, center bool)
 }
 
 func (u *canvas) rounded(x, y, w, h int, rgb uintptr) {
+	u.roundedBox(x, y, w, h, 8, rgb)
+}
+
+// GradientFill takes two TRIVERTEX points with 16-bit color channels.
+func (u *canvas) gradient(x, y, w, h int, from, to uintptr) {
+	type vertex struct {
+		x, y       int32
+		r, g, b, a uint16
+	}
+	r := u.area(x, y, w, h)
+	point := func(x, y int32, c uintptr) vertex {
+		return vertex{x, y, uint16(c>>16) << 8, uint16(c>>8) << 8, uint16(c) << 8, 0}
+	}
+	vertices := [2]vertex{point(r.Left, r.Top, from), point(r.Right, r.Bottom, to)}
+	mesh := [2]uint32{0, 1}
+	if ok, _, _ := gradientFill.Call(u.dc, uintptr(unsafe.Pointer(&vertices[0])), 2, uintptr(unsafe.Pointer(&mesh)), 1, 0); ok == 0 {
+		u.fill(x, y, w, h, to)
+	}
+}
+
+func (u *canvas) roundedBox(x, y, w, h, cornerDiameter int, rgb uintptr) {
 	r := u.area(x, y, w, h)
 	brush, _, _ := stockObject.Call(18) // DC_BRUSH
 	pen, _, _ := stockObject.Call(8)    // NULL_PEN
 	oldBrush, _, _ := selectObject.Call(u.dc, brush)
 	oldPen, _, _ := selectObject.Call(u.dc, pen)
 	brushColor.Call(u.dc, color(rgb))
-	diameter := uintptr(u.px(8))
+	diameter := uintptr(u.px(cornerDiameter))
 	roundRect.Call(u.dc, uintptr(r.Left), uintptr(r.Top), uintptr(r.Right+1), uintptr(r.Bottom+1), diameter, diameter)
 	selectObject.Call(u.dc, oldPen)
 	selectObject.Call(u.dc, oldBrush)
