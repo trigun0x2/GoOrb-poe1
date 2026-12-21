@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ward-sentry/GoOrb/releases/latest">Что нового</a> &nbsp; · &nbsp; <a href="https://github.com/ward-sentry/GoOrb/releases/latest/download/GoOrb-windows-amd64.zip">ZIP</a> &nbsp; · &nbsp; <a href="https://github.com/ward-sentry/GoOrb/releases/latest">SHA-256 &amp; VirusTotal</a> &nbsp; · &nbsp; <a href="https://t.me/GoOrbushka">Telegram</a>
+  <a href="https://github.com/ward-sentry/GoOrb/releases/latest">Что нового</a> &nbsp; · &nbsp; <a href="https://github.com/ward-sentry/GoOrb/releases/latest/download/GoOrb-windows-amd64.zip">ZIP</a> &nbsp; · &nbsp; <a href="https://github.com/ward-sentry/GoOrb/releases/latest">SHA-256</a> &nbsp; · &nbsp; <a href="#virustotal">VirusTotal</a> &nbsp; · &nbsp; <a href="https://t.me/GoOrbushka">Telegram</a>
 </p>
 
 <p align="center">
@@ -150,6 +150,29 @@ GoOrb повторно использует результаты поиска и
 Откройте **Ping Trade** в настройках для разового замера. GoOrb отправит один запрос поиска Ruby Ring в выбранной лиге. Он учитывается в лимите поиска. В консоли видны замеры только этого запроса. Для выхода нажмите **0** или **Esc**. [Как читать результаты](docs/guide.md#ping-trade).
 
 </details>
+
+## VirusTotal
+
+**Почему антивирус может предупредить о GoOrb?** Для горячих клавиш GoOrb отслеживает нажатия через `SetWindowsHookExW`, пока активно окно PoE 2. При нажатии **Ctrl+D** программа через `SendInput` отправляет игре **Ctrl+C**, чтобы скопировать описание предмета. Такие функции Windows используют и вредоносные программы, поэтому антивирусы могут считать их подозрительными.
+
+В одном из отчётов VirusTotal отмечены два предупреждения.
+
+| Антивирус | Предупреждение |
+| --- | --- |
+| Bkav Pro | `W32.Malware.3A07F8EA` |
+| Trapmine | `Malicious.moderate.ml.score` |
+
+По названиям предупреждений нельзя установить точную причину или подтвердить ложное срабатывание. Результаты могут меняться при повторной проверке.
+
+[Открыть VirusTotal для GoOrb.exe v1.6.0](https://www.virustotal.com/gui/file/388a3d827b8c5e0225fa729f6e290658b54d5c61380bd94488f39fc556c844c1/detection) · [Все версии и контрольные суммы](https://github.com/ward-sentry/GoOrb/releases)
+
+**Как проверить свой файл.** Откройте PowerShell в папке с GoOrb.exe и выполните команду
+
+```powershell
+Get-FileHash .\GoOrb.exe -Algorithm SHA256
+```
+
+Сравните результат со строкой `GoOrb.exe` в `SHA256SUMS.txt` для вашей версии. Совпадение подтверждает, что файл идентичен опубликованному. Если хеш отличается, не запускайте файл.
 
 ## Частые вопросы
 

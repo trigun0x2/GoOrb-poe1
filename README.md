@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ward-sentry/GoOrb/releases/latest">Release notes</a> &nbsp; · &nbsp; <a href="https://github.com/ward-sentry/GoOrb/releases/latest/download/GoOrb-windows-amd64.zip">ZIP</a> &nbsp; · &nbsp; <a href="https://github.com/ward-sentry/GoOrb/releases/latest">SHA-256 &amp; VirusTotal</a> &nbsp; · &nbsp; <a href="https://t.me/GoOrbushka">Telegram</a>
+  <a href="https://github.com/ward-sentry/GoOrb/releases/latest">Release notes</a> &nbsp; · &nbsp; <a href="https://github.com/ward-sentry/GoOrb/releases/latest/download/GoOrb-windows-amd64.zip">ZIP</a> &nbsp; · &nbsp; <a href="https://github.com/ward-sentry/GoOrb/releases/latest">SHA-256</a> &nbsp; · &nbsp; <a href="#virustotal">VirusTotal</a> &nbsp; · &nbsp; <a href="https://t.me/GoOrbushka">Telegram</a>
 </p>
 
 <p align="center">
@@ -150,6 +150,29 @@ Green means under 70% used, yellow 70–89%, and red 90% or more. A red countdow
 Open **Ping Trade** from **Settings** for one test search for a Ruby Ring in your selected league. It counts against your search limit. The console shows timings for this request only. Press **0** or **Esc** to close it.
 
 </details>
+
+## VirusTotal
+
+**Why might an antivirus flag GoOrb?** GoOrb uses `SetWindowsHookExW` to detect shortcuts while PoE 2 is in focus. When you press **Ctrl+D**, it uses `SendInput` to send **Ctrl+C** to the game and copy the item description. Malware can use these Windows features too, so antivirus engines may treat them as suspicious.
+
+Two warnings were reported on VirusTotal.
+
+| Engine | Detection |
+| --- | --- |
+| Bkav Pro | `W32.Malware.3A07F8EA` |
+| Trapmine | `Malicious.moderate.ml.score` |
+
+The labels alone don’t establish what triggered the warnings or whether they’re false positives. Results can change after a rescan.
+
+[View GoOrb.exe v1.6.0 on VirusTotal](https://www.virustotal.com/gui/file/388a3d827b8c5e0225fa729f6e290658b54d5c61380bd94488f39fc556c844c1/detection) · [All releases and checksums](https://github.com/ward-sentry/GoOrb/releases)
+
+**Check your file.** Open PowerShell in the folder containing GoOrb.exe and run
+
+```powershell
+Get-FileHash .\GoOrb.exe -Algorithm SHA256
+```
+
+Compare the result with the `GoOrb.exe` entry in `SHA256SUMS.txt` for your version. A match confirms the file is identical to the published download. If the hashes differ, don’t run it.
 
 ## Common questions
 
