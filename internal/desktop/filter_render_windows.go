@@ -90,6 +90,8 @@ func (a *application) drawFilters() {
 	u.fill(1, modeTop-10, width-2, 1, lineColor)
 	if u.compared != nil {
 		u.text(margin, modeTop, modeLeft-margin-6, modeHeight, 3, mint, "×  "+lang.Text("Comparing · ", "Сравнение · ")+u.compared.Seller, false)
+	} else if u.hoverSource != nil {
+		u.text(margin, modeTop, modeLeft-margin-6, modeHeight, 5, mint, lang.Text("Click · Change source", "Клик · Сменить тип"), false)
 	} else if u.hoverColumn != nil {
 		hint := lang.Text("Right-click · Show roll", "ПКМ · Показать ролл")
 		if u.hoverColumn == u.column {
@@ -207,12 +209,13 @@ func (u *overlay) drawRow(l *filterLine) {
 			value = r.RollText(v)
 		}
 	}
+	l.sourceBox = rect{}
 	if value != "" {
 		end -= 62
 		u.rounded(end, y+15, 58, 21, lineColor)
 		u.text(end, y+15, 58, 21, 3, mint, value, true)
 	} else {
-		end = u.drawBadges(*l, end)
+		end = u.drawBadges(l, end)
 	}
 	first, tail := u.splitLabel(r.Label, end-labelLeft)
 	if tail == "" {

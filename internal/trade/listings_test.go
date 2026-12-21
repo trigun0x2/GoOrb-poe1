@@ -136,6 +136,31 @@ func TestOnlineRoll(t *testing.T) {
 	}
 }
 
+func TestTrade2MixedDomains(t *testing.T) {
+	var offer OfferDetails
+	offer.Price.Amount, offer.Price.Currency, offer.Account.Name = 1, "divine", "Fixture"
+	const raw = `{"baseType":"Infernal Crossbow","explicitMods":[
+		{"description":"+3 to Level of all [Attack] Skills","domain":"crafted","hash":"stat.crafted.stat_3035140377"},
+		{"description":"+140 to [Accuracy|Accuracy] Rating","domain":"desecrated","hash":"stat_691932474"},
+		{"description":"+21 to [Dexterity]","hash":"stat.fractured.stat_3261801346"}
+	]}`
+	x, ok := offer.OnlineOffer([]byte(raw), "Standard")
+	if !ok || !x.fractured || len(x.Details) != 3 {
+		t.Fatal(x)
+	}
+	for i, tc := range []struct {
+		kind, id string
+		value    float64
+	}{
+		{"crafted", "3035140377", 3}, {"desecrated", "691932474", 140}, {"fractured", "3261801346", 21},
+	} {
+		v := x.values[tc.kind+".stat_"+tc.id]
+		if x.Details[i].Kind != tc.kind || v == nil || *v != tc.value || x.values["explicit.stat_"+tc.id] != nil {
+			t.Fatal(tc, x.Details, x.values)
+		}
+	}
+}
+
 func TestTrade2ModHashes(t *testing.T) {
 	var offer OfferDetails
 	offer.Price.Amount, offer.Price.Currency, offer.Account.Name = 450, "divine", "Fixture"

@@ -91,6 +91,8 @@ type Row struct {
 	value                     *float64
 	group, key                string
 	ids                       []string
+	sources                   []string
+	anySource                 bool
 	part                      string
 	Range                     *[2]float64
 	AllowZeroMin              bool
@@ -112,6 +114,31 @@ func (r Row) Default(upper bool) string {
 func (r Row) Available() bool { return r.group != "" || len(r.ids) > 0 }
 func (r Row) Numeric() bool   { return r.Available() && r.value != nil }
 func (r Row) Local() bool     { return r.part != "" }
+
+func (r Row) CanSwitchSource() bool { return len(r.sources) > 1 }
+
+// The clipboard kind and column preference stay tied to the original item.
+func (r Row) FilterSource() string {
+	if r.anySource {
+		return "any"
+	}
+	return r.Kind
+}
+
+func (r *Row) ToggleSource() {
+	if !r.CanSwitchSource() {
+		return
+	}
+	r.anySource = !r.anySource
+	r.Enabled = true
+}
+
+func (r Row) filterIDs() []string {
+	if r.anySource {
+		return r.sources
+	}
+	return r.ids
+}
 
 // ColumnKey deliberately excludes the translated label, roll and search bounds.
 func (r Row) ColumnKey() string {
@@ -223,6 +250,9 @@ func New(it item.Item) Search {
 		r.SourceText = m.Raw
 		r.Pending = m.CandidateID != "" && !r.Available()
 		r.Kind, r.Tier = m.Kind, m.Tier
+		if !r.Variant {
+			r.sources = m.TradeSources()
+		}
 		r.Fixed = m.Value != nil && len(m.Rolls) == 0 && m.Raw != ""
 		// A tier describes this item's roll, not the lowest searchable tier.
 		// Keep Range intact for presets and for unique items with a fixed pool.
@@ -397,30 +427,39 @@ func (s *Search) SetBounds(mode BoundMode) {
 
 type object = map[string]any
 
-func (r Row) bounds(lang item.Language) (object, error) {
-	b := object{}
-	for k, str := range map[string]string{"min": r.Min, "max": r.Max} {
+// Numeric bounds are in Trade's sign convention, including inverted stats.
+func (r Row) numericBounds(lang item.Language) (float64, float64, error) {
+	b := [2]float64{math.Inf(-1), math.Inf(1)}
+	for k, str := range [...]string{r.Min, r.Max} {
 		if str == "" {
 			continue
 		}
 		v, err := strconv.ParseFloat(str, 64)
 		if err != nil || math.IsNaN(v) || math.Abs(v) > 1e9 {
-			return nil, errors.New(lang.Text("Invalid number", "Некорректное число"))
+			return 0, 0, errors.New(lang.Text("Invalid number", "Некорректное число"))
 		}
 		b[k] = v
 	}
-	if b["min"] != nil && b["max"] != nil && b["min"].(float64) > b["max"].(float64) {
-		return nil, errors.New(lang.Text("Min exceeds max", "Минимум больше максимума"))
+	if b[0] > b[1] {
+		return 0, 0, errors.New(lang.Text("Min exceeds max", "Минимум больше максимума"))
 	}
 	if r.Invert {
-		inverted := object{}
-		if v, ok := b["min"].(float64); ok {
-			inverted["max"] = -v
-		}
-		if v, ok := b["max"].(float64); ok {
-			inverted["min"] = -v
-		}
-		return inverted, nil
+		return -b[1], -b[0], nil
+	}
+	return b[0], b[1], nil
+}
+
+func (r Row) bounds(lang item.Language) (object, error) {
+	lo, hi, err := r.numericBounds(lang)
+	if err != nil {
+		return nil, err
+	}
+	b := object{}
+	if !math.IsInf(lo, -1) {
+		b["min"] = lo
+	}
+	if !math.IsInf(hi, 1) {
+		b["max"] = hi
 	}
 	return b, nil
 }
@@ -448,6 +487,23 @@ func (s Search) URL(league string) (string, error) {
 		return "", errors.New(s.Item.Language.Text("URL too long — select fewer filters", "Слишком длинная ссылка. Убери часть фильтров"))
 	}
 	return link, nil
+}
+
+func (s Search) excludeFractured() bool {
+	it := s.Item
+	if !exactPreset(it) || it.Fractured || it.Rarity == "Currency" || it.Rarity == "Gem" {
+		return false
+	}
+	for _, r := range s.Rows {
+		if r.Enabled && !r.Local() {
+			for _, id := range r.filterIDs() {
+				if strings.HasPrefix(id, "fractured.") {
+					return false
+				}
+			}
+		}
+	}
+	return true
 }
 
 // Payload contains only the effective filters, in ascending price order.
@@ -486,7 +542,7 @@ func (s Search) Payload() ([]byte, error) {
 	if s.excludeSanctified() {
 		set("misc_filters", "sanctified", object{"option": "false"})
 	}
-	if exactPreset(it) && !it.Fractured && it.Rarity != "Currency" && it.Rarity != "Gem" {
+	if s.excludeFractured() {
 		set("misc_filters", "fractured_item", object{"option": "false"})
 	}
 	and := []object{}
@@ -530,7 +586,7 @@ func (s Search) Payload() ([]byte, error) {
 			continue
 		}
 		var options []object
-		for _, id := range r.ids {
+		for _, id := range r.filterIDs() {
 			options = append(options, object{"id": id, "value": b})
 		}
 		if len(options) == 1 {

@@ -56,6 +56,7 @@ type overlay struct {
 	hovered                         int
 	compared                        *trade.Listing
 	column, hoverColumn             *trade.Row
+	hoverSource                     *trade.Row
 	compareSide                     rect
 	compareLines                    []trade.ListingLine
 	compareOffset                   int
@@ -318,7 +319,7 @@ func (a *application) hide() {
 	u.finishEdit(false)
 	u.tracking = false
 	u.compared = nil
-	u.column, u.hoverColumn = nil, nil
+	u.column, u.hoverColumn, u.hoverSource = nil, nil, nil
 	u.wheelField = nil
 	u.search = trade.Search{}
 	u.lines = u.lines[:0]

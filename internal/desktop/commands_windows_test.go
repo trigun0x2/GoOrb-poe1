@@ -271,6 +271,35 @@ func TestChatDraftGuard(t *testing.T) {
 	}
 }
 
+func TestHideoutAfterTradeConfirmation(t *testing.T) {
+	var a application
+	const key = vkF1 + 4
+	a.commandShortcuts[0].key = key
+	// Enter in a game dialog is indistinguishable from opening chat.
+	a.observeChatKey(&keyboardEvent{vk: 13}, false)
+	cmd, match := a.shortcutAction(key, 0)
+	if match || cmd != "" || a.hideoutSkipReason(key, 0, match) != hideoutChat {
+		t.Fatal("expected chat warning without sending a command")
+	}
+	if a.hideoutSkipReason(vkF1+2, 0, false) != 0 || a.hideoutSkipReason(key, modCtrl, true) != 0 {
+		t.Fatal("unrelated shortcut triggered hideout warning")
+	}
+	a.observeChatKey(&keyboardEvent{vk: vkEscape}, false)
+	cmd, match = a.shortcutAction(key, 0)
+	if !match || cmd != "/hideout" || a.hideoutSkipReason(key, 0, match) != 0 {
+		t.Fatal("Esc should unblock the next hideout press")
+	}
+	a.pending = true
+	if a.hideoutSkipReason(key, 0, match) != hideoutCopy {
+		t.Fatal("missing clipboard diagnostic")
+	}
+	a.pending = false
+	a.queuedShortcut.Key = key
+	if a.hideoutSkipReason(key, 0, match) != hideoutQueued {
+		t.Fatal("missing queue diagnostic")
+	}
+}
+
 func TestCommandInput(t *testing.T) {
 	// Inspect the exact batch without injecting anything into the desktop.
 	for _, cmd := range chatCommands {

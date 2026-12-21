@@ -99,7 +99,7 @@ func sourceBadge(it item.Item, r *trade.Row) badge {
 	return badge{}
 }
 
-func (u *overlay) drawBadges(l filterLine, end int) int {
+func (u *overlay) drawBadges(l *filterLine, end int) int {
 	stack := l.tag.label != "" && l.tier.label != ""
 	left := end
 	for i, b := range []badge{l.tier, l.tag} {
@@ -109,12 +109,30 @@ func (u *overlay) drawBadges(l filterLine, end int) int {
 		if b.fg == 0 && b.bg != tierGold {
 			b.fg = dim
 		}
-		w := u.textWidth(6, b.label) + 8
+		r := &u.search.Rows[l.index]
+		changeable := i == 1 && r.CanSwitchSource()
+		var w int
+		if changeable {
+			// Keep both edges fixed when the shorter Any label replaces the source.
+			w = max(66, u.textWidth(6, b.label+" ›")+8)
+			if r.FilterSource() == "any" {
+				b = badge{u.search.Item.Language.Text("Any", "Любой"), selected, mint, selected}
+			}
+			b.label += " ›"
+			if u.hoverSource == r {
+				b.border = mint
+			}
+		} else {
+			w = u.textWidth(6, b.label) + 8
+		}
 		x := end - w - 6
 		left = min(left, x)
 		y := l.top + (l.height-16)/2
 		if stack {
 			y += 20*i - 10
+		}
+		if changeable {
+			l.sourceBox = rect{Left: int32(x), Top: int32(y), Right: int32(x + w), Bottom: int32(y + 16)}
 		}
 		if b.border != b.bg {
 			u.rounded(x-1, y-1, w+2, 18, b.border)

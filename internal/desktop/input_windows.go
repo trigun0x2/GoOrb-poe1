@@ -142,6 +142,10 @@ func onShortcut(code int32, msg uintptr, event *keyboardEvent) uintptr {
 			if !s.held && event.flags&0x90 == 0 {
 				mods = activeModifiers()
 				command, match = a.shortcutAction(event.vk, mods)
+				// Keep logging and tray notifications out of the low-level hook.
+				if reason := a.hideoutSkipReason(event.vk, mods, match); reason != 0 {
+					postMessage.Call(a.hwnd, wmHideoutSkipped, a.keyHook, uintptr(reason))
+				}
 			}
 			consume, trigger := s.handle(event, match)
 			keys := chord{event.vk, mods}

@@ -34,6 +34,30 @@ type mapping struct {
 var bases = make(map[string]bool)
 var stats = make(map[string]mapping)
 
+// A translation can be missing for one source. Index the canonical Trade stat
+// after item-specific parsing has distinguished local and global modifiers.
+var sourcesByStat = make(map[string][]string)
+
+func (m Mod) TradeSources() []string {
+	if m.Kind == "explicit" || len(m.IDs) != 1 || m.CandidateID != "" || len(m.Parts) != 0 {
+		return nil
+	}
+	stat, ok := strings.CutPrefix(m.IDs[0], m.Kind+".")
+	ids := sourcesByStat[stat]
+	if !ok || len(ids) < 2 || !slices.Contains(ids, m.IDs[0]) {
+		return nil
+	}
+	// Prefer the item's own roll if several sources match the chosen bounds.
+	out := make([]string, 1, len(ids))
+	out[0] = m.IDs[0]
+	for _, id := range ids {
+		if id != out[0] {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
 // Numeric literals in "per 100 maximum Life" must match exactly, and
 // must not contribute to the roll or its range.
 type literalTemplate struct {
@@ -66,6 +90,20 @@ func init() {
 		bases[strings.TrimSpace(line)] = true
 	}
 	loadStats(statTemplates)
+	for _, match := range stats {
+		if len(match.ids) != 1 || strings.Contains(match.flags, ":") {
+			continue
+		}
+		id := match.ids[0]
+		_, stat, ok := strings.Cut(id, ".")
+		if ok && strings.HasPrefix(stat, "stat_") && !strings.Contains(stat, "|") {
+			sourcesByStat[stat] = append(sourcesByStat[stat], id)
+		}
+	}
+	for stat, ids := range sourcesByStat {
+		slices.Sort(ids)
+		sourcesByStat[stat] = slices.Compact(ids)
+	}
 	loadStats(jewelOptions)
 	indexLiterals()
 	for line := range strings.Lines(variantRows) {
@@ -203,9 +241,6 @@ func (m *Mod) resolve(it *Item) {
 		if match, ok = lookup("enchant"); ok {
 			m.Kind = "enchant"
 		}
-	}
-	if !ok && m.Kind == "crafted" {
-		match, ok = lookup("explicit")
 	}
 	if !ok {
 		match, ok = m.lookupCandidate(pattern)

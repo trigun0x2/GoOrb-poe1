@@ -9,6 +9,7 @@ param(
     [string]$NotesFile,
     [string]$Catalog,
     [switch]$All,
+    [switch]$CheckTrade,
     [switch]$DryRun
 )
 
@@ -200,6 +201,7 @@ if ($Task -eq 'help') {
   .\dev.ps1 fmt | lint | test | check
   .\dev.ps1 coverage                 Audit a local snapshot [-Catalog path]
   .\dev.ps1 package                  Build a Windows ZIP, EXE and SHA256SUMS.txt
+  .\dev.ps1 run -CheckTrade          Test one live search and first page during restart
   .\dev.ps1 push                     Check and push existing commits
   .\dev.ps1 push -All -Message "Fix filters"
   .\dev.ps1 release -All -Message "Improve filters" [-Version 1.4.0] [-NotesFile dist/notes.md]
@@ -207,6 +209,7 @@ if ($Task -eq 'help') {
 '@
     return
 }
+if ($CheckTrade -and $Task -ne 'run') { throw '-CheckTrade requires run.' }
 if (($All -or $DryRun -or $Message) -and $Task -notin 'push','release') { throw 'Git options require push or release.' }
 if (($Version -or $NotesFile) -and $Task -ne 'release') { throw 'Version and NotesFile require release.' }
 if ($NotesFile) { $NotesFile = (Resolve-Path -LiteralPath $NotesFile).Path }
@@ -245,7 +248,7 @@ try {
         }
         default   {
             Build-Binary $output $current
-            & "$PSScriptRoot/tools/install-dev.ps1" -Run:($Task -eq 'run')
+            & "$PSScriptRoot/tools/install-dev.ps1" -Run:($Task -eq 'run') -CheckTrade:$CheckTrade
         }
     }
 } finally {

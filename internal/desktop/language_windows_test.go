@@ -22,6 +22,19 @@ func swordRU(t testing.TB) string {
 	return string(data)
 }
 
+func TestBrowserTradeLink(t *testing.T) {
+	s := trade.New(item.Item{Language: item.Russian, Base: "Ruby Ring", Rarity: "Rare", Class: "Rings"})
+	link, err := s.URL("HC Season")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ru := browserTradeLink(link, item.Russian)
+	if !strings.HasPrefix(ru, "https://ru.pathofexile.com/trade2/search/poe2/HC%20Season?q=") ||
+		strings.Replace(ru, "://ru.", "://www.", 1) != link || browserTradeLink(link, item.English) != link {
+		t.Fatal(ru, link)
+	}
+}
+
 func TestRussianSword(t *testing.T) {
 	it, err := item.Parse(strings.ReplaceAll(swordRU(t), "\n", "\r\n"))
 	if err != nil || it.Language != item.Russian || it.Base != "Holy Longsword" || it.Name != "Скорбящий голод" || it.DisplayBase != "Святой длинный меч" || it.Class != "Two Hand Swords" || it.Rarity != "Rare" || it.Level != 79 || math.Abs(it.DPS-214.675) > 1e-8 || len(it.Mods) != 5 {

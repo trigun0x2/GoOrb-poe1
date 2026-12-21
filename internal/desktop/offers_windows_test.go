@@ -2,6 +2,7 @@ package desktop
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"io"
 	"net"
@@ -21,6 +22,59 @@ import (
 	"github.com/ward-sentry/GoOrb/internal/market"
 	"github.com/ward-sentry/GoOrb/internal/trade"
 )
+
+var liveTrade = flag.Bool("live-trade", false, "Check one official trade search during a dev restart")
+
+func TestLiveTradeAny(t *testing.T) {
+	if !*liveTrade {
+		t.Skip("use dev.ps1 run -CheckTrade")
+	}
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir = filepath.Join(dir, "GoOrb")
+	cfg, err := config.Load(filepath.Join(dir, "config.json"))
+	if err != nil || cfg.ListingsURL != market.TradeURL {
+		t.Fatal("official trade source unavailable")
+	}
+	leagues := config.LoadLeagues(filepath.Join(dir, "leagues.json"), cfg.Leagues)
+	client := market.New()
+	client.SetLimitExtra(leagues.LimitExtra())
+	client.EnableLimitHistory(dir, cfg.ListingsURL)
+	if gate := client.SearchLimit(); !gate.Until.IsZero() {
+		t.Fatalf("trade paused until %v, no request sent", gate.Until)
+	}
+	it := item.Item{Class: "Crossbows", Base: "Infernal Crossbow", Rarity: "Rare"}
+	it.Mods = []item.Mod{it.ParseMod("+3 to Level of all Attack Skills", item.Mod{Kind: "crafted"})}
+	s := trade.New(it)
+	r := &s.Rows[0]
+	r.ToggleSource()
+	if r.FilterSource() != "any" || r.Min != "3" {
+		t.Fatal("unexpected test filter")
+	}
+	payload, err := s.Payload()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
+	defer cancel()
+	page, err := client.SearchOffers(ctx, cfg.ListingsURL, leagues.Name(), payload, func(req market.OfferRequest) {
+		t.Logf("search=%t fetch=%t", req.Endpoint == market.RateSearch, req.Endpoint == market.RateFetch)
+	})
+	if err != nil {
+		t.Fatalf("trade check failed: %T", err)
+	}
+	if len(page.Rows) == 0 {
+		t.Fatal("no priced listings to verify")
+	}
+	for i, lot := range page.Rows {
+		if v, ok := lot.Roll(*r); !ok || v < 3 {
+			t.Fatalf("listing %d: matching roll missing or below 3", i+1)
+		}
+	}
+	t.Logf("checked %d listings", len(page.Rows))
+}
 
 func TestRefreshKeepsPendingFetchAndVisiblePrices(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

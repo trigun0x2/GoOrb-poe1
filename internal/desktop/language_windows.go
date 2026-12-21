@@ -16,6 +16,16 @@ type clientPrefs struct {
 	Language item.Language `json:"language"`
 }
 
+// Localize only the browser destination. The API and offer cache share one URL.
+func browserTradeLink(link string, lang item.Language) string {
+	if lang == item.Russian {
+		if path, ok := strings.CutPrefix(link, "https://www.pathofexile.com/"); ok {
+			return "https://ru.pathofexile.com/" + path
+		}
+	}
+	return link
+}
+
 // The first paint happens before we save a newly detected language.
 // Menus and errors without an item use the last valid client language.
 func (a *application) language() item.Language {

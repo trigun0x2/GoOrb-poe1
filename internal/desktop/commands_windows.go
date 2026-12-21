@@ -108,6 +108,48 @@ func (a *application) observeChatKey(event *keyboardEvent, held bool) {
 	}
 }
 
+type hideoutSkip uintptr
+
+const (
+	hideoutChat hideoutSkip = iota + 1
+	hideoutCopy
+	hideoutQueued
+	hideoutModifiers
+)
+
+func (s hideoutSkip) String() string {
+	switch s {
+	case hideoutChat:
+		return "chat guard"
+	case hideoutCopy:
+		return "item copy pending"
+	case hideoutQueued:
+		return "shortcut pending"
+	case hideoutModifiers:
+		return "modifiers held"
+	}
+	return "unknown"
+}
+
+func (a *application) hideoutSkipReason(key uint32, mods uint8, matched bool) hideoutSkip {
+	if key == 0 || a.commandShortcuts[0].key != key {
+		return 0
+	}
+	switch {
+	case mods != 0:
+		if !matched {
+			return hideoutModifiers
+		}
+	case a.chatLikelyOpen:
+		return hideoutChat
+	case a.pending:
+		return hideoutCopy
+	case a.queuedShortcut.Key != 0:
+		return hideoutQueued
+	}
+	return 0
+}
+
 func (a *application) sendCommand(command string) {
 	game := a.game
 	if game == 0 || a.demo || a.pending || a.chatLikelyOpen || a.ui.edit != 0 || foreground() != game || !isGame(game) {
@@ -121,6 +163,8 @@ func (a *application) sendCommand(command string) {
 		a.recordClient(clientCheck{a.lastClient.exe, clientBlocked})
 		slog.Warn("chat shortcut blocked", "sent", n, "error", err)
 		a.showError(a.language().Text("Chat command blocked • Check game privileges", "Команда заблокирована • Проверь права игры"))
+	} else if command == "/hideout" {
+		slog.Info("hideout shortcut delivered to Windows")
 	}
 }
 

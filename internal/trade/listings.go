@@ -41,7 +41,21 @@ func tradeText(s string) string {
 	return strings.Join(strings.Fields(glossaryLink.ReplaceAllString(s, "$2")), " ")
 }
 
-type modLine struct{ Description, Hash string }
+type modLine struct{ Description, Hash, Domain string }
+
+// Trade2 mixes crafted, fractured and desecrated lines into explicitMods.
+// Older responses have only a qualified hash or a plain description.
+func (m modLine) source(fallback string) string {
+	kind := m.Domain
+	if kind == "" {
+		kind, _, _ = strings.Cut(strings.TrimPrefix(m.Hash, "stat."), ".")
+	}
+	switch kind {
+	case "explicit", "implicit", "crafted", "fractured", "desecrated", "rune", "enchant", "mutated", "veiled":
+		return kind
+	}
+	return fallback
+}
 
 func (m *modLine) UnmarshalJSON(b []byte) error {
 	if len(b) > 0 && b[0] == '"' {
@@ -219,13 +233,15 @@ func (x *Listing) setItem(it offerItem) {
 			if text == "" {
 				continue
 			}
-			x.Details = append(x.Details, ListingLine{block.kind, text})
-			m := source.ParseMod(text, item.Mod{Kind: block.kind})
+			kind := line.source(block.kind)
+			x.fractured = x.fractured || kind == "fractured"
+			x.Details = append(x.Details, ListingLine{kind, text})
+			m := source.ParseMod(text, item.Mod{Kind: kind})
 			// Trade2 prefixes mod hashes with "stat." (e.g. stat.explicit.stat_123).
 			// Keep the domain and any option suffix when matching catalog IDs.
 			line.Hash = strings.TrimPrefix(line.Hash, "stat.")
 			if strings.HasPrefix(line.Hash, "stat_") {
-				line.Hash = block.kind + "." + line.Hash
+				line.Hash = kind + "." + line.Hash
 			}
 			totals.add(m)
 			for _, id := range m.IDs {
@@ -348,12 +364,21 @@ func (x Listing) Roll(r Row) (float64, bool) {
 		}
 		return value, found
 	}
-	ids := r.ids
+	ids := r.filterIDs()
+	var lo, hi float64
+	checkBounds := r.anySource && r.Enabled
+	if checkBounds {
+		var err error
+		lo, hi, err = r.numericBounds(item.English)
+		if err != nil {
+			return 0, false
+		}
+	}
 	if r.key != "" {
 		ids = []string{r.key}
 	}
 	for _, id := range ids {
-		if v := x.values[id]; v != nil {
+		if v := x.values[id]; v != nil && (!checkBounds || *v >= lo && *v <= hi) {
 			if r.Invert {
 				return -*v, true
 			}
@@ -384,6 +409,7 @@ func (s Search) Match(rows []Listing) []Listing {
 	category := s.Category()
 	it := s.Item
 	name := s.UniqueName()
+	excludeFractured := s.excludeFractured()
 	for _, x := range rows {
 		available := x.Online && mode != Instant || x.Instant && mode != Online
 		if x.base != it.Base && (s.SameBase || category == "" || categoryFor(item.Item{Base: x.base}) != category) {
@@ -393,7 +419,7 @@ func (s Search) Match(rows []Listing) []Listing {
 			s.Corruption == Corrupted && !x.corrupted || s.Corruption == Uncorrupted && x.corrupted ||
 			s.Corruption == NotTwiceCorrupted && x.twiceCorrupted ||
 			s.excludeMirrored() && x.mirrored || s.excludeSanctified() && x.sanctified ||
-			exactPreset(it) && !it.Fractured && x.fractured {
+			excludeFractured && x.fractured {
 			continue
 		}
 		hits = append(hits, x)
@@ -406,7 +432,7 @@ func (s Search) Match(rows []Listing) []Listing {
 		if err != nil {
 			return nil
 		}
-		ids := r.ids
+		ids := r.filterIDs()
 		if r.key != "" {
 			if len(b) == 0 {
 				continue

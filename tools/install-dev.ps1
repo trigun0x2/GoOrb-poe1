@@ -1,6 +1,7 @@
-param([switch]$Run)
+param([switch]$Run, [switch]$CheckTrade)
 
 $ErrorActionPreference = 'Stop'
+if ($CheckTrade -and !$Run) { throw '-CheckTrade requires -Run.' }
 $root = Split-Path -Parent $PSScriptRoot
 $exe = Join-Path $root 'GoOrb.exe'
 $build = Join-Path $root 'dist/dev/GoOrb.exe'
@@ -55,6 +56,12 @@ namespace GoOrb {
 
 $replaced = $false
 try {
+    # The outgoing client has closed. The next one will load the test's rate history.
+    if ($CheckTrade) {
+        if (Get-Process -Name GoOrb -ErrorAction SilentlyContinue) { throw 'GoOrb is still running.' }
+        go test -mod=readonly -count=1 -v -run '^TestLiveTradeAny$' ./internal/desktop -args -live-trade
+        if ($LASTEXITCODE) { throw 'Live trade check failed.' }
+    }
     if (Test-Path -LiteralPath $exe) {
         [IO.File]::Replace($build, $exe, $backup)
         $replaced = $true

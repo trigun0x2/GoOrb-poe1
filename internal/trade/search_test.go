@@ -9,6 +9,131 @@ import (
 	"github.com/ward-sentry/GoOrb/internal/item"
 )
 
+func TestTradeSourceSelection(t *testing.T) {
+	it := item.Item{Class: "Crossbows", Base: "Infernal Crossbow", Rarity: "Rare"}
+	it.Mods = []item.Mod{it.ParseMod("+3 to Level of all Attack Skills", item.Mod{Kind: "crafted"})}
+	s := New(it)
+	r := &s.Rows[0]
+	r.Min, r.Max = "2", "4"
+	const original = "crafted.stat_3035140377"
+	lot := Listing{values: map[string]*float64{"explicit.stat_3035140377": new(3.0)}}
+	for _, kind := range []string{"any", "crafted", "any", "crafted"} {
+		r.ToggleSource()
+		body, err := s.Payload()
+		if err != nil || !r.Enabled || r.Min != "2" || r.Max != "4" || r.FilterSource() != kind || r.ColumnKey() != original || it.Mods[0].IDs[0] != original {
+			t.Fatal(kind, err, r)
+		}
+		for _, source := range []string{"explicit", "fractured", "crafted", "implicit"} {
+			want := source == kind || kind == "any" && source != "implicit"
+			if strings.Contains(string(body), `"`+source+`.stat_3035140377"`) != want {
+				t.Fatal(kind, string(body))
+			}
+		}
+		if _, ok := lot.Roll(*r); ok != (kind == "any") {
+			t.Fatal(kind, ok)
+		}
+	}
+}
+
+func TestAnyMatchingRoll(t *testing.T) {
+	it := item.Item{Base: "Ruby Ring", Class: "Rings", Rarity: "Rare"}
+	it.Mods = []item.Mod{it.ParseMod("+10 to maximum Life", item.Mod{Kind: "implicit"})}
+	s := New(it)
+	s.Rows = s.Rows[:1]
+	r := &s.Rows[0]
+	r.ToggleSource()
+	x := Listing{Online: true, Instant: true, base: it.Base, rarity: it.Rarity, values: map[string]*float64{
+		"implicit.stat_3299347043": new(10.0), "explicit.stat_3299347043": new(95.0),
+	}}
+	for _, tc := range []struct {
+		min, max string
+		want     float64
+		ok       bool
+	}{
+		{"80", "", 95, true}, {"", "10", 10, true}, {"11", "94", 0, false},
+		{"10", "95", 10, true}, {"95", "95", 95, true}, {"96", "90", 0, false},
+	} {
+		r.Min, r.Max = tc.min, tc.max
+		got, ok := x.Roll(*r)
+		if got != tc.want || ok != tc.ok || (len(s.Match([]Listing{x})) == 1) != tc.ok {
+			t.Fatal(tc, got, ok)
+		}
+	}
+	r.Min, r.Max, r.Invert = "-100", "-90", true
+	if v, ok := x.Roll(*r); !ok || v != -95 {
+		t.Fatal(v, ok)
+	}
+}
+
+func TestAnyFracturedPreset(t *testing.T) {
+	it := item.Item{Base: "Ruby Ring", Class: "Rings", Rarity: "Rare", Unidentified: true}
+	it.Mods = []item.Mod{it.ParseMod("+10 to maximum Life", item.Mod{Kind: "implicit"})}
+	s := New(it)
+	s.Rows = s.Rows[:1]
+	r := &s.Rows[0]
+	x := Listing{Online: true, Instant: true, base: it.Base, rarity: it.Rarity, fractured: true, values: map[string]*float64{"fractured.stat_3299347043": new(95.0)}}
+	for _, anySource := range []bool{true, false} {
+		r.ToggleSource()
+		r.Min, r.Max = "80", ""
+		body, err := s.Payload()
+		if err != nil || strings.Contains(string(body), "fractured_item") == anySource || (len(s.Match([]Listing{x})) == 1) != anySource {
+			t.Fatal(anySource, err, string(body))
+		}
+	}
+}
+
+func TestAnySameSourcesAcrossLanguages(t *testing.T) {
+	for _, text := range []string{"15% chance to inflict Bleeding on Hit", "15% шанс наложить кровотечение при нанесении удара"} {
+		it := item.Item{Base: "Ruby Ring", Class: "Rings", Rarity: "Rare"}
+		it.Mods = []item.Mod{it.ParseMod(text, item.Mod{Kind: "implicit"})}
+		s := New(it)
+		s.Rows[0].ToggleSource()
+		body, err := s.Payload()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, kind := range []string{"implicit", "explicit", "rune", "enchant"} {
+			if !strings.Contains(string(body), kind+".stat_1519615863") {
+				t.Fatal(text, kind, string(body))
+			}
+		}
+	}
+}
+
+func TestSourceWithFixedNumbers(t *testing.T) {
+	for _, text := range []string{"10% chance for Skills to retain 40% of Glory on use", "10% шанс сохранить 40% Славы при использовании умений"} {
+		it := item.Item{Base: "Infernal Crossbow", Class: "Crossbows", Rarity: "Rare"}
+		it.Mods = []item.Mod{it.ParseMod(text, item.Mod{Kind: "crafted"})}
+		s := New(it)
+		r := &s.Rows[0]
+		r.ToggleSource()
+		if r.Original() != 10 || len(it.Mods[0].Rolls) != 1 || r.FilterSource() != "any" || len(r.filterIDs()) != 3 {
+			t.Fatal(text, r, it.Mods)
+		}
+	}
+}
+
+func TestUnavailableCraftedDoesNotSearchExplicit(t *testing.T) {
+	it := item.Item{Base: "Infernal Crossbow", Class: "Crossbows", Rarity: "Rare"}
+	it.Mods = []item.Mod{it.ParseMod("15% chance when you Reload a Crossbow to be immediate", item.Mod{Kind: "crafted"})}
+	s := New(it)
+	r := &s.Rows[0]
+	r.ToggleSource()
+	if r.Available() || r.Enabled || r.CanSwitchSource() || r.Kind != "crafted" || r.Label != it.Mods[0].Text {
+		t.Fatal(r)
+	}
+}
+
+func TestOriginalExplicitHasNoSourceSelector(t *testing.T) {
+	it := item.Item{Class: "Crossbows", Base: "Infernal Crossbow", Rarity: "Rare"}
+	it.Mods = []item.Mod{it.ParseMod("+3 to Level of all Attack Skills", item.Mod{Kind: "explicit"})}
+	s := New(it)
+	r := &s.Rows[0]
+	if r.ColumnKey() != "explicit.stat_3035140377" || r.CanSwitchSource() {
+		t.Fatal(r)
+	}
+}
+
 func TestMapModifierContext(t *testing.T) {
 	for _, text := range []string{
 		"5% increased Quantity of Items found in this Area",

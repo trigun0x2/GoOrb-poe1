@@ -309,6 +309,7 @@ func (a *application) openTrade() {
 			return
 		}
 	}
+	link = browserTradeLink(link, a.language())
 	a.ui.status = a.language().Text("Opening official trade…", "Открываем сайт торговли…")
 	a.opening = true
 	a.redraw()

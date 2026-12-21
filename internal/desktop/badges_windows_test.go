@@ -1,6 +1,7 @@
 package desktop
 
 import (
+	"runtime"
 	"testing"
 
 	"github.com/ward-sentry/GoOrb/internal/item"
@@ -58,6 +59,55 @@ func TestSwordBadges(t *testing.T) {
 		l := u.lines[i]
 		if l.tag.label != tc.source || l.tier.label != tc.tier || l.tag.bg != tc.bg {
 			t.Fatal(i, l, tc)
+		}
+	}
+}
+
+func TestSourceBadgeClick(t *testing.T) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	dc, _, _ := getDC.Call(0)
+	defer releaseDC.Call(0, dc)
+	var a application
+	u := &a.ui
+	defer u.release()
+	it := item.Item{Class: "Crossbows", Base: "Infernal Crossbow", Rarity: "Rare"}
+	for _, dpi := range []int{96, 144, 192} {
+		u.prepare(dpi, 1200)
+		if !u.buffer(dc) {
+			t.Fatal("no buffer")
+		}
+		u.box = rect{Bottom: 1200}
+		for _, lang := range []item.Language{item.English, item.Russian} {
+			it.Language = lang
+			for _, kind := range []string{"crafted", "desecrated", "implicit", "fractured", "rune", "enchant"} {
+				it.Mods = []item.Mod{it.ParseMod("+10 to maximum Life", item.Mod{Kind: kind, Tier: 1})}
+				u.search = trade.New(it)
+				u.showHidden = true
+				u.arrangeFilters()
+				l := &u.lines[0]
+				u.drawRow(l)
+				b := l.sourceBox
+				if b == (rect{}) || l.tier.label != "" && int(b.Top) < l.top+rowHeight/2 {
+					t.Fatal("missing or overlapping badge", b)
+				}
+				r := &u.search.Rows[l.index]
+				r.Enabled = false
+				a.prices.link = "old"
+				x, y := int(b.Left)+1, int(b.Top)+7
+				a.clickFilter(x, y, false)
+				if !r.Enabled || r.FilterSource() != "any" || a.prices.link != "" {
+					t.Fatal(dpi, r)
+				}
+				u.drawRow(&u.lines[0])
+				if l.sourceBox != b {
+					t.Fatal(dpi, lang, kind, b, l.sourceBox)
+				}
+				a.clickFilter(x, y, false)
+				if r.FilterSource() != kind || !r.Enabled {
+					t.Fatal(dpi, r)
+				}
+			}
 		}
 	}
 }

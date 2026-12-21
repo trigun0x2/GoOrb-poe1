@@ -37,6 +37,7 @@ var rarityOptions = [...]struct {
 type filterLine struct {
 	index, top, height      int
 	tag, tier               badge
+	sourceBox               rect
 	slider, fields, tooltip bool
 }
 
@@ -64,7 +65,7 @@ func (u *overlay) updateFilterCount() {
 func (u *overlay) arrangeFilters() {
 	u.updateFilterCount()
 	u.lines = u.lines[:0]
-	u.hoverColumn = nil
+	u.hoverColumn, u.hoverSource = nil, nil
 	u.hoverSlider = nil
 	u.hovered, u.extra, u.more = -1, false, false
 	if u.collapsed || u.exchange != "" || len(u.search.Rows) == 0 {
@@ -154,6 +155,18 @@ func (a *application) clickFilter(x, y int, rightClick bool) {
 	if !r.Available() {
 		return
 	}
+	if containsPoint(l.sourceBox, point{int32(x), int32(y)}) {
+		if rightClick {
+			a.finishEdit(true)
+		}
+		r.ToggleSource()
+		a.clearOffers()
+		u.updateFilterCount()
+		u.hovered = -1
+		u.status = idleStatus
+		a.redraw()
+		return
+	}
 	if rightClick && l.checkboxAt(x, y) {
 		a.toggleColumn(r)
 		return
@@ -213,10 +226,12 @@ func (a *application) hoverFilter(x, y int) {
 	}
 	x, y = u.logical(x), u.logical(y)
 	next := -1
-	var checkbox, slider *trade.Row
+	var checkbox, slider, source *trade.Row
 	handle := noBound
 	if l := u.lineAt(y); l != nil {
-		if handle = l.inputAt(x, y); handle != noBound {
+		if containsPoint(l.sourceBox, point{int32(x), int32(y)}) {
+			source = &u.search.Rows[l.index]
+		} else if handle = l.inputAt(x, y); handle != noBound {
 			slider = &u.search.Rows[l.index]
 		} else if l.sliderAt(x, y) && u.search.Rows[l.index].Available() {
 			slider = &u.search.Rows[l.index]
@@ -227,7 +242,8 @@ func (a *application) hoverFilter(x, y int) {
 			next = l.index
 		}
 	}
-	if next != u.hovered || checkbox != u.hoverColumn || slider != u.hoverSlider || handle != u.hoverHandle {
+	if next != u.hovered || checkbox != u.hoverColumn || source != u.hoverSource || slider != u.hoverSlider || handle != u.hoverHandle {
+		u.hoverSource = source
 		u.hoverSlider, u.hoverHandle = slider, handle
 		u.hovered, u.hoverColumn = next, checkbox
 		a.redraw()
