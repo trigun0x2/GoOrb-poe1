@@ -93,6 +93,30 @@ func TestInlineChoices(t *testing.T) {
 	}
 }
 
+func TestChatCommandPage(t *testing.T) {
+	a := application{configDir: t.TempDir(), commands: commandKeys{5, 6, 7, 8, 3}}
+	a.settings.canvas.dpi = 96
+	a.activateSetting(settingChat)
+	a.settingsPointer(point{36, 100}, true)
+	d := a.settings.list
+	if d == nil || d.command != 0 || d.rows() != commandChoices || d.top+d.rows()*d.rowHeight() > settingsHeight {
+		t.Fatal("expected all function keys and Off on one page", d)
+	}
+	a.settingsKey(vkF1+5, false)
+	if a.commands[0] != 5 || a.settings.list != d {
+		t.Fatal("overwrote a reserved key")
+	}
+	a.settingsKey(vkF1+11, false)
+	if a.settings.list.command != -1 || loadCommandKeys(a.commandPath())[0] != 12 {
+		t.Fatal("F12 did not save and return to commands")
+	}
+	a.settingsPointer(point{36, 100}, true)
+	a.settingsPointer(point{36, 100}, true)
+	if a.settings.list.command != -1 || loadCommandKeys(a.commandPath())[0] != 0 {
+		t.Fatal("Off did not clear the command")
+	}
+}
+
 func TestLeagueRefreshDuringSelection(t *testing.T) {
 	a := application{configDir: t.TempDir(), refreshing: true}
 	a.leagues.Current = []string{"Season A", "HC Season A"}

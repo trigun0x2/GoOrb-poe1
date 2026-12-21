@@ -363,6 +363,14 @@ func TestSearchPauseAcrossWindows(t *testing.T) {
 }
 
 func TestListingsHoverEndToEnd(t *testing.T) {
+	testListingsStart(t, false)
+}
+
+func TestListingsInstaEndToEnd(t *testing.T) {
+	testListingsStart(t, true)
+}
+
+func testListingsStart(t *testing.T, instant bool) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	h, _, err := createWindow.Call(0, uintptr(unsafe.Pointer(wide("STATIC"))), 0, 0x80000000, 0, 0, 0, 0, 0, 0, 0, 0)
@@ -443,11 +451,19 @@ func TestListingsHoverEndToEnd(t *testing.T) {
 	if calls.Load() != 0 || a.cancelOffers != nil {
 		t.Fatal("short hover made request")
 	}
-	a.priceHover(100, y)
-	if s := a.listingStatus(); s.badge != "Starting soon" {
-		t.Fatal(s)
+	if instant {
+		a.beginPrice()
+		if a.prices.hover || a.cancelOffers == nil {
+			t.Fatal("expected search without hover")
+		}
+		a.priceHover(100, y)
+	} else {
+		a.priceHover(100, y)
+		if s := a.listingStatus(); s.badge != "Starting soon" {
+			t.Fatal(s)
+		}
+		a.startPrice()
 	}
-	a.startPrice()
 	a.startPrice()
 	if s := a.listingStatus(); !strings.HasPrefix(s.badge, "Queued ·") {
 		t.Fatal(s)
@@ -478,7 +494,11 @@ func TestListingsHoverEndToEnd(t *testing.T) {
 		t.Fatal(len(a.prices.hits), calls.Load(), connections.Load())
 	}
 	a.resetPrices()
-	a.priceHover(100, y)
+	if instant {
+		a.beginPrice()
+	} else {
+		a.priceHover(100, y)
+	}
 	if s := a.listingStatus(); s.badge != "Cached · 11" {
 		t.Fatal(s)
 	}

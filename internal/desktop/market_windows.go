@@ -263,15 +263,21 @@ func (a *application) loadListings(refresh bool) {
 
 func (a *application) startPrice() {
 	killTimer.Call(a.hwnd, timerHover)
+	if a.prices.hover {
+		a.beginPrice()
+	}
+}
+
+func (a *application) beginPrice() {
 	p := &a.prices
-	if !p.hover || !a.ui.visible || a.ui.drag.row != nil || a.ui.exchange != "" {
+	if !a.ui.visible || a.ui.search.Item.Base == "" || a.ui.drag.row != nil || a.ui.exchange != "" || a.ui.stash != nil {
 		return
 	}
 	defer a.redraw()
 	if a.ui.edit != 0 {
 		a.finishEdit(true)
-		a.showCachedOffers()
 	}
+	a.showCachedOffers()
 	a.loadListings(false)
 	if p.filterError != "" {
 		return

@@ -120,21 +120,20 @@ func (a *application) openList(id, command int) {
 			return fmt.Sprintf("F%d", k)
 		}
 		if command >= 0 {
-			add(0, "‹  "+chatCommands[command], false, false)
 			for k := uint8(0); k < commandChoices; k++ {
 				selected := a.commands[command] == k
 				add(uintptr(firstCommand+command*commandChoices+int(k)), keyName(k), selected, !selected && !a.commandAvailable(command, k))
 			}
 		} else {
 			for i, cmd := range chatCommands {
-				add(uintptr(i), cmd+"    ·    "+keyName(a.commands[i])+"   ›", false, false)
+				add(uintptr(i), cmd, false, false)
 			}
 			if a.customInvalid {
 				add(0, tr("Check bindings.json", "Проверь bindings.json"), false, true)
 			} else {
 				add(customCommandMenu, tr("+ Add command…", "+ Добавить команду…"), false, false)
 				for i, b := range a.custom {
-					add(customCommandMenu+1+uintptr(i), b.String()+"    ·    "+b.Command, false, false)
+					add(customCommandMenu+1+uintptr(i), b.Command, false, false)
 				}
 			}
 		}
@@ -143,15 +142,32 @@ func (a *application) openList(id, command int) {
 		return
 	}
 	d.top = settingY(id) + 38
-	if d.top+d.rows()*choiceHeight > settingsHeight-6 {
+	if id == settingChat {
+		d.top = 90
+	} else if d.top+d.rows()*choiceHeight > settingsHeight-6 {
 		d.top = settingY(id) - d.rows()*choiceHeight
 	}
 	d.reveal()
 	a.settings.list = d
 }
 
-func (d *settingsList) rows() int { return min(8, len(d.choices)) }
-func (d *settingsList) reveal()   { d.offset = max(d.index-d.rows()+1, min(d.index, d.offset)) }
+func (d *settingsList) rows() int {
+	if d.id == settingChat {
+		return min((settingsHeight-d.top-16)/d.rowHeight(), len(d.choices))
+	}
+	return min(8, len(d.choices))
+}
+
+func (d *settingsList) rowHeight() int {
+	if d.id == settingChat {
+		if d.command < 0 {
+			return 40
+		}
+		return 33
+	}
+	return choiceHeight
+}
+func (d *settingsList) reveal() { d.offset = max(d.index-d.rows()+1, min(d.index, d.offset)) }
 func (d *settingsList) scroll(delta int) {
 	if delta == 0 {
 		return
@@ -191,6 +207,62 @@ func (d *settingsList) draw(u *canvas) {
 	}
 }
 
+func (a *application) showCommands(index int) {
+	a.openList(settingChat, -1)
+	d := a.settings.list
+	d.index = min(index, len(d.choices)-1)
+	d.reveal()
+}
+
+func (a *application) drawChatCommands() {
+	d, u := a.settings.list, &a.settings.canvas
+	tr := a.language().Text
+	title := tr("Chat commands", "Команды чата")
+	if d.command >= 0 {
+		title = chatCommands[d.command]
+		u.text(220, 43, 320, 32, 3, dim, tr("Press F1–F12 or select a key", "Нажми F1–F12 или выбери клавишу"), true)
+	}
+	u.text(margin, 43, 320, 32, 1, gold, title, false)
+	h := d.rowHeight()
+	for j := 0; j < d.rows(); j++ {
+		i := j + d.offset
+		c, y := d.choices[i], d.top+j*h
+		bg, fg := uintptr(panel), uintptr(white)
+		if c.disabled {
+			fg = dim
+		} else if c.selected || c.id == customCommandMenu {
+			fg = mint
+		}
+		if i == d.index && !c.disabled {
+			bg = 0x293742
+			u.fill(17, y, 3, h-1, mint)
+		}
+		u.fill(20, y, settingsWidth-40, h-1, bg)
+		u.text(34, y, 322, h-1, 0, fg, c.label, false)
+		switch {
+		case c.selected:
+			u.text(490, y, 40, h-1, symbolFont, mint, "✓", true)
+		case d.command >= 0 || c.disabled || c.id == customCommandMenu:
+			continue
+		default:
+			key := tr("Off", "Выкл.")
+			if c.id > customCommandMenu {
+				key = a.custom[c.id-customCommandMenu-1].String()
+			} else if k := a.commands[c.id]; k != 0 {
+				key = fmt.Sprintf("F%d", k)
+			}
+			w := u.textWidth(3, key) + 4
+			u.text(settingsWidth-62-w, y, w, h-1, 3, gold, key, false)
+			u.text(settingsWidth-54, y, 30, h-1, navigationFont, dim, chevronRight, true)
+		}
+	}
+	if n := len(d.choices); n > d.rows() {
+		height := h * d.rows()
+		thumb := max(16, height*d.rows()/n)
+		u.fill(settingsWidth-24, d.top+(height-thumb)*d.offset/(n-d.rows()), 3, thumb, mint)
+	}
+}
+
 func (a *application) chooseSetting() {
 	s := &a.settings
 	d := s.list
@@ -215,11 +287,11 @@ func (a *application) chooseSetting() {
 		prefs.RateLimitExtraMS = extraForMenu(c.id).Milliseconds()
 	case settingChat:
 		switch {
-		case d.command >= 0 && c.id == 0:
-			a.openList(settingChat, -1)
 		case d.command >= 0:
 			a.selectCommand(c.id)
+			a.showCommands(d.command)
 		case c.id >= customCommandMenu:
+			s.list = d
 			a.openBinding(int(c.id) - customCommandMenu - 1)
 		default:
 			a.openList(settingChat, int(c.id))
@@ -248,10 +320,15 @@ func (a *application) listKey(key uintptr) {
 	s := &a.settings
 	defer s.redraw()
 	d := s.list
+	if d.id == settingChat && d.command >= 0 && key >= vkF1 && key < vkF1+12 {
+		d.index = int(key-vkF1) + 1
+		a.chooseSetting()
+		return
+	}
 	switch key {
 	case vkEscape, vkLeft:
 		if d.command >= 0 {
-			a.openList(settingChat, -1)
+			a.showCommands(d.command)
 		} else {
 			s.list = nil
 		}
@@ -298,17 +375,25 @@ func (a *application) settingsPointer(pt point, click bool) {
 		return
 	}
 	if d := s.list; d != nil {
-		if len(d.choices) > d.rows() && containsPoint(u.area(choiceLeft+choiceWidth-10, d.top, 10, d.rows()*choiceHeight), pt) {
+		left, width, height := choiceLeft, choiceWidth, d.rowHeight()
+		if d.id == settingChat {
+			left, width = 20, settingsWidth-40
+			if click && containsPoint(u.area(0, 0, 165, 36), pt) {
+				a.listKey(vkEscape)
+				return
+			}
+		}
+		if len(d.choices) > d.rows() && containsPoint(u.area(left+width-10, d.top, 10, d.rows()*height), pt) {
 			if click {
 				y := int(pt.y)*96/u.dpi - d.top
-				d.index = max(0, min(len(d.choices)-1, y*len(d.choices)/(d.rows()*choiceHeight)))
+				d.index = max(0, min(len(d.choices)-1, y*len(d.choices)/(d.rows()*height)))
 				d.reveal()
 				s.redraw()
 			}
 			return
 		}
 		for i := 0; i < d.rows(); i++ {
-			if containsPoint(u.area(choiceLeft, d.top+i*choiceHeight, choiceWidth, choiceHeight), pt) {
+			if containsPoint(u.area(left, d.top+i*height, width, height), pt) {
 				if !click && d.index == d.offset+i {
 					return
 				}
@@ -320,7 +405,7 @@ func (a *application) settingsPointer(pt point, click bool) {
 				return
 			}
 		}
-		if click {
+		if click && d.id != settingChat {
 			s.list = nil
 			s.redraw()
 		}

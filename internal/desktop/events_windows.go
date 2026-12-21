@@ -41,6 +41,7 @@ const (
 	wmOpened            = 0x8002
 	wmShortcut          = 0x8003
 	wmHideoutSkipped    = 0x800a
+	wmChatGuard         = 0x800b
 	wmDismiss           = 0x8005
 	wmInspect           = 0x8008
 	wmDiagnosticsClosed = 0x8009
@@ -139,10 +140,19 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 		}
 	case wmShortcut:
 		a.dispatchShortcut(w, uint32(l))
+	case wmChatGuard:
+		reason := "chat toggle"
+		switch l {
+		case 1:
+			reason = "cancel"
+		case 2:
+			reason = "possible draft after returning"
+		}
+		slog.Info("chat guard", "active", w != 0, "reason", reason)
 	case wmHideoutSkipped:
 		if w == a.keyHook && w != 0 && foreground() == a.game {
 			slog.Info("hideout shortcut skipped", "reason", hideoutSkip(l).String())
-			if hideoutSkip(l) == hideoutChat && a.chatLikelyOpen {
+			if hideoutSkip(l) == hideoutChat && a.chat.guarded() {
 				a.notify("GoOrb · /hideout", a.language().Text(
 					"Chat may be open. Press Esc in the game and retry the shortcut.",
 					"Возможно, открыт чат. Нажмите Esc в игре и повторите команду."), 1, nil)

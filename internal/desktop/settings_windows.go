@@ -22,7 +22,7 @@ type settingsWindow struct {
 
 const (
 	settingsWidth  = 568
-	settingsHeight = 504
+	settingsHeight = 542
 	settingsAction = settingsWidth - margin - 134
 	settingsStyle  = 0x02c80000 // WS_CLIPCHILDREN | WS_CAPTION | WS_SYSMENU
 )
@@ -31,6 +31,7 @@ const (
 	settingMode
 	settingSellers
 	settingPrice
+	settingInsta
 	settingRegex
 	settingChat
 	settingLimits
@@ -180,11 +181,11 @@ func (a *application) settingsKey(key uintptr, repeat bool) bool {
 	if repeat && (key == vkEnter || key == vkSpace || key == vkEscape) {
 		return true
 	}
-	if s.list != nil {
-		a.listKey(key)
+	if s.binding != nil || s.sellerEditor != nil {
 		return true
 	}
-	if s.binding != nil || s.sellerEditor != nil {
+	if s.list != nil {
+		a.listKey(key)
 		return true
 	}
 	switch key {
@@ -242,7 +243,7 @@ func settingsProc(h, msg, w, l uintptr) uintptr {
 			}
 			return 0
 		case wmMouseWheel:
-			if d := s.list; d != nil {
+			if d := s.list; d != nil && s.binding == nil {
 				d.scroll(-int(int16(w >> 16)))
 				s.redraw()
 			}
@@ -286,10 +287,16 @@ func (s *settingsWindow) highlight(id int) {
 
 func settingY(id int) int {
 	if id == settingClient {
-		return 458
+		return settingsHeight - 46
 	}
-	i := id - firstSetting
-	return 36 + i*38 + i/3*34
+	y := 36 + (id-firstSetting)*38
+	if id >= settingPrice {
+		y += 34
+	}
+	if id >= settingLimits {
+		y += 34
+	}
+	return y
 }
 
 func (s *settingsWindow) hit(pt point) int {
@@ -309,6 +316,8 @@ func (a *application) activateSetting(id int) {
 		a.openSellers()
 	case settingPrice:
 		a.openBinding(bindPrice)
+	case settingInsta:
+		a.openBinding(bindInsta)
 	case settingRegex:
 		a.openBinding(bindRegex)
 	case settingLimits:
@@ -348,11 +357,19 @@ func (a *application) drawSettings() {
 	u := &s.canvas
 	tr := a.language().Text
 	u.fill(0, 0, settingsWidth, settingsHeight, dark)
-	if s.binding != nil || s.sellerEditor != nil {
-		u.text(margin, 5, settingsWidth-2*margin, 30, 3, mint, tr("‹  Settings", "‹  Настройки"), false)
-		if s.binding != nil {
+	chat := s.list != nil && s.list.id == settingChat
+	if s.binding != nil || s.sellerEditor != nil || chat {
+		back := tr("‹  Settings", "‹  Настройки")
+		if chat && (s.binding != nil || s.list.command >= 0) {
+			back = tr("‹  Chat commands", "‹  Команды чата")
+		}
+		u.text(margin, 5, settingsWidth-2*margin, 30, 3, mint, back, false)
+		switch {
+		case s.binding != nil:
 			a.drawBinding()
-		} else {
+		case chat:
+			a.drawChatCommands()
+		default:
 			a.drawSellers()
 		}
 		return
@@ -362,9 +379,9 @@ func (a *application) drawSettings() {
 	} else if a.leagueOffline {
 		u.text(300, 5, 246, 30, 2, dim, tr("Offline · saved leagues", "Нет соединения · сохранённые лиги"), true)
 	}
-	for i, label := range []string{tr("TRADE", "ТОРГОВЛЯ"), tr("SHORTCUTS", "ГОРЯЧИЕ КЛАВИШИ"), tr("REQUESTS", "ЗАПРОСЫ")} {
-		u.text(22, 5+i*148, 300, 30, 6, mint, label, false)
-	}
+	u.text(22, settingY(settingLeague)-31, 300, 30, 6, mint, tr("TRADE", "ТОРГОВЛЯ"), false)
+	u.text(22, settingY(settingPrice)-31, 300, 30, 6, mint, tr("SHORTCUTS", "ГОРЯЧИЕ КЛАВИШИ"), false)
+	u.text(22, settingY(settingLimits)-31, 300, 30, 6, mint, tr("REQUESTS", "ЗАПРОСЫ"), false)
 	row := func(id int, label, value, arrow string) {
 		y := settingY(id)
 		bg := uintptr(panel)
@@ -392,8 +409,9 @@ func (a *application) drawSettings() {
 	row(settingMode, tr("Default search mode", "Режим поиска по умолчанию"), a.modeLabel(a.leagues.Mode), chevronDown)
 	row(settingSellers, tr("Me, friends & enemies", "Я, друзья и враги"), tr("Edit", "Изменить"), chevronRight)
 	row(settingPrice, tr("Price check", "Проверка цены"), keys.Price.String(), chevronRight)
+	row(settingInsta, tr("Insta price check", "Мгновенная проверка цены"), keys.Insta.String(), chevronRight)
 	row(settingRegex, "Regex", keys.Regex.String(), chevronRight)
-	row(settingChat, tr("Chat commands", "Команды чата"), tr("Configure", "Настроить"), chevronDown)
+	row(settingChat, tr("Chat commands", "Команды чата"), tr("Configure", "Настроить"), chevronRight)
 	limit := tr("Off", "Выкл.")
 	if a.leagues.ShowRateLimit {
 		limit = tr("On", "Вкл.")
@@ -413,8 +431,8 @@ func (a *application) drawSettings() {
 		tint = gold
 		status += "  ›"
 	}
-	u.fill(20, 450, settingsWidth-40, 1, lineColor)
-	u.text(22, 458, settingsWidth-44, 38, 2, tint, tr("EN", "RU")+"    ·    "+status, false)
+	u.fill(20, settingY(settingClient)-8, settingsWidth-40, 1, lineColor)
+	u.text(22, settingY(settingClient), settingsWidth-44, 38, 2, tint, tr("EN", "RU")+"    ·    "+status, false)
 	if s.list != nil {
 		s.list.draw(u)
 	}

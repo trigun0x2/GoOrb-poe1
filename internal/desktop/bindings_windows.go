@@ -38,23 +38,53 @@ type commandBinding struct {
 const (
 	bindPrice = -2
 	bindRegex = -3
+	bindInsta = -4
 )
 
 type overlayHotkeys struct {
 	Price chord `json:"priceCheck"`
 	Regex chord `json:"regex"`
+	Insta chord `json:"instaPriceCheck,omitzero"`
+}
+
+func (k overlayHotkeys) priceCheck(c chord) bool {
+	return c.Key != 0 && (c == k.Price || c == k.Insta)
+}
+
+func (k *overlayHotkeys) binding(index int) *chord {
+	switch index {
+	case bindPrice:
+		return &k.Price
+	case bindInsta:
+		return &k.Insta
+	case bindRegex:
+		return &k.Regex
+	}
+	return nil
+}
+
+func (k overlayHotkeys) priceHint() string {
+	if k.Price.Key != 0 {
+		return k.Price.String()
+	}
+	return k.Insta.String()
+}
+
+func (k overlayHotkeys) canUnbind(index int) bool {
+	c := k.binding(index)
+	return c != nil && c.Key != 0
 }
 
 func (a *application) shortcuts() overlayHotkeys {
-	if a.hotkeys.Price.Key != 0 {
-		return a.hotkeys
+	if a.hotkeys != nil {
+		return *a.hotkeys
 	}
 	// Older installations store a validated Ctrl+letter in config.json.
 	price := chord{'D', modCtrl}
 	if len(a.cfg.Hotkey) == 6 {
 		price.Key = uint32(a.cfg.Hotkey[5])
 	}
-	return overlayHotkeys{price, chord{0x20, modShift}}
+	return overlayHotkeys{Price: price, Regex: chord{0x20, modShift}}
 }
 
 func (a *application) hotkeyPath() string {
@@ -62,19 +92,27 @@ func (a *application) hotkeyPath() string {
 }
 
 func (a *application) loadHotkeys() {
-	a.hotkeys = overlayHotkeys{}
+	a.hotkeys = nil
 	data, err := os.ReadFile(a.hotkeyPath())
 	if errors.Is(err, os.ErrNotExist) {
 		return
 	}
-	var keys overlayHotkeys
-	if err == nil && json.Unmarshal(data, &keys) == nil {
-		a.hotkeys = keys
-		if a.chordError(keys.Price, bindPrice) == "" && a.chordError(keys.Regex, bindRegex) == "" {
+	// Older files omit Insta. Explicit zero chords mean unbound, even for all three.
+	var saved struct {
+		Price *chord `json:"priceCheck"`
+		Regex *chord `json:"regex"`
+		Insta chord  `json:"instaPriceCheck"`
+	}
+	if err == nil && json.Unmarshal(data, &saved) == nil && saved.Price != nil && saved.Regex != nil {
+		a.hotkeys = &overlayHotkeys{Price: *saved.Price, Regex: *saved.Regex, Insta: saved.Insta}
+		valid := func(c chord, index int) bool {
+			return c == (chord{}) || a.chordError(c, index) == ""
+		}
+		if valid(*saved.Price, bindPrice) && valid(*saved.Regex, bindRegex) && valid(saved.Insta, bindInsta) {
 			return
 		}
 	}
-	a.hotkeys = overlayHotkeys{}
+	a.hotkeys = nil
 	slog.Warn("cannot load hotkeys.json, using default shortcuts")
 }
 
@@ -135,7 +173,7 @@ func (a *application) chordError(c chord, index int) string {
 	}
 	used := tr("This shortcut is already in use", "Это сочетание уже занято")
 	keys := a.shortcuts()
-	if index != bindPrice && c == keys.Price || index != bindRegex && c == keys.Regex {
+	if index != bindPrice && c == keys.Price || index != bindRegex && c == keys.Regex || index != bindInsta && c == keys.Insta {
 		return used
 	}
 	if c.Mods == 0 && c.Key >= vkF1 && !a.commands.available(-1, uint8(c.Key-vkF1+1)) {
@@ -184,9 +222,10 @@ func (a *application) clearQueuedShortcut() {
 // Chat needs all modifiers released. A price check can reuse physical Ctrl.
 func (a *application) runQueuedShortcut() {
 	cmd := a.queuedCommand
-	price := a.queuedShortcut == a.shortcuts().Price
+	keys := a.shortcuts()
+	price := keys.priceCheck(a.queuedShortcut)
 	expired := !a.shortcutDeadline.IsZero() && time.Now().After(a.shortcutDeadline)
-	blockedByChat := a.chatLikelyOpen && (!price || a.queuedShortcut.Mods != modCtrl)
+	blockedByChat := a.chat.guarded() && (!price || a.queuedShortcut.Mods != modCtrl)
 	if !price && cmd == "" || expired || blockedByChat || a.game == 0 || a.keyHook == 0 ||
 		a.pending || a.demo || foreground() != a.game {
 		a.clearQueuedShortcut()
@@ -201,9 +240,10 @@ func (a *application) runQueuedShortcut() {
 		}
 		return
 	}
+	instant := a.queuedShortcut == keys.Insta
 	a.clearQueuedShortcut()
 	if price {
-		a.copyItem()
+		a.copyItem(instant)
 	} else {
 		a.sendCommand(cmd)
 	}
@@ -224,17 +264,16 @@ type bindingEditor struct {
 }
 
 func (a *application) openBinding(index int) {
-	if index < bindRegex || index >= len(a.custom) || a.customInvalid && index >= -1 {
+	if index < bindInsta || index >= len(a.custom) || a.customInvalid && index >= -1 {
 		return
 	}
 	s := &a.settings
 	e := &bindingEditor{index: index}
 	value := ""
 	switch {
-	case index == bindPrice:
-		e.keys = a.shortcuts().Price
-	case index == bindRegex:
-		e.keys = a.shortcuts().Regex
+	case index < -1:
+		keys := a.shortcuts()
+		e.keys = *keys.binding(index)
 	case index >= 0:
 		b := a.custom[index]
 		value, e.keys = b.Command, b.chord
@@ -259,26 +298,25 @@ func (a *application) openBinding(index int) {
 
 func (a *application) saveBinding(remove bool) {
 	e := a.settings.binding
-	if e == nil || e.recording {
+	if e == nil || e.recording && (!remove || !a.shortcuts().canUnbind(e.index)) {
 		return
 	}
 	defer a.settings.redraw()
 	tr := a.language().Text
 	if e.index < -1 {
-		if e.err = a.chordError(e.keys, e.index); e.err != "" {
-			return
-		}
 		keys := a.shortcuts()
-		if e.index == bindPrice {
-			keys.Price = e.keys
+		if remove && keys.canUnbind(e.index) {
+			*keys.binding(e.index) = chord{}
+		} else if e.err = a.chordError(e.keys, e.index); e.err != "" {
+			return
 		} else {
-			keys.Regex = e.keys
+			*keys.binding(e.index) = e.keys
 		}
 		if err := localfile.WriteJSON(a.hotkeyPath(), keys); err != nil {
 			e.err = tr("Could not save hotkeys.json", "Не удалось сохранить hotkeys.json")
 			return
 		}
-		a.hotkeys = keys
+		a.hotkeys = &keys
 		if a.keyHook != 0 {
 			a.clearQueuedShortcut()
 			a.bindOverlayKeys()
@@ -323,6 +361,13 @@ func (a *application) saveBinding(remove bool) {
 		return
 	}
 	a.custom = next
+	if d := a.settings.list; d != nil && d.id == settingChat {
+		index := d.index
+		if e.index == -1 {
+			index = len(chatCommands) + len(next)
+		}
+		a.showCommands(index)
+	}
 	if a.keyHook != 0 {
 		a.clearQueuedShortcut()
 		a.bindCommands()
@@ -400,7 +445,7 @@ func (a *application) clickBinding(x, y int) {
 		}
 	case x >= settingsAction-110 && x < settingsAction-10:
 		a.settings.closeEditor()
-	case x < margin+136 && e.index >= 0:
+	case x < margin+136 && (e.index >= 0 || a.shortcuts().canUnbind(e.index)):
 		a.saveBinding(true)
 	}
 }
@@ -413,6 +458,8 @@ func (a *application) drawBinding() {
 	title := tr("New chat command", "Новая команда чата")
 	if e.index == bindPrice {
 		title = tr("Price check", "Проверка цены")
+	} else if e.index == bindInsta {
+		title = tr("Insta price check", "Мгновенная проверка цены")
 	} else if e.index == bindRegex {
 		title = "Regex"
 	} else if e.index >= 0 {
@@ -420,12 +467,13 @@ func (a *application) drawBinding() {
 	}
 	u.text(margin, 43, w, 32, 1, gold, title, false)
 	if e.index < -1 {
-		current := a.shortcuts().Price
-		if e.index == bindRegex {
-			current = a.shortcuts().Regex
+		keys := a.shortcuts()
+		current := keys.binding(e.index).String()
+		if current == "" {
+			current = tr("Not assigned", "Не назначено")
 		}
 		u.text(margin, 89, w, 20, 3, dim, tr("Current shortcut", "Текущие клавиши"), false)
-		u.text(margin, 113, w, 36, 1, white, current.String(), false)
+		u.text(margin, 113, w, 36, 1, white, current, false)
 	} else {
 		u.text(margin, 89, w, 20, 3, dim, tr("Command  ·  e.g. /help", "Команда  ·  например /help"), false)
 		u.rounded(margin, 113, w, 36, lineColor)
@@ -452,7 +500,9 @@ func (a *application) drawBinding() {
 		u.rounded(x, bindingButtons, w, 34, bg)
 		u.text(x, bindingButtons, w, 34, 3, fg, label, true)
 	}
-	if e.index >= 0 {
+	if a.shortcuts().canUnbind(e.index) {
+		button(margin, 136, tr("Unbind", "Отвязать"), panel, red)
+	} else if e.index >= 0 {
 		label := tr("Delete", "Удалить")
 		if e.confirmDelete {
 			label = tr("Delete now?", "Точно удалить?")

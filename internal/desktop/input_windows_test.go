@@ -246,7 +246,7 @@ func TestRegexCtrlR(t *testing.T) {
 	if consume, fire := s.handle(&keyboardEvent{vk: 'R', flags: 0x80}, false); !consume || fire {
 		t.Fatal("missing matching keyup")
 	}
-	if !a.chatLikelyOpen {
+	if !a.chat.guarded() {
 		t.Fatal("opening the picker must preserve chat input protection")
 	}
 	a.ui.stash = &stashPanel{}
@@ -254,7 +254,7 @@ func TestRegexCtrlR(t *testing.T) {
 	if !strings.Contains(a.ui.stash.err, "Esc") {
 		t.Fatal("expected chat recovery hint", a.ui.stash.err)
 	}
-	a.hotkeys.Regex = chord{Key: 'R'}
+	a.hotkeys = &overlayHotkeys{Regex: chord{Key: 'R'}}
 	if _, ok := a.shortcutAction('R', 0); ok {
 		t.Fatal("a printable shortcut must not interrupt typing in chat")
 	}

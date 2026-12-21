@@ -93,18 +93,76 @@ func appendText(keys []keyInput, text string) []keyInput {
 	return keys
 }
 
-// Avoid submitting a draft when the user opened chat with Enter. This is
-// best effort: mouse-opened chat isn't visible to the keyboard hook.
+type chatState uint8
+
+const (
+	chatClosed chatState = iota
+	chatOpened
+	chatUncertain // returned from another app after Enter without any editing
+	chatDraft
+)
+
+func (s chatState) guarded() bool { return s == chatOpened || s == chatDraft }
+
+// Only observe keys passed to the game. Never retain text or individual keys.
 func (a *application) observeChatKey(event *keyboardEvent, held bool) {
 	const injected, alt, keyUp = 0x10, 0x20, 0x80
-	if held || event.flags&(injected|alt|keyUp) != 0 {
+	if event.flags&keyUp != 0 || event.flags&injected != 0 && a.pending && event.vk == 'C' {
 		return
 	}
-	switch event.vk {
-	case 13:
-		a.chatLikelyOpen = !a.chatLikelyOpen
-	case 27:
-		a.chatLikelyOpen = false
+	if event.vk != vkEnter && event.vk != vkEscape {
+		switch k := event.vk; {
+		case k == vkTab, k == vkShift, k == 0x11, k == vkAlt, k >= 0xa0 && k <= 0xa5,
+			k == 0x5b, k == 0x5c, k >= vkF1 && k < vkF1+12:
+			return // modifiers, focus navigation and function keys
+		}
+		if a.chat == chatOpened || a.chat == chatUncertain {
+			if a.chat == chatUncertain && a.hwnd != 0 {
+				postMessage.Call(a.hwnd, wmChatGuard, 1, 2)
+			}
+			a.chat = chatDraft
+		}
+		return
+	}
+	if held || event.flags&(injected|alt) != 0 {
+		return
+	}
+	open := event.vk == vkEnter && !a.chat.guarded()
+	if !open && a.chat == chatClosed {
+		return
+	}
+	a.chat, a.chatWindow = chatClosed, 0
+	if open {
+		a.chat, a.chatWindow = chatOpened, a.game
+	}
+	// Log on the message loop, outside the low-level keyboard hook.
+	if a.hwnd != 0 {
+		var state, cancelled uintptr
+		if open {
+			state = 1
+		} else if event.vk == vkEscape {
+			cancelled = 1
+		}
+		postMessage.Call(a.hwnd, wmChatGuard, state, cancelled)
+	}
+}
+
+func (a *application) observeChatFocus(h uintptr) {
+	// A temporary NULL foreground or a GoOrb panel is not a switch to another app.
+	if a.chat != chatOpened || h == 0 || h == a.chatWindow || h == a.hwnd ||
+		h == a.settings.hwnd || a.pins[h] != nil {
+		return
+	}
+	a.chat = chatUncertain
+	slog.Info("chat guard", "active", false, "reason", "focus left game")
+}
+
+func (a *application) resumeChat(h uintptr) {
+	if a.chatWindow != 0 && a.chatWindow != h {
+		a.chat, a.chatWindow = chatClosed, 0
+		slog.Info("chat guard", "active", false, "reason", "different game window")
+	} else if a.chat == chatDraft {
+		slog.Info("chat guard", "active", true, "reason", "possible draft on game focus")
 	}
 }
 
@@ -140,7 +198,7 @@ func (a *application) hideoutSkipReason(key uint32, mods uint8, matched bool) hi
 		if !matched {
 			return hideoutModifiers
 		}
-	case a.chatLikelyOpen:
+	case a.chat.guarded():
 		return hideoutChat
 	case a.pending:
 		return hideoutCopy
@@ -152,18 +210,23 @@ func (a *application) hideoutSkipReason(key uint32, mods uint8, matched bool) hi
 
 func (a *application) sendCommand(command string) {
 	game := a.game
-	if game == 0 || a.demo || a.pending || a.chatLikelyOpen || a.ui.edit != 0 || foreground() != game || !isGame(game) {
+	if game == 0 || a.demo || a.pending || a.chat.guarded() || a.ui.edit != 0 || foreground() != game || !isGame(game) {
 		return
 	}
 	keys := commandInput(command)
 	if a.game != game || activeModifiers() != 0 || pressed(13) || foreground() != game {
 		return
 	}
+	// The command's own injected text is not a user draft.
+	a.chat, a.chatWindow = chatClosed, 0
 	if n, _, err := sendInput.Call(uintptr(len(keys)), uintptr(unsafe.Pointer(&keys[0])), unsafe.Sizeof(keys[0])); n != uintptr(len(keys)) {
+		a.chat, a.chatWindow = chatDraft, game
 		a.recordClient(clientCheck{a.lastClient.exe, clientBlocked})
 		slog.Warn("chat shortcut blocked", "sent", n, "error", err)
 		a.showError(a.language().Text("Chat command blocked • Check game privileges", "Команда заблокирована • Проверь права игры"))
-	} else if command == "/hideout" {
+		return
+	}
+	if command == "/hideout" {
 		slog.Info("hideout shortcut delivered to Windows")
 	}
 }
@@ -185,7 +248,7 @@ func (a *application) commandAvailable(index int, key uint8) bool {
 		return true
 	}
 	c := chord{Key: vkF1 + uint32(key) - 1}
-	if keys := a.shortcuts(); c == keys.Price || c == keys.Regex {
+	if keys := a.shortcuts(); keys.priceCheck(c) || c == keys.Regex {
 		return false
 	}
 	for _, b := range a.custom {

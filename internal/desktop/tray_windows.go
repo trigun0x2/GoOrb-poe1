@@ -13,7 +13,11 @@ func (a *application) tooltip(label string) {
 }
 
 func (a *application) priceTooltip() {
-	a.tooltip(a.language().Text("Price Check • ", "Проверка цены • ") + a.shortcuts().Price.String())
+	key := a.shortcuts().priceHint()
+	if key == "" {
+		key = a.language().Text("Not assigned", "Не назначено")
+	}
+	a.tooltip(a.language().Text("Price Check • ", "Проверка цены • ") + key)
 }
 
 // Windows sends the same NIN_BALLOONUSERCLICK for every notification on an icon.

@@ -54,6 +54,9 @@ func (a *application) shortcutFor(key uint32) *keyShortcut {
 	if key == a.shortcut.key {
 		return &a.shortcut
 	}
+	if key == a.instaShortcut.key {
+		return &a.instaShortcut
+	}
 	if key == a.stashShortcut.key {
 		return &a.stashShortcut
 	}
@@ -70,10 +73,13 @@ func (a *application) shortcutAction(key uint32, mods uint8) (string, bool) {
 	c := chord{key, mods}
 	// Enter only approximates chat state. Opening the picker sends no text.
 	// Keep printable keys available for typing and guard insertion in applyStash.
-	if (c == keys.Price || c == keys.Regex) && (!a.chatLikelyOpen || mods == modCtrl) {
+	// After a focus switch, leave printable keys available to a possible draft.
+	functionKey := key >= vkF1 && key < vkF1+12
+	guarded := a.chat.guarded() || a.chat == chatUncertain && !functionKey
+	if key != 0 && (keys.priceCheck(c) || c == keys.Regex) && (!guarded || mods == modCtrl) {
 		return "", true
 	}
-	if a.chatLikelyOpen {
+	if guarded {
 		return "", false
 	}
 	if mods == 0 {
@@ -128,12 +134,8 @@ func onShortcut(code int32, msg uintptr, event *keyboardEvent) uintptr {
 		if a.queuedShortcut.Key != 0 && event.flags&0x90 == 0 && event.vk != a.queuedShortcut.Key {
 			a.clearQueuedShortcut()
 		}
-		if (event.vk == 13 || event.vk == vkEscape) && foreground() == a.game {
-			if event.vk == vkEscape && a.consumeEscape(event) {
-				return 1
-			}
-			// A low-level hook runs before Windows updates the key state.
-			a.observeChatKey(event, pressed(uintptr(event.vk)))
+		if event.vk == vkEscape && foreground() == a.game && a.consumeEscape(event) {
+			return 1
 		}
 		if s := a.shortcutFor(event.vk); s != nil && foreground() == a.game {
 			var command string
@@ -158,6 +160,11 @@ func onShortcut(code int32, msg uintptr, event *keyboardEvent) uintptr {
 			if consume {
 				return 1
 			}
+		}
+		// Only keys that reached PoE can edit a draft.
+		chatKey := event.vk == vkEnter || event.vk == vkEscape
+		if (chatKey || a.chat == chatOpened || a.chat == chatUncertain) && foreground() == a.game {
+			a.observeChatKey(event, chatKey && pressed(uintptr(event.vk)))
 		}
 	}
 	result, _, _ := nextHook.Call(0, uintptr(code), msg, uintptr(unsafe.Pointer(event)))
@@ -186,6 +193,7 @@ func (a *application) unbind() {
 	a.clearQueuedShortcut()
 	a.customKeys, a.customActions = nil, nil
 	a.shortcut = keyShortcut{}
+	a.instaShortcut = keyShortcut{}
 	a.stashShortcut = keyShortcut{}
 	a.escapeShortcut = keyShortcut{}
 	a.commandShortcuts = [len(chatCommands)]keyShortcut{}
@@ -205,8 +213,9 @@ func installInputHook(kind, callback uintptr) (uintptr, error) {
 
 func (a *application) bindOverlayKeys() {
 	keys := a.shortcuts()
-	a.shortcut = keyShortcut{key: keys.Price.Key, held: pressed(uintptr(keys.Price.Key))}
-	a.stashShortcut = keyShortcut{key: keys.Regex.Key, held: pressed(uintptr(keys.Regex.Key))}
+	a.shortcut = keyShortcut{key: keys.Price.Key, held: keys.Price.Key != 0 && pressed(uintptr(keys.Price.Key))}
+	a.instaShortcut = keyShortcut{key: keys.Insta.Key, held: keys.Insta.Key != 0 && pressed(uintptr(keys.Insta.Key))}
+	a.stashShortcut = keyShortcut{key: keys.Regex.Key, held: keys.Regex.Key != 0 && pressed(uintptr(keys.Regex.Key))}
 }
 
 func (a *application) bindShortcut() error {
@@ -227,6 +236,7 @@ func (a *application) focusChanged() {
 }
 
 func (a *application) updateFocus(h uintptr, confirmed bool) {
+	a.observeChatFocus(h)
 	if a.blurPending {
 		killTimer.Call(a.hwnd, timerBlur)
 		a.blurPending = false
@@ -264,6 +274,7 @@ func (a *application) updateFocus(h uintptr, confirmed bool) {
 		return
 	}
 	a.game = h
+	a.resumeChat(h)
 	if a.ui.visible && a.ui.search.Item.Base != "" {
 		a.setAltHidden(pressed(vkAlt))
 	}
@@ -275,7 +286,7 @@ func (a *application) updateFocus(h uintptr, confirmed bool) {
 	if err := a.bindShortcut(); err != nil {
 		client.state = clientHookFailed
 		slog.Warn("hotkey unavailable", "error", err)
-		a.tooltip(a.language().Text("Hotkey unavailable • ", "Комбинация недоступна • ") + a.shortcuts().Price.String())
+		a.tooltip(a.language().Text("Hotkeys unavailable", "Горячие клавиши недоступны"))
 		a.showError(a.language().Text("Hotkey unavailable • Check game privileges", "Проверь права игры и доступность сочетания клавиш"))
 	}
 	a.recordClient(client)
@@ -286,7 +297,7 @@ func (a *application) cancelCopy() {
 	if !a.pending {
 		return
 	}
-	a.pending = false
+	a.pending, a.instantCopy = false, false
 	a.copyDeadline = time.Time{}
 	killTimer.Call(a.hwnd, timerCopy)
 	clipboardUnwatch.Call(a.hwnd)
@@ -305,7 +316,7 @@ func copyInput(mods uint8) []keyInput {
 	return nil
 }
 
-func (a *application) copyItem() {
+func (a *application) copyItem(instant bool) {
 	if a.pending || a.keyHook == 0 || a.game == 0 || foreground() != a.game || !isGame(a.game) {
 		return
 	}
@@ -319,7 +330,7 @@ func (a *application) copyItem() {
 		a.showError(a.language().Text("Clipboard notifications unavailable", "Нет уведомлений об изменении буфера обмена"))
 		return
 	}
-	a.pending = true
+	a.pending, a.instantCopy = true, instant
 	a.copyOrigin = cursor()
 	a.sequence, _, _ = clipboardSeq.Call()
 	// WM_CLIPBOARDUPDATE is the fast path. Retry a busy clipboard on the
@@ -365,6 +376,7 @@ func (a *application) received() {
 	if retryClipboard(err, time.Now(), a.copyDeadline) {
 		return
 	}
+	instant := a.instantCopy
 	a.cancelCopy()
 	if foreground() != game || !isGame(game) {
 		return
@@ -375,6 +387,9 @@ func (a *application) received() {
 		return
 	}
 	a.present(text)
+	if instant {
+		a.beginPrice()
+	}
 }
 
 var (

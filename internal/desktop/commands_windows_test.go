@@ -65,7 +65,7 @@ func TestCustomBindings(t *testing.T) {
 			t.Fatal(b, cmd)
 		}
 	}
-	a.chatLikelyOpen = true
+	a.chat = chatOpened
 	if _, ok := a.shortcutAction('D', modShift); ok {
 		t.Fatal("command when chat open")
 	}
@@ -88,11 +88,12 @@ func TestOverlayHotkeys(t *testing.T) {
 	a := application{configDir: t.TempDir(), cfg: config.Config{Hotkey: "CTRL+G"}, commands: commandKeys{5, 6, 7, 8, 3}}
 	a.loadHotkeys()
 	old := a.shortcuts()
-	if old.Price.String() != "Ctrl+G" || old.Regex.String() != "Shift+Space" {
+	if old.Price.String() != "Ctrl+G" || old.Regex.String() != "Shift+Space" || old.Insta != (chord{}) {
 		t.Fatal("legacy configuration", old)
 	}
 	for _, invalid := range []overlayHotkeys{
-		{old.Regex, old.Regex}, {old.Price, chord{'C', modCtrl}}, {chord{vkF1 + 4, 0}, old.Regex}, {},
+		{Price: old.Regex, Regex: old.Regex}, {Price: old.Price, Regex: chord{'C', modCtrl}}, {Price: chord{vkF1 + 4, 0}, Regex: old.Regex},
+		{Price: old.Price, Regex: old.Regex, Insta: old.Price}, {Price: old.Price, Regex: old.Regex, Insta: old.Regex},
 	} {
 		if err := localfile.WriteJSON(a.hotkeyPath(), invalid); err != nil {
 			t.Fatal(err)
@@ -102,7 +103,7 @@ func TestOverlayHotkeys(t *testing.T) {
 			t.Fatal("invalid shortcut accepted", invalid)
 		}
 	}
-	keys := overlayHotkeys{chord{'Q', modCtrl}, chord{'Q', modShift}}
+	keys := overlayHotkeys{Price: chord{'Q', modCtrl}, Regex: chord{'Q', modShift}, Insta: chord{'Q', modCtrl | modShift}}
 	if err := localfile.WriteJSON(a.hotkeyPath(), keys); err != nil {
 		t.Fatal(err)
 	}
@@ -111,7 +112,7 @@ func TestOverlayHotkeys(t *testing.T) {
 	if a.shortcuts() != keys || a.shortcutFor('G') != nil || a.shortcutFor(0x20) != nil {
 		t.Fatal("incorrect keys after reload", a.shortcuts())
 	}
-	for _, c := range []chord{keys.Price, keys.Regex} {
+	for _, c := range []chord{keys.Price, keys.Regex, keys.Insta} {
 		if _, ok := a.shortcutAction(c.Key, c.Mods); !ok || a.shortcutFor(c.Key) == nil || a.chordError(c, -1) == "" {
 			t.Fatal("key not bound or available for chat", c)
 		}
@@ -123,6 +124,24 @@ func TestOverlayHotkeys(t *testing.T) {
 	a.custom = []commandBinding{{chord{'Z', modAlt}, "/help"}}
 	if a.commandAvailable(0, 10) || a.chordError(a.custom[0].chord, bindRegex) == "" || a.chordError(old.Regex, -1) != "" {
 		t.Fatal("shortcut conflicts")
+	}
+}
+
+func TestUnboundPriceCheck(t *testing.T) {
+	a := application{configDir: t.TempDir()}
+	keys := a.shortcuts()
+	keys.Price = chord{}
+	for _, instant := range []chord{{}, {'D', modCtrl}} {
+		keys.Insta = instant
+		if err := localfile.WriteJSON(a.hotkeyPath(), keys); err != nil {
+			t.Fatal(err)
+		}
+		a.loadHotkeys()
+		a.bindOverlayKeys()
+		_, handled := a.shortcutAction('D', modCtrl)
+		if a.shortcuts() != keys || handled != (instant.Key != 0) || a.shortcuts().priceHint() != instant.String() {
+			t.Fatal("unexpected Ctrl+D binding", a.shortcuts(), handled)
+		}
 	}
 }
 
@@ -150,7 +169,9 @@ func checkCommandEditor(t *testing.T) {
 	app.openSettings()
 	u := &app.settings
 	defer destroyWindow.Call(u.hwnd)
-	app.openBinding(-1)
+	app.activateSetting(settingChat)
+	app.settings.list.index = len(chatCommands)
+	app.settingsKey(vkEnter, false)
 	e := u.binding
 	if e == nil || e.field == 0 {
 		t.Fatal("missing command editor")
@@ -169,7 +190,10 @@ func checkCommandEditor(t *testing.T) {
 	if u.binding != nil || len(app.custom) != 1 || app.custom[0].Command != "/whois Имя" || app.custom[0].chord != e.keys {
 		t.Fatal(app.custom, e)
 	}
-	app.openBinding(0)
+	if u.list == nil || u.list.choices[u.list.index].label != "/whois Имя" {
+		t.Fatal("added command not selected")
+	}
+	app.settingsKey(vkEnter, false)
 	if editorText(u.binding.field) != "/whois Имя" {
 		t.Fatal("lost text")
 	}
@@ -182,6 +206,7 @@ func checkCommandEditor(t *testing.T) {
 	if u.binding != nil || app.customInvalid || len(app.custom) != 0 {
 		t.Fatal("delete failed")
 	}
+	app.settingsKey(vkEscape, false)
 	app.openBinding(bindPrice)
 	if u.binding == nil || !u.binding.recording || u.binding.field != 0 {
 		t.Fatal("missing shortcut editor")
@@ -198,6 +223,41 @@ func checkCommandEditor(t *testing.T) {
 	app.loadHotkeys()
 	if u.binding != nil || app.shortcuts().Price.String() != "F10" || app.shortcuts().Regex.String() != "F11" {
 		t.Fatal("hotkey editor did not save both shortcuts", app.shortcuts())
+	}
+	before := app.shortcuts()
+	app.activateSetting(settingInsta)
+	app.bindingKey(u.hwnd, vkF1+11)
+	app.bindingKey(u.hwnd, 13)
+	app.loadHotkeys()
+	if app.shortcuts().Insta.String() != "F12" || app.commandAvailable(0, 12) {
+		t.Fatal("instant shortcut was not reserved", app.shortcuts())
+	}
+	app.activateSetting(settingInsta)
+	app.clickBinding(margin+8, bindingButtons+8)
+	app.loadHotkeys()
+	if u.binding != nil || app.shortcuts() != before {
+		t.Fatal("failed to unbind instant shortcut", app.shortcuts())
+	}
+	app.activateSetting(settingPrice)
+	app.clickBinding(margin+8, bindingButtons+8)
+	app.loadHotkeys()
+	app.bindOverlayKeys()
+	if app.shortcuts() != (overlayHotkeys{Regex: before.Regex}) || app.shortcutFor(vkF1+9) != nil {
+		t.Fatal("price shortcut restored after reload", app.shortcuts())
+	}
+	app.activateSetting(settingRegex)
+	app.clickBinding(margin+8, bindingButtons+8)
+	app.loadHotkeys()
+	app.bindOverlayKeys()
+	if app.shortcuts() != (overlayHotkeys{}) || app.shortcutFor(vkF1+10) != nil {
+		t.Fatal("expected all shortcuts unbound", app.shortcuts())
+	}
+	app.activateSetting(settingInsta)
+	app.bindingKey(u.hwnd, vkF1+9)
+	app.bindingKey(u.hwnd, 13)
+	app.loadHotkeys()
+	if app.shortcuts().Price.Key != 0 || app.shortcuts().Insta != before.Price {
+		t.Fatal("could not move shortcut to instant price check", app.shortcuts())
 	}
 }
 
@@ -265,8 +325,8 @@ func TestChatDraftGuard(t *testing.T) {
 		{13, 0, false, false},
 	} {
 		a.observeChatKey(&keyboardEvent{vk: step.vk, flags: step.flags}, step.held)
-		if a.chatLikelyOpen != step.open {
-			t.Fatal(i, a.chatLikelyOpen)
+		if a.chat.guarded() != step.open {
+			t.Fatal(i, a.chat)
 		}
 	}
 }
@@ -297,6 +357,98 @@ func TestHideoutAfterTradeConfirmation(t *testing.T) {
 	a.queuedShortcut.Key = key
 	if a.hideoutSkipReason(key, 0, match) != hideoutQueued {
 		t.Fatal("missing queue diagnostic")
+	}
+}
+
+func TestHideoutAfterFocusChange(t *testing.T) {
+	const game, browser, settings = 1, 2, 3
+	const f5 = vkF1 + 4
+	for _, tc := range []struct {
+		name  string
+		keys  []uint32
+		draft bool
+	}{
+		{"trade dialog", []uint32{vkLAlt, vkTab, f5}, false},
+		{"typing", []uint32{'A'}, true},
+		{"paste", []uint32{0x11, 'V'}, true},
+		{"history", []uint32{vkUp}, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			a := application{game: game}
+			a.settings.hwnd = settings
+			a.commandShortcuts[0].key = f5
+			a.observeChatKey(&keyboardEvent{vk: vkEnter}, false)
+			for _, k := range tc.keys {
+				a.observeChatKey(&keyboardEvent{vk: k}, false)
+			}
+			for _, h := range []uintptr{0, settings, game} {
+				a.observeChatFocus(h)
+				if !a.chat.guarded() {
+					t.Fatal("lost guard on temporary focus change", h)
+				}
+			}
+			a.observeChatFocus(browser)
+			a.resumeChat(game)
+			cmd, match := a.shortcutAction(f5, 0)
+			if match == tc.draft || (cmd == "/hideout") != match {
+				t.Fatal("unexpected hideout action", cmd, match)
+			}
+			a.observeChatKey(&keyboardEvent{vk: vkEscape}, false)
+			if a.chat != chatClosed || a.chatWindow != 0 {
+				t.Fatal("guard not cleared by cancellation")
+			}
+		})
+	}
+}
+
+func TestChatAfterReturningToGame(t *testing.T) {
+	const game, browser, otherGame, f5 = 1, 2, 3, vkF1 + 4
+	for _, k := range []uint32{'A', 'V', vkUp, vkSpace} {
+		a := application{game: game}
+		a.commandShortcuts[0].key = f5
+		a.customActions = map[chord]string{{Key: k}: "/help"}
+		a.observeChatKey(&keyboardEvent{vk: vkEnter}, false)
+		a.observeChatFocus(browser)
+		a.resumeChat(game)
+		if cmd, ok := a.shortcutAction(f5, 0); !ok || cmd != "/hideout" {
+			t.Fatal("empty guard blocked hideout after switching back")
+		}
+		if _, ok := a.shortcutAction(k, 0); ok {
+			t.Fatal("shortcut intercepted possible draft")
+		}
+		a.observeChatKey(&keyboardEvent{vk: k}, false)
+		a.observeChatFocus(browser)
+		a.resumeChat(game)
+		if _, ok := a.shortcutAction(f5, 0); ok || a.chat != chatDraft {
+			t.Fatal("typing after return did not protect draft")
+		}
+		a.resumeChat(otherGame)
+		if _, ok := a.shortcutAction(f5, 0); !ok || a.chat != chatClosed || a.chatWindow != 0 {
+			t.Fatal("guard leaked to another game window")
+		}
+	}
+}
+
+func TestPriceShortcutDoesNotCreateDraft(t *testing.T) {
+	a := application{game: 1}
+	a.observeChatKey(&keyboardEvent{vk: vkEnter}, false)
+	shortcut := keyShortcut{key: 'D'}
+	_, match := a.shortcutAction('D', modCtrl)
+	if consume, trigger := shortcut.handle(&keyboardEvent{vk: 'D'}, match); !consume || !trigger {
+		t.Fatal("price shortcut should be consumed")
+	}
+	a.pending = true
+	a.observeChatKey(&keyboardEvent{vk: 'C', flags: 0x10}, false)
+	a.pending = false
+	a.observeChatFocus(2)
+	a.resumeChat(1)
+	if a.chat != chatUncertain {
+		t.Fatal("price check created a draft")
+	}
+	a.observeChatKey(&keyboardEvent{vk: vkEscape}, false)
+	a.observeChatKey(&keyboardEvent{vk: 'D'}, false)
+	if a.chat != chatClosed {
+		t.Fatal("Esc did not end draft tracking")
 	}
 }
 
@@ -334,7 +486,7 @@ func TestCommandMenu(t *testing.T) {
 	a.openList(settingChat, -1)
 	for i, k := range a.commands {
 		a.openList(settingChat, i)
-		choices := a.settings.list.choices[1:]
+		choices := a.settings.list.choices
 		if len(choices) != commandChoices {
 			t.Fatal(i, len(choices))
 		}

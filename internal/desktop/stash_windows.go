@@ -105,7 +105,7 @@ func (a *application) toggleStash() {
 		return
 	}
 	a.openStash()
-	slog.Info("regex shortcut", "action", "open", "visible", a.ui.visible, "chat_guard", a.chatLikelyOpen)
+	slog.Info("regex shortcut", "action", "open", "visible", a.ui.visible, "chat_guard", a.chat.guarded())
 }
 
 func (a *application) openStash() {
@@ -149,7 +149,7 @@ func (a *application) applyStash(e stashEntry) {
 		return
 	}
 	tr := a.language().Text
-	if root.chatLikelyOpen {
+	if root.chat != chatClosed {
 		p.err = tr("Close the panel, press Esc in PoE 2 and retry", "Закрой панель, нажми Esc в PoE 2 и повтори")
 		return
 	}

@@ -39,7 +39,7 @@ type application struct {
 	clientLanguage item.Language
 	leagues        config.Leagues
 	commands       commandKeys
-	hotkeys        overlayHotkeys
+	hotkeys        *overlayHotkeys
 	custom         []commandBinding
 	customInvalid  bool
 	sellers        sellerAccounts
@@ -56,6 +56,7 @@ type application struct {
 	lastClient       clientCheck
 	blurPending      bool
 	shortcut         keyShortcut
+	instaShortcut    keyShortcut
 	stashShortcut    keyShortcut
 	escapeShortcut   keyShortcut
 	commandShortcuts [len(chatCommands)]keyShortcut
@@ -63,10 +64,12 @@ type application struct {
 	customActions    map[chord]string
 	queuedCommand    string
 	shortcutDeadline time.Time
-	chatLikelyOpen   bool
+	chat             chatState
+	chatWindow       uintptr
 	queuedShortcut   chord
 
 	pending      bool
+	instantCopy  bool
 	sequence     uintptr
 	copyOrigin   point
 	copyDeadline time.Time
