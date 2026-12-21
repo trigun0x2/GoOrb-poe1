@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ward-sentry/GoOrb/releases/latest">Release notes</a> &nbsp; · &nbsp; <a href="https://github.com/ward-sentry/GoOrb/releases/latest/download/GoOrb-windows-amd64.zip">ZIP</a> &nbsp; · &nbsp; <a href="https://github.com/ward-sentry/GoOrb/releases/latest">SHA-256</a> &nbsp; · &nbsp; <a href="#virustotal">VirusTotal</a> &nbsp; · &nbsp; <a href="https://t.me/GoOrbushka">Telegram</a>
+  <a href="https://github.com/ward-sentry/GoOrb/releases/latest">Release notes</a> &nbsp; · &nbsp; <a href="https://github.com/ward-sentry/GoOrb/releases/latest/download/GoOrb-windows-amd64.zip">ZIP</a> &nbsp; · &nbsp; <a href="https://github.com/ward-sentry/GoOrb/releases/latest">SHA-256</a> &nbsp; · &nbsp; <a href="#virustotal">VirusTotal</a> &nbsp; · &nbsp; <a href="PRIVACY.md">Privacy</a> &nbsp; · &nbsp; <a href="https://t.me/GoOrbushka">Telegram</a>
 </p>
 
 <p align="center">
@@ -223,6 +223,8 @@ To disable listing requests, exit GoOrb from the tray, set `"listingsURL": ""` i
 </details>
 
 ---
+
+[MIT License](LICENSE) · [Build and release process](docs/development.md#release-process)
 
 [Developer guide](docs/development.md) · [Report a problem](https://github.com/ward-sentry/GoOrb/issues) · [Montserrat](internal/desktop/assets/montserrat/OFL.txt) · Currency icons © Grinding Gear Games
 

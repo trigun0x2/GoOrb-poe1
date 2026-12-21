@@ -44,10 +44,4 @@ try {
     $source.Dispose()
 }
 
-Push-Location $root
-try {
-    go run github.com/akavel/rsrc@v0.10.2 -arch amd64 -ico assets/goorb.ico -o icon_windows_amd64.syso
-    if ($LASTEXITCODE) { throw 'rsrc failed' }
-} finally {
-    Pop-Location
-}
+& "$PSScriptRoot/build-resources.ps1"

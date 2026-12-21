@@ -91,22 +91,24 @@ type application struct {
 
 var app application // Accessed only from the locked message thread.
 
-const iconResource = 1 // First icon group produced by rsrc.
+const iconResource = 1 // RT_GROUP_ICON in assets/winres.json.
 
 // Options contains the flags for a single launch.
 type Options struct {
-	Demo, Updated, TradeTest, Licenses bool
+	Demo, Updated, TradeTest bool
+}
+
+// ShowLicenses displays the embedded notices without starting the app.
+func ShowLicenses(license string) {
+	showMessage("GoOrb · MIT License", license, 0)
+	showMessage("Montserrat · SIL Open Font License 1.1", fontLicense, 0)
+	showMessage("Go · golang.org/x/sys · golang.org/x/oauth2", goLicense, 0)
 }
 
 // Run owns the Win32 message loop. All window callbacks use its locked thread.
 func Run(opts Options) error {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	if opts.Licenses {
-		showMessage("Montserrat · SIL Open Font License 1.1", fontLicense, 0)
-		showMessage("Go · golang.org/x/sys · golang.org/x/oauth2", goLicense, 0)
-		return nil
-	}
 	app.updated = opts.Updated
 	err := app.start(opts)
 	if err != nil && !opts.Updated {

@@ -14,6 +14,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $versionFile = Join-Path $PSScriptRoot 'internal/version/version.go'
+$resourceFile = Join-Path $PSScriptRoot 'internal/desktop/icon_windows_amd64.syso'
 $output = Join-Path $PSScriptRoot 'dist/dev'
 $utf8 = [Text.UTF8Encoding]::new($false)
 
@@ -51,16 +52,21 @@ function Invoke-Checks {
     Invoke-Tool go test -mod=readonly -count=1 ./...
 }
 
-function Build-Binary([string]$Directory) {
+function Build-Binary([string]$Directory, [string]$ExpectedVersion) {
     New-Item -ItemType Directory -Force -Path $Directory | Out-Null
     $exe = Join-Path $Directory 'GoOrb.exe'
     Invoke-Tool go build -mod=readonly -buildvcs=false -trimpath -ldflags '-s -w -H=windowsgui' -o $exe .
+    $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($exe)
+    if ($info.ProductName -cne 'GoOrb' -or $info.OriginalFilename -cne 'GoOrb.exe' -or
+        $info.ProductVersion -cne $ExpectedVersion -or $info.FileVersion -cne $ExpectedVersion) {
+        throw 'Unexpected Windows metadata. Run .\tools\build-resources.ps1 before building.'
+    }
     Write-Host "Built $exe"
 }
 
 function New-Package([string]$Tag) {
     $dir = Join-Path $PSScriptRoot "dist/packages/$Tag"
-    Build-Binary $dir
+    Build-Binary $dir $Tag.Substring(1)
     # The runtime and both linked modules share the same BSD notice.
     $goLicense = 'internal/desktop/assets/Go-LICENSE.txt'
     $expected = (Get-Content -LiteralPath $goLicense) -join "`n"
@@ -75,7 +81,7 @@ function New-Package([string]$Tag) {
     $zip = "$dir/GoOrb-windows-amd64.zip"
     # Keep timestamps stable so a retried release can verify an already uploaded ZIP.
     Add-Type -AssemblyName System.IO.Compression
-    $files = "$dir/GoOrb.exe",$goLicense,'internal/desktop/assets/montserrat/OFL.txt'
+    $files = "$dir/GoOrb.exe",'LICENSE','PRIVACY.md',$goLicense,'internal/desktop/assets/montserrat/OFL.txt'
     $stream = [IO.File]::Create($zip)
     try {
         $archive = [IO.Compression.ZipArchive]::new($stream, [IO.Compression.ZipArchiveMode]::Create)
@@ -144,19 +150,24 @@ function Send-Changes([string]$Current) {
     if ($All) { Invoke-Tool git add -A -- . }
     if ($release) {
         $original = [IO.File]::ReadAllText($versionFile)
+        $originalResource = [IO.File]::ReadAllBytes($resourceFile)
         $updated = $original.Replace(('"' + $Current + '"'), ('"' + $next + '"'))
         [IO.File]::WriteAllText($versionFile, $updated, $utf8)
     }
     try {
+        if ($release) {
+            & "$PSScriptRoot/tools/build-resources.ps1"
+        }
         Invoke-Checks
-        if ($release) { New-Package $tag } else { Build-Binary $output }
+        if ($release) { New-Package $tag } else { Build-Binary $output $current }
         if ($release) {
             if ([IO.File]::ReadAllText($versionFile) -cne $updated) { throw 'Version changed during checks.' }
-            Invoke-Tool git add -- internal/version/version.go
+            Invoke-Tool git add -- internal/version/version.go internal/desktop/icon_windows_amd64.syso
         }
     } catch {
         if ($release -and [IO.File]::ReadAllText($versionFile) -ceq $updated) {
             [IO.File]::WriteAllText($versionFile, $original, $utf8)
+            [IO.File]::WriteAllBytes($resourceFile, $originalResource)
         }
         throw
     }
@@ -229,11 +240,11 @@ try {
         'push'    { Send-Changes $current }
         'release' { Send-Changes $current }
         'demo'    {
-            Build-Binary $output
+            Build-Binary $output $current
             Start-Process -FilePath "$output/GoOrb.exe" -ArgumentList '-demo' -WindowStyle Hidden
         }
         default   {
-            Build-Binary $output
+            Build-Binary $output $current
             & "$PSScriptRoot/tools/install-dev.ps1" -Run:($Task -eq 'run')
         }
     }

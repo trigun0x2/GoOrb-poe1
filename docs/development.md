@@ -12,6 +12,32 @@ Run [dev.ps1](../dev.ps1) from the repository root on Windows x64 with PowerShel
 
 Close pinned panels and finish editing before restarting. The previous binary is saved as `dist/dev/GoOrb.previous.exe`. Use `fmt`, `lint` and `test` for individual tasks. See the [Windows test guide](benchmarks.md#development) for interactive tests and asset generation.
 
+## Release process
+
+The [maintainer](https://github.com/ward-sentry) manages the repository and initiates releases. Review proposed code, dependency changes and workflow changes before including them in a release. The [privacy policy](../PRIVACY.md) describes the desktop app’s network access and local storage.
+
+1. **Prepare the source.** On `master`, review the diff and run `.\dev.ps1 check`. The release command below updates [the version](../internal/version/version.go) and regenerates the Windows resource before committing and pushing the branch and annotated tag together.
+2. **Verify the build.** [Windows CI](../.github/workflows/ci.yml) runs lint, checks modules, regenerates the resource and compares it with the tracked copy, tests the packages and builds the application. The release job requires both checks to pass.
+3. **Package the tag.** The tag job runs `.\dev.ps1 package` on a fresh checkout. The build targets Windows amd64 with CGO disabled, read-only module resolution, trimmed paths and no VCS stamping. Packaging checks the EXE product name, filename and versions, verifies dependency notices and creates the ZIP and SHA-256 manifest.
+4. **Publish.** The [publisher](../tools/publish-release.ps1) checks that the tag resolves to the checked-out commit on the history of `master`. It uploads to a GitHub draft, verifies remote hashes and publishes the release. Only the release job in this workflow receives write permission. VirusTotal links use the EXE hash without uploading files.
+
+**Signing status.** Current builds are unsigned. Windows version fields describe the file. They do not authenticate the publisher. If code signing is enabled in the future, sign the verified EXE before creating the ZIP and computing the published checksums.
+
+### Verify a build locally
+
+Use the exact tag and Go toolchain that produced the release. For a checkout containing this build process, run the following in a clean working tree. Packaging replaces any existing local package for that version.
+
+```powershell
+.\tools\build-resources.ps1
+git diff --exit-code -- internal/desktop/icon_windows_amd64.syso
+.\dev.ps1 check
+.\dev.ps1 package
+```
+
+Compare both hashes printed by the script with the same tag’s published `SHA256SUMS.txt`. Investigate any differences before distributing the build. A local build of a later commit can differ even if the version string is unchanged.
+
+The [resource generator](../tools/build-resources.ps1) runs go-winres v0.3.3 against the [metadata](../internal/desktop/assets/winres.json) and the existing ICO. Both version fields come from GoOrb’s release number. Ordinary Go builds use the tracked resource directly. Run [build-icon.ps1](../tools/build-icon.ps1) only when replacing the source image.
+
 ## Dictionaries and licenses
 
 The Windows builds use the checked-in dictionaries. Review dictionary updates as
@@ -28,9 +54,11 @@ GoOrb computes [preset intervals](../internal/trade/presets.go) from individual 
 and [equipment bounds](../internal/trade/properties.go) from changes to the displayed value.
 The benchmark comparison uses a separate EE2 checkout only to measure that application.
 
-The standalone EXE displays the [Montserrat OFL](../internal/desktop/assets/montserrat/OFL.txt)
+GoOrb's original code and documentation are available under the [MIT License](../LICENSE).
+Third-party assets and dependencies retain their own terms.
+The standalone EXE displays the MIT notice, [Montserrat OFL](../internal/desktop/assets/montserrat/OFL.txt)
 and [Go BSD notice](../internal/desktop/assets/Go-LICENSE.txt) with `GoOrb.exe -licenses`.
-The ZIP includes the same texts. Packaging checks that the Go toolchain,
+The ZIP includes the same texts and the privacy policy. Packaging checks that the Go toolchain,
 `golang.org/x/sys` and `golang.org/x/oauth2` still share the embedded notice.
 Review notices when updating or adding dependencies. Game data and currency
 icons belong to Grinding Gear Games and remain subject to [GGG's terms](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy).
@@ -89,7 +117,7 @@ Choose one command. Both operations run checks and build before pushing. Add `-D
 
 By default, `release` increments the patch number in `internal/version/version.go`. Use `-Version 1.4.0` to select a higher version. The commit message becomes the release notes unless you supply a UTF-8 Markdown file with `-NotesFile dist/notes.md`. The tag and branch are pushed together.
 
-On a tag push, [GitHub Actions](https://github.com/ward-sentry/GoOrb/actions/workflows/ci.yml) checks and rebuilds the tagged sources. The job uses GitHub's built-in token to upload the EXE, ZIP with licenses and SHA256SUMS.txt to a draft. It verifies the uploaded hashes before publishing. VirusTotal gets a hash lookup link only. If an upload is interrupted, rerun the failed job for the same tag. A mismatched asset requires manual review.
+If an upload is interrupted, rerun the failed job for the same tag. A mismatched asset requires manual review.
 
 ## Where to make changes
 

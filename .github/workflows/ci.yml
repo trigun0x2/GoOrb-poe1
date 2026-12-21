@@ -47,6 +47,10 @@ jobs:
         with:
           go-version-file: go.mod
       - run: go mod verify
+      - name: Verify the Windows icon and version resource
+        run: |
+          .\tools\build-resources.ps1
+          git diff --exit-code -- internal/desktop/icon_windows_amd64.syso
       - run: go test -mod=readonly -count=1 ./...
       - run: go build -mod=readonly -trimpath -ldflags "-s -w -H=windowsgui" -o GoOrb.exe .
 
