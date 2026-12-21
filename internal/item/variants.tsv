@@ -1,23 +1,495 @@
-Against the Darkness	Time-Lost Diamond
-Cursecarver	Acrid Wand	explicit.stat_2974417149	explicit.stat_2891184298	explicit.stat_789117908
-Darkness Enthroned	Fine Belt	explicit.stat_1416292992
-Flesh Crucible	Diamond
-From Nothing	Diamond
-Grip of Kulemak	Abyssal Signet	explicit.stat_2646093132	explicit.stat_101878827	explicit.stat_1263695895
-Heart of the Well	Diamond
-Heroic Tragedy	Timeless Jewel	explicit.stat_3787436548
-Loreweave	Ornate Ringmail	explicit.stat_3032590688	explicit.stat_803737631	explicit.stat_3917489142	explicit.stat_3655769732	explicit.stat_2891184298	explicit.stat_798767971
-Loreweave	Runemastered Ornate Ringmail	explicit.stat_3032590688	explicit.stat_803737631	explicit.stat_3917489142	explicit.stat_3655769732	explicit.stat_2891184298	explicit.stat_798767971
-Mastered Domain	Irradiated Tablet
-Megalomaniac	Diamond
-Morior Invictus	Grand Regalia
-Morior Invictus	Runemastered Grand Regalia
-Pale Sovereign's Demand	Diamond
-Prism of Belief	Diamond
-Rite of Passage	Golden Charm
-Runeseeker's Call	Runemastered Runic Fork	explicit.stat_704409219	explicit.stat_326412910
-Runeseeker's Call	Runic Fork	explicit.stat_704409219	explicit.stat_326412910
-Split Personality	Ruby
-The Unborn Lich	Ravenous Staff	explicit.stat_586037801
-Undying Hate	Timeless Jewel	explicit.stat_3787436548
-Voices	Sapphire
+Against the Darkness	Time-Lost Diamond	explicit.stat_1247628870
+Against the Darkness	Time-Lost Diamond	explicit.stat_1294464552
+Against the Darkness	Time-Lost Diamond	explicit.stat_1316656343
+Against the Darkness	Time-Lost Diamond	explicit.stat_160888068
+Against the Darkness	Time-Lost Diamond	explicit.stat_1627878766
+Against the Darkness	Time-Lost Diamond	explicit.stat_1687542781
+Against the Darkness	Time-Lost Diamond	explicit.stat_1731760476
+Against the Darkness	Time-Lost Diamond	explicit.stat_1809641701
+Against the Darkness	Time-Lost Diamond	explicit.stat_1842384813
+Against the Darkness	Time-Lost Diamond	explicit.stat_1862508014
+Against the Darkness	Time-Lost Diamond	explicit.stat_2217513089
+Against the Darkness	Time-Lost Diamond	explicit.stat_2264240911
+Against the Darkness	Time-Lost Diamond	explicit.stat_248192092
+Against the Darkness	Time-Lost Diamond	explicit.stat_2589572664
+Against the Darkness	Time-Lost Diamond	explicit.stat_2603051299
+Against the Darkness	Time-Lost Diamond	explicit.stat_2670212285
+Against the Darkness	Time-Lost Diamond	explicit.stat_2717786748
+Against the Darkness	Time-Lost Diamond	explicit.stat_2884937919
+Against the Darkness	Time-Lost Diamond	explicit.stat_2948688907
+Against the Darkness	Time-Lost Diamond	explicit.stat_338620903
+Against the Darkness	Time-Lost Diamond	explicit.stat_3474941090
+Against the Darkness	Time-Lost Diamond	explicit.stat_3946450303
+Against the Darkness	Time-Lost Diamond	explicit.stat_3991877392
+Against the Darkness	Time-Lost Diamond	explicit.stat_3994876825
+Against the Darkness	Time-Lost Diamond	explicit.stat_40618390
+Against the Darkness	Time-Lost Diamond	explicit.stat_4151994709
+Against the Darkness	Time-Lost Diamond	explicit.stat_833138896
+Against the Darkness	Time-Lost Diamond	explicit.stat_852470634
+Against the Darkness	Time-Lost Diamond	explicit.stat_860443350
+Cursecarver	Acrid Wand	explicit.stat_1042153418
+Cursecarver	Acrid Wand	explicit.stat_2157870819
+Cursecarver	Acrid Wand	explicit.stat_3507701584
+Cursecarver	Acrid Wand	explicit.stat_3709513762
+Cursecarver	Acrid Wand	explicit.stat_3948285912
+Darkness Enthroned	Fine Belt	explicit.stat_1087787187
+Darkness Enthroned	Fine Belt	explicit.stat_1458343515
+Darkness Enthroned	Fine Belt	explicit.stat_1856590738
+Darkness Enthroned	Fine Belt	explicit.stat_2044810874
+Darkness Enthroned	Fine Belt	explicit.stat_2733960806
+Flesh Crucible	Diamond	explicit.stat_1274947822
+Flesh Crucible	Diamond	explicit.stat_1633735772
+Flesh Crucible	Diamond	explicit.stat_1803659985
+Flesh Crucible	Diamond	explicit.stat_2146799605
+Flesh Crucible	Diamond	explicit.stat_3045154261
+Flesh Crucible	Diamond	explicit.stat_537850431
+Grip of Kulemak	Abyssal Signet	explicit.stat_1104825894
+Grip of Kulemak	Abyssal Signet	explicit.stat_1153919467
+Grip of Kulemak	Abyssal Signet	explicit.stat_1282318918
+Grip of Kulemak	Abyssal Signet	explicit.stat_1404134612
+Grip of Kulemak	Abyssal Signet	explicit.stat_1416406066
+Grip of Kulemak	Abyssal Signet	explicit.stat_1515657623
+Grip of Kulemak	Abyssal Signet	explicit.stat_153777645
+Grip of Kulemak	Abyssal Signet	explicit.stat_1679776108
+Grip of Kulemak	Abyssal Signet	explicit.stat_1726353460
+Grip of Kulemak	Abyssal Signet	explicit.stat_1782086450
+Grip of Kulemak	Abyssal Signet	explicit.stat_1840985759
+Grip of Kulemak	Abyssal Signet	explicit.stat_1895238057
+Grip of Kulemak	Abyssal Signet	explicit.stat_1967040409
+Grip of Kulemak	Abyssal Signet	explicit.stat_19819865
+Grip of Kulemak	Abyssal Signet	explicit.stat_1986082444
+Grip of Kulemak	Abyssal Signet	explicit.stat_2051332707
+Grip of Kulemak	Abyssal Signet	explicit.stat_2106365538
+Grip of Kulemak	Abyssal Signet	explicit.stat_227523295
+Grip of Kulemak	Abyssal Signet	explicit.stat_2369495153
+Grip of Kulemak	Abyssal Signet	explicit.stat_2456226238
+Grip of Kulemak	Abyssal Signet	explicit.stat_2482852589
+Grip of Kulemak	Abyssal Signet	explicit.stat_2505884597
+Grip of Kulemak	Abyssal Signet	explicit.stat_2527686725
+Grip of Kulemak	Abyssal Signet	explicit.stat_2614251226
+Grip of Kulemak	Abyssal Signet	explicit.stat_2668499289
+Grip of Kulemak	Abyssal Signet	explicit.stat_2694614739
+Grip of Kulemak	Abyssal Signet	explicit.stat_2748665614
+Grip of Kulemak	Abyssal Signet	explicit.stat_2760643568
+Grip of Kulemak	Abyssal Signet	explicit.stat_281990982
+Grip of Kulemak	Abyssal Signet	explicit.stat_2866361420
+Grip of Kulemak	Abyssal Signet	explicit.stat_2934385135
+Grip of Kulemak	Abyssal Signet	explicit.stat_2991563371
+Grip of Kulemak	Abyssal Signet	explicit.stat_3003542304
+Grip of Kulemak	Abyssal Signet	explicit.stat_3015669065
+Grip of Kulemak	Abyssal Signet	explicit.stat_3033371881
+Grip of Kulemak	Abyssal Signet	explicit.stat_3044685077
+Grip of Kulemak	Abyssal Signet	explicit.stat_3067892458
+Grip of Kulemak	Abyssal Signet	explicit.stat_3084372306
+Grip of Kulemak	Abyssal Signet	explicit.stat_3134931479
+Grip of Kulemak	Abyssal Signet	explicit.stat_324579579
+Grip of Kulemak	Abyssal Signet	explicit.stat_3278136794
+Grip of Kulemak	Abyssal Signet	explicit.stat_3362812763
+Grip of Kulemak	Abyssal Signet	explicit.stat_3377888098
+Grip of Kulemak	Abyssal Signet	explicit.stat_3408222535
+Grip of Kulemak	Abyssal Signet	explicit.stat_34174842
+Grip of Kulemak	Abyssal Signet	explicit.stat_3429986699
+Grip of Kulemak	Abyssal Signet	explicit.stat_3451259830
+Grip of Kulemak	Abyssal Signet	explicit.stat_3503117295
+Grip of Kulemak	Abyssal Signet	explicit.stat_3556824919
+Grip of Kulemak	Abyssal Signet	explicit.stat_3605616594
+Grip of Kulemak	Abyssal Signet	explicit.stat_3625518318
+Grip of Kulemak	Abyssal Signet	explicit.stat_3650992555
+Grip of Kulemak	Abyssal Signet	explicit.stat_3658708511
+Grip of Kulemak	Abyssal Signet	explicit.stat_36954843
+Grip of Kulemak	Abyssal Signet	explicit.stat_3791899485
+Grip of Kulemak	Abyssal Signet	explicit.stat_3843204146
+Grip of Kulemak	Abyssal Signet	explicit.stat_3855016469
+Grip of Kulemak	Abyssal Signet	explicit.stat_3893409915
+Grip of Kulemak	Abyssal Signet	explicit.stat_3963171183
+Grip of Kulemak	Abyssal Signet	explicit.stat_3979226081
+Grip of Kulemak	Abyssal Signet	explicit.stat_4043376133
+Grip of Kulemak	Abyssal Signet	explicit.stat_4078695
+Grip of Kulemak	Abyssal Signet	explicit.stat_4081947835
+Grip of Kulemak	Abyssal Signet	explicit.stat_4097102799
+Grip of Kulemak	Abyssal Signet	explicit.stat_4139681126
+Grip of Kulemak	Abyssal Signet	explicit.stat_4149923257
+Grip of Kulemak	Abyssal Signet	explicit.stat_4236566306
+Grip of Kulemak	Abyssal Signet	explicit.stat_458438597
+Grip of Kulemak	Abyssal Signet	explicit.stat_53386210
+Grip of Kulemak	Abyssal Signet	explicit.stat_546201303
+Grip of Kulemak	Abyssal Signet	explicit.stat_587431675
+Grip of Kulemak	Abyssal Signet	explicit.stat_624954515
+Grip of Kulemak	Abyssal Signet	explicit.stat_656461285
+Grip of Kulemak	Abyssal Signet	explicit.stat_734614379
+Grip of Kulemak	Abyssal Signet	explicit.stat_806994543
+Grip of Kulemak	Abyssal Signet	explicit.stat_828179689
+Grip of Kulemak	Abyssal Signet	explicit.stat_924253255
+Grip of Kulemak	Abyssal Signet	explicit.stat_983749596
+Heart of the Well	Diamond	desecrated.stat_1004011302
+Heart of the Well	Diamond	desecrated.stat_1011760251
+Heart of the Well	Diamond	desecrated.stat_1015576579
+Heart of the Well	Diamond	desecrated.stat_1195319608
+Heart of the Well	Diamond	desecrated.stat_1238227257
+Heart of the Well	Diamond	desecrated.stat_1327522346
+Heart of the Well	Diamond	desecrated.stat_1374654984
+Heart of the Well	Diamond	desecrated.stat_1423639565
+Heart of the Well	Diamond	desecrated.stat_1444556985
+Heart of the Well	Diamond	desecrated.stat_1604736568
+Heart of the Well	Diamond	desecrated.stat_1772247089
+Heart of the Well	Diamond	desecrated.stat_1781372024
+Heart of the Well	Diamond	desecrated.stat_1793740180
+Heart of the Well	Diamond	desecrated.stat_1836676211
+Heart of the Well	Diamond	desecrated.stat_1949851472
+Heart of the Well	Diamond	desecrated.stat_1978899297
+Heart of the Well	Diamond	desecrated.stat_2023107756
+Heart of the Well	Diamond	desecrated.stat_2074866941
+Heart of the Well	Diamond	desecrated.stat_2174054121
+Heart of the Well	Diamond	desecrated.stat_2250533757
+Heart of the Well	Diamond	desecrated.stat_2321178454
+Heart of the Well	Diamond	desecrated.stat_2363593824
+Heart of the Well	Diamond	desecrated.stat_239367161
+Heart of the Well	Diamond	desecrated.stat_2466011626
+Heart of the Well	Diamond	desecrated.stat_2479683456
+Heart of the Well	Diamond	desecrated.stat_2480498143
+Heart of the Well	Diamond	desecrated.stat_2505884597
+Heart of the Well	Diamond	desecrated.stat_2639966148
+Heart of the Well	Diamond	desecrated.stat_2705185939
+Heart of the Well	Diamond	desecrated.stat_2709367754
+Heart of the Well	Diamond	desecrated.stat_2715190555
+Heart of the Well	Diamond	desecrated.stat_274716455
+Heart of the Well	Diamond	desecrated.stat_2830644599
+Heart of the Well	Diamond	desecrated.stat_2891184298
+Heart of the Well	Diamond	desecrated.stat_3015669065
+Heart of the Well	Diamond	desecrated.stat_3091578504
+Heart of the Well	Diamond	desecrated.stat_3102607795
+Heart of the Well	Diamond	desecrated.stat_3119612865
+Heart of the Well	Diamond	desecrated.stat_314741699
+Heart of the Well	Diamond	desecrated.stat_3161573445
+Heart of the Well	Diamond	desecrated.stat_3248607513
+Heart of the Well	Diamond	desecrated.stat_3274422940
+Heart of the Well	Diamond	desecrated.stat_3278136794
+Heart of the Well	Diamond	desecrated.stat_3292710273
+Heart of the Well	Diamond	desecrated.stat_3377888098
+Heart of the Well	Diamond	desecrated.stat_3398787959
+Heart of the Well	Diamond	desecrated.stat_3480095574
+Heart of the Well	Diamond	desecrated.stat_3509362078
+Heart of the Well	Diamond	desecrated.stat_3544800472
+Heart of the Well	Diamond	desecrated.stat_3556824919
+Heart of the Well	Diamond	desecrated.stat_3561837752
+Heart of the Well	Diamond	desecrated.stat_3676141501
+Heart of the Well	Diamond	desecrated.stat_3741323227
+Heart of the Well	Diamond	desecrated.stat_4095671657
+Heart of the Well	Diamond	desecrated.stat_4101445926
+Heart of the Well	Diamond	desecrated.stat_4121454694
+Heart of the Well	Diamond	desecrated.stat_44972811
+Heart of the Well	Diamond	desecrated.stat_458438597
+Heart of the Well	Diamond	desecrated.stat_491450213
+Heart of the Well	Diamond	desecrated.stat_538241406
+Heart of the Well	Diamond	desecrated.stat_587431675
+Heart of the Well	Diamond	desecrated.stat_599320227
+Heart of the Well	Diamond	desecrated.stat_680068163
+Heart of the Well	Diamond	desecrated.stat_681332047
+Heart of the Well	Diamond	desecrated.stat_693180608
+Heart of the Well	Diamond	desecrated.stat_737908626
+Heart of the Well	Diamond	desecrated.stat_789117908
+Heart of the Well	Diamond	desecrated.stat_795138349
+Heart of the Well	Diamond	desecrated.stat_924253255
+Heart of the Well	Diamond	desecrated.stat_943702197
+Heart of the Well	Diamond	desecrated.stat_970213192
+Heart of the Well	Diamond	explicit.stat_1004011302
+Heart of the Well	Diamond	explicit.stat_1011760251
+Heart of the Well	Diamond	explicit.stat_1015576579
+Heart of the Well	Diamond	explicit.stat_1195319608
+Heart of the Well	Diamond	explicit.stat_1238227257
+Heart of the Well	Diamond	explicit.stat_1327522346
+Heart of the Well	Diamond	explicit.stat_1374654984
+Heart of the Well	Diamond	explicit.stat_1423639565
+Heart of the Well	Diamond	explicit.stat_1444556985
+Heart of the Well	Diamond	explicit.stat_1604736568
+Heart of the Well	Diamond	explicit.stat_1772247089
+Heart of the Well	Diamond	explicit.stat_1781372024
+Heart of the Well	Diamond	explicit.stat_1793740180
+Heart of the Well	Diamond	explicit.stat_1836676211
+Heart of the Well	Diamond	explicit.stat_1949851472
+Heart of the Well	Diamond	explicit.stat_1978899297
+Heart of the Well	Diamond	explicit.stat_2023107756
+Heart of the Well	Diamond	explicit.stat_2074866941
+Heart of the Well	Diamond	explicit.stat_2174054121
+Heart of the Well	Diamond	explicit.stat_2250533757
+Heart of the Well	Diamond	explicit.stat_2321178454
+Heart of the Well	Diamond	explicit.stat_2363593824
+Heart of the Well	Diamond	explicit.stat_239367161
+Heart of the Well	Diamond	explicit.stat_2466011626
+Heart of the Well	Diamond	explicit.stat_2479683456
+Heart of the Well	Diamond	explicit.stat_2480498143
+Heart of the Well	Diamond	explicit.stat_2505884597
+Heart of the Well	Diamond	explicit.stat_2639966148
+Heart of the Well	Diamond	explicit.stat_2705185939
+Heart of the Well	Diamond	explicit.stat_2709367754
+Heart of the Well	Diamond	explicit.stat_2715190555
+Heart of the Well	Diamond	explicit.stat_274716455
+Heart of the Well	Diamond	explicit.stat_2830644599
+Heart of the Well	Diamond	explicit.stat_2891184298
+Heart of the Well	Diamond	explicit.stat_3015669065
+Heart of the Well	Diamond	explicit.stat_3091578504
+Heart of the Well	Diamond	explicit.stat_3102607795
+Heart of the Well	Diamond	explicit.stat_3119612865
+Heart of the Well	Diamond	explicit.stat_314741699
+Heart of the Well	Diamond	explicit.stat_3161573445
+Heart of the Well	Diamond	explicit.stat_3248607513
+Heart of the Well	Diamond	explicit.stat_3274422940
+Heart of the Well	Diamond	explicit.stat_3278136794
+Heart of the Well	Diamond	explicit.stat_3292710273
+Heart of the Well	Diamond	explicit.stat_3377888098
+Heart of the Well	Diamond	explicit.stat_3398787959
+Heart of the Well	Diamond	explicit.stat_3480095574
+Heart of the Well	Diamond	explicit.stat_3509362078
+Heart of the Well	Diamond	explicit.stat_3544800472
+Heart of the Well	Diamond	explicit.stat_3556824919
+Heart of the Well	Diamond	explicit.stat_3561837752
+Heart of the Well	Diamond	explicit.stat_3676141501
+Heart of the Well	Diamond	explicit.stat_3741323227
+Heart of the Well	Diamond	explicit.stat_4095671657
+Heart of the Well	Diamond	explicit.stat_4101445926
+Heart of the Well	Diamond	explicit.stat_4121454694
+Heart of the Well	Diamond	explicit.stat_44972811
+Heart of the Well	Diamond	explicit.stat_458438597
+Heart of the Well	Diamond	explicit.stat_491450213
+Heart of the Well	Diamond	explicit.stat_538241406
+Heart of the Well	Diamond	explicit.stat_587431675
+Heart of the Well	Diamond	explicit.stat_599320227
+Heart of the Well	Diamond	explicit.stat_680068163
+Heart of the Well	Diamond	explicit.stat_681332047
+Heart of the Well	Diamond	explicit.stat_693180608
+Heart of the Well	Diamond	explicit.stat_737908626
+Heart of the Well	Diamond	explicit.stat_789117908
+Heart of the Well	Diamond	explicit.stat_795138349
+Heart of the Well	Diamond	explicit.stat_924253255
+Heart of the Well	Diamond	explicit.stat_943702197
+Heart of the Well	Diamond	explicit.stat_970213192
+Loreweave	Ornate Ringmail	explicit.stat_1016759424
+Loreweave	Ornate Ringmail	explicit.stat_1133346493
+Loreweave	Ornate Ringmail	explicit.stat_1195849808
+Loreweave	Ornate Ringmail	explicit.stat_1199718219
+Loreweave	Ornate Ringmail	explicit.stat_1221641885
+Loreweave	Ornate Ringmail	explicit.stat_1282318918
+Loreweave	Ornate Ringmail	explicit.stat_1291285202
+Loreweave	Ornate Ringmail	explicit.stat_1367119630
+Loreweave	Ornate Ringmail	explicit.stat_1375667591
+Loreweave	Ornate Ringmail	explicit.stat_1404134612
+Loreweave	Ornate Ringmail	explicit.stat_1517628125
+Loreweave	Ornate Ringmail	explicit.stat_1686824704
+Loreweave	Ornate Ringmail	explicit.stat_1717295693
+Loreweave	Ornate Ringmail	explicit.stat_1736538865
+Loreweave	Ornate Ringmail	explicit.stat_2022332470
+Loreweave	Ornate Ringmail	explicit.stat_2261942307
+Loreweave	Ornate Ringmail	explicit.stat_2295988214
+Loreweave	Ornate Ringmail	explicit.stat_2381897042
+Loreweave	Ornate Ringmail	explicit.stat_2420248029
+Loreweave	Ornate Ringmail	explicit.stat_2456226238
+Loreweave	Ornate Ringmail	explicit.stat_2482970488
+Loreweave	Ornate Ringmail	explicit.stat_2639966148
+Loreweave	Ornate Ringmail	explicit.stat_2646093132
+Loreweave	Ornate Ringmail	explicit.stat_2694614739
+Loreweave	Ornate Ringmail	explicit.stat_2723294374
+Loreweave	Ornate Ringmail	explicit.stat_2777675751
+Loreweave	Ornate Ringmail	explicit.stat_279110104
+Loreweave	Ornate Ringmail	explicit.stat_281990982
+Loreweave	Ornate Ringmail	explicit.stat_2880019685
+Loreweave	Ornate Ringmail	explicit.stat_2920970371
+Loreweave	Ornate Ringmail	explicit.stat_2996245527
+Loreweave	Ornate Ringmail	explicit.stat_3044685077
+Loreweave	Ornate Ringmail	explicit.stat_30642521
+Loreweave	Ornate Ringmail	explicit.stat_3119292058
+Loreweave	Ornate Ringmail	explicit.stat_3175163625
+Loreweave	Ornate Ringmail	explicit.stat_3194290915
+Loreweave	Ornate Ringmail	explicit.stat_3314057862
+Loreweave	Ornate Ringmail	explicit.stat_3398787959
+Loreweave	Ornate Ringmail	explicit.stat_3408222535
+Loreweave	Ornate Ringmail	explicit.stat_3429986699
+Loreweave	Ornate Ringmail	explicit.stat_3503117295
+Loreweave	Ornate Ringmail	explicit.stat_3605616594
+Loreweave	Ornate Ringmail	explicit.stat_3625518318
+Loreweave	Ornate Ringmail	explicit.stat_3627052716
+Loreweave	Ornate Ringmail	explicit.stat_36954843
+Loreweave	Ornate Ringmail	explicit.stat_3753008264
+Loreweave	Ornate Ringmail	explicit.stat_3826125995
+Loreweave	Ornate Ringmail	explicit.stat_3868746097
+Loreweave	Ornate Ringmail	explicit.stat_3972229254
+Loreweave	Ornate Ringmail	explicit.stat_4032948616
+Loreweave	Ornate Ringmail	explicit.stat_4081947835
+Loreweave	Ornate Ringmail	explicit.stat_4123841473
+Loreweave	Ornate Ringmail	explicit.stat_4176970656
+Loreweave	Ornate Ringmail	explicit.stat_4224965099
+Loreweave	Ornate Ringmail	explicit.stat_4258251165
+Loreweave	Ornate Ringmail	explicit.stat_53386210
+Loreweave	Ornate Ringmail	explicit.stat_78985352
+Loreweave	Ornate Ringmail	explicit.stat_853326030
+Loreweave	Ornate Ringmail	explicit.stat_881917501
+Loreweave	Ornate Ringmail	explicit.stat_983582600
+Loreweave	Ornate Ringmail	explicit.stat_986616727
+Loreweave	Ornate Ringmail	explicit.stat_992803088
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_1016759424
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_1133346493
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_1195849808
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_1199718219
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_1221641885
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_1282318918
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_1291285202
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_1367119630
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_1375667591
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_1404134612
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_1517628125
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_1686824704
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_1717295693
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_1736538865
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_2022332470
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_2261942307
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_2295988214
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_2381897042
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_2420248029
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_2456226238
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_2482970488
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_2639966148
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_2646093132
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_2694614739
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_2723294374
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_2777675751
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_279110104
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_281990982
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_2880019685
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_2920970371
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_2996245527
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_3044685077
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_30642521
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_3119292058
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_3175163625
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_3194290915
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_3314057862
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_3398787959
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_3408222535
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_3429986699
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_3503117295
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_3605616594
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_3625518318
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_3627052716
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_36954843
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_3753008264
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_3826125995
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_3868746097
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_3972229254
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_4032948616
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_4081947835
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_4123841473
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_4176970656
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_4224965099
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_4258251165
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_53386210
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_78985352
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_853326030
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_881917501
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_983582600
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_986616727
+Loreweave	Runemastered Ornate Ringmail	explicit.stat_992803088
+Mastered Domain	Irradiated Tablet	explicit.stat_1583884108
+Mastered Domain	Irradiated Tablet	explicit.stat_3160511599
+Mastered Domain	Irradiated Tablet	explicit.stat_3271982291
+Mastered Domain	Irradiated Tablet	explicit.stat_3517228691
+Mastered Domain	Irradiated Tablet	explicit.stat_3755999954
+Mastered Domain	Irradiated Tablet	explicit.stat_864099561
+Morior Invictus	Grand Regalia	explicit.stat_1036267537
+Morior Invictus	Grand Regalia	explicit.stat_1123023256
+Morior Invictus	Grand Regalia	explicit.stat_150391334
+Morior Invictus	Grand Regalia	explicit.stat_2513318031
+Morior Invictus	Grand Regalia	explicit.stat_2593651571
+Morior Invictus	Grand Regalia	explicit.stat_2702182380
+Morior Invictus	Grand Regalia	explicit.stat_313223231
+Morior Invictus	Grand Regalia	explicit.stat_332337290
+Morior Invictus	Grand Regalia	explicit.stat_3474271079
+Morior Invictus	Grand Regalia	explicit.stat_3679769182
+Morior Invictus	Grand Regalia	explicit.stat_4163415912
+Morior Invictus	Grand Regalia	explicit.stat_701923421
+Morior Invictus	Grand Regalia	explicit.stat_911712882
+Morior Invictus	Grand Regalia	explicit.stat_933768533
+Morior Invictus	Runemastered Grand Regalia	explicit.stat_1036267537
+Morior Invictus	Runemastered Grand Regalia	explicit.stat_1123023256
+Morior Invictus	Runemastered Grand Regalia	explicit.stat_150391334
+Morior Invictus	Runemastered Grand Regalia	explicit.stat_2513318031
+Morior Invictus	Runemastered Grand Regalia	explicit.stat_2593651571
+Morior Invictus	Runemastered Grand Regalia	explicit.stat_2702182380
+Morior Invictus	Runemastered Grand Regalia	explicit.stat_313223231
+Morior Invictus	Runemastered Grand Regalia	explicit.stat_332337290
+Morior Invictus	Runemastered Grand Regalia	explicit.stat_3474271079
+Morior Invictus	Runemastered Grand Regalia	explicit.stat_3679769182
+Morior Invictus	Runemastered Grand Regalia	explicit.stat_4163415912
+Morior Invictus	Runemastered Grand Regalia	explicit.stat_701923421
+Morior Invictus	Runemastered Grand Regalia	explicit.stat_911712882
+Morior Invictus	Runemastered Grand Regalia	explicit.stat_933768533
+Rite of Passage	Golden Charm	explicit.stat_1685559578
+Rite of Passage	Golden Charm	explicit.stat_2839557359
+Rite of Passage	Golden Charm	explicit.stat_300107724
+Rite of Passage	Golden Charm	explicit.stat_3181677174
+Rite of Passage	Golden Charm	explicit.stat_3403424702
+Rite of Passage	Golden Charm	explicit.stat_3463873033
+Rite of Passage	Golden Charm	explicit.stat_3504441212
+Rite of Passage	Golden Charm	explicit.stat_3685424517
+Rite of Passage	Golden Charm	explicit.stat_3763491818
+Split Personality	Ruby	explicit.stat_1359862146
+Split Personality	Ruby	explicit.stat_1688294122
+Split Personality	Ruby	explicit.stat_2218479786
+Split Personality	Ruby	explicit.stat_3116298775
+Split Personality	Ruby	explicit.stat_3359496001
+Split Personality	Ruby	explicit.stat_738592688
+The Unborn Lich	Ravenous Staff	desecrated.stat_1136768410
+The Unborn Lich	Ravenous Staff	desecrated.stat_1373860425
+The Unborn Lich	Ravenous Staff	desecrated.stat_1381474422
+The Unborn Lich	Ravenous Staff	desecrated.stat_1484026495
+The Unborn Lich	Ravenous Staff	desecrated.stat_1702195217
+The Unborn Lich	Ravenous Staff	desecrated.stat_1772929282
+The Unborn Lich	Ravenous Staff	desecrated.stat_1776945532
+The Unborn Lich	Ravenous Staff	desecrated.stat_1850249186
+The Unborn Lich	Ravenous Staff	desecrated.stat_1914226331
+The Unborn Lich	Ravenous Staff	desecrated.stat_2158617060
+The Unborn Lich	Ravenous Staff	desecrated.stat_2174054121
+The Unborn Lich	Ravenous Staff	desecrated.stat_2473828449
+The Unborn Lich	Ravenous Staff	desecrated.stat_2586152168
+The Unborn Lich	Ravenous Staff	desecrated.stat_2604619892
+The Unborn Lich	Ravenous Staff	desecrated.stat_2704225257
+The Unborn Lich	Ravenous Staff	desecrated.stat_2725205297
+The Unborn Lich	Ravenous Staff	desecrated.stat_2768835289
+The Unborn Lich	Ravenous Staff	desecrated.stat_2910761524
+The Unborn Lich	Ravenous Staff	desecrated.stat_3007552094
+The Unborn Lich	Ravenous Staff	desecrated.stat_3141070085
+The Unborn Lich	Ravenous Staff	desecrated.stat_3398787959
+The Unborn Lich	Ravenous Staff	desecrated.stat_3473929743
+The Unborn Lich	Ravenous Staff	desecrated.stat_3491815140
+The Unborn Lich	Ravenous Staff	desecrated.stat_3544050945
+The Unborn Lich	Ravenous Staff	desecrated.stat_3981240776
+The Unborn Lich	Ravenous Staff	desecrated.stat_4097212302
+The Unborn Lich	Ravenous Staff	desecrated.stat_53386210
+The Unborn Lich	Ravenous Staff	desecrated.stat_736967255
+The Unborn Lich	Ravenous Staff	explicit.stat_1136768410
+The Unborn Lich	Ravenous Staff	explicit.stat_1373860425
+The Unborn Lich	Ravenous Staff	explicit.stat_1381474422
+The Unborn Lich	Ravenous Staff	explicit.stat_1484026495
+The Unborn Lich	Ravenous Staff	explicit.stat_1702195217
+The Unborn Lich	Ravenous Staff	explicit.stat_1772929282
+The Unborn Lich	Ravenous Staff	explicit.stat_1776945532
+The Unborn Lich	Ravenous Staff	explicit.stat_1850249186
+The Unborn Lich	Ravenous Staff	explicit.stat_1914226331
+The Unborn Lich	Ravenous Staff	explicit.stat_2158617060
+The Unborn Lich	Ravenous Staff	explicit.stat_2174054121
+The Unborn Lich	Ravenous Staff	explicit.stat_2473828449
+The Unborn Lich	Ravenous Staff	explicit.stat_2586152168
+The Unborn Lich	Ravenous Staff	explicit.stat_2604619892
+The Unborn Lich	Ravenous Staff	explicit.stat_2704225257
+The Unborn Lich	Ravenous Staff	explicit.stat_2725205297
+The Unborn Lich	Ravenous Staff	explicit.stat_2768835289
+The Unborn Lich	Ravenous Staff	explicit.stat_2910761524
+The Unborn Lich	Ravenous Staff	explicit.stat_3007552094
+The Unborn Lich	Ravenous Staff	explicit.stat_3141070085
+The Unborn Lich	Ravenous Staff	explicit.stat_3398787959
+The Unborn Lich	Ravenous Staff	explicit.stat_3473929743
+The Unborn Lich	Ravenous Staff	explicit.stat_3491815140
+The Unborn Lich	Ravenous Staff	explicit.stat_3544050945
+The Unborn Lich	Ravenous Staff	explicit.stat_3981240776
+The Unborn Lich	Ravenous Staff	explicit.stat_4097212302
+The Unborn Lich	Ravenous Staff	explicit.stat_53386210
+The Unborn Lich	Ravenous Staff	explicit.stat_736967255
+Voices	Sapphire	explicit.stat_3929993388

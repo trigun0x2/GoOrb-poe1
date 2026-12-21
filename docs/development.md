@@ -12,6 +12,70 @@ Run [dev.ps1](../dev.ps1) from the repository root on Windows x64 with PowerShel
 
 Close pinned panels and finish editing before restarting. The previous binary is saved as `dist/dev/GoOrb.previous.exe`. Use `fmt`, `lint` and `test` for individual tasks. See the [Windows test guide](benchmarks.md#development) for interactive tests and asset generation.
 
+## Dictionaries and licenses
+
+The Windows builds use the checked-in dictionaries. Review dictionary updates as
+data changes and run the offline audit below before replacing a release.
+
+| Component | Behavior |
+|---|---|
+| [Base names](../internal/item/bases.txt) and [translations](../internal/item/names-ru.tsv) | Ambiguous translations do not select an arbitrary English base. |
+| [Modifiers](../internal/item/stats.tsv) | Unsupported combinations remain visible without a search filter. Local bounds apply to loaded listings only. |
+| [Unique variants](../internal/item/variants.tsv) | Choices use the item name, base and full Trade ID. Unknown properties do not become variants by default. |
+| [Jewel options](../internal/item/jewel-options.tsv) | A separate offline command reads two Trade snapshots. See [asset updates](benchmarks.md#обновление-встроенных-ресурсов). |
+
+GoOrb computes [preset intervals](../internal/trade/presets.go) from individual roll ranges
+and [equipment bounds](../internal/trade/properties.go) from changes to the displayed value.
+The benchmark comparison uses a separate EE2 checkout only to measure that application.
+
+The standalone EXE displays the [Montserrat OFL](../internal/desktop/assets/montserrat/OFL.txt)
+and [Go BSD notice](../internal/desktop/assets/Go-LICENSE.txt) with `GoOrb.exe -licenses`.
+The ZIP includes the same texts. Packaging checks that the Go toolchain,
+`golang.org/x/sys` and `golang.org/x/oauth2` still share the embedded notice.
+Review notices when updating or adding dependencies. Game data and currency
+icons belong to Grinding Gear Games and remain subject to [GGG's terms](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy).
+
+## Offline catalog audit
+
+Run `.\dev.ps1 coverage -Catalog D:\data\catalog` from the repository root.
+With a snapshot path saved in the Git-ignored file `dist/dev/catalog.path`,
+you can run `.\dev.ps1 coverage` without arguments.
+The command reads six TSVs and validates their headers and counts against
+`summary.json`. It writes local, Git-ignored reports under `reports/`. An input
+or execution error fails the command. Coverage gaps are findings and allow
+the audit to finish. No game installation, images, credentials or Trade requests
+are needed. The command leaves the embedded dictionaries and EXE untouched.
+
+Read `reports/summary.txt` by row. The denominators differ and must not be added.
+
+| Report | What a row means |
+|---|---|
+| missing-bases.tsv | A distinct nonempty English base name is absent from bases.txt. The catalog includes internal and obsolete entries. English clipboard input can still pass through. |
+| missing-uniques.tsv | A UniqueStashLayout word row has no exact English match in the UNIQUE dictionary. |
+| missing-translations.tsv | A named base or stash unique does not resolve from its RU field to its EN name through item.Parse. Untranslated names can pass unchanged. |
+| missing-currency.tsv | An Exchange entry lacks a history ID, has a different name for its ID or fails local lookup. Manual rates can still work. |
+| missing-stats.tsv | A distinct stat used in ranges.tsv has no CSD reference in one language, across all domains including monsters. |
+| unverified-stats.tsv | Outside the item sample, compound description, unsupported directive or no intersecting roll. |
+| missing-trade-ids.tsv | A rendered game sample failed local ID resolution. The site may have no corresponding filter. |
+| ambiguous-stats.tsv | Several stat keys share a template in the same context or the embedded dictionary has duplicate keys. |
+| clipboard-loss.tsv | The isolated modifier resolves but a full synthetic clipboard item loses it or changes its kind. |
+| unresolved-templates.tsv | An embedded example fails both full and isolated parsing. Check fixed numbers and context before labeling a regression. |
+| invalid-filters.tsv | A resolved example fails serialization, produces different IDs or loses exact numeric bounds. |
+
+Game samples use one integer from the intersection of a roll and a simple
+single-stat CSD condition. "CSD retained in parsed item" counts samples kept
+as a nonempty modifier even without a filter. "CSD sample total" counts
+samples resolved to a local Trade ID. Sources are implicit mods linked from bases and
+ITEM prefixes, suffixes and unique mods. The audit handles plain values,
+negation and canonical lines. It reports unsupported cases separately. The
+embedded pass replaces each # with 12 in stats.tsv and jewel-options.tsv.
+Synthetic ring, sword and jewel headers exercise the relevant parser branches.
+The test enables the matching row in exact mode and checks the JSON from
+trade.Search.Payload against the embedded IDs or, for game samples, the
+IDs resolved by the parser. This checks local consistency. It cannot certify
+server acceptance, the correct Trade ID or whether a roll can spawn on a
+specific base. Reports can overlap and describe samples, not distinct bugs.
+
 ## Push or release
 
 Choose one command. Both operations run checks and build before pushing. Add `-DryRun` to preview the target and file list without making changes or contacting the remote. Use `-All` only after reviewing all changes, including deletions and new files outside .gitignore. Otherwise, stage the intended files with Git first and leave no unstaged changes.

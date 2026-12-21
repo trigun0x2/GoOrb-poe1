@@ -153,6 +153,12 @@ func (a *application) listingStatus() listingStatus {
 			hint = tr("After 0.4 s, filters are sent to pathofexile.com", "Через 0,4 с отправим фильтры на pathofexile.com")
 		}
 		return listingStatus{tr("Ready", "Готов к поиску"), tr("Hover here to search", "Наведи курсор сюда для поиска"), hint, dim}
+	case len(p.hits) == 0 && len(p.offers.Rows) > 0:
+		hint := tr("Widen the local ranges.", "Расширь локальные диапазоны")
+		if p.offers.More() {
+			hint = tr("Scroll down to load more.", "Прокрути вниз для загрузки следующих")
+		}
+		return listingStatus{tr("Local", "Локально"), tr("No matches in loaded listings", "Среди загруженных лотов совпадений нет"), hint, listingAmber}
 	case len(p.hits) == 0 && p.offers.More():
 		return listingStatus{tr("Unavailable", "Лоты сняты"), tr("These listings are no longer available", "Эти объявления уже недоступны"), tr("Scroll down to load more.", "Прокрути вниз для загрузки следующих"), listingAmber}
 	}

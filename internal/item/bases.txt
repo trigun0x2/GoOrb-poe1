@@ -1,8 +1,13 @@
+"O' Eternal"
+"The Kiss Goodnight"
+"The Nameless Play"
+Aberrant Fossil
 Aberrant Sledge
 Absent Amulet
 Abyss Tablet
 Abyssal Cuirass
 Abyssal Flail
+Abyssal Incubator
 Abyssal Signet
 Acrid Wand
 Adaptive Alloy
@@ -12,23 +17,31 @@ Adherent Bow
 Adherent Cuffs
 Adherent Leggings
 Adherent's Raiment
+Admiral Darnaw
+Admiral Darnaw's Papers
 Adorned Coat
 Adorned Gloves
 Adorned Wraps
 Aegis Buckler
 Aegis Quarterstaff
 Aeonic Quarterstaff
+Aetheric Fossil
 Aged Cuffs
 Aged Tower Shield
 Akoyan Club
 Akoyan Spear
+Al-Hezmin's Crest
 Albino Rhoa Feather
+Alchemical Supplies
+Alchemy Shard
 Aldur's Legacy
 Aldur's Saga
 Alloy Crossbow
 Alpha Talisman
 Altar Robe
+Alteration Shard
 Altered Collarbone
+Alva's Memory
 Amanamu's Gaze
 Amber Amulet
 Amethyst Charm
@@ -38,6 +51,7 @@ Amphora Trap
 An Audience with the King
 Ancestor Tower Shield
 Ancestral Mail
+Ancestral Steel
 Ancestral Sword
 Ancestral Tiara
 Anchorite Garb
@@ -51,6 +65,7 @@ Ancient Cuffs
 Ancient Diluted Liquid Greed
 Ancient Diluted Liquid Guilt
 Ancient Diluted Liquid Ire
+Ancient Gauntlets
 Ancient Infuser
 Ancient Jawbone
 Ancient Leggings
@@ -60,9 +75,11 @@ Ancient Liquid Envy
 Ancient Liquid Paranoia
 Ancient Mail
 Ancient Mitts
+Ancient Orb
 Ancient Potent Liquid Contempt
 Ancient Potent Liquid Ferocity
 Ancient Potent Liquid Melancholy
+Ancient Reliquary Key
 Ancient Rib
 Ancient Rune of Animosity
 Ancient Rune of Blades
@@ -80,22 +97,34 @@ Ancient Rune of Splinters
 Ancient Rune of Witchcraft
 Ancient Rune of the Horde
 Ancient Rune of the Titan
+Ancient Shard
 Ancient Visor
 Anemic Flask
 Anima Quarterstaff
+Annulment Shard
 Antidote Charm
 Antler Focus
 Anvil Maul
 Apostle Leggings
+Apprentice Cartographer's Seal
+Arbiter's Book of Knowledge I
+Arbiter's Book of Knowledge II
+Arbiter's Book of Knowledge III
+Arbiter's Book of Knowledge IV
 Arcane Raiment
 Arcanist's Etcher
 Arced Blade
+Arced Claw
 Arched Greataxe
 Architect's Orb
+Archive Reliquary Key
+Archnemesis Mod
 Archon Crown
 Arcing Quarterstaff
 Arming Longsword
+Armoured Claw
 Armourer's Scrap
+Aromatic Sceptre
 Array Buckler
 Arrayed Focus
 Arsonist's Trap
@@ -105,8 +134,10 @@ Artillery Bow
 Ascetic Garb
 Ashbark Talisman
 Ashen Staff
+Asinia's Memorial Key Piece
 Assassin Garb
 Astrid's Creativity
+Atlas Book of Skill
 Atmohua's Soul Core of Retreat
 Attuned Focus
 Attuned Wand
@@ -121,15 +152,20 @@ Avian Mask
 Avian Robe
 Avian Targe
 Avian Tiara
+Awakened Sextant
+Awakener's Orb
 Azmeri Reliquary Key
 Azure Amulet
+Baffling Blueprints
 Balanced Longsword
+Balbala's Barya
 Bandage Wraps
 Banded Wombgift
 Bandit Hatchet
 Bandit Mace
 Bandit Mask
 Bangled Sandals
+Baran's Crest
 Barbarian Plate
 Barbarous Quarterstaff
 Barbed Bracers
@@ -148,10 +184,13 @@ Bear Idol
 Bearded Axe
 Bearskin Mantle
 Belted Coat
+Bestiary Orb
 Betrayal of Aldur
+Binding Shard
 Biostatic Ring
 Black Scythe Artifact
 Blackfire Crossbow
+Blackguard Personnel Files
 Blacksmith Maul
 Blacksmith's Whetstone
 Blacksteel Crest Shield
@@ -163,18 +202,37 @@ Bladed Shoes
 Bladed Spear
 Bladed Trap
 Bladeguard Buckler
+Blank Greater Rune
+Blank Rune
+Blank Tattoo of Ngamahu
+Blank Tattoo of Tasalio
+Blank Tattoo of Tawhoa
 Blazing Flux
 Blazon Crest Shield
 Bleak Crossbow
+Blessed Orb
+Blessing of Chayula
+Blessing of Esh
+Blessing of Tul
+Blessing of Uul-Netol
+Blessing of Xoph
+Blighted Incubator
+Blighted Scouting Report
+Blood Crucible
+Blood-filled Vessel
 Bloodletting Dagger
+Bloodstained Fossil
 Bloodstone Amulet
+Bloodstone of Sevira
 Bloodvial of Eldra
 Bloodvial of Komaki
 Bloodvial of Rithva
 Bloodvial of Sevira
+Blue Mushroom
 Blunt Quiver
 Boar Idol
 Boarding Hatchet
+Boat Charter
 Body Rune
 Bold Sabatons
 Bolstered Mitts
@@ -182,9 +240,19 @@ Bolting Quarterstaff
 Bombard Crossbow
 Bone Raiment
 Bone Wand
+Book of Regression
+Book of Regrets
+Book of Skill
+Book of Specialisation
+Book of Unique Knowledge I
+Book of Unique Knowledge II
+Book of Unique Knowledge III
+Book of Unique Knowledge IV
+Book of Unique Knowledge V
 Bound Boots
 Bound Bracers
 Bound Cuffs
+Bound Fossil
 Bound Leggings
 Bound Sandals
 Braced Sabatons
@@ -201,23 +269,30 @@ Breath of Aldur
 Brigand Mace
 Brigand Mask
 Brimmed Helm
+Brittle Arm
 Broad Spear
 Broadhead Quiver
 Broadsword
 Broken Circle Artifact
 Bronze Greaves
+Bronze Key
+Brother's Gift
 Buckled Wraps
 Bulwark Greaves
 Bulwark Tower Shield
+Burning Heart
 Burnished Gauntlets
 Cabalist Helm
 Cadigan's Epiphany
 Calescent Hammer
 Call of the Shadows
 Cambric Wraps
+Candlemass' Essence
 Cannonade Crossbow
 Captain Gauntlets
 Carapace Catalyst
+Cartographer's Chisel
+Cartographer's Incubator
 Carved Cunning
 Carved Greaves
 Carved Majesty
@@ -230,6 +305,10 @@ Cat Idol
 Cavalry Boots
 Cavalry Bow
 Celestial Alloy
+Celestial Armoursmith's Incubator
+Celestial Blacksmith's Incubator
+Celestial Jeweller's Incubator
+Census Records
 Ceremonial Halberd
 Ceremonial Robe
 Chain Flail
@@ -241,19 +320,29 @@ Champion Helm
 Chance Shard
 Changeling Talisman
 Chaos Orb
+Chaos Shard
+Charged Compass
 Charged Dirk
 Charging Rune
 Charmed Shoes
 Charred Shortsword
+Chayula's Breachstone
 Chayula's Catalyst
+Chayula's Charged Breachstone
+Chayula's Enriched Breachstone
+Chayula's Flawless Breachstone
+Chayula's Pure Breachstone
 Chieftain Bow
 Chieftain Cuirass
 Chieftain Sword
 Chilling Flux
+Chimeral Inscribed Ultimatum
 Chiming Staff
 Chiseled Targe
 Cholotl's Soul Core of War
+Chromatic Orb
 Chronal Sceptre
+Chronicle of Atzoatl
 Cinched Boots
 Cinderbark Talisman
 Cinquedea
@@ -264,12 +353,15 @@ Clandestine Jacket
 Clasped Sceptre
 Clay Trap
 Claymore
+Cleansing Charm
 Cleric Vestments
 Cloaked Mail
 Clockwork Trap
 Closed Helm
+Coalesced Essence
 Coffer Relic
 Coiled Buckler
+Cold Tattoo of Tasalio
 Colossal Life Flask
 Colossal Mana Flask
 Colosseum Plate
@@ -277,24 +369,61 @@ Commander Gauntlets
 Commander Greathelm
 Commander Sword
 Composite Bow
+Comprehensive Scouting Report
 Concentrated Liquid Fear
 Concentrated Liquid Isolation
 Concentrated Liquid Suffering
 Condemned Talisman
 Conduit Trap
+Confront Nashta
 Conjurer Mantle
 Conqueror Plate
 Conscripted Instrument
 Construct Crossbow
 Construct Hammer
+Contract: A Matter of Honour
+Contract: A Mundane Sample
+Contract: Credit Where Credit's Due
+Contract: Disengagement
+Contract: Enoch's Remains
+Contract: Enoch's Whereabouts
+Contract: Finding Opal
+Contract: Findings for Fidium
+Contract: Flying False Colours
+Contract: Follow the Paper Trail
+Contract: Grocery List
+Contract: Hyrri's Gift
+Contract: Isla's Designs
+Contract: Isla's Prototypes
+Contract: Karst's Revenge
+Contract: Opal's Jewels
+Contract: Rational Tools
+Contract: Slaver's Revenge
+Contract: Stolen Lockpicks
+Contract: The Admiral's Records
+Contract: The Book of Jamanra
+Contract: The Finest Costumes
+Contract: The Nameless Play
+Contract: The Negotiation
+Contract: The Rescue
+Contract: The Vinderi Bomb
+Contract: The Wedding Dress
+Contract: Trial Run
+Convention Treasure
 Core Destabiliser
 Corona Amulet
+Corpse-snake Venom
+Corroded Fossil
 Corroded Greathelm
 Corroded Longsword
+Corrupt
+Corrupted Verisium
 Corsair Cap
 Corsair Coat
 Corsair Vest
 Corvus Mantle
+Cosmic Reliquary Key
+Count Lachlann's Ring
 Countess Seske's Rune of Archery
 Coursing Spear
 Courtesan Mannan's Rune of Cruelty
@@ -307,24 +436,42 @@ Crackling Flux
 Crackling Quarterstaff
 Craiceann's Rune of Recovery
 Craiceann's Rune of Warding
+Craicic Lure
 Crescent Axe
 Crescent Dagger
 Crescent Quarterstaff
+Crescent Splinter
 Crescent Targe
+Crest of the Elderslayers
 Crimson Amulet
 Crimson Iron
+Critical Wand
 Crone Knife
 Crossblade Spear
 Crown Mace
 Crucible Tower Shield
 Crude Bow
+Crude Claw
 Cruel Talisman
 Crumbling Maul
+Crusader's Exalted Orb
 Cryptic Crown
 Cryptic Helm
 Cryptic Key
 Cryptic Leggings
 Crystal Focus
+Crystalline Core of Knowledge I
+Crystalline Core of Knowledge II
+Crystalline Core of Knowledge III
+Crystalline Core of Knowledge IV
+Crystalline Core of Knowledge V
+Crystalline Core of Knowledge VI
+Crystalline Core of Knowledge VII
+Crystalline Core of Knowledge VIII
+Crystalline Core of Knowledge X
+Crystalline Core of Knowledge XI
+Crystalline Core of Knowledge XIII
+Crystalline Core of Knowledge XIV
 Crystallised Corruption
 Cultist Bow
 Cultist Crown
@@ -339,18 +486,30 @@ Cutlass
 Cyclonic Alloy
 Daggerfoot Shoes
 Dark Blade
+Dark Staff
 Dastard Armour
 Deadly Fate
 Death Mail
 Death Mantle
 Death Mask
+Decaying Reliquary Key
 Decorated Helm
 Dedalian Crossbow
+Dedication to the Goddess
 Deerstalker Hood
 Defiant Tower Shield
+Deft Fossil
 Deified Crest Shield
 Dekharan Crest Shield
+Delirious Scouting Report
 Delirium Tablet
+Dense Fossil
+Depleted Mana Rune
+Deranging Book of Knowledge I
+Deranging Book of Knowledge II
+Deranging Book of Knowledge III
+Deranging Book of Knowledge IV
+Deregulation Scroll
 Descry Crest Shield
 Desert Buckler
 Desert Cap
@@ -359,6 +518,9 @@ Desert Rune
 Desolate Crossbow
 Destroyer Mitts
 Detailed Mitts
+Devotional Sceptre
+Devouring Sceptre
+Dexterity Tattoo of Tawhoa
 Diamond
 Diluted Liquid Greed
 Diluted Liquid Guilt
@@ -367,6 +529,8 @@ Disintegrating Maul
 Distorted Amulet
 Divine Crown
 Divine Orb
+Divine Vessel
+Diviner's Incubator
 Djinn Barya
 Domed Helm
 Double Belt
@@ -375,9 +539,12 @@ Doubled Gauntlets
 Dousing Charm
 Dragonscale Boots
 Drakeskin Boots
+Draven's Memorial Key Piece
 Dread Hatchet
 Dread Longsword
+Dream Furnace
 Dreaming Quarterstaff
+Drox's Crest
 Druidic Circlet
 Druidic Crown
 Druidic Focus
@@ -389,18 +556,29 @@ Dunerunner Sandals
 Dusk Amulet
 Dusk Ring
 Dyad Crossbow
+Eber's Key
 Edged Buckler
+Edged Claw
 Effigial Tower Shield
+Einhar's Memory
 Elaborate Sandals
+Elder's Orb
+Eldritch Chaos Orb
+Eldritch Exalted Orb
+Eldritch Incubator
+Eldritch Orb of Annulment
+Electroshock Scroll
 Elegant Crossbow
 Elegant Glaive
 Elegant Greathelm
 Elegant Greaves
+Elegant Idol
 Elegant Mitts
 Elegant Plate
 Elegant Slippers
 Elegant Wraps
 Elementalist Robe
+Elevated Sextant
 Elite Greathelm
 Embellished Gloves
 Ember Greataxe
@@ -414,15 +592,27 @@ Emergent Instinct
 Emergent Possibility
 Emergent Protection
 Emergent Vigour
+Empty Decanter Djinnus
 Empyreal Crest Shield
+Enchanted Incubator
+Energy Blade
+Engineer's Orb
+Engineer's Shard
 Engraved Bracers
 Engraved Crest Shield
 Engraved Crossbow
 Engraved Focus
 Engraved Helm
 Engraved Knife
+Enkindling Orb
 Enlightened Robe
+Enoch's Tags
+Esh's Breachstone
 Esh's Catalyst
+Esh's Charged Breachstone
+Esh's Enriched Breachstone
+Esh's Flawless Breachstone
+Esh's Pure Breachstone
 Esoteric Crossbow
 Essence of Abrasion
 Essence of Alacrity
@@ -451,8 +641,15 @@ Essence of the Infinite
 Essence of the Mind
 Estazunti's Soul Core of Convalescence
 Eternal Gold
+Eternal Orb
+Ethereal Blade
 Evangelist Garb
+Ever-healing Liver
 Exalted Orb
+Exalted Shard
+Exceptional Eldritch Ember
+Exceptional Eldritch Ichor
+Exceptional Idol
 Exceptional Verisium
 Execratus Hammer
 Executioner Greataxe
@@ -461,10 +658,14 @@ Expansive Alloy
 Expedition Logbook
 Expedition Tablet
 Explorer Armour
+Explorer's Scouting Report
+Exquisite Idol
 Exquisite Vest
 Extended Cleaver
 Extravagant Crossbow
 Face Mask
+Faceted Fossil
+Facetor's Lens
 Faded Crisis Fragment
 Faithful Leggings
 Falchion
@@ -474,6 +675,7 @@ Fanatic Bow
 Fanatic Greathammer
 Fang Talisman
 Faridun Mask
+Farric Lure
 Farrul's Rune of Grace
 Farrul's Rune of the Chase
 Farrul's Rune of the Hunt
@@ -486,39 +688,76 @@ Feathered Tiara
 Featherweight Boots
 Felled Greatclub
 Felt Cap
+Fenumal Lure
 Fenumus' Rune of Agony
 Fenumus' Rune of Draining
 Fenumus' Rune of Spinning
+Feral Incubator
 Fierce Greathelm
+Final Letter
 Fine Belt
 Fine Bracers
+Fine Incubator
 Fire Quiver
+Fire Tattoo of Ngamahu
 Firm Bracers
+Fishing Rod
+Fists of Stone
 Flamberge
 Flanged Mace
 Flared Boots
 Flared Mace
+Flashpowder Keg
 Flax Sandals
+Fleet Orders
 Flesh Catalyst
+Flesh Compass
 Flexed Crossbow
 Flexile Sabatons
 Flourished Longsword
 Flowing Raiment
 Flying Spear
+Foreboding Incubator
 Forest Crown
 Forge Maul
+Forgotten Reliquary Key
+Forked Claw
 Forked Spear
 Forking Belt
 Fortified Hammer
 Fortress Sabatons
 Fortress Tower Shield
+Fossilised Incubator
+Founders Verisium
 Fox Idol
+Fractured Fossil
 Fracturing Orb
+Fracturing Shard
+Fragment of Constriction
+Fragment of Emptiness
+Fragment of Enslavement
+Fragment of Eradication
+Fragment of Knowledge
+Fragment of Purification
+Fragment of Shape
+Fragment of Terror
+Fragment of the Chimera
+Fragment of the Hydra
+Fragment of the Minotaur
+Fragment of the Phoenix
+Fragmentation Scroll
+Fragmented Incubator
+Frayed Cloth
+Frayed Map Piece
 Frayed Shoes
 Freebooter Cap
 Frenzied Talisman
+Frigid Fossil
 Frigid Wand
+Full Decanter Djinnus
 Full Plate
+Fumarole Tar
+Fundamental Fossil
 Fungal Talisman
 Fur Plate
 Fur-lined Targe
@@ -530,14 +769,38 @@ Galvanic Wand
 Gargantuan Life Flask
 Gargantuan Mana Flask
 Garment
+Gas Filled Bladder
 Gauze Wraps
 Gelid Staff
+Gembloom Skull
+Gemcrust Skull
+Gemcutter's Incubator
 Gemcutter's Prism
 Gemini Bow
 Gemini Crossbow
+Gemrot Skull
+Geomancer's Incubator
 Giant Life Flask
 Giant Mana Flask
 Giant Maul
+Gift to the Goddess
+Gilded Abyss Scarab
+Gilded Ambush Scarab
+Gilded Bestiary Scarab
+Gilded Blight Scarab
+Gilded Breach Scarab
+Gilded Cartography Scarab
+Gilded Divination Scarab
+Gilded Elder Scarab
+Gilded Expedition Scarab
+Gilded Fossil
+Gilded Harbinger Scarab
+Gilded Legion Scarab
+Gilded Metamorph Scarab
+Gilded Reliquary Scarab
+Gilded Shaper Scarab
+Gilded Sulphite Scarab
+Gilded Torment Scarab
 Gilded Vestments
 Gilt Leggings
 Glacial Fortress
@@ -549,20 +812,38 @@ Glassblower's Bauble
 Gleaming Cuffs
 Gloam Amulet
 Gloam Ring
+Glorious Idol
 Glorious Plate
 Glowering Crest Shield
+Glyphic Fossil
 Gnawed Collarbone
 Gnawed Jawbone
 Gnawed Rib
+Gold
 Gold Amulet
 Gold Circlet
 Gold Gloves
+Gold Key
 Gold Ring
 Goldcast Cuffs
+Golden Blade
+Golden Bracers
+Golden Caligae
 Golden Charm
+Golden Emblem
+Golden Flame
+Golden Greaves
+Golden Hoop
+Golden Idol
 Golden Mail
+Golden Mantle
+Golden Obi
+Golden Plate
+Golden Shield
 Golden Targe
 Golden Visage
+Golden Vulture Feather
+Golden Wreath
 Goldwork Sabatons
 Goldworked Tower Shield
 Goliath Greathelm
@@ -571,6 +852,9 @@ Gothic Sword
 Graceful Quarterstaff
 Grand Bracers
 Grand Cuisses
+Grand Eldritch Ember
+Grand Eldritch Ichor
+Grand Idol
 Grand Life Flask
 Grand Mana Flask
 Grand Manchettes
@@ -587,6 +871,8 @@ Greater Body Rune
 Greater Chaos Orb
 Greater Charging Rune
 Greater Desert Rune
+Greater Eldritch Ember
+Greater Eldritch Ichor
 Greater Essence of Abrasion
 Greater Essence of Alacrity
 Greater Essence of Battle
@@ -626,10 +912,12 @@ Greater Rune of Nobility
 Greater Rune of Tithing
 Greater Stone Rune
 Greater Storm Rune
+Greater Tempered Rune
 Greater Vision Rune
 Greater Ward Rune
 Greatmace
 Greatsword
+Green Mushroom
 Grim Gloves
 Grinning Mask
 Grounding Charm
@@ -642,8 +930,14 @@ Guardian Spear
 Guatelitzi's Soul Core of Endurance
 Guatelitzi's Thesis
 Gutspike Buckler
+Haemocombustion Scroll
+Half-Digested Sulphite
 Hallowed Crown
 Hallowed Focus
+Hallowed Sceptre
+Hapihapi's Charm
+Harbinger's Orb
+Harbinger's Shard
 Hardened Bracers
 Hardleather Coat
 Hardwood Spear
@@ -654,6 +948,7 @@ Hawk Idol
 Hawker's Jacket
 Hayoxi's Soul Core of Heatproofing
 Head of the King
+Head of the Winter Wolf
 Heartcarver Mantle
 Heartwood Shortbow
 Heavy Belt
@@ -673,6 +968,7 @@ Hewn Mask
 Hexed Blade
 Hexer's Robe
 Hinekora's Lock
+Hollow Fossil
 Holy Flail
 Holy Longsword
 Homeguard Greathelm
@@ -680,15 +976,21 @@ Honed Dagger
 Hooded Mask
 Hook Axe
 Hook Trap
+Hooked Claw
+Horizon Shard
 Horned Crown
 Howling Talisman
+Humming Pearl
 Hungering Longsword
 Hunter Hood
+Hunter's Exalted Orb
 Hunting Bracers
 Hunting Coat
 Hunting Shoes
 Hunting Spear
 Icicle Flail
+Icicle Staff
+Icy Tusks
 Idol of Alira
 Idol of Eeshta
 Idol of Egrin
@@ -707,19 +1009,30 @@ Idol of Yeena
 Idol of the Martyr
 Idol of the Pharisee
 Idol of the Sycophant
+Ignagduk's Ghastly Spear
 Imperial Greathelm
 Imperial Robe
 Imperial Sword
+Imprint
+Imprinted Bestiary Orb
+Incandescent Invitation
 Incense Relic
 Incurable Hide
 Infernal Crossbow
+Influenced Scouting Report
+Infused Engineer's Orb
+Infused Incubator
+Infused Mana Rune
 Inquisitor Crown
 Inscribed Ultimatum
 Inspiration Rune
+Instilling Orb
+Intelligence Tattoo of Tasalio
 Intricate Crest Shield
 Intricate Crossbow
 Intricate Gloves
 Invoking Belt
+Inya's Key
 Ire of Aldur
 Iron Buckler
 Iron Crown
@@ -738,10 +1051,13 @@ Irradiated Tablet
 Itinerant Jacket
 Jade Amulet
 Jade Club
+Jade Kiwi Feather
 Jade Talisman
 Jade Tiara
+Jagged Fossil
 Jagged Greataxe
 Jagged Spear
+Jamanra, the Legendary Warrior
 Jaw Trap
 Jewelled Gloves
 Jingling Buckler
@@ -761,22 +1077,34 @@ Jiquani's Soul Core of Squalls
 Jiquani's Soul Core of Targeting
 Jiquani's Soul Core of Thundering
 Jiquani's Thesis
+Journey to the East
+Journeyman Cartographer's Seal
 Juggernaut Plate
 Jungle Tiara
+Kabala Clan Relic
 Kalguuran Cuffs
 Kalguuran Forgehammer
+Kalguuran Incubator
 Kalguuran Shortsword
 Kamasa's Orb of Sacrifice
 Kamasan Tiara
+Kaom's Lesson
+Karst's Lockpicks
 Katla's Gloom
 Keth Raiment
+Key to Decay
+Key to the Crucible
+Keyblade
 Khanda
 Kinetic Ring
+Kirac's Memory
 Knight Armour
+Knight's Sword
 Knightly Mitts
 Kolr's Hunt
 Kopec's Orb of Sacrifice
 Kopis
+Krutog's Lip Plate
 Kulemak's Invitation
 Kurgal's Gaze
 Lace Hood
@@ -787,6 +1115,7 @@ Lamellar Mail
 Lament Amulet
 Laminate Buckler
 Lapis Amulet
+Large Soul Core
 Lattice Sandals
 Lavish Crown
 Lavish Wombgift
@@ -874,7 +1203,10 @@ Legacy of Winter's Bite
 Legacy of Wulfsbane
 Lesser Adept Rune
 Lesser Body Rune
+Lesser Charging Rune
 Lesser Desert Rune
+Lesser Eldritch Ember
+Lesser Eldritch Ichor
 Lesser Essence of Abrasion
 Lesser Essence of Alacrity
 Lesser Essence of Battle
@@ -906,11 +1238,17 @@ Lesser Resolve Rune
 Lesser Robust Rune
 Lesser Stone Rune
 Lesser Storm Rune
+Lesser Tempered Rune
 Lesser Vision Rune
 Lesser Ward Rune
 Lethal Trap
 Leyline Focus
 Light Halberd
+Lightless Book of Knowledge I
+Lightless Book of Knowledge II
+Lightless Book of Knowledge III
+Lightless Book of Knowledge IV
+Lightning Tattoo of Tawhoa
 Linen Belt
 Linen Wraps
 Lionheart Greaves
@@ -925,13 +1263,19 @@ Lizardscale Coat
 Loaded Belt
 Long Belt
 Long Quarterstaff
+Lucent Fossil
 Lumbering Talisman
 Lumen Mace
+Luminous Astrolabe
 Lunar Amulet
 Lunar Quarterstaff
+Lupine Sceptre
 Luxurious Robe
 Luxurious Slippers
 Machete
+Maddening Incubator
+Maddening Object
+Maggot Husk
 Magus Tiara
 Mail Belt
 Mail Breaker
@@ -941,36 +1285,77 @@ Mailed Crown
 Maji Platemail
 Maji Talisman
 Makeshift Crossbow
+Makoru's Logbook
 Mammoth Targe
 Mantled Mail
 Marabout Garb
 Maraketh Cuirass
 Marauding Mace
 Marching Mace
+Mark of Silas
 Martyr Crown
 Masked Greathelm
 Massive Greathammer
 Massive Mitts
 Massive Spear
+Master Cartographer's Seal
+Master Key
 Masterwork Rune
 Masterwork Trap
+Mastodon Tusks
+Maven's Invitation: Glennach Cairns
+Maven's Invitation: Haewark Hamlet
+Maven's Invitation: Lex Ejoris
+Maven's Invitation: Lex Proxima
+Maven's Invitation: Lira Arthain
+Maven's Invitation: New Vastir
+Maven's Invitation: The Atlas
+Maven's Invitation: The Elderslayers
+Maven's Invitation: The Feared
+Maven's Invitation: The Forgotten
+Maven's Invitation: The Formed
+Maven's Invitation: The Hidden
+Maven's Invitation: The Twisted
+Maven's Invitation: Tirn's End
+Maven's Invitation: Valdo's Rest
 Mechanised Trap
 Medallion Trap
 Medium Life Flask
 Medium Mana Flask
+Medved's Boon
 Medved's Crest of the Circle
 Medved's Saga
 Medved's Tending
+Memory Fragment I
+Memory Fragment II
+Memory Fragment III
+Memory Fragment IV
+Memory Fragment IX
+Memory Fragment V
+Memory Fragment VI
+Memory Fragment VII
+Memory Fragment VIII
+Memory Fragment X
+Memory Fragment XI
+Memory Fragment XII
+Memory Fragment XIII
+Memory Fragment XIV
+Memory Fragment XV
 Mercenary Greathelm
 Mercenary Targe
+Merveil's Wedding Dress
 Messer
+Metallic Fossil
 Metalworked Tower Shield
 Midnight Dirk
 Militant Bow
 Mind Rune
+Mirror Shard
 Mirror of Kalandra
+Mist-shrouded Tome
 Mnemonic Ring
 Molten Hammer
+Molten One's Gift
 Molten Shortsword
 Monastic Garb
 Montante
@@ -978,15 +1363,30 @@ Monument Greataxe
 Monument Greaves
 Moon Dagger
 Morning Star
+Morphing Incubator
+Mortal Grief
+Mortal Hope
+Mortal Ignorance
+Mortal Rage
+Mortal Set
 Mortuary Sword
 Mosaic Targe
+Mossy Arm
 Moulded Mitts
+Mutated Verisium
+Mysterious Incubator
+Mysterious Vial
+Mystery Leaguestone
 Mystic Alloy
 Mystic Raiment
 Narrow Hood
+Nashta's War Journal
+Necromancy Net
 Necrotic Catalyst
+Negotiate with the Client
 Nettle Talisman
 Neural Catalyst
+Niko's Memory
 Noble Circlet
 Noble Greathelm
 Noble Sabatons
@@ -995,10 +1395,17 @@ Oak Buckler
 Oak Greathammer
 Oak Mask
 Obliterator Bow
+Obscured Incubator
 Obsidian Dagger
 Occultist Mantle
+Ochre Sceptre
+Offering Wand
+Offering to the Goddess
+Oil Extractor
 Oiled Jacket
+Olroth's Boon
 Olroth's Crest of the Sun
+Olroth's Logbook
 Olroth's Reliquary Key
 Olroth's Saga
 Omen Crest Shield
@@ -1050,15 +1457,25 @@ Omen of the Liege
 Omen of the Sovereign
 Ominous Gloves
 Oneiric Ring
+Operative's Scouting Report
 Opiloti's Soul Core of Assault
 Opulent Gloves
 Oracular Focus
 Orb of Alchemy
+Orb of Alteration
 Orb of Annulment
 Orb of Augmentation
+Orb of Binding
 Orb of Chance
+Orb of Conflict
+Orb of Dominance
 Orb of Extraction
+Orb of Fusing
+Orb of Horizons
+Orb of Regret
+Orb of Scouring
 Orb of Transmutation
+Orb of Unmaking
 Order Artifact
 Orichalcum Spear
 Origin Core
@@ -1069,12 +1486,20 @@ Ornate Buckler
 Ornate Cuffs
 Ornate Gauntlets
 Ornate Greaves
+Ornate Incubator
 Ornate Knife
 Ornate Longsword
 Ornate Mitts
 Ornate Plate
 Ornate Ringmail
 Ornate Wombgift
+Otherworldly Book of Knowledge I
+Otherworldly Book of Knowledge II
+Otherworldly Book of Knowledge III
+Otherworldly Book of Knowledge IV
+Otherworldly Incubator
+Otherworldly Scouting Report
+Oubliette Reliquary Key
 Overclad Armour
 Overseer Tablet
 Owl Idol
@@ -1084,6 +1509,7 @@ Painted Buckler
 Painted Crest Shield
 Painted Crossbow
 Painted Tower Shield
+Pale Court Set
 Panther Idol
 Paragon Greathelm
 Paralysing Staff
@@ -1102,6 +1528,7 @@ Pelt Mantle
 Penetrating Quiver
 Penumbra Amulet
 Penumbra Ring
+Perandus Coin
 Perching Staff
 Perfect Adept Rune
 Perfect Body Rune
@@ -1129,6 +1556,7 @@ Perfect Essence of the Infinite
 Perfect Essence of the Mind
 Perfect Exalted Orb
 Perfect Flux
+Perfect Fossil
 Perfect Glacial Rune
 Perfect Inspiration Rune
 Perfect Iron Rune
@@ -1148,7 +1576,10 @@ Permafrost Staff
 Petition Splinter
 Phalanx Tower Shield
 Phantom Kris
+Pict Claw
+Piercing Claw
 Piercing Crossbow
+Pile of Inexplicable Junk
 Pilgrim Vestments
 Pious Leggings
 Pious Quarterstaff
@@ -1156,34 +1587,72 @@ Plate Belt
 Plate Gauntlets
 Plate Piercer
 Plated Buckler
+Plated Claw
 Plated Greaves
 Plated Mace
 Plated Mitts
 Plated Vestments
+Plucked Eyeballs
 Plumed Cap
 Plumed Focus
 Pointed Maul
+Poisoned Lockpick
+Polaric Invitation
+Polished Abyss Scarab
+Polished Ambush Scarab
+Polished Bestiary Scarab
+Polished Blight Scarab
 Polished Bracers
+Polished Breach Scarab
+Polished Cartography Scarab
+Polished Divination Scarab
+Polished Elder Scarab
+Polished Expedition Scarab
+Polished Harbinger Scarab
+Polished Legion Scarab
+Polished Metamorph Scarab
+Polished Reliquary Scarab
+Polished Shaper Scarab
+Polished Sulphite Scarab
 Polished Targe
+Polished Torment Scarab
+Portal Scroll
 Portent Amulet
+Potent Alchemical Resonator
+Potent Chaotic Resonator
 Potent Liquid Contempt
 Potent Liquid Ferocity
 Potent Liquid Melancholy
+Powerful Alchemical Resonator
+Powerful Chaotic Resonator
 Precise Greathammer
 Preserved Collarbone
 Preserved Cranium
 Preserved Jawbone
 Preserved Rib
 Preserved Vertebrae
+Primal Crystallised Lifeforce
+Primal Incubator
 Primal Markings
 Primal Talisman
 Primary Calamity Fragment
 Primate Idol
+Prime Alchemical Resonator
+Prime Chaotic Resonator
+Prime Regrading Lens
+Prime Sextant
 Primed Quiver
+Primitive Alchemical Resonator
+Primitive Chaotic Resonator
+Primordial Blade
+Primordial Wand
 Prismatic Alloy
+Prismatic Fossil
 Prismatic Ring
+Pristine Fossil
 Profane Cleaver
 Pronged Spear
+Prophecy
 Prospero's Coin
 Protective Alloy
 Protector Bow
@@ -1196,9 +1665,14 @@ Quipolatl's Thesis
 Rabbit Idol
 Rabid Talisman
 Radiant Focus
+Ragged Cloth
+Ragged Map Piece
 Raider Plate
+Rainbow Toucan Feather
+Rakiata's Lesson
 Rambler Jacket
 Rampart Tower Shield
+Rangeen's Barya
 Rattling Sceptre
 Raven's Reflection
 Raven-Touched Shard
@@ -1207,6 +1681,7 @@ Raw Bloodstone
 Rawhide Belt
 Rawhide Boots
 Razor Quarterstaff
+Razorglass Claw
 Reaching Quarterstaff
 Reaping Staff
 Reaver Catalyst
@@ -1214,6 +1689,9 @@ Reaver Glaive
 Rebirth Rune
 Reckoner Jacket
 Recurve Bow
+Red Mushroom
+Red Packet
+Redeemer's Exalted Orb
 Reefsteel Greaves
 Refined Adaptive Catalyst
 Refined Bracers
@@ -1232,11 +1710,16 @@ Refined Tul's Catalyst
 Refined Uul-Netol's Catalyst
 Refined Xoph's Catalyst
 Reflecting Staff
+Reforging Hammer
 Regal Orb
 Regal Shard
 Regalia Longsword
+Reinforced Iron Net
+Reinforced Rope Net
+Reinforced Steel Net
 Rending Halberd
 Rending Staff
+Rescue Hana
 Resolve Rune
 Revelatory Wombgift
 Revered Starlit Ore
@@ -1251,10 +1734,17 @@ Ring Flail
 Ring Mail
 Ringed Buckler
 Ringmail Gauntlets
+Ripped Map Piece
 Rippled Longsword
 Ritual Dagger
+Ritual Splinter
 Ritual Sword
 Ritual Tablet
+Ritual Vessel
+Ritualistic Book of Knowledge I
+Ritualistic Book of Knowledge II
+Ritualistic Book of Knowledge III
+Ritualistic Book of Knowledge IV
 Ritualistic Reliquary Key
 River Raiment
 Riveted Mitts
@@ -1288,6 +1778,10 @@ Rune of the Blossom
 Rune of the Hunt
 Rune of the Prism
 Runed Focus
+Runed Girdle
+Runed Guard
+Runed Skull Cap
+Runed Spikes
 Runefather's Grasping Mail
 Runeforged Abyssal Cuirass
 Runeforged Adherent Cuffs
@@ -1310,6 +1804,7 @@ Runeforged Apostle Leggings
 Runeforged Arcane Raiment
 Runeforged Arced Blade
 Runeforged Archon Crown
+Runeforged Array Buckler
 Runeforged Arrayed Focus
 Runeforged Ascetic Garb
 Runeforged Assassin Garb
@@ -1336,6 +1831,7 @@ Runeforged Bladeguard Buckler
 Runeforged Blazon Crest Shield
 Runeforged Bold Sabatons
 Runeforged Bolstered Mitts
+Runeforged Bombard Crossbow
 Runeforged Bone Raiment
 Runeforged Bound Bracers
 Runeforged Bound Cuffs
@@ -1453,6 +1949,7 @@ Runeforged Felt Cap
 Runeforged Fierce Greathelm
 Runeforged Fine Bracers
 Runeforged Firm Bracers
+Runeforged Fists of Stone
 Runeforged Flared Boots
 Runeforged Flax Sandals
 Runeforged Flexile Sabatons
@@ -1485,7 +1982,11 @@ Runeforged Goldworked Tower Shield
 Runeforged Goliath Greathelm
 Runeforged Gothic Quarterstaff
 Runeforged Grand Bracers
+Runeforged Grand Cuisses
+Runeforged Grand Manchettes
+Runeforged Grand Regalia
 Runeforged Grand Targe
+Runeforged Grand Visage
 Runeforged Grasping Mail
 Runeforged Grim Gloves
 Runeforged Grinning Mask
@@ -1613,6 +2114,7 @@ Runeforged Plumed Focus
 Runeforged Pointed Maul
 Runeforged Polished Bracers
 Runeforged Polished Targe
+Runeforged Primal Markings
 Runeforged Quartered Crest Shield
 Runeforged Quickslip Shoes
 Runeforged Quilted Vest
@@ -1718,6 +2220,7 @@ Runeforged Studded Greatclub
 Runeforged Studded Sandals
 Runeforged Studded Targe
 Runeforged Studded Vest
+Runeforged Sturdy Crossbow
 Runeforged Suede Bracers
 Runeforged Swathed Cap
 Runeforged Swiftstalker Coat
@@ -1840,6 +2343,7 @@ Runemastered Death Mask
 Runemastered Decorated Helm
 Runemastered Doubled Gauntlets
 Runemastered Dyad Crossbow
+Runemastered Effigial Tower Shield
 Runemastered Elementalist Robe
 Runemastered Elite Greathelm
 Runemastered Emblem Crest Shield
@@ -1860,6 +2364,7 @@ Runemastered Fine Bracers
 Runemastered Firm Bracers
 Runemastered Full Plate
 Runemastered Furtive Wraps
+Runemastered Garment
 Runemastered Gauze Wraps
 Runemastered Gilded Vestments
 Runemastered Glacial Fortress
@@ -1930,6 +2435,7 @@ Runemastered Plumed Cap
 Runemastered Plumed Focus
 Runemastered Primal Markings
 Runemastered Quilted Vest
+Runemastered Raider Plate
 Runemastered Rampart Tower Shield
 Runemastered Revered Vestments
 Runemastered Rhoahide Coat
@@ -1994,6 +2500,7 @@ Runemastered Tribal Mask
 Runemastered Trimmed Greaves
 Runemastered Twig Circlet
 Runemastered Twig Focus
+Runemastered Twilight Tiara
 Runemastered Utility Wraps
 Runemastered Vaal Cuirass
 Runemastered Vaal Tower Shield
@@ -2021,22 +2528,54 @@ Runemastered Woven Focus
 Runemastered Wrapped Greathelm
 Runemastered Wrapped Sandals
 Runic Alloy
+Runic Book of Knowledge I
+Runic Book of Knowledge II
+Runic Book of Knowledge III
+Runic Book of Knowledge IV
 Runic Fork
 Runic Shortsword
 Runic Splinter
 Runner Vest
+Rusted Abyss Scarab
+Rusted Ambush Scarab
+Rusted Bestiary Scarab
+Rusted Blight Scarab
+Rusted Breach Scarab
+Rusted Cartography Scarab
 Rusted Cuirass
+Rusted Divination Scarab
+Rusted Elder Scarab
+Rusted Expedition Scarab
 Rusted Greathelm
+Rusted Harbinger Scarab
+Rusted Legion Scarab
+Rusted Metamorph Scarab
+Rusted Reliquary Scarab
+Rusted Shaper Scarab
+Rusted Sulphite Scarab
+Rusted Torment Scarab
 Sabre
 Sacral Quiver
 Sacramental Robe
 Sacred Bloom
+Sacred Blossom
+Sacred Crystallised Lifeforce
 Sacred Focus
 Sacred Maul
+Sacred Orb
+Sacrifice Set
+Sacrifice at Dawn
+Sacrifice at Dusk
+Sacrifice at Midnight
+Sacrifice at Noon
 Sacrificial Axe
+Sacrificial Dagger
+Sacrificial Heart
 Sacrificial Mantle
 Sacrificial Regalia
 Saintly Crown
+Sanctified Fossil
+Sanctified Relic
 Sanctified Staff
 Sanctuary Sword
 Sandsworn Cuirass
@@ -2052,6 +2591,7 @@ Sapphire Ring
 Saqawal's Rune of Erosion
 Saqawal's Rune of Memory
 Saqawal's Rune of the Sky
+Saqawine Lure
 Savage Greataxe
 Saw Blade
 Scale Mail
@@ -2060,15 +2600,19 @@ Scarlet Hide
 Scarlet Pendant
 Scholar's Raiment
 Scimitar
+Scorched Fossil
 Scoundrel Armour
 Scoundrel Jacket
 Scout's Vest
+Screaming Invitation
+Scroll Fragment
 Scroll of Wisdom
 Seaglass Spear
 Seal Relic
 Searing Wand
 Seastorm Mantle
 Secondary Calamity Fragment
+Secondary Regrading Lens
 Sectarian Crest Shield
 Sectioned Bracers
 Secured Leggings
@@ -2080,7 +2624,9 @@ Sentinel Greathelm
 Serle's Triumph
 Serpentscale Boots
 Serpentscale Coat
+Serrated Fossil
 Serrated Quiver
+Severed Talon
 Sevira's First Signet
 Sevira's Second Signet
 Sevira's Third Signet
@@ -2088,36 +2634,61 @@ Shabby Hood
 Shaded Mask
 Shaman Mantle
 Shamanistic Leggings
+Shaper's Orb (Tier 1)
+Shaper's Orb (Tier 10)
+Shaper's Orb (Tier 2)
+Shaper's Orb (Tier 3)
+Shaper's Orb (Tier 4)
+Shaper's Orb (Tier 5)
+Shaper's Orb (Tier 6)
+Shaper's Orb (Tier 7)
+Shaper's Orb (Tier 8)
+Shaper's Orb (Tier 9)
+Shark Fin
+Sharktooth Claw
 Shattered Triskelion
 Shielded Helm
+Shiny Reliquary Key
 Shortbow
 Shortsword
 Shrine Sceptre
 Shrouded Mail
 Shrouded Vest
+Shuddering Fossil
 Sibilant Catalyst
 Sickle Sword
 Siege Crossbow
 Sigil Crest Shield
+Sigil of the Third Pact
 Signet Cuffs
 Signet Wombgift
 Silk Robe
 Silk Slippers
 Silver Charm
+Silver Coin
+Silver Key
 Silverbuckled Shoes
 Simple Dagger
+Simple Iron Net
+Simple Rope Net
+Simple Sextant
+Simple Steel Net
 Simulacrum
 Simulacrum Splinter
 Sinew Belt
+Singular Incubator
+Singular Scouting Report
 Sinister Quarterstaff
 Siphoning Wand
 Sirenscale Gloves
 Skinning Knife
 Skittering Catalyst
+Skittering Incubator
 Skulking Mask
 Skullcrusher Quarterstaff
 Skycrown Tiara
 Slaughter Blade
+Slaver's Records
 Sleek Boots
 Sleek Jacket
 Slender Flail
@@ -2125,6 +2696,7 @@ Slicing Quarterstaff
 Slim Mace
 Slipstrike Vest
 Smithing Hammer
+Smithing Tools
 Smooth Quarterstaff
 Smuggler Coat
 Snake Idol
@@ -2140,6 +2712,7 @@ Soldier Greathelm
 Soldier Helm
 Soldiering Sabatons
 Solemn Maul
+Solerai's Spear
 Solid Mask
 Sombre Gloves
 Sorcerous Tiara
@@ -2162,6 +2735,7 @@ Soul Core of Zantipi
 Sovereign Alloy
 Sovereign Iron
 Spectral Kris
+Specularity Scroll
 Spike Trap
 Spiked Bracers
 Spiked Buckler
@@ -2173,6 +2747,11 @@ Spiny Talisman
 Spiral Wraps
 Spired Greathelm
 Spiritbone Crown
+Splinter of Chayula
+Splinter of Esh
+Splinter of Tul
+Splinter of Uul-Netol
+Splinter of Xoph
 Splintered Flail
 Splintered Tower Shield
 Splitting Greataxe
@@ -2182,6 +2761,7 @@ Staghorn Focus
 Stalking Belt
 Stalking Bracers
 Stalking Spear
+Starlit Ore
 Staunching Charm
 Steel Plate
 Steelhead Spear
@@ -2189,6 +2769,7 @@ Steelmail Gauntlets
 Steelpoint Quarterstaff
 Steelpoint Shoes
 Stellar Amulet
+Stitched Bladder
 Stitched Gloves
 Stoat Idol
 Stocky Mitts
@@ -2201,15 +2782,20 @@ Stone Greaves
 Stone Rune
 Stone Targe
 Stone Tower Shield
+Stone of Passage
 Storm Dagger
 Storm Rune
 Stout Crossbow
 Stratified Targe
 Straw Sandals
+Strength Tattoo of Ngamahu
 Strider Vest
 Strife Pick
 Striking Quarterstaff
 Striking Spear
+Strong Iron Net
+Strong Rope Net
+Strong Steel Net
 Structured Hammer
 Studded Boots
 Studded Greatclub
@@ -2217,44 +2803,65 @@ Studded Sandals
 Studded Targe
 Studded Vest
 Sturdy Crossbow
+Stygian Peacock Feather
 Suede Bracers
+Sulphite Potion
 Sun Artifact
+Sun Clan Relic
+Surveyor's Compass
 Swathed Cap
 Swift Alloy
 Swift Bracers
 Swift Spear
 Swiftstalker Coat
 Tacati's Soul Core of Affliction
+Tailoring Orb
+Tainted Armourer's Scrap
+Tainted Blacksmith's Whetstone
+Tainted Chaos Orb
+Tainted Chromatic Orb
+Tainted Divine Teardrop
+Tainted Exalted Orb
+Tainted Jeweller's Orb
+Tainted Mythic Orb
+Tainted Orb of Fusing
+Talon Claw
+Tangled Fossil
+Tangled Torso
 Tangmazu's Reliquary Key
 Tapestry Relic
 Tasalian Focus
 Tasalian Greaves
 Tattered Robe
+Tattoo of Hinekora
 Taut Crossbow
 Tawhoan Greatclub
 Tawhoan Tower Shield
 Tearing Flail
 Tecrod's Gaze
 Tempered Mitts
+Tempered Rune
+Tempering Orb
+Templar Uniforms
 Templar Vestments
+Temple Door Idol
 Temple Maul
 Temple Spear
 Temple Tablet
+Temporal Blade
 Tenebrous Amulet
 Tenebrous Crown
 Tenebrous Ring
 Tense Crossbow
 Tertiary Calamity Fragment
-Test of Cunning Barya
-Test of Strength Barya
-Test of Time Barya
-Test of Will Barya
 Tethering Bands
 Thane Girt's Rune of Wildness
 Thane Grannell's Rune of Mastery
 Thane Leld's Rune of Spring
 Thane Mail
 Thane Myrk's Rune of Summer
+Thaumaturge's Incubator
+Thaumaturgic Flux (Level 1)
 Thaumaturgic Flux (Level 10)
 Thaumaturgic Flux (Level 11)
 Thaumaturgic Flux (Level 12)
@@ -2265,26 +2872,63 @@ Thaumaturgic Flux (Level 16)
 Thaumaturgic Flux (Level 17)
 Thaumaturgic Flux (Level 18)
 Thaumaturgic Flux (Level 19)
+Thaumaturgic Flux (Level 2)
 Thaumaturgic Flux (Level 20)
+Thaumaturgic Flux (Level 3)
+Thaumaturgic Flux (Level 4)
+Thaumaturgic Flux (Level 5)
+Thaumaturgic Flux (Level 6)
+Thaumaturgic Flux (Level 7)
 Thaumaturgic Flux (Level 8)
 Thaumaturgic Flux (Level 9)
+Thaumaturgical Net
 Thawing Charm
 The Arbiter's Reliquary Key
+The Blood Idol
+The Book of Jamanra
+The Essence of Water
+The Flame Core
+The Flame Ruby
 The Greatwolf's Rune of Claws
 The Greatwolf's Rune of Willpower
+The Hammer of Kamasa
+The Head of Vruun
+The Horn of the Vastiri
+The Maven's Beacon
+The Maven's Writ
 The Runebinder's Alloy
 The Runefather's Alloy
+The Shaper's Key
+The Siren's Head
+The Siren's Vocal Cords
+The Thought Extractor
 The Trialmaster's Reliquary Key
 The Triskelion Reforged
+The Unbreakable
+The Vox Twins
 Threaded Shoes
 Thrud's Might
 Thunder Talisman
+Tibbs' Wealth
 Tideseer Mantle
 Time-Lost Diamond
 Time-Lost Emerald
+Time-Lost Incubator
 Time-Lost Ruby
 Time-Lost Sapphire
+Time-light Scroll
+Timeless Eternal Emblem
+Timeless Eternal Empire Splinter
 Timeless Jewel
+Timeless Karui Emblem
+Timeless Karui Splinter
+Timeless Maraketh Emblem
+Timeless Maraketh Splinter
+Timeless Templar Emblem
+Timeless Templar Splinter
+Timeless Vaal Emblem
+Timeless Vaal Splinter
+Timeworn Reliquary Key
 Titan Mitts
 Tonal Focus
 Topaz Charm
@@ -2292,6 +2936,8 @@ Topaz Ring
 Topotante's Soul Core of Dampening
 Torment Club
 Torn Gloves
+Torn Map Piece
+Torture Wand
 Totemic Greatclub
 Totemic Greaves
 Tournament Mail
@@ -2307,10 +2953,18 @@ Treasured Blade
 Treerunner Shoes
 Tribal Bow
 Tribal Mask
+Tribute to the Goddess
 Trimmed Greaves
+Tul's Breachstone
 Tul's Catalyst
+Tul's Charged Breachstone
+Tul's Enriched Breachstone
+Tul's Flawless Breachstone
+Tul's Pure Breachstone
+Tullina's Engagement Ring
 Twig Circlet
 Twig Focus
+Twilight Doctrine
 Twilight Longsword
 Twilight Reliquary Key
 Twilight Tiara
@@ -2323,13 +2977,17 @@ Two-Point Quiver
 Two-Stone Ring
 Tyrant Blade
 Tzamoto's Soul Core of Ferocity
+Uhtred's Boon
 Uhtred's Crest of the Chalice
+Uhtred's Logbook
 Uhtred's Saga
 Uhtred's Sidereus
 Ulaman's Gaze
 Ultimate Life Flask
 Ultimate Mana Flask
 Umbral Garb
+Una's Lute
+Uncarved Gemstone
 Uncut Skill Gem
 Uncut Skill Gem (Level 1)
 Uncut Skill Gem (Level 10)
@@ -2376,14 +3034,25 @@ Uncut Support Gem (Level 3)
 Uncut Support Gem (Level 4)
 Uncut Support Gem (Level 5)
 Undying Hide
+Unrelenting Timeless Eternal Emblem
+Unrelenting Timeless Karui Emblem
+Unrelenting Timeless Maraketh Emblem
+Unrelenting Timeless Templar Emblem
+Unrelenting Timeless Vaal Emblem
 Unset Ring
+Unshaping Orb
 Urn Relic
 Urn Trap
 Uromoti's Soul Core of Attenuation
 Utility Belt
 Utility Wraps
 Utzaal Cuirass
+Uul-Netol's Breachstone
 Uul-Netol's Catalyst
+Uul-Netol's Charged Breachstone
+Uul-Netol's Enriched Breachstone
+Uul-Netol's Flawless Breachstone
+Uul-Netol's Pure Breachstone
 Vaal Arcanist's Infuser
 Vaal Armourer's Infuser
 Vaal Blacksmith's Infuser
@@ -2395,44 +3064,82 @@ Vaal Gloves
 Vaal Greaves
 Vaal Mitts
 Vaal Orb
+Vaal Reliquary Key
+Vaal Scouting Report
 Vaal Siphoner
 Vaal Tower Shield
 Vaal Wraps
 Vagabond Armour
+Vagrant's Brew
 Vampiric Longsword
 Vampiric Sword
+Vanquisher's Book of Knowledge I
+Vanquisher's Book of Knowledge II
+Vanquisher's Book of Knowledge III
+Vanquisher's Book of Knowledge IV
+Vanquisher's Book of Knowledge V
 Varnished Crossbow
 Vase Relic
+Vault Key
 Veiled Mask
 Velour Shoes
 Velvet Cap
 Venerable Defender
 Venerable Starlit Ore
 Venerated Mantle
+Venom Draught of Clarity
+Venom Draught of Stone
+Venom Draught of the Lost
+Venom Draught of the Marshes
+Venom Draught of the Sky
+Venom Draught of the Veil
 Veridical Chain
 Veridical Starlit Ore
 Verisium
+Verisium Ingots
+Verisium Sentry
+Verisium Spikes
+Veritania's Crest
 Vermeil Circlet
 Vermilion Gold
+Veronica
 Veteran Sabatons
+Vial of Awakening
+Vial of Consequence
+Vial of Dominance
+Vial of Fate
+Vial of Sacred Water
+Vial of Sacrifice
+Vial of Summoning
+Vial of Transcendence
+Vial of the Ghost
+Vial of the Ritual
 Vicious Talisman
 Victorious Fate
 Vile Greataxe
 Vile Robe
 Viper Cap
+Viridi's Finger
+Viscera Cauldron
 Visceral Quiver
+Visceral Reliquary Key
 Vision Rune
 Visored Helm
 Vitalic Ring
+Vivid Crystallised Lifeforce
 Void Flux
+Voidborn Reliquary Key
 Volant Quiver
 Volatile Wand
+Volkuur's Key
 Voltaic Staff
 Voltaic Trap
 Voltfang Talisman
 Voodoo Focus
+Vorana's Boon
 Vorana's Carnage
 Vorana's Crest of the Scythe
+Vorana's Logbook
 Vorana's Saga
 Votive Raiment
 Wanderer Armour
@@ -2443,6 +3150,7 @@ Warbow
 Ward Rune
 Warded Helm
 Warden Bow
+Warden's Ledger
 Warding Quarterstaff
 Warding Rune of Annihilation
 Warding Rune of Armature
@@ -2464,6 +3172,7 @@ Warding Rune of Symbiosis
 Warding Starlit Ore
 Warlock Leggings
 Warlord Cuirass
+Warlord's Exalted Orb
 Warmonger Bow
 Warmonger Greathelm
 Warpick
@@ -2491,15 +3200,34 @@ Waystone (Tier 9)
 Wayward Crest Shield
 Weathered Crisis Fragment
 Weaver Leggings
+Whispering Incubator
 Whorl Focus
 Wicker Tiara
 Wide Belt
+Wild Crystallised Lifeforce
 Wildwood Talisman
 Wingbeat Talisman
+Winged Abyss Scarab
+Winged Ambush Scarab
+Winged Bestiary Scarab
+Winged Blight Scarab
+Winged Breach Scarab
+Winged Cartography Scarab
 Winged Dagger
+Winged Divination Scarab
+Winged Elder Scarab
+Winged Expedition Scarab
+Winged Harbinger Scarab
+Winged Legion Scarab
+Winged Metamorph Scarab
+Winged Reliquary Scarab
+Winged Shaper Scarab
 Winged Spear
+Winged Sulphite Scarab
+Winged Torment Scarab
 Withered Wand
 Wolf Idol
+Wolfbone Claw
 Wolfskin Mantle
 Wooden Buckler
 Wooden Club
@@ -2512,20 +3240,30 @@ Wrapped Quarterstaff
 Wrapped Sandals
 Wrath Sceptre
 Wreath Focus
+Writhing Invitation
 Wyrmscale Coat
 Xesht's Reliquary Key
 Xipocado's Soul Core of Dominion
 Xopec's Soul Core of Power
+Xoph's Breachstone
 Xoph's Catalyst
+Xoph's Charged Breachstone
+Xoph's Enriched Breachstone
+Xoph's Flawless Breachstone
+Xoph's Pure Breachstone
 Yaomac's Orb of Sacrifice
+Yoon's Barya
+Yriel's Key
 Yugul's Orb of Sacrifice
 Zalatl's Soul Core of Insulation
+Zarokh's Reliquary Key
 Zarokh's Reliquary Key: Against the Darkness
+Zarokh's Reliquary Key: Blessed Bonds
+Zarokh's Reliquary Key: Sandstorm Visage
+Zarokh's Reliquary Key: Sekhema's Resolve
 Zarokh's Reliquary Key: Temporalis
 Zealot Bow
 Zealot Crown
 Zealot Gauntlets
 Zealot Greathammer
 Zenith Vestments
-[DNT] Incursion Gemcutter's Prism (not visible to players)
-[DNT] Not Shown To Players

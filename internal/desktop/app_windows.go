@@ -3,6 +3,7 @@ package desktop
 
 import (
 	"context"
+	_ "embed"
 	"fmt"
 	"log/slog"
 	"os"
@@ -17,6 +18,9 @@ import (
 	"github.com/ward-sentry/GoOrb/internal/version"
 	"golang.org/x/sys/windows"
 )
+
+//go:embed assets/Go-LICENSE.txt
+var goLicense string
 
 type application struct {
 	// Pinned windows share the root's market clients and inbox.
@@ -98,8 +102,8 @@ func Run(opts Options) error {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	if opts.Licenses {
-		showMessage("Exiled Exchange 2 · MIT", item.License, 0)
 		showMessage("Montserrat · SIL Open Font License 1.1", fontLicense, 0)
+		showMessage("Go · golang.org/x/sys · golang.org/x/oauth2", goLicense, 0)
 		return nil
 	}
 	app.updated = opts.Updated
@@ -216,6 +220,9 @@ func (a *application) run(demo bool) error {
 	} else {
 		stop := a.startMarket()
 		defer stop()
+		if a.cfg.ListingsURL == market.TradeURL {
+			go a.offerClient.MaintainStats(a.marketContext, a.configDir)
+		}
 		hook, _, e := hookEvent.Call(3, 3, 0, windows.NewCallback(onForeground), 0, 0, 0)
 		if hook != 0 {
 			defer unhookEvent.Call(hook)

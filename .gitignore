@@ -7,6 +7,7 @@
 *.log
 *.tmp
 /coverage.out
+/reports/
 /bin/
 /dist/
 /bench-results/

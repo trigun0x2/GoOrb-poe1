@@ -22,6 +22,7 @@ type Listing struct {
 	name, base, rarity                                         string
 	corrupted, twiceCorrupted, fractured, mirrored, sanctified bool
 	values                                                     map[string]*float64
+	parts                                                      map[string][]map[string]float64
 	Details                                                    []ListingLine
 }
 
@@ -179,6 +180,7 @@ func (x *Listing) setItem(it offerItem) {
 	x.corrupted, x.twiceCorrupted = it.Corrupted || it.DoubleCorrupted, it.DoubleCorrupted
 	x.fractured, x.mirrored, x.sanctified = it.Fractured || len(it.FracturedMods) > 0, it.Mirrored || it.Duplicated, it.Sanctified
 	x.values = map[string]*float64{}
+	x.parts = nil
 	// Some responses use [] for an empty extended block.
 	var e struct{ Dps, Pdps, Edps, Ar, Ev, Es float64 }
 	if len(it.Extended) > 0 && it.Extended[0] == '{' {
@@ -229,6 +231,9 @@ func (x *Listing) setItem(it offerItem) {
 			for _, id := range m.IDs {
 				if line.Hash != "" && id != line.Hash && !strings.HasPrefix(id, line.Hash+"|") {
 					continue
+				}
+				if len(m.Parts) != 0 {
+					x.addParts(id, m)
 				}
 				v := m.Value
 				if strings.HasPrefix(id, legacyPrefix) {
@@ -330,6 +335,19 @@ func (x Listing) Roll(r Row) (float64, bool) {
 	if !r.Numeric() {
 		return 0, false
 	}
+	if r.Local() {
+		var value float64
+		found := false
+		for _, parts := range x.parts[r.ids[0]] {
+			if v, ok := parts[r.part]; ok {
+				if found && value != v {
+					return 0, false
+				}
+				value, found = v, true
+			}
+		}
+		return value, found
+	}
 	ids := r.ids
 	if r.key != "" {
 		ids = []string{r.key}
@@ -381,7 +399,7 @@ func (s Search) Match(rows []Listing) []Listing {
 		hits = append(hits, x)
 	}
 	for _, r := range s.Rows {
-		if !r.Enabled || !r.Available() || len(hits) == 0 {
+		if !r.Enabled || !r.Available() || r.Local() || len(hits) == 0 {
 			continue
 		}
 		b, err := r.bounds(s.Item.Language)
@@ -402,10 +420,7 @@ func (s Search) Match(rows []Listing) []Listing {
 				if !ok || v == nil && len(b) > 0 {
 					continue
 				}
-				if lo, ok := b["min"].(float64); ok && *v < lo {
-					continue
-				}
-				if hi, ok := b["max"].(float64); ok && *v > hi {
+				if v != nil && !within(*v, b) {
 					continue
 				}
 				keep = append(keep, x)
@@ -414,5 +429,5 @@ func (s Search) Match(rows []Listing) []Listing {
 		}
 		hits = keep
 	}
-	return hits
+	return s.Refine(hits)
 }

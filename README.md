@@ -151,12 +151,14 @@ GoOrb starts with an empty cookie jar. It keeps cookies issued directly to it by
 
 Hovering over the table, pinning an empty list or clicking **↻** can send your league and search filters to the trade site. Listing search uses `trade2`, which is outside GGG’s [public API](https://www.pathofexile.com/developer/docs#gettingstarted). GGG has not confirmed permission for this use. See the [terms of use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy).
 
+With the default trade source enabled, GoOrb also refreshes the list of available filters every six hours. This request contains no item data. An **unconfirmed** modifier stays grey until its filter is available. Changes apply on your next **Ctrl+D**.
+
 To disable listing requests, exit GoOrb from the tray, set `"listingsURL": ""` in `%APPDATA%\GoOrb\config.json`, then restart GoOrb. **Trade ↗** still works.
 
 </details>
 
 ---
 
-[Developer guide](docs/development.md) · [Report a problem](https://github.com/ward-sentry/GoOrb/issues) · [Exiled Exchange 2 data](internal/item/EE2-LICENSE.txt) · [Montserrat](internal/desktop/assets/montserrat/OFL.txt) · Currency icons © Grinding Gear Games
+[Developer guide](docs/development.md) · [Report a problem](https://github.com/ward-sentry/GoOrb/issues) · [Montserrat](internal/desktop/assets/montserrat/OFL.txt) · Currency icons © Grinding Gear Games
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.

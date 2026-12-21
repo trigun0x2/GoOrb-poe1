@@ -74,12 +74,14 @@ func (s Search) LevelRow() *Row {
 type Row struct {
 	Label, Source, SourceText string
 	Kind                      string
+	Pending                   bool
 	Tier                      int
 	Enabled                   bool
 	Min, Max                  string
 	value                     *float64
 	group, key                string
 	ids                       []string
+	part                      string
 	Range                     *[2]float64
 	AllowZeroMin              bool
 	Better                    int
@@ -99,11 +101,15 @@ func (r Row) Default(upper bool) string {
 
 func (r Row) Available() bool { return r.group != "" || len(r.ids) > 0 }
 func (r Row) Numeric() bool   { return r.Available() && r.value != nil }
+func (r Row) Local() bool     { return r.part != "" }
 
 // ColumnKey deliberately excludes the translated label, roll and search bounds.
 func (r Row) ColumnKey() string {
 	if !r.Numeric() {
 		return ""
+	}
+	if r.Local() {
+		return r.ids[0] + ":" + r.part
 	}
 	if r.key != "" {
 		return r.key
@@ -125,6 +131,9 @@ func (r Row) RollText(v float64) string {
 }
 
 func (r Row) Secondary() bool {
+	if !r.Available() {
+		return false
+	}
 	if r.covered {
 		return true
 	}
@@ -132,7 +141,7 @@ func (r Row) Secondary() bool {
 	case "quality", "ilvl", "rune_sockets", "gem_sockets", "dps", "pdps", "edps":
 		return true
 	}
-	return !r.Available()
+	return false
 }
 
 // Original returns the item's roll independently of the edited search bounds.
@@ -196,8 +205,13 @@ func New(it item.Item) Search {
 		if m.Rank > 0 {
 			source += fmt.Sprintf(" R%d", m.Rank)
 		}
+		if len(m.Parts) > 0 {
+			s.addParts(m, source)
+			continue
+		}
 		r := Row{Label: m.Text, Source: source, ids: m.IDs, value: m.Value, Better: m.Better, Invert: m.Invert, Decimal: m.Decimal, Variant: it.Variant(m)}
 		r.SourceText = m.Raw
+		r.Pending = m.CandidateID != "" && !r.Available()
 		r.Kind, r.Tier = m.Kind, m.Tier
 		r.Fixed = m.Value != nil && len(m.Rolls) == 0 && m.Raw != ""
 		// A tier describes this item's roll, not the lowest searchable tier.
@@ -260,20 +274,26 @@ var russianLabel = map[string]string{
 	"ilvl": "Уровень предмета", "quality": "Качество", "gem_sockets": "Гнёзда", "rune_sockets": "Гнёзда",
 }
 
-// RoundBound uses the unadjusted roll to choose precision, even if the
-// tolerance crosses a precision boundary (EE2 percentRoll/percentRollDelta).
+// RoundBound rounds outwards. Keep hundredths for small fractional stats
+// so that moving a handle cannot narrow the requested interval.
 func RoundBound(value, delta float64, decimal, upper bool) float64 {
 	scale := 1.0
 	if decimal && math.Abs(value) < 10 {
-		scale = 10
-		if math.Abs(value) < 2.3 {
-			scale = 100
-		}
+		scale = 100
+	}
+	target := value - delta
+	if upper {
+		target = value + delta
+	}
+	units := target * scale
+	nearest := math.Round(units)
+	if math.Abs(units-nearest) < 1e-9 {
+		return nearest/scale + 0
 	}
 	if upper {
-		return math.Ceil((value+delta)*scale-1e-9)/scale + 0 // normalize negative zero
+		return math.Ceil(units)/scale + 0
 	}
-	return math.Floor((value-delta)*scale+1e-9) / scale
+	return math.Floor(units)/scale + 0
 }
 
 // Keep the raw range intact for perfect-roll detection and preset resets.
@@ -451,6 +471,7 @@ func (s Search) Payload() ([]byte, error) {
 	}
 	and := []object{}
 	stats := []object{}
+	var presence map[string]bool
 	for _, r := range s.Rows {
 		if !r.Enabled || !r.Available() {
 			continue
@@ -458,6 +479,19 @@ func (s Search) Payload() ([]byte, error) {
 		b, err := r.bounds(it.Language)
 		if err != nil {
 			return nil, fmt.Errorf("%w — %s", err, r.Label)
+		}
+		// Trade has one pair of bounds per ID. Validate each local range
+		// above, then ask for the shared stat once without numeric bounds.
+		if r.Local() {
+			id := r.ids[0]
+			if presence == nil {
+				presence = make(map[string]bool)
+			}
+			if !presence[id] {
+				and = append(and, object{"id": id, "value": object{}})
+				presence[id] = true
+			}
+			continue
 		}
 		if r.key == duplicatesKey {
 			group, err := s.duplicateFilter(b)

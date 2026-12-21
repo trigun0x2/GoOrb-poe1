@@ -287,6 +287,7 @@ Idol of the Martyr	Metadata/Items/SoulCores/IdolCorrupted2
 Idol of the Pharisee	Metadata/Items/SoulCores/IdolCorrupted3
 Idol of the Sycophant	Metadata/Items/SoulCores/IdolCorrupted1
 Incurable Hide	Metadata/Items/Currency/ConquerorsReforgeArmour
+Innocence's Ambition	Metadata/Items/Gem/SupportGemFlamepierce
 Inspiration Rune	Metadata/Items/SoulCores/RuneManaRecovery
 Ire of Aldur	Metadata/Items/SoulCores/RuneConvertLightning
 Iron Rune	Metadata/Items/SoulCores/RuneEnhance
@@ -343,6 +344,7 @@ Legacy of Dionadair	Metadata/Items/SoulCores/RuneOlrothsLegacyDionadair
 Legacy of Duality	Metadata/Items/SoulCores/RuneOlrothsLegacyDuality
 Legacy of Dunkelhalt	Metadata/Items/SoulCores/RuneOlrothsLegacyDunkelhalt
 Legacy of Dusk Vigil	Metadata/Items/SoulCores/RuneOlrothsLegacyDuskVigil
+Legacy of Edyrn's Tusks	Metadata/Items/SoulCores/RuneOlrothsLegacyEdyrnsTusks
 Legacy of Edyrns Tusks	Metadata/Items/SoulCores/RuneOlrothsLegacyEdyrnsTusks
 Legacy of Elevore	Metadata/Items/SoulCores/RuneOlrothsLegacyElevore
 Legacy of Erian's Cobble	Metadata/Items/SoulCores/RuneOlrothsLegacyEriansCobble
@@ -616,6 +618,7 @@ Rune of Confrontation	Metadata/Items/SoulCores/RuneOfTheAncients26
 Rune of Consistency	Metadata/Items/SoulCores/RuneOfTheAncients23
 Rune of Culmination	Metadata/Items/SoulCores/RuneOfTheAncients17
 Rune of Foundations	Metadata/Items/SoulCores/RuneOfTheAncients20
+Rune of Liberation	Metadata/Items/SoulCores/RuneOfTheAncients16
 Rune of Reach	Metadata/Items/SoulCores/RuneOfTheAncients24
 Rune of Renown	Metadata/Items/SoulCores/RuneOfTheAncients18
 Rune of Vital Flame	Metadata/Items/SoulCores/RuneOfTheAncients25
@@ -650,6 +653,7 @@ Signet Wombgift	Metadata/Items/Brequel/FruitRing
 Silas' Hunger	Metadata/Items/Gems/SupportGemSilasHunger
 Simulacrum	Metadata/Items/MapFragments/CurrencyAfflictionFragment
 Simulacrum Splinter	Metadata/Items/Currency/CurrencyAfflictionShard
+Sin's Lament	Metadata/Items/Gem/SupportGemFreezefork
 Sione's Temper	Metadata/Items/Gem/SupportGemWildshardsThree
 Skittering Catalyst	Metadata/Items/Currency/CurrencyJewelleryQualitySpeed
 Snake Idol	Metadata/Items/SoulCores/TalismanSnake

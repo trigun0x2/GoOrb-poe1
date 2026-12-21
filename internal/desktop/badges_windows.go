@@ -14,26 +14,41 @@ type badge struct {
 	bg, fg, border uintptr
 }
 
-// FilterModifierTiers.vue, with alwaysShowTier enabled. A missing tier
-// stays absent, even when a value happens to be a perfect roll.
+// Gold compares equipment affixes. A tier on a socketable or a unique
+// variant is descriptive only and does not indicate a top equipment roll.
+func comparableTier(it item.Item, r *trade.Row) bool {
+	if r.Variant {
+		return false
+	}
+	switch it.Class {
+	case "Jewels", "Cluster Jewels", "Memory Lines", "Memory Line":
+		return false
+	}
+	switch it.Category() {
+	case "Jewel", "ClusterJewel", "MemoryLine":
+		return false
+	}
+	switch r.Kind {
+	case "explicit", "desecrated", "fractured", "crafted", "pseudo", "property":
+		return true
+	}
+	return false
+}
+
 func tierBadge(it item.Item, r *trade.Row) badge {
 	if r.Tier <= 0 || !r.Available() {
 		return badge{}
 	}
-	category := it.Category()
 	switch it.Class {
 	case "Waystones", "Maps", "Map", "Tablets", "Tablet", "Precursor Tablets", "Precursor Tablet":
 		return badge{}
-	case "Jewels", "Cluster Jewels", "Memory Lines", "Memory Line":
-		category = "Jewel"
 	}
-	switch category {
+	switch it.Category() {
 	case "Map", "Tablet", "TowerAugment":
 		return badge{}
 	}
-	regular := !r.Variant && (r.Kind == "explicit" || r.Kind == "desecrated" || r.Kind == "fractured" || r.Kind == "crafted" || r.Kind == "pseudo" || r.Kind == "property")
 	label := fmt.Sprintf(it.Language.Text("Tier %d", "Ур %d"), r.Tier)
-	if !regular || category == "Jewel" || category == "ClusterJewel" || category == "MemoryLine" {
+	if !comparableTier(it, r) {
 		if r.Tier < 2 {
 			return badge{}
 		}
@@ -51,6 +66,12 @@ func tierBadge(it item.Item, r *trade.Row) badge {
 
 func sourceBadge(it item.Item, r *trade.Row) badge {
 	tr := it.Language.Text
+	if r.Local() {
+		return badge{tr("Local", "Локально"), dark, mint, dark}
+	}
+	if r.Pending {
+		return badge{tr("unconfirmed", "не подтверждено"), dark, dim, dark}
+	}
 	if !r.Available() {
 		return badge{tr("unmapped", "нет фильтра"), dark, dim, dark}
 	}

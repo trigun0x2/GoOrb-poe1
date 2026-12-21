@@ -22,6 +22,46 @@ import (
 	"github.com/ward-sentry/GoOrb/internal/trade"
 )
 
+func TestLocalRangeReusesLoadedOffers(t *testing.T) {
+	it, err := item.Parse("Item Class: Rings\nRarity: Rare\nAudit\nGold Ring\n--------\n{ Prefix Modifier }\nGain Guard equal to 40% of Current Runic Ward for 5 seconds when Effect ends")
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := application{offerClient: market.New(), leagues: config.Leagues{Selected: "Standard"}}
+	s := &a.ui.search
+	*s = trade.New(it)
+	s.SetExact(true)
+	var guard *trade.Row
+	for i := range s.Rows {
+		if r := &s.Rows[i]; r.Local() && r.Original() == 40 {
+			guard = r
+		}
+	}
+	if guard == nil {
+		t.Fatal("missing Guard percentage")
+	}
+	guard.Enabled = true
+	link, err := s.URL(a.leagues.Name())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var details trade.OfferDetails
+	details.Account.Name, details.Price.Currency, details.Price.Amount = "seller", "divine", 1
+	lot, ok := details.OnlineOffer([]byte(`{"explicitMods":[{"hash":"stat.explicit.stat_3069759106","description":"Gain Guard equal to 30% of Current Runic Ward for 5 seconds when Effect ends"}]}`), "Standard")
+	if !ok {
+		t.Fatal("invalid offer")
+	}
+	a.offerCache = map[string]market.Offers{link: {Fetched: time.Now(), Rows: []trade.Listing{lot}}}
+	for i, minValue := range []string{"40", "30"} {
+		a.clearOffers()
+		guard.Min = minValue
+		a.showCachedOffers()
+		if !a.prices.cached || a.needsOffers() || len(a.prices.hits) != i {
+			t.Fatalf("min %s: cached=%v hits=%d", minValue, a.prices.cached, len(a.prices.hits))
+		}
+	}
+}
+
 func TestListingSourceOnStartup(t *testing.T) {
 	const official = "https://www.pathofexile.com/api/trade2"
 	for _, tc := range []struct{ name, data, want string }{

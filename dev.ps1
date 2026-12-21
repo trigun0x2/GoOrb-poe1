@@ -2,11 +2,12 @@
 [CmdletBinding()]
 param(
     [Parameter(Position=0)]
-    [ValidateSet('help','build','run','demo','fmt','lint','test','check','package','push','release')]
+    [ValidateSet('help','build','run','demo','fmt','lint','test','check','coverage','package','push','release')]
     [string]$Task = 'help',
     [string]$Message,
     [string]$Version,
     [string]$NotesFile,
+    [string]$Catalog,
     [switch]$All,
     [switch]$DryRun
 )
@@ -60,12 +61,21 @@ function Build-Binary([string]$Directory) {
 function New-Package([string]$Tag) {
     $dir = Join-Path $PSScriptRoot "dist/packages/$Tag"
     Build-Binary $dir
-    $goLicense = Join-Path (Invoke-Tool go env GOROOT) 'LICENSE'
-    Copy-Item -LiteralPath $goLicense -Destination "$dir/Go-LICENSE.txt" -Force
+    # The runtime and both linked modules share the same BSD notice.
+    $goLicense = 'internal/desktop/assets/Go-LICENSE.txt'
+    $expected = (Get-Content -LiteralPath $goLicense) -join "`n"
+    $sources = @(Invoke-Tool go env GOROOT)
+    $sources += @(Invoke-Tool go list -mod=readonly -m -f '{{.Dir}}' golang.org/x/sys golang.org/x/oauth2)
+    foreach ($source in $sources) {
+        $notice = Join-Path $source 'LICENSE'
+        if (((Get-Content -LiteralPath $notice) -join "`n") -cne $expected) {
+            throw "Review embedded Go license before packaging: $notice"
+        }
+    }
     $zip = "$dir/GoOrb-windows-amd64.zip"
     # Keep timestamps stable so a retried release can verify an already uploaded ZIP.
     Add-Type -AssemblyName System.IO.Compression
-    $files = "$dir/GoOrb.exe","$dir/Go-LICENSE.txt",'internal/item/EE2-LICENSE.txt','internal/desktop/assets/montserrat/OFL.txt'
+    $files = "$dir/GoOrb.exe",$goLicense,'internal/desktop/assets/montserrat/OFL.txt'
     $stream = [IO.File]::Create($zip)
     try {
         $archive = [IO.Compression.ZipArchive]::new($stream, [IO.Compression.ZipArchiveMode]::Create)
@@ -177,6 +187,7 @@ if ($Task -eq 'help') {
   .\dev.ps1 run                      Rebuild and start or restart the local app
   .\dev.ps1 demo                     Build and show a sample item
   .\dev.ps1 fmt | lint | test | check
+  .\dev.ps1 coverage                 Audit a local snapshot [-Catalog path]
   .\dev.ps1 package                  Build a Windows ZIP, EXE and SHA256SUMS.txt
   .\dev.ps1 push                     Check and push existing commits
   .\dev.ps1 push -All -Message "Fix filters"
@@ -188,6 +199,14 @@ if ($Task -eq 'help') {
 if (($All -or $DryRun -or $Message) -and $Task -notin 'push','release') { throw 'Git options require push or release.' }
 if (($Version -or $NotesFile) -and $Task -ne 'release') { throw 'Version and NotesFile require release.' }
 if ($NotesFile) { $NotesFile = (Resolve-Path -LiteralPath $NotesFile).Path }
+if ($Task -eq 'coverage') {
+    $pathFile = Join-Path $output 'catalog.path'
+    if (!$Catalog -and (Test-Path -LiteralPath $pathFile -PathType Leaf)) {
+        $Catalog = [IO.File]::ReadAllText($pathFile).Trim()
+    }
+    if (!$Catalog) { throw 'Specify the local snapshot directory with -Catalog <path>.' }
+    $Catalog = (Resolve-Path -LiteralPath $Catalog).Path
+}
 
 $oldCGO = $env:CGO_ENABLED
 Push-Location -LiteralPath $PSScriptRoot
@@ -205,6 +224,7 @@ try {
         'lint'    { Invoke-Tool (Get-Linter) run ./... }
         'test'    { Invoke-Tool go test -mod=readonly -count=1 ./... }
         'check'   { Invoke-Checks }
+        'coverage' { Invoke-Tool go run -mod=readonly ./tools/coverage -catalog $Catalog }
         'package' { New-Package "v$current" }
         'push'    { Send-Changes $current }
         'release' { Send-Changes $current }

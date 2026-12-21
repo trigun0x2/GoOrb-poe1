@@ -25,13 +25,16 @@ type Roll struct {
 }
 type Mod struct {
 	Text, Raw, Kind, Affix string
+	CandidateID            string
 	Better                 int
 	Invert, Decimal        bool
 	AutoSelect, CharmSlot  bool
 	Tier, Rank             int
 	Rolls                  []Roll
-	IDs                    []string
-	Value                  *float64
+	// Parts names independent rolls in clipboard order. They share one Trade ID.
+	Parts []string
+	IDs   []string
+	Value *float64
 }
 
 var (
@@ -122,6 +125,10 @@ func Parse(text string) (Item, error) {
 	var physical, elemental, split, chaos, aps float64
 	for _, section := range sections[1:] {
 		meta := Mod{Kind: "explicit"}
+		marked := false
+		start := len(it.Mods)
+		block := start
+		modSection := false
 		properties := false
 		for raw := range strings.SplitSeq(section, "\n") {
 			line := strings.TrimSpace(raw)
@@ -133,10 +140,16 @@ func Parse(text string) (Item, error) {
 			}
 			if strings.HasPrefix(line, "{") {
 				meta = metadata(russianMetadata.Replace(line))
+				marked = true
+				block = len(it.Mods)
+				properties = false
 				continue
 			}
-			key, value, ok := strings.Cut(line, ": ")
-			if ok {
+			key, value, hasColon := strings.Cut(line, ": ")
+			if hasColon && (key == "Note" || key == "Примечание" || key == "Заметка") {
+				continue
+			}
+			if hasColon && !marked {
 				key = translate(propertiesRU, key)
 				if it.Language == Russian {
 					value = groupSpace.ReplaceAllString(value, "$1$2")
@@ -145,6 +158,7 @@ func Parse(text string) (Item, error) {
 					}
 				}
 				value = strings.ReplaceAll(value, ",", "")
+				handled := true
 				switch key {
 				case "Item Level":
 					it.Level = integer(value)
@@ -174,9 +188,13 @@ func Parse(text string) (Item, error) {
 					split += averageDamage(value)
 				case "Chaos Damage":
 					chaos = averageDamage(value)
+				default:
+					handled = false
 				}
-				properties = true
-				continue
+				if handled {
+					properties = true
+					continue
+				}
 			}
 			switch line {
 			case "Corrupted", "Twice Corrupted", "Осквернено", "Дважды осквернено":
@@ -198,19 +216,49 @@ func Parse(text string) (Item, error) {
 			case "Requirements:", "You cannot use this item. Its stats will be ignored", "Требования:", "Вы не можете использовать этот предмет, его параметры не будут учтены":
 				continue
 			}
-			if properties || it.Rarity == "Currency" || it.Rarity == "Gem" || strings.HasPrefix(line, "(") {
+			if (properties && !hasColon) || it.Rarity == "Currency" || it.Rarity == "Gem" || strings.HasPrefix(line, "(") {
 				continue
 			}
 			if it.Language == Russian {
 				line = groupSpace.ReplaceAllString(line, "$1$2")
 			}
 			m := it.ParseMod(line, meta)
+			// A wrapped modifier can have a valid short form on the first
+			// line (From Nothing). Join only on a full dictionary match.
+			if len(m.IDs) == 0 && len(it.Mods) > block {
+				prev := &it.Mods[len(it.Mods)-1]
+				if full := it.ParseMod(prev.Raw+" "+line, meta); len(full.IDs) > 0 {
+					*prev = full
+					modSection = true
+					continue
+				}
+			}
+			// Advanced clipboard metadata identifies a modifier independently
+			// of its wording, rolls or availability on Trade.
+			if marked || len(m.IDs) > 0 || m.Kind != "explicit" {
+				modSection = true
+			} else if strings.HasSuffix(line, ".") {
+				continue
+			} else if !hasColon && len(m.Rolls) > 0 {
+				modSection = true
+			} else if hasColon {
+				switch key {
+				case "Bonded", "Связаны", "Grants Skill", "Дарует умение":
+					modSection = true
+				default:
+					continue
+				}
+			}
+			properties = false
 			if m.Kind == "fractured" {
 				it.Fractured = true
 			}
-			if len(m.IDs) > 0 || m.Kind != "explicit" || meta.Affix != "" || (len(m.Rolls) > 0 && !strings.HasSuffix(line, ".")) {
-				it.Mods = append(it.Mods, m)
-			}
+			it.Mods = append(it.Mods, m)
+		}
+		// Plain Ctrl+C has no affix headers. Keep text-only lines alongside
+		// modifiers, but discard unrelated sections such as unique lore.
+		if !modSection {
+			it.Mods = it.Mods[:start]
 		}
 	}
 	if elemental == 0 {
@@ -290,6 +338,15 @@ func (it *Item) ParseMod(s string, m Mod) Mod {
 		m.Rolls = append(m.Rolls, r)
 	}
 	m.Text = roll.ReplaceAllString(s, "$1")
+	// Two RU descriptions can leak markup into both clipboard and Trade
+	// text. Keep Raw intact and retain the signed roll for the rune.
+	if strings.HasPrefix(m.Text, "Каждая единица свирепости") {
+		m.Text = strings.Replace(m.Text, "[Rage|]", "", 1)
+		m.Text = strings.Replace(m.Text, "свирепостиRage| ", "свирепости ", 1)
+	}
+	if m.Kind == "rune" && strings.HasPrefix(m.Text, "-") {
+		m.Text = strings.Replace(m.Text, "} к порогу оглушения за каждые 10 максимума рунического барьера", " к порогу оглушения за каждые 10 максимума рунического барьера", 1)
+	}
 	m.resolve(it)
 	return m
 }

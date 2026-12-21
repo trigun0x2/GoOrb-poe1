@@ -21,6 +21,7 @@ const (
 	RateSearch RateEndpoint = iota
 	RateFetch
 	RateExchange
+	rateStats
 	scout
 	rateEndpoints
 )
@@ -365,7 +366,7 @@ func (c *Client) recordLimits(endpoint RateEndpoint, resp *http.Response, now ti
 		}
 	}
 	gate := c.requestLimit(endpoint)
-	name := [...]string{"search", "fetch", "exchange"}[endpoint]
+	name := [...]string{"search", "fetch", "exchange", "stats"}[endpoint]
 	log := slog.With("endpoint", name, "status", resp.StatusCode, "windows", logged,
 		"window_count", len(rules), "applied", applied, "extra_ms", c.limitExtra.Milliseconds(),
 		"retry_after_s", math.Ceil(retryAfter.Seconds()), "blocked_s", blockedFor.Seconds(),

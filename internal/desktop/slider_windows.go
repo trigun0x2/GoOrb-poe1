@@ -26,7 +26,7 @@ type sliderScale struct {
 }
 
 // Keep wheel edits in the native control until commit, so Esc still restores
-// the original bound. Precision follows EE2 FilterModifier.changeStep.
+// the original bound. Apply wheel steps in whole units or hundredths.
 func (u *overlay) stepBound(delta int) bool {
 	if u.edit == 0 || u.exchange != "" || u.field == nil {
 		return false
@@ -44,11 +44,11 @@ func (u *overlay) stepBound(delta int) bool {
 		}
 		raw := u.boundText()
 		v := bound(raw, bound(r.Default(u.field == &r.Max), r.Original()))
-		step := 1.0
+		units := 100
 		if r.Decimal {
-			step = 0.01
+			units = 1
 		}
-		v = math.Round((v+float64(steps)*step)*100) / 100
+		v = (math.Round(v*100) + float64(steps*units)) / 100
 		if r.AllowZeroMin {
 			v = max(0, v)
 		}

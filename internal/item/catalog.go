@@ -2,6 +2,7 @@ package item
 
 import (
 	_ "embed"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -11,9 +12,6 @@ import (
 //
 //go:embed example.txt
 var Example string
-
-//go:embed EE2-LICENSE.txt
-var License string
 
 //go:embed bases.txt
 var basesEN string
@@ -25,7 +23,7 @@ var statTemplates string
 var jewelOptions string
 
 //go:embed variants.tsv
-var variantsEN string
+var variantRows string
 
 type mapping struct {
 	ids   []string
@@ -35,17 +33,32 @@ type mapping struct {
 
 var bases = make(map[string]bool)
 var stats = make(map[string]mapping)
-var fixedStats = make(map[[2]string][]string)
+
+// Numeric literals in "per 100 maximum Life" must match exactly, and
+// must not contribute to the roll or its range.
+type literalTemplate struct {
+	key    string
+	tokens []string
+}
+
+var templateNumber = regexp.MustCompile(`[+-]?(?:#|[0-9]+(?:\.[0-9]+)?)`)
+var literals = make(map[string][]literalTemplate)
+var variantIDs = make(map[[3]string]bool)
 
 func (it Item) Variant(m Mod) bool {
-	if it.Rarity != "Unique" || m.Kind != "explicit" || len(m.IDs) == 0 {
+	if it.Rarity != "Unique" || (m.Kind != "explicit" && m.Kind != "desecrated") || len(m.IDs) == 0 {
 		return false
 	}
 	if it.Category() == "Jewel" && strings.Contains(m.IDs[0], "|") {
 		return true
 	}
-	ids, ok := fixedStats[[2]string{it.Name, it.Base}]
-	return ok && !slices.Contains(ids, m.IDs[0])
+	// A new modifier is not evidence that the item can roll it as a choice.
+	for _, id := range m.IDs {
+		if variantIDs[[3]string{it.Name, it.Base, id}] {
+			return true
+		}
+	}
+	return false
 }
 
 func init() {
@@ -54,9 +67,12 @@ func init() {
 	}
 	loadStats(statTemplates)
 	loadStats(jewelOptions)
-	for line := range strings.Lines(variantsEN) {
+	indexLiterals()
+	for line := range strings.Lines(variantRows) {
 		f := strings.Split(strings.TrimSpace(line), "\t")
-		fixedStats[[2]string{f[0], f[1]}] = f[2:]
+		if len(f) == 3 {
+			variantIDs[[3]string{f[0], f[1], f[2]}] = true
+		}
 	}
 }
 
@@ -70,6 +86,24 @@ func loadStats(data string) {
 			continue
 		}
 		stats[key] = mapping{strings.Split(fields[3], ","), fields[2], fields[4]}
+	}
+}
+
+func indexLiterals() {
+	for key, match := range stats {
+		label, kind, _ := strings.Cut(key, "\t")
+		// The numeric parser already retains the minus sign. Some rune
+		// templates also spell it out and negate the unsigned capture.
+		if strings.HasPrefix(label, "-#") {
+			plain := stats[key[1:]]
+			if plain.sign == "" && plain.flags == match.flags && slices.Equal(plain.ids, match.ids) {
+				continue
+			}
+		}
+		if strings.ContainsAny(label, "0123456789") || strings.Contains(label, "+#") || strings.Contains(label, "-#") {
+			shape := templateNumber.ReplaceAllString(label, "#") + "\t" + kind
+			literals[shape] = append(literals[shape], literalTemplate{key, templateNumber.FindAllString(label, -1)})
+		}
 	}
 }
 
@@ -90,9 +124,57 @@ func magicBase(name string) string {
 	return best
 }
 
+func (m *Mod) lookup(pattern, kind string) (mapping, bool) {
+	key := pattern + "\t" + kind
+	candidates := literals[key]
+	if len(candidates) > 0 {
+		values := number.FindAllString(m.Text, -1)
+		var found *literalTemplate
+	next:
+		for i, t := range candidates {
+			if len(t.tokens) != len(values) || len(values) != len(m.Rolls) {
+				continue
+			}
+			for j, token := range t.tokens {
+				switch token {
+				case "#":
+				case "+#", "-#":
+					if token[0] != values[j][0] {
+						continue next
+					}
+				default:
+					if token != values[j] || m.Rolls[j].Range != nil {
+						continue next
+					}
+				}
+			}
+			if found != nil {
+				return mapping{}, true
+			}
+			found = &candidates[i]
+		}
+		if found != nil {
+			rolls := m.Rolls[:0]
+			for j, token := range found.tokens {
+				if strings.HasSuffix(token, "#") {
+					rolls = append(rolls, m.Rolls[j])
+				}
+			}
+			m.Rolls = rolls
+			return stats[found.key], true
+		}
+	}
+	match, ok := stats[key]
+	return match, ok
+}
+
 // Resolve only unambiguous templates. A two-endpoint damage roll uses its mean.
 func (m *Mod) resolve(it *Item) {
 	pattern := number.ReplaceAllString(m.Text, "#")
+	// Localised descriptions sometimes leave two spaces around an empty tag.
+	if strings.Contains(pattern, "  ") {
+		pattern = strings.Join(strings.Fields(pattern), " ")
+	}
 	lookup := func(kind string) (mapping, bool) {
 		// Keystone names can also occur on equipment with a different trade ID.
 		if it.Rarity == "Unique" && it.Category() == "Jewel" && m.Kind == "explicit" {
@@ -107,24 +189,30 @@ func (m *Mod) resolve(it *Item) {
 			}
 		}
 		if it.weapon() {
-			if exact, ok := stats[pattern+"\tweapon."+kind]; ok {
+			if exact, ok := m.lookup(pattern, "weapon."+kind); ok {
 				return exact, true
 			}
 		}
-		if match, ok := stats[pattern+"\t"+kind]; ok {
-			return match, true
-		}
-		match, ok := stats[m.Text+"\t"+kind]
-		return match, ok
+		return m.lookup(pattern, kind)
 	}
 	match, ok := lookup(m.Kind)
 	if !ok && m.Kind == "crafted" {
 		match, ok = lookup("explicit")
 	}
+	if !ok {
+		match, ok = m.lookupCandidate(pattern)
+	}
 	if !ok || len(match.ids) == 0 {
 		return
 	}
 	m.IDs = match.ids
+	if _, parts, ok := strings.Cut(match.flags, ":"); ok {
+		m.Parts = strings.Split(parts, ",")
+		if len(m.IDs) != 1 || len(m.Parts) != len(m.Rolls) {
+			m.IDs, m.Parts = nil, nil
+		}
+		return
+	}
 	m.Better = 1
 	if strings.HasPrefix(match.flags, "-1") {
 		m.Better = -1
@@ -147,7 +235,8 @@ func (m *Mod) resolve(it *Item) {
 		if err == nil {
 			m.Value = &v
 		}
-	case len(m.Rolls) == 1 || (len(m.Rolls) == 2 && (strings.Contains(pattern, "# to #") || strings.Contains(pattern, "# до #"))):
+	case len(m.Rolls) == 1 || (len(m.Rolls) == 2 && (strings.Contains(pattern, "# to #") || strings.Contains(pattern, "# до #") ||
+		strings.Contains(pattern, "#% to #%") || strings.Contains(pattern, "#% до #%") || strings.Contains(pattern, "#% - #%"))):
 		v := m.Rolls[0].Value
 		if len(m.Rolls) == 2 {
 			v = (v + m.Rolls[1].Value) / 2

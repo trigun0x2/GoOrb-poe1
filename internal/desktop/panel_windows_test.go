@@ -23,6 +23,39 @@ Gain 9(7-13)% of Damage as Extra Cold Damage
 Gain 1 Rage on Melee Hit
 +1% to Maximum Cold Resistance`
 
+func TestUnmappedFilterIsVisibleAndReadOnly(t *testing.T) {
+	it, err := item.Parse(heartOfTheWell + "\n{ Unique Modifier }\n7(7-9)% increased Strength and Dexterity")
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := application{}
+	u := &a.ui
+	u.search = trade.New(it)
+	u.box = rect{Bottom: 900, Right: width}
+	u.dpi = 96
+	u.arrangeFilters()
+	if len(u.lines) != 5 || u.showHidden {
+		t.Fatal(u.lines)
+	}
+	l := u.lines[4]
+	r := &u.search.Rows[l.index]
+	if r.Available() || r.Enabled || l.slider || l.fields || l.tag.fg != dim || l.tag.label != "unconfirmed" || r.Label != "7% increased Strength and Dexterity" {
+		t.Fatal(l, r)
+	}
+	a.prices.link = "cached"
+	a.clickFilter(margin+7, l.top+20, false)
+	a.clickFilter(margin+7, l.top+20, true)
+	if r.Enabled || u.column != nil || a.prices.link != "cached" {
+		t.Fatal("unmapped row changed search")
+	}
+	u.search.Rows[0].Enabled = true
+	u.search.SetExact(true)
+	body, err := u.search.Payload()
+	if err != nil || !strings.Contains(string(body), "explicit.stat_3398787959") || strings.Contains(string(body), "Dexterity") {
+		t.Fatal(string(body), err)
+	}
+}
+
 func TestTradeButtonAndFilters(t *testing.T) {
 	it, err := item.Parse(heartOfTheWell)
 	if err != nil {

@@ -101,14 +101,22 @@ func qualitySelected(it item.Item) bool {
 
 func (s *Search) selectUniqueRolls() {
 	var visible []*Row
+	var choices []*Row
 	for i := range s.Rows {
 		r := &s.Rows[i]
-		if !r.Available() || r.Kind == "implicit" || r.Kind == "rune" || r.Secondary() && !r.Enabled {
+		if !r.Available() || r.Local() || r.Kind == "implicit" || r.Kind == "rune" || r.Secondary() && !r.Enabled {
 			continue
 		}
 		if r.Variant || r.Range != nil && r.Range[0] < r.Range[1] || r.Enabled {
 			visible = append(visible, r)
 		}
+		if r.Variant {
+			choices = append(choices, r)
+		}
+	}
+	// A long list of ordinary rolls should not hide a small set of choices.
+	if len(visible) > 3 {
+		visible = choices
 	}
 	if len(visible) <= 3 {
 		for _, r := range visible {
@@ -117,8 +125,7 @@ func (s *Search) selectUniqueRolls() {
 	}
 }
 
-// EE2 v1.0.104, filters/pseudo: apply each source's weight to its roll
-// AND to both tier endpoints before calculating any search tolerance.
+// The interval is kept in item units until all contributions are summed.
 type statSpan struct {
 	value, low, high float64
 	fracturedT1      bool
@@ -127,12 +134,20 @@ type statSpan struct {
 func spanOf(m item.Mod) statSpan {
 	v := *m.Value
 	out := statSpan{v, v, v, m.Kind == "fractured" && m.Tier == 1}
-	for _, r := range m.Rolls {
-		if r.Range != nil {
-			out.low += (min(r.Range[0], r.Range[1], r.Value) - r.Value) / float64(len(m.Rolls))
-			out.high += (max(r.Range[0], r.Range[1], r.Value) - r.Value) / float64(len(m.Rolls))
+	if len(m.Rolls) == 0 {
+		return out
+	}
+	var down, up float64
+	for _, roll := range m.Rolls {
+		if bounds := roll.Range; bounds != nil {
+			down += max(0, roll.Value-min(bounds[0], bounds[1]))
+			up += max(0, max(bounds[0], bounds[1])-roll.Value)
 		}
 	}
+	// Damage ranges use the mean of two rolls. A fixed endpoint still
+	// counts in the denominator even though it has no spread of its own.
+	out.low -= down / float64(len(m.Rolls))
+	out.high += up / float64(len(m.Rolls))
 	return out
 }
 
@@ -152,6 +167,14 @@ func statID(m item.Mod) string {
 	return id
 }
 
+func signedSpan(m item.Mod) statSpan {
+	span := spanOf(m)
+	if m.Invert {
+		return span.times(-1)
+	}
+	return span
+}
+
 type statTotals struct {
 	life, mana, strength, dexterity, intelligence, allAttrs statSpan
 	elemental, chaos, speed                                 statSpan
@@ -163,29 +186,31 @@ func (t *statTotals) add(m item.Mod) bool {
 	if id == "" {
 		return false
 	}
-	v := spanOf(m)
-	if m.Invert {
-		v = v.times(-1)
+	v := signedSpan(m)
+	add := func(destinations ...*statSpan) {
+		for _, dest := range destinations {
+			*dest = dest.plus(v)
+		}
 	}
 	switch id {
 	case "3299347043":
 		t.life = t.life.plus(v)
 	case "1050105434":
 		t.mana = t.mana.plus(v)
-	case "4080418644", "3261801346", "328541901", "538848803", "1535626285", "2300185227", "1379411836", "2897413282":
-		all := id == "1379411836" || id == "2897413282"
-		if all {
-			t.allAttrs = t.allAttrs.plus(v)
-		}
-		if all || id == "4080418644" || id == "538848803" || id == "1535626285" {
-			t.strength = t.strength.plus(v)
-		}
-		if all || id == "3261801346" || id == "538848803" || id == "2300185227" {
-			t.dexterity = t.dexterity.plus(v)
-		}
-		if all || id == "328541901" || id == "1535626285" || id == "2300185227" {
-			t.intelligence = t.intelligence.plus(v)
-		}
+	case "4080418644":
+		add(&t.strength)
+	case "3261801346":
+		add(&t.dexterity)
+	case "328541901":
+		add(&t.intelligence)
+	case "538848803":
+		add(&t.strength, &t.dexterity)
+	case "1535626285":
+		add(&t.strength, &t.intelligence)
+	case "2300185227":
+		add(&t.dexterity, &t.intelligence)
+	case "1379411836", "2897413282":
+		add(&t.allAttrs, &t.strength, &t.dexterity, &t.intelligence)
 	case "3372524247", "4220027924", "1671376347":
 		t.elemental = t.elemental.plus(v)
 	case "2915988346", "3441501978", "4277795662":

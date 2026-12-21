@@ -10,6 +10,17 @@ import (
 	"github.com/ward-sentry/GoOrb/internal/item"
 )
 
+func TestFractionalBounds(t *testing.T) {
+	for _, v := range []float64{2.35, 4.75, -4.75, 9.99} {
+		if lo, hi := RoundBound(v, 0, true, false), RoundBound(v, 0, true, true); lo != v || hi != v {
+			t.Errorf("%g changed to %g..%g", v, lo, hi)
+		}
+	}
+	if RoundBound(4.75, 0.475, true, false) != 4.27 || RoundBound(4.75, 0.475, true, true) != 5.23 {
+		t.Fatal("fractional interval must round outwards")
+	}
+}
+
 func TestMageblood(t *testing.T) {
 	raw, err := os.ReadFile("../item/testdata/mageblood.txt")
 	if err != nil {

@@ -9,6 +9,165 @@ import (
 	"github.com/ward-sentry/GoOrb/internal/item"
 )
 
+func TestMapModifierContext(t *testing.T) {
+	for _, text := range []string{
+		"5% increased Quantity of Items found in this Area",
+		"5% увеличение количества найденных предметов в этой области",
+	} {
+		it := item.Item{Class: "Waystones", Rarity: "Rare"}
+		it.Mods = []item.Mod{it.ParseMod(text, item.Mod{Kind: "implicit"}), it.ParseMod(text, item.Mod{Kind: "explicit"})}
+		s := New(it)
+		if len(s.Rows) < 2 || s.Rows[0].Label != text || s.Rows[0].Available() || !s.Rows[1].Available() {
+			t.Fatal(s.Rows)
+		}
+	}
+}
+
+func TestUniqueVariantSelection(t *testing.T) {
+	for _, base := range []string{"Ornate Ringmail", "Runemastered Ornate Ringmail"} {
+		t.Run(base, func(t *testing.T) {
+			it, err := item.Parse("Item Class: Body Armours\nRarity: Unique\nLoreweave\n" + base +
+				"\n--------\n{ Unique Modifier }\n+100 to Accuracy Rating\n{ Unique Modifier }\nGain 12% of Damage as Extra Chaos Damage")
+			if err != nil || len(it.Mods) != 2 || len(it.Mods[0].IDs) != 2 {
+				t.Fatal(it, err)
+			}
+			s := New(it)
+			if s.Rows[0].Variant || s.Rows[0].Enabled || !s.Rows[1].Variant || !s.Rows[1].Enabled {
+				t.Fatal(s.Rows)
+			}
+			body, err := s.Payload()
+			if err != nil || !strings.Contains(string(body), it.Mods[1].IDs[0]) {
+				t.Fatal(string(body), err)
+			}
+			for _, id := range it.Mods[0].IDs {
+				if strings.Contains(string(body), id) {
+					t.Fatalf("fixed stat %s in default search: %s", id, body)
+				}
+			}
+		})
+	}
+}
+
+func TestChoiceAmongManyRolls(t *testing.T) {
+	it, err := item.Parse("Item Class: Wands\nRarity: Unique\nCursecarver\nAcrid Wand\n--------\n" +
+		"{ Unique Modifier }\n40(34-44)% more Spell Damage\n{ Unique Modifier }\n15(10-20)% increased Cast Speed\n" +
+		"{ Unique Modifier }\n40(30-50)% increased Mana Regeneration Rate\n{ Unique Modifier }\n+4 to Level of Despair Skills")
+	if err != nil || len(it.Mods) != 4 {
+		t.Fatal(it, err)
+	}
+	s := New(it)
+	for i := range it.Mods {
+		if s.Rows[i].Enabled != (i == 3) || s.Rows[i].Variant != (i == 3) {
+			t.Fatal(s.Rows)
+		}
+	}
+}
+
+func TestTabletIDs(t *testing.T) {
+	for _, tc := range []struct{ text, ids string }{
+		{"Map contains 2 additional Essences", "explicit.stat_2162684861,explicit.stat_395808938"},
+		{"На карте можно встретить дополнительных духов азмири: 2", "explicit.stat_358129101,explicit.stat_775597083"},
+		{"10% increased Gold found in Map", "explicit.stat_1276056105"},
+		{"10% reduced Experience gain", "explicit.stat_3666934677"},
+		{"10% увеличение редкости находимых на карте предметов", "explicit.stat_2306002879"},
+		{"10% увеличение урона от чар неподдерживаемыми умениями за каждые 100 максимума здоровья", ""},
+		{"10% chance for Recouped Life or Mana to have 20% increased Recoup Speed", "explicit.stat_1356088065"},
+	} {
+		m := item.ParseMod(tc.text, item.Mod{Kind: "explicit"})
+		if got := strings.Join(m.IDs, ","); got != tc.ids {
+			t.Errorf("%s: got %q, want %q", tc.text, got, tc.ids)
+		}
+	}
+}
+
+func TestStatRulePayload(t *testing.T) {
+	for _, tc := range []struct{ kind, text, id, bound string }{
+		{"fractured", "12% reduced Cost Efficiency of Attacks", "3350279336", "-12"},
+		{"fractured", "12% уменьшение эффективности расхода ресурсов атаками", "3350279336", "-12"},
+		{"rune", "Intimidate Enemies on Block for 3 seconds", "3703496511", "3"},
+		{"rune", "Устрашает врагов при блоке на 3 секунд(-ы)", "3703496511", "3"},
+		{"explicit", "20% reduced Flask Charges used", "644456512", "20"},
+		{"explicit", "20% increased Flask Charges used", "644456512", "-20"},
+		{"explicit", "2.5 Life Regeneration per second", "3325883026", "2.5"},
+		{"explicit", "Always Poison on Hit", "795138349", "100"},
+		{"explicit", "50% шанс  отбросить истекающих кровью врагов при нанесении ударов", "2544310707", "50"},
+		{"explicit", "12% reduced Physical Damage", "1509134228", "-12"},
+		{"explicit", "12% уменьшение шанса появления алтарей", "689816330", "-12"},
+		{"explicit", "12% reduced Pack Size in Map", "2017682521", "-12"},
+		{"explicit", "Rare Monsters in your Maps have 2 additional Modifiers", "2550456553", "2"},
+	} {
+		t.Run(tc.text, func(t *testing.T) {
+			m := item.ParseMod(tc.text, item.Mod{Kind: tc.kind})
+			s := New(item.Item{Class: "Rings", Rarity: "Rare", Mods: []item.Mod{m}})
+			s.SetExact(true)
+			s.Rows[0].Enabled = true
+			body, err := s.Payload()
+			want := `"id":"` + tc.kind + ".stat_" + tc.id + `"`
+			bounds := `"value":{"max":` + tc.bound + `,"min":` + tc.bound + `}`
+			if err != nil || !strings.Contains(string(body), want) || !strings.Contains(string(body), bounds) {
+				t.Fatal(string(body), err)
+			}
+		})
+	}
+}
+
+func TestGameWordingUsesConfirmedTradeIDs(t *testing.T) {
+	for _, tc := range []struct{ text, id string }{
+		{"Не может быть отравлен", "explicit.stat_3835551335"},
+		{"Unaffected by Bleeding", "explicit.stat_3509044263"},
+		{"35% increased Damage against Heavy Stunned enemies", "explicit.stat_2677352961"},
+		{"35% увеличение урона по сильно оглушенным врагам", "explicit.stat_2677352961"},
+	} {
+		it, err := item.Parse("Item Class: Rings\nRarity: Rare\nAudit\nGold Ring\n--------\n{ Prefix Modifier }\n" + tc.text +
+			"\n{ Suffix Modifier }\n7(7-9)% increased Strength and Dexterity")
+		if err != nil || len(it.Mods) != 2 || len(it.Mods[1].IDs) != 0 {
+			t.Fatal(tc.text, it.Mods, err)
+		}
+		s := New(it)
+		s.Rows[0].Enabled = true
+		body, err := s.Payload()
+		if err != nil || !strings.Contains(string(body), tc.id) || strings.Count(string(body), `"id":`) != 1 {
+			t.Fatal(tc.text, string(body), err)
+		}
+	}
+}
+
+func TestCandidateActivation(t *testing.T) {
+	const id = "explicit.stat_4248928173"
+	defer item.SetTradeStats(nil)
+	parse := func(text string) Search {
+		it, err := item.Parse("Item Class: Rings\nRarity: Rare\nAudit\nGold Ring\n--------\n{ Suffix Modifier }\n" + text)
+		if err != nil || len(it.Mods) != 1 || it.Mods[0].CandidateID != id {
+			t.Fatal(it, err)
+		}
+		return New(it)
+	}
+	const en = "7(7-9)% increased Strength and Dexterity"
+	item.SetTradeStats(map[string]int{"implicit.stat_4248928173": 1, "explicit.stat_538848803": 1, id: 2})
+	before := parse(en)
+	if !before.Rows[0].Pending || before.Rows[0].Available() {
+		t.Fatal(before.Rows)
+	}
+	item.SetTradeStats(map[string]int{id: 1})
+	for _, text := range []string{en, "7(7-9)% увеличение силы и ловкости"} {
+		s := parse(text)
+		r := &s.Rows[0]
+		if r.Pending || !r.Available() || r.Min != "7" || r.Max != "7" {
+			t.Fatal(r)
+		}
+		r.Enabled = true
+		body, err := s.Payload()
+		if err != nil || !strings.Contains(string(body), id) || !strings.Contains(string(body), `"min":7`) {
+			t.Fatal(string(body), err)
+		}
+		item.SetTradeStats(map[string]int{})
+		if !s.Rows[0].Available() || before.Rows[0].Available() || parse(en).Rows[0].Available() {
+			t.Fatal("snapshot leaked across searches")
+		}
+		item.SetTradeStats(map[string]int{id: 1})
+	}
+}
+
 func TestURL(t *testing.T) {
 	it, err := item.Parse("Item Class: Rings\nRarity: Rare\nLost Orb\nRuby Ring\n--------\nItem Level: 82\n--------\n+100(80-120) to maximum Life\n+14% increased Attack Speed\n+10 to Mystery\n--------\nCorrupted")
 	if err != nil {

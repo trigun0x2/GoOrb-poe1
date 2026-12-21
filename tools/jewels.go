@@ -1,12 +1,28 @@
+// Command jewels updates only the jewel dictionary from two offline Trade snapshots.
 package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"regexp"
 	"slices"
 	"strings"
 )
+
+func main() {
+	if len(os.Args) != 4 || os.Args[1] != "jewels" {
+		fmt.Fprintln(os.Stderr, "usage: go run ./tools jewels en.json ru.json")
+		os.Exit(2)
+	}
+	writeJewelOptions(os.Args[2], os.Args[3])
+}
+
+func check(err error) {
+	if err != nil {
+		panic(err)
+	}
+}
 
 // Read the English and Russian trade2/data/stats snapshots offline. Some
 // options are only available on the trade site, including the three Affinities.
@@ -48,5 +64,6 @@ func writeJewelOptions(paths ...string) {
 		slices.Sort(ids)
 		rows = append(rows, label+"\tjewel.explicit\t\t"+strings.Join(slices.Compact(ids), ",")+"\t1")
 	}
-	write("jewel-options.tsv", rows)
+	slices.Sort(rows)
+	check(os.WriteFile("internal/item/jewel-options.tsv", []byte(strings.Join(rows, "\n")+"\n"), 0644))
 }

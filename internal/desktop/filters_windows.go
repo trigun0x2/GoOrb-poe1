@@ -62,7 +62,7 @@ func (u *overlay) arrangeFilters() {
 	for i := range u.search.Rows {
 		if u.search.Rows[i].Secondary() {
 			u.extra = true
-		} else {
+		} else if u.search.Rows[i].Available() {
 			hasPrimary = true
 		}
 	}
@@ -122,6 +122,9 @@ func (a *application) clickFilter(x, y int, rightClick bool) {
 		return
 	}
 	r := &u.search.Rows[l.index]
+	if !r.Available() {
+		return
+	}
 	dy := y - l.top
 	if rightClick && l.checkboxAt(x, y) {
 		a.toggleColumn(r)
@@ -133,10 +136,6 @@ func (a *application) clickFilter(x, y int, rightClick bool) {
 	}
 	input := l.fields && dy >= fieldY && dy < fieldY+fieldHeight && (x >= fieldMin && x < fieldMin+fieldWidth || x >= fieldMax && x < fieldMax+fieldWidth)
 	if rightClick && !input {
-		return
-	}
-	if !r.Available() {
-		u.status = u.search.Item.Language.Text("No reliable trade ID for this modifier", "Для свойства нет торгового фильтра")
 		return
 	}
 	if rightClick {
@@ -428,7 +427,6 @@ func (u *overlay) drawRow(l *filterLine) {
 	switch {
 	case !r.Available():
 		fg = dim
-		u.text(x, y, 15, rowHeight, 3, dim, "–", true)
 	case r.Enabled:
 		u.rounded(x, y+18, 15, 15, mint)
 		u.text(x, y, 15, rowHeight, symbolFont, dark, "✓", true)
@@ -463,7 +461,7 @@ func (u *overlay) drawRow(l *filterLine) {
 		l.tooltip = firstClipped || tailClipped
 	}
 	// Mods can add the original roll ranges or an affix name.
-	if u.showMods && r.SourceText != "" && (r.SourceText != r.Label || r.Source != "" && !r.Variant) {
+	if r.Local() || u.showMods && r.SourceText != "" && (r.SourceText != r.Label || r.Source != "" && !r.Variant) {
 		l.tooltip = true
 	}
 	u.fill(margin-4, y+l.height-1, width-2*margin+8, 1, lineColor)
@@ -496,7 +494,7 @@ func (u *overlay) drawFullLabel(l filterLine) {
 	}
 	box := u.area(labelLeft, l.top+5, end-labelLeft, 20)
 	selectObject.Call(u.dc, u.fonts[5])
-	source := u.showMods && r.SourceText != ""
+	source := (r.Local() || u.showMods) && r.SourceText != ""
 	label := r.Label
 	if source {
 		label = r.SourceText

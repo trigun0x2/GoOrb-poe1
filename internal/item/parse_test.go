@@ -10,6 +10,125 @@ import (
 //go:embed testdata/sword-ru.txt
 var swordRU string
 
+func TestRussianModifierMarkup(t *testing.T) {
+	for _, tc := range []struct {
+		text, kind, id string
+		value          float64
+	}{
+		{"-12} к порогу оглушения за каждые 10 максимума рунического барьера", "rune", "rune.stat_2838678452", -12},
+		{"Каждая единица свирепости[Rage|] также дарует 3(1-5)% увеличение получаемого физического урона", "explicit", "explicit.stat_70236565", 3},
+		{"Каждая единица свирепостиRage| также дарует 4% увеличение получаемого физического урона", "explicit", "explicit.stat_70236565", 4},
+	} {
+		m := ParseMod(tc.text, Mod{Kind: tc.kind})
+		if m.Raw != tc.text || strings.ContainsAny(m.Text, "|}") || len(m.IDs) != 1 || m.IDs[0] != tc.id || len(m.Rolls) != 1 || m.Value == nil || *m.Value != tc.value || m.Invert {
+			t.Fatal(m)
+		}
+	}
+}
+
+func TestUnmappedModifiers(t *testing.T) {
+	const header = "Item Class: Rings\nRarity: Unique\nTest\nGold Ring\n--------\n"
+	it, err := Parse(header + "Limited to: 1\n--------\nRequires: Level 48\n--------\nItem Level: 80\n--------\n" +
+		"{ Implicit Modifier }\nUncatalogued: immune to fog\n--------\n" +
+		"{ Unique Modifier }\nUncatalogued effect without a number\n" +
+		"{ Suffix Modifier \"of Ulaman\" (Tier: 1) }\n7(7-9)% increased Strength and Dexterity\n" +
+		"--------\nThe forgotten city\nwas never the same.\n--------\nNote: ~b/o 5 divine")
+	if err != nil || len(it.Mods) != 3 || it.Level != 80 {
+		t.Fatal(it, err)
+	}
+	for _, m := range it.Mods {
+		if len(m.IDs) != 0 || m.Text == "" {
+			t.Fatal(m)
+		}
+	}
+	if it.Mods[0].Kind != "implicit" || it.Mods[1].Text != "Uncatalogued effect without a number" {
+		t.Fatal(it.Mods)
+	}
+	m := it.Mods[2]
+	if m.Affix != "Suffix" || m.Tier != 1 || m.Text != "7% increased Strength and Dexterity" || len(m.Rolls) != 1 || m.Rolls[0].Range == nil || *m.Rolls[0].Range != [2]float64{7, 9} {
+		t.Fatal(m)
+	}
+
+	it, err = Parse(header + "Uncatalogued effect\n+94 to maximum Life\n--------\nBonded: New effect (rune)")
+	if err != nil || len(it.Mods) != 3 || len(it.Mods[1].IDs) != 1 || it.Mods[2].Kind != "rune" {
+		t.Fatal(it, err)
+	}
+	it, err = Parse("Класс предмета: Кольца\nРедкость: Уникальный\nТест\nЗолотое кольцо\n--------\n{ Уникальное свойство }\nНовый эффект: действует постоянно\n--------\nПримечание: ~b/o 2 divine")
+	if err != nil || len(it.Mods) != 1 || it.Mods[0].Text != "Новый эффект: действует постоянно" {
+		t.Fatal(it, err)
+	}
+}
+
+func TestColonModifiers(t *testing.T) {
+	it, err := Parse("Item Class: Rings\nRarity: Rare\nAudit\nGold Ring\n--------\n" +
+		"Requires: Level 75, 120 Str\nItem Level: 80\n--------\n" +
+		"Grants Skill: Decompose\n+94 to maximum Life\n" +
+		"{ Rune Modifier }\nBonded: 12(10-15) Life Regeneration per second\n" +
+		"--------\nNote: ~b/o 5 divine")
+	if err != nil || it.Level != 80 || len(it.Mods) != 3 {
+		t.Fatal(it, err)
+	}
+	for i, id := range []string{"explicit.stat_3945050822", "explicit.stat_3299347043", "rune.stat_1554054340"} {
+		if len(it.Mods[i].IDs) != 1 || it.Mods[i].IDs[0] != id {
+			t.Fatal(it.Mods[i])
+		}
+	}
+	if r := it.Mods[2].Rolls[0]; r.Value != 12 || r.Range == nil || *r.Range != [2]float64{10, 15} {
+		t.Fatal(r)
+	}
+
+	it, err = Parse("Класс предмета: Кольца\nРедкость: Редкий\nТест\nЗолотое кольцо\n--------\nВаш максимум сопротивлений: 75%\n+94 к максимуму здоровья")
+	if err != nil || len(it.Mods) != 2 || len(it.Mods[0].IDs) != 1 || it.Mods[0].IDs[0] != "explicit.stat_798767971" {
+		t.Fatal(it, err)
+	}
+}
+
+func TestLiteralNumbersAndRanges(t *testing.T) {
+	for _, tc := range []struct {
+		text, kind, id string
+		rolls          int
+		value          float64
+	}{
+		{"+12(10-15) to Armour per 1 Spirit", "rune", "rune.stat_1197632982", 1, 12},
+		{"-12 to Deflection Rating per 10 maximum Runic Ward", "rune", "rune.stat_282990844", 1, -12},
+		{"5(4-6) to 11(9-12) Fire Thorns damage per 100 maximum Life", "explicit", "explicit.stat_287294012", 2, 8},
+		{"Attacks with this Weapon have Added Cold Damage equal to 2% to 6% of maximum Mana", "explicit", "explicit.stat_566086661", 2, 4},
+		{"Skills have +2 to Limit", "explicit", "explicit.stat_2942704390", 1, 2},
+	} {
+		m := ParseMod(tc.text, Mod{Kind: tc.kind})
+		if len(m.IDs) != 1 || m.IDs[0] != tc.id || len(m.Rolls) != tc.rolls || m.Value == nil || *m.Value != tc.value || m.Invert {
+			t.Fatal(tc.text, m)
+		}
+	}
+	m := ParseMod("Every 10 seconds, gain a random non-damaging Shrine buff for 20 seconds", Mod{Kind: "explicit"})
+	if len(m.IDs) != 2 || len(m.Rolls) != 0 || m.Value != nil {
+		t.Fatal(m)
+	}
+	for _, text := range []string{"+12 to Armour per 7 Spirit", "+12 to Armour per 1(1-2) Spirit"} {
+		if m := ParseMod(text, Mod{Kind: "rune"}); len(m.IDs) != 0 {
+			t.Fatal(m)
+		}
+	}
+	m = ParseMod("Gain Guard equal to 12% of Current Runic Ward for 5 seconds when Effect ends", Mod{Kind: "explicit"})
+	if strings.Join(m.Parts, ",") != "guard,guardTime" || m.Value != nil || len(m.Rolls) != 2 || m.Rolls[0].Value != 12 || m.Rolls[1].Value != 5 {
+		t.Fatal(m)
+	}
+}
+
+func TestNoGuessForAmbiguousStats(t *testing.T) {
+	for _, tc := range []struct{ kind, text string }{
+		{"explicit", "6% увеличение урона от чар неподдерживаемыми умениями за каждые 100 максимума здоровья"},
+		{"explicit", "6% уменьшение урона от чар неподдерживаемыми умениями за каждые 100 максимума здоровья"},
+		{"implicit", "Attacks cannot inflict Bleeding"},
+		{"implicit", "Атаки не могут вызывать кровотечение"},
+	} {
+		m := ParseMod(tc.text, Mod{Kind: tc.kind})
+		if m.Text != tc.text || len(m.IDs) != 0 || m.CandidateID != "" {
+			t.Fatal(m)
+		}
+	}
+}
+
 func TestParse(t *testing.T) {
 	for _, tc := range []struct {
 		name, text, base string

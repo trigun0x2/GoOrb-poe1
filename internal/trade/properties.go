@@ -2,23 +2,26 @@ package trade
 
 import "github.com/ward-sentry/GoOrb/internal/item"
 
-// Reconstruct each property's base from the displayed value, then apply
-// the min/max local modifiers at the same target quality as the value.
-// Mirrors EE2 v1.0.104 parser/calc-q20 and filters/pseudo/item-property.
+// Flat and percentage changes affect different stages of the displayed stat.
 type propertyMods struct{ flat, increased statSpan }
 
 func (p propertyMods) bounds(value, quality, factor float64) statSpan {
-	inc := p.increased
-	if inc.value <= -100 {
-		return statSpan{value * factor, value * factor, value * factor, false}
+	target := value * factor
+	out := statSpan{target, target, target, p.flat.fracturedT1 || p.increased.fracturedT1}
+	current := 100 + p.increased.value
+	if current <= 0 {
+		return out
 	}
-	base := value/quality/(1+inc.value/100) - p.flat.value
-	return statSpan{
-		value * factor,
-		(base + p.flat.low) * (1 + inc.low/100) * quality * factor,
-		(base + p.flat.high) * (1 + inc.high/100) * quality * factor,
-		p.flat.fracturedT1 || inc.fracturedT1,
+	// Price the change from the observed roll. This keeps the displayed
+	// number exact when both modifiers are fixed, including rounded DPS.
+	project := func(flat, percent float64) float64 {
+		change := target * (percent - p.increased.value) / current
+		change += (flat - p.flat.value) * quality * factor * (100 + percent) / 100
+		return target + change
 	}
+	out.low = project(p.flat.low, p.increased.low)
+	out.high = project(p.flat.high, p.increased.high)
+	return out
 }
 
 func equipmentSpans(it item.Item, factor float64) map[string]statSpan {
@@ -31,10 +34,7 @@ func equipmentSpans(it item.Item, factor float64) map[string]statSpan {
 		if id == "" {
 			continue
 		}
-		v := spanOf(m)
-		if m.Invert {
-			v = v.times(-1)
-		}
+		v := signedSpan(m)
 		increase := func(props ...*propertyMods) {
 			for _, p := range props {
 				p.increased = p.increased.plus(v)

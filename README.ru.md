@@ -151,12 +151,14 @@ GoOrb повторно использует результаты поиска и
 
 При наведении на таблицу, закреплении пустого списка или нажатии **↻** GoOrb может отправить лигу и фильтры на сайт торговли. Поиск лотов через `trade2` не входит в [публичный API GGG](https://www.pathofexile.com/developer/docs#gettingstarted). GGG не подтвердила разрешение на такое использование. См. [условия GGG](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy).
 
+При стандартном источнике лотов GoOrb раз в шесть часов обновляет список фильтров трейда. В этом запросе нет данных предмета. Серую строку с пометкой **«не подтверждено»** можно будет выбрать, когда трейд добавит подходящий фильтр. Изменения применяются при следующем **Ctrl+D**.
+
 Чтобы отключить запросы лотов, закройте GoOrb через трей, задайте `"listingsURL": ""` в `%APPDATA%\GoOrb\config.json` и запустите программу снова. Кнопка **Трейд ↗** продолжит работать.
 
 </details>
 
 ---
 
-[Руководство](docs/guide.md) · [Для разработчиков](docs/development.md) · [Сообщить о проблеме](https://github.com/ward-sentry/GoOrb/issues) · [Данные Exiled Exchange 2](internal/item/EE2-LICENSE.txt) · [Montserrat](internal/desktop/assets/montserrat/OFL.txt) · Иконки валют © Grinding Gear Games
+[Руководство](docs/guide.md) · [Для разработчиков](docs/development.md) · [Сообщить о проблеме](https://github.com/ward-sentry/GoOrb/issues) · [Montserrat](internal/desktop/assets/montserrat/OFL.txt) · Иконки валют © Grinding Gear Games
 
 GoOrb — независимый проект без официальной поддержки или одобрения Grinding Gear Games.
