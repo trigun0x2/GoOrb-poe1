@@ -22,6 +22,54 @@ import (
 	"github.com/ward-sentry/GoOrb/internal/trade"
 )
 
+func TestRefreshKeepsPendingFetchAndVisiblePrices(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost {
+			_, _ = io.WriteString(w, `{"id":"tok","result":["one"]}`)
+			return
+		}
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer server.Close()
+	a := application{offerClient: market.New()}
+	o, err := a.offerClient.RefreshOffers(t.Context(), server.URL, "Standard", []byte("{}"), nil)
+	if err == nil || !o.Pending() {
+		t.Fatal("expected interrupted fetch", err)
+	}
+	p := &a.prices
+	old := time.Now().Add(-time.Minute)
+	p.hits = []trade.Listing{{Seller: "old"}}
+	p.offers = market.Offers{Rows: p.hits, Fetched: old}
+	a.finishOffers(marketResult{offers: o, err: err})
+	if !a.needsOffers() || !p.nextOffers().Pending() || p.offers.Fetched != old || len(p.hits) != 1 {
+		t.Fatal("refresh lost its pending fetch or changed visible prices")
+	}
+	p.pendingFetch.Fetched = time.Now().Add(-market.OfferTTL)
+	if p.nextOffers().Pending() {
+		t.Fatal("expired search reused")
+	}
+	a.finishOffers(marketResult{offers: o, err: err})
+	a.clearOffers()
+	if p.nextOffers().Pending() {
+		t.Fatal("filter change retained pending search")
+	}
+}
+
+func TestPinsCannotRollBackCachedPages(t *testing.T) {
+	var a application
+	now := time.Now()
+	for _, n := range []int{10, 30, 20} {
+		a.cacheOffers("same", market.Offers{Fetched: now, Rows: make([]trade.Listing, n)})
+	}
+	if n := len(a.offerCache["same"].Rows); n != 30 {
+		t.Fatal("cached rows", n)
+	}
+	a.cacheOffers("same", market.Offers{Fetched: now.Add(time.Second)})
+	if len(a.offerCache["same"].Rows) != 0 {
+		t.Fatal("new empty search ignored")
+	}
+}
+
 func TestLocalRangeReusesLoadedOffers(t *testing.T) {
 	it, err := item.Parse("Item Class: Rings\nRarity: Rare\nAudit\nGold Ring\n--------\n{ Prefix Modifier }\nGain Guard equal to 40% of Current Runic Ward for 5 seconds when Effect ends")
 	if err != nil {
@@ -30,7 +78,7 @@ func TestLocalRangeReusesLoadedOffers(t *testing.T) {
 	a := application{offerClient: market.New(), leagues: config.Leagues{Selected: "Standard"}}
 	s := &a.ui.search
 	*s = trade.New(it)
-	s.SetExact(true)
+	s.SetBounds(trade.BoundExact)
 	var guard *trade.Row
 	for i := range s.Rows {
 		if r := &s.Rows[i]; r.Local() && r.Original() == 40 {
@@ -279,7 +327,7 @@ func TestListingsHoverEndToEnd(t *testing.T) {
 		switch n := calls.Add(1); n {
 		case 1:
 			b, _ := io.ReadAll(r.Body)
-			if r.Method != "POST" || r.URL.Path != "/api/trade2/search/poe2/HC Season" || !strings.Contains(string(b), `"min":90`) || !strings.Contains(string(b), `"price":"asc"`) || strings.Contains(string(b), "Private Name") {
+			if r.Method != "POST" || r.URL.Path != "/api/trade2/search/poe2/HC Season" || !strings.Contains(string(b), `"min":100`) || !strings.Contains(string(b), `"price":"asc"`) || strings.Contains(string(b), "Private Name") {
 				t.Errorf("%v %s", r.URL, b)
 			}
 			if _, err := io.WriteString(w, `{"id":"a+b/c=","result":["1","2","3","4","5","6","7","8","9","10","11"]}`); err != nil {

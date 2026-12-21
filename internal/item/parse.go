@@ -273,6 +273,10 @@ func Parse(text string) (Item, error) {
 
 func metadata(s string) Mod {
 	m := Mod{Kind: "explicit"}
+	switch strings.TrimSpace(strings.Trim(s, "{}")) {
+	case "Enhancement", "Улучшение", "Зачарование":
+		m.Kind = "enchant"
+	}
 	for _, a := range []string{"Prefix", "Suffix"} {
 		if strings.Contains(s, a) {
 			m.Affix = a
@@ -321,6 +325,7 @@ func (it *Item) ParseMod(s string, m Mod) Mod {
 			s = s[:pos]
 		}
 	}
+	s = strings.ReplaceAll(s, " (enhancement)", " (enchant)")
 	s = strings.ReplaceAll(s, " (added rune)", " (rune)")
 	for _, kind := range kinds {
 		suffix := " (" + kind + ")"

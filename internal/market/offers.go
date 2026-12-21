@@ -59,6 +59,18 @@ func (o Offers) More() bool    { return len(o.remaining) > 0 }
 func (o Offers) Pending() bool { return o.More() && !o.pageLoaded }
 func (o Offers) PageSize() int { return min(10, len(o.remaining)) }
 
+// Advances compares snapshots shared by the main window and pins. A page
+// can consume IDs without adding rows when listings have disappeared.
+func (o Offers) Advances(old Offers) bool {
+	if !o.Fetched.Equal(old.Fetched) {
+		return o.Fetched.After(old.Fetched)
+	}
+	if len(o.remaining) != len(old.remaining) {
+		return len(o.remaining) < len(old.remaining)
+	}
+	return len(o.Rows) > len(old.Rows)
+}
+
 // A slow response may be the first indication of a shared IP limit. Wait
 // for its headers before starting a second search or page from another pin.
 func (c *Client) beginOffer(ctx context.Context, deadline time.Time) error {

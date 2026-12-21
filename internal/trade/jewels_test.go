@@ -8,6 +8,43 @@ import (
 	"github.com/ward-sentry/GoOrb/internal/item"
 )
 
+func TestAmuletAllocations(t *testing.T) {
+	const header = "Item Class: Amulets\nRarity: Normal\nDistorted Amulet\n--------\nItem Level: 65\n--------\n"
+	const suffix = "\n--------\n{ Implicit Modifier }\n-1 Suffix Modifier allowed"
+	ids := []string{"enchant.stat_2954116742|11184", "enchant.stat_2954116742|41811"}
+	for _, text := range []string{
+		"{ Enhancement }\nAllocates Zarokh's Gift\n{ Enhancement }\nAllocates Shatter Palm",
+		"Allocates Zarokh's Gift\nAllocates Shatter Palm",
+		"{ Улучшение }\nАктивирует Дар Зарока\n{ Улучшение }\nАктивирует Разбивающая ладонь",
+	} {
+		it, err := item.Parse(header + text + suffix)
+		if err != nil || len(it.Mods) != 3 || it.Mods[2].Kind != "implicit" {
+			t.Fatal(it, err)
+		}
+		s := New(it)
+		for i, id := range ids {
+			r := &s.Rows[i]
+			if r.Kind != "enchant" || !r.Available() || r.Numeric() || r.Enabled || strings.Join(r.ids, ",") != id {
+				t.Fatal(r)
+			}
+		}
+		for _, mask := range []int{3, 1, 2, 0} {
+			for i := range ids {
+				s.Rows[i].Enabled = mask&(1<<i) != 0
+			}
+			body, err := s.Payload()
+			if err != nil || strings.Contains(string(body), "explicit.stat_2954116742") {
+				t.Fatal(string(body), err)
+			}
+			for i, id := range ids {
+				if strings.Contains(string(body), id) != s.Rows[i].Enabled {
+					t.Fatal(string(body))
+				}
+			}
+		}
+	}
+}
+
 func TestPaleSovereign(t *testing.T) {
 	raw, err := os.ReadFile("../item/testdata/pale-sovereign.txt")
 	if err != nil {

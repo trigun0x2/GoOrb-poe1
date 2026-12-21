@@ -83,14 +83,14 @@ func TestMageblood(t *testing.T) {
 	if hits := s.Match(lots); len(hits) != 2 {
 		t.Fatal(hits)
 	}
-	s.SetExact(true)
+	s.SetBounds(BoundExact)
 	if hits := s.Match(lots); len(hits) != 1 || hits[0].values[legacyPrefix+"11"] == nil || *hits[0].values[legacyPrefix+"11"] != 2 {
 		t.Fatal(hits)
 	}
 	if data, err = s.Payload(); err != nil || !strings.Contains(string(data), legacyPrefix+`11","value":{"max":2,"min":2}`) {
 		t.Fatal(string(data), err)
 	}
-	s.SetExact(false)
+	s.SetBounds(BoundSuggested)
 	dup.Min = "2"
 	if _, err := s.Payload(); err == nil {
 		t.Fatal("three types and two duplicates exceed four slots")
@@ -304,15 +304,15 @@ func TestImplicitOptIn(t *testing.T) {
 		it.Base = "Test Base"
 		it.Mods = []item.Mod{item.ParseMod("Has 2(1-2) Charm Slots", item.Mod{Kind: "implicit"}), item.ParseMod("+25(20-28)% to Fire Resistance", item.Mod{Kind: "implicit"})}
 		s := New(it)
-		for _, exact := range []bool{false, true} {
-			s.SetExact(exact)
+		for _, mode := range []BoundMode{BoundMin, BoundSuggested, BoundMax, BoundExact} {
+			s.SetBounds(mode)
 			body, err := s.Payload()
 			if err != nil || len(s.Rows) != 2 || s.Rows[0].Enabled || s.Rows[1].Enabled || strings.Contains(string(body), "implicit.") || strings.Contains(string(body), totalElemental) {
 				t.Fatal(it.Class, it.Rarity, s.Rows, string(body), err)
 			}
 		}
 		s.Rows[0].Enabled = true
-		s.SetExact(false)
+		s.SetBounds(BoundSuggested)
 		body, err := s.Payload()
 		if err != nil || !strings.Contains(string(body), "implicit.stat_1416292992") {
 			t.Fatal("manual choice lost", string(body), err)
@@ -347,6 +347,7 @@ func TestTierTotals(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := New(it)
+	s.SetBounds(BoundSuggested)
 	want := map[string][3]string{
 		totalLife:      {"158", "150", "167"}, // life + 2 * strength
 		totalMana:      {"62", "60", "69"},
@@ -390,6 +391,7 @@ func TestPresetTolerance(t *testing.T) {
 	} {
 		m := item.Mod{IDs: []string{"explicit.stat_3299347043"}, Kind: "explicit", Better: 1, Value: &tc.value, Rolls: []item.Roll{{Value: tc.value, Range: &[2]float64{80, 120}}}}
 		s := New(item.Item{Class: tc.class, Rarity: tc.rarity, Corrupted: tc.corrupt, Mods: []item.Mod{m}})
+		s.SetBounds(BoundSuggested)
 		for _, r := range s.Rows {
 			if r.Min != tc.min || r.Max != "" {
 				t.Errorf("%+v: %s %s..%s", tc, r.Kind, r.Min, r.Max)
@@ -402,11 +404,11 @@ func TestPresetKeepsRawBounds(t *testing.T) {
 	r := Row{ids: []string{"test"}, value: new(12.5), Range: &[2]float64{1.25, 12.5}, Better: 1}
 	s := Search{Item: item.Item{Rarity: "Unique"}, Rows: []Row{r}}
 	for range 3 {
-		s.SetExact(false)
+		s.SetBounds(BoundSuggested)
 		if s.Rows[0].Min != "12" || *r.Range != [2]float64{1.25, 12.5} {
 			t.Fatal("changed perfect roll or tier", s.Rows[0])
 		}
-		s.SetExact(true)
+		s.SetBounds(BoundExact)
 		if s.Rows[0].Min != "12.5" || s.Rows[0].Max != "12.5" {
 			t.Fatal("exact mode lost fractional roll", s.Rows[0])
 		}
@@ -424,6 +426,7 @@ func TestFracturedTotalAndDefenceLimits(t *testing.T) {
 		item.ParseMod("+50(48-55) to Armour", item.Mod{Kind: "explicit"}),
 		item.ParseMod("100(98-110)% increased Armour", item.Mod{Kind: "explicit"}),
 	}})
+	s.SetBounds(BoundSuggested)
 	r := s.Rows[0]
 	if r.Original() != 480 || r.Min != "470" || r.Default(true) != "517" || !r.Enabled {
 		t.Fatal("armour must include flat and increased tier bounds", r)

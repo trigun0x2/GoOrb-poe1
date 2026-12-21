@@ -1,6 +1,10 @@
 package desktop
 
-import "slices"
+import (
+	"slices"
+
+	"github.com/ward-sentry/GoOrb/internal/trade"
+)
 
 func (a *application) scroll(delta int) {
 	u := &a.ui
@@ -140,23 +144,15 @@ func (a *application) click(x, y int) {
 		return
 	}
 	statusHit := x >= margin && x < margin+statusWidth && y >= top+7 && y < top+barHeight-7
-	modeHit := y >= modeTop && y < modeTop+modeHeight && x >= modeLeft-modeWidth && x < modeLeft+modeWidth*2
+	modeHit := y >= modeTop && y < modeTop+modeHeight && x >= modeLeft && x < width-margin
 	if modeHit || statusHit {
 		a.clearOffers()
 	}
 	switch {
-	case u.compared != nil && x < modeLeft-modeWidth && y >= modeTop && y < modeTop+modeHeight:
+	case u.compared != nil && x < modeLeft && y >= modeTop && y < modeTop+modeHeight:
 		a.setComparison(nil)
 	case modeHit:
-		if x < modeLeft {
-			for i := range u.search.Rows {
-				u.search.Rows[i].Enabled = false
-			}
-			u.offset = 0
-			u.arrangeFilters()
-		} else {
-			u.search.SetExact(x >= modeLeft+modeWidth)
-		}
+		u.search.SetBounds(trade.BoundMode((x - modeLeft) / modeWidth))
 	case y >= top+barHeight+27 && a.prices.filterError == "":
 		i := (y - top - barHeight - 27) / listingHeight
 		idx := i + a.prices.scroll

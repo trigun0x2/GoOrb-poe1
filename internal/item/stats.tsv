@@ -7466,6 +7466,964 @@ Allies in your Presence have Block Chance equal to yours	explicit		explicit.stat
 Allies in your Presence share Charges with you	rune		rune.stat_3329501096	1
 Allocates # Sinister Jewel socket	explicit	1	explicit.stat_3929993388	1
 Allocates # Sinister Jewel sockets	explicit		explicit.stat_3929993388	1
+Allocates A Debt to Darkness	enchant		enchant.stat_2954116742|47569	1
+Allocates A Thirst for More	enchant		enchant.stat_2954116742|16330	1
+Allocates Abasement	enchant		enchant.stat_2954116742|7338	1
+Allocates Acceleration	enchant		enchant.stat_2954116742|43082	1
+Allocates Adaptable Assault	enchant		enchant.stat_2954116742|12822	1
+Allocates Adaptive Skin	enchant		enchant.stat_2954116742|43250	1
+Allocates Admonisher	enchant		enchant.stat_2954116742|35876	1
+Allocates Adrenaline Rush	enchant		enchant.stat_2954116742|17340	1
+Allocates Advanced Munitions	enchant		enchant.stat_2954116742|43829	1
+Allocates Adverse Growth	enchant		enchant.stat_2954116742|4295	1
+Allocates Afterimage	enchant		enchant.stat_2954116742|4716	1
+Allocates Aftershocks	enchant		enchant.stat_2954116742|50253	1
+Allocates Against the Elements	enchant		enchant.stat_2954116742|59938	1
+Allocates Aggravation	enchant		enchant.stat_2954116742|6655	1
+Allocates Agile Sprinter	enchant		enchant.stat_2954116742|8896	1
+Allocates Agile Succession	enchant		enchant.stat_2954116742|56493	1
+Allocates Agonising Calamity	enchant		enchant.stat_2954116742|43088	1
+Allocates Alchemical Oil	enchant		enchant.stat_2954116742|55817	1
+Allocates All For One	enchant		enchant.stat_2954116742|43854	1
+Allocates All Natural	enchant		enchant.stat_2954116742|58016	1
+Allocates Altered Brain Chemistry	enchant		enchant.stat_2954116742|48974	1
+Allocates Alternating Current	enchant		enchant.stat_2954116742|23764	1
+Allocates Among the Hordes	enchant		enchant.stat_2954116742|20558	1
+Allocates Ancestral Alacrity	enchant		enchant.stat_2954116742|2575	1
+Allocates Ancestral Artifice	enchant		enchant.stat_2954116742|26339	1
+Allocates Ancestral Blockade	enchant		enchant.stat_2954116742|6681	1
+Allocates Ancestral Boon	enchant		enchant.stat_2954116742|27049	1
+Allocates Ancient Aegis	enchant		enchant.stat_2954116742|5728	1
+Allocates Anticipation	enchant		enchant.stat_2954116742|62431	1
+Allocates Apocalypse	enchant		enchant.stat_2954116742|38398	1
+Allocates Apostle of Decay	enchant		enchant.stat_2954116742|2226	1
+Allocates Arcane Alchemy	enchant		enchant.stat_2954116742|46224	1
+Allocates Arcane Blossom	enchant		enchant.stat_2954116742|14324	1
+Allocates Arcane Intensity	enchant		enchant.stat_2954116742|19044	1
+Allocates Arcane Mixtures	enchant		enchant.stat_2954116742|46972	1
+Allocates Arcane Nature	enchant		enchant.stat_2954116742|16940	1
+Allocates Arcane Remnants	enchant		enchant.stat_2954116742|46124	1
+Allocates Archon of Undeath	enchant		enchant.stat_2954116742|26926	1
+Allocates Archon of the Blizzard	enchant		enchant.stat_2954116742|42045	1
+Allocates Archon of the Storm	enchant		enchant.stat_2954116742|27434	1
+Allocates Armed Force	enchant		enchant.stat_2954116742|49088	1
+Allocates Arohongui's Crescent	enchant		enchant.stat_2954116742|51820	1
+Allocates Arsonist	enchant		enchant.stat_2954116742|12245	1
+Allocates Artillery Strike	enchant		enchant.stat_2954116742|58817	1
+Allocates Asceticism	enchant		enchant.stat_2954116742|12661	1
+Allocates Aspiring Genius	enchant		enchant.stat_2954116742|27388	1
+Allocates At your Command	enchant		enchant.stat_2954116742|35560	1
+Allocates Augmented Flesh	enchant		enchant.stat_2954116742|17696	1
+Allocates Authority	enchant		enchant.stat_2954116742|20397	1
+Allocates Autumn Forest	enchant		enchant.stat_2954116742|28272	1
+Allocates Avalanche	enchant		enchant.stat_2954116742|31356	1
+Allocates Avoiding Deflection	enchant		enchant.stat_2954116742|50673	1
+Allocates Back in Action	enchant		enchant.stat_2954116742|33059	1
+Allocates Backup Plan	enchant		enchant.stat_2954116742|53853	1
+Allocates Bannerman	enchant		enchant.stat_2954116742|62455	1
+Allocates Barbaric Strength	enchant		enchant.stat_2954116742|50562	1
+Allocates Barbed Head	enchant		enchant.stat_2954116742|22817	1
+Allocates Barrier of Venarius	enchant		enchant.stat_2954116742|50062	1
+Allocates Bashing Beast	enchant		enchant.stat_2954116742|8916	1
+Allocates Bastion of Light	enchant		enchant.stat_2954116742|37846	1
+Allocates Battle Dance	enchant		enchant.stat_2954116742|3608	1
+Allocates Battle Fever	enchant		enchant.stat_2954116742|64240	1
+Allocates Battle Trance	enchant		enchant.stat_2954116742|37276	1
+Allocates Bear's Roar	enchant		enchant.stat_2954116742|41620	1
+Allocates Beastial Skin	enchant		enchant.stat_2954116742|59720	1
+Allocates Beef	enchant		enchant.stat_2954116742|25482	1
+Allocates Behemoth	enchant		enchant.stat_2954116742|5642	1
+Allocates Bestial Rage	enchant		enchant.stat_2954116742|10873	1
+Allocates Bhatair's Storm	enchant		enchant.stat_2954116742|15825	1
+Allocates Biting Frost	enchant		enchant.stat_2954116742|38329	1
+Allocates Blackfire Brew	enchant		enchant.stat_2954116742|143	1
+Allocates Blade Capacitor	enchant		enchant.stat_2954116742|21816	1
+Allocates Blade Catcher	enchant		enchant.stat_2954116742|17029	1
+Allocates Blade Flurry	enchant		enchant.stat_2954116742|2394	1
+Allocates Blade Transistor	enchant		enchant.stat_2954116742|49770	1
+Allocates Bladekeeper	enchant		enchant.stat_2954116742|53237	1
+Allocates Blademaster	enchant		enchant.stat_2954116742|32979	1
+Allocates Blazing Arms	enchant		enchant.stat_2954116742|25753	1
+Allocates Bleeding Out	enchant		enchant.stat_2954116742|18308	1
+Allocates Blessing of the Moon	enchant		enchant.stat_2954116742|48925	1
+Allocates Blighted Barbs	enchant		enchant.stat_2954116742|57538	1
+Allocates Blighted Blade	enchant		enchant.stat_2954116742|4423	1
+Allocates Blinding Strike	enchant		enchant.stat_2954116742|20916	1
+Allocates Blistering Sandstorm	enchant		enchant.stat_2954116742|52684	1
+Allocates Blood Rush	enchant		enchant.stat_2954116742|39083	1
+Allocates Blood Transfusion	enchant		enchant.stat_2954116742|48524	1
+Allocates Blood of Rage	enchant		enchant.stat_2954116742|35792	1
+Allocates Blood of the Wolf	enchant		enchant.stat_2954116742|49214	1
+Allocates Bloodletting	enchant		enchant.stat_2954116742|54990	1
+Allocates Bloodthirsty	enchant		enchant.stat_2954116742|10772	1
+Allocates Blurred Motion	enchant		enchant.stat_2954116742|42177	1
+Allocates Bolstering Yell	enchant		enchant.stat_2954116742|26070	1
+Allocates Bond of the Ape	enchant		enchant.stat_2954116742|712	1
+Allocates Bond of the Cat	enchant		enchant.stat_2954116742|1448	1
+Allocates Bond of the Mamba	enchant		enchant.stat_2954116742|47853	1
+Allocates Bond of the Owl	enchant		enchant.stat_2954116742|52568	1
+Allocates Bond of the Viper	enchant		enchant.stat_2954116742|34478	1
+Allocates Bond of the Wolf	enchant		enchant.stat_2954116742|5191	1
+Allocates Bone Armour	enchant		enchant.stat_2954116742|33229	1
+Allocates Bone Spike	enchant		enchant.stat_2954116742|26563	1
+Allocates Boon of the Beast	enchant		enchant.stat_2954116742|52618	1
+Allocates Boundless Growth	enchant		enchant.stat_2954116742|15114	1
+Allocates Bounty Hunter	enchant		enchant.stat_2954116742|23244	1
+Allocates Brain Freeze	enchant		enchant.stat_2954116742|24721	1
+Allocates Brain Storm	enchant		enchant.stat_2954116742|50498	1
+Allocates Branching Bolts	enchant		enchant.stat_2954116742|37806	1
+Allocates Bravado	enchant		enchant.stat_2954116742|14777	1
+Allocates Breakage	enchant		enchant.stat_2954116742|21453	1
+Allocates Breaking Blows	enchant		enchant.stat_2954116742|39347	1
+Allocates Breaking Point	enchant		enchant.stat_2954116742|7777	1
+Allocates Breath of Fire	enchant		enchant.stat_2954116742|24655	1
+Allocates Breath of Ice	enchant		enchant.stat_2954116742|18086	1
+Allocates Breath of Lightning	enchant		enchant.stat_2954116742|61338	1
+Allocates Brinerot Ferocity	enchant		enchant.stat_2954116742|9535	1
+Allocates Bringer of Order	enchant		enchant.stat_2954116742|48565	1
+Allocates Briny Carapace	enchant		enchant.stat_2954116742|53935	1
+Allocates Brother in Arms	enchant		enchant.stat_2954116742|17600	1
+Allocates Brush Off	enchant		enchant.stat_2954116742|63541	1
+Allocates Brute Strength	enchant		enchant.stat_2954116742|50392	1
+Allocates Building Toxins	enchant		enchant.stat_2954116742|15986	1
+Allocates Burn Away	enchant		enchant.stat_2954116742|53294	1
+Allocates Burning Nature	enchant		enchant.stat_2954116742|8554	1
+Allocates Burning Strikes	enchant		enchant.stat_2954116742|6544	1
+Allocates Burnout	enchant		enchant.stat_2954116742|35324	1
+Allocates Cacophony	enchant		enchant.stat_2954116742|6514	1
+Allocates Captivating Companionship	enchant		enchant.stat_2954116742|32799	1
+Allocates Careful Aim	enchant		enchant.stat_2954116742|50795	1
+Allocates Careful Consideration	enchant		enchant.stat_2954116742|17955	1
+Allocates Careful Planning	enchant		enchant.stat_2954116742|47994	1
+Allocates Casting Cascade	enchant		enchant.stat_2954116742|44005	1
+Allocates Cataclysm	enchant		enchant.stat_2954116742|54603	1
+Allocates Catalysis	enchant		enchant.stat_2954116742|31433	1
+Allocates Catalytic Trigger	enchant		enchant.stat_2954116742|29726	1
+Allocates Catapult	enchant		enchant.stat_2954116742|9472	1
+Allocates Celestial Concoction	enchant		enchant.stat_2954116742|54425	1
+Allocates Chakra of Breathing	enchant		enchant.stat_2954116742|32664	1
+Allocates Chakra of Elements	enchant		enchant.stat_2954116742|63400	1
+Allocates Chakra of Impact	enchant		enchant.stat_2954116742|25362	1
+Allocates Chakra of Life	enchant		enchant.stat_2954116742|35031	1
+Allocates Chakra of Rhythm	enchant		enchant.stat_2954116742|28963	1
+Allocates Chakra of Sight	enchant		enchant.stat_2954116742|42347	1
+Allocates Chakra of Stability	enchant		enchant.stat_2954116742|42760	1
+Allocates Chakra of Thought	enchant		enchant.stat_2954116742|29306	1
+Allocates Champion of Sarn	enchant		enchant.stat_2954116742|43370	1
+Allocates Champion of Theopolis	enchant		enchant.stat_2954116742|23537	1
+Allocates Channelled Heritage	enchant		enchant.stat_2954116742|5410	1
+Allocates Chilled to the Bone	enchant		enchant.stat_2954116742|23427	1
+Allocates Chillproof	enchant		enchant.stat_2954116742|5686	1
+Allocates Chronomancy	enchant		enchant.stat_2954116742|39990	1
+Allocates Cirel of Tarth's Light	enchant		enchant.stat_2954116742|21213	1
+Allocates Clawed Hammer	enchant		enchant.stat_2954116742|1466	1
+Allocates Clever Construction	enchant		enchant.stat_2954116742|63659	1
+Allocates Climate Change	enchant		enchant.stat_2954116742|4627	1
+Allocates Close Confines	enchant		enchant.stat_2954116742|38479	1
+Allocates Cluster Bombs	enchant		enchant.stat_2954116742|29514	1
+Allocates Coagulation	enchant		enchant.stat_2954116742|9290	1
+Allocates Coated Arms	enchant		enchant.stat_2954116742|44330	1
+Allocates Cold Coat	enchant		enchant.stat_2954116742|35618	1
+Allocates Cold Nature	enchant		enchant.stat_2954116742|26518	1
+Allocates Colossal Shield	enchant		enchant.stat_2954116742|45751	1
+Allocates Colossal Weapon	enchant		enchant.stat_2954116742|47363	1
+Allocates Combat Prowess	enchant		enchant.stat_2954116742|24753	1
+Allocates Coming Calamity	enchant		enchant.stat_2954116742|28044	1
+Allocates Commanding Rage	enchant		enchant.stat_2954116742|42660	1
+Allocates Conall the Hunted	enchant		enchant.stat_2954116742|34617	1
+Allocates Concussive Attack	enchant		enchant.stat_2954116742|36931	1
+Allocates Conductive Embrace	enchant		enchant.stat_2954116742|52257	1
+Allocates Congelation	enchant		enchant.stat_2954116742|32094	1
+Allocates Conjurer's Catalyst	enchant		enchant.stat_2954116742|35356	1
+Allocates Conjurer's Cocktail	enchant		enchant.stat_2954116742|15740	1
+Allocates Conservative Casting	enchant		enchant.stat_2954116742|34300	1
+Allocates Consistent Intake	enchant		enchant.stat_2954116742|15030	1
+Allocates Constricting	enchant		enchant.stat_2954116742|54640	1
+Allocates Convalescence	enchant		enchant.stat_2954116742|36623	1
+Allocates Cooked	enchant		enchant.stat_2954116742|56776	1
+Allocates Core of the Guardian	enchant		enchant.stat_2954116742|6133	1
+Allocates Counterstancing	enchant		enchant.stat_2954116742|27761	1
+Allocates Coursing Energy	enchant		enchant.stat_2954116742|50687	1
+Allocates Cranial Impact	enchant		enchant.stat_2954116742|63451	1
+Allocates Craving Slaughter	enchant		enchant.stat_2954116742|9323	1
+Allocates Cremating Cries	enchant		enchant.stat_2954116742|20511	1
+Allocates Cremation	enchant		enchant.stat_2954116742|19715	1
+Allocates Crippling Toxins	enchant		enchant.stat_2954116742|43677	1
+Allocates Cross Strike	enchant		enchant.stat_2954116742|45488	1
+Allocates Cruel Methods	enchant		enchant.stat_2954116742|42981	1
+Allocates Crushing Fear	enchant		enchant.stat_2954116742|7668	1
+Allocates Crushing Judgement	enchant		enchant.stat_2954116742|35739	1
+Allocates Crushing Verdict	enchant		enchant.stat_2954116742|18505	1
+Allocates Crypt Acolyte	enchant		enchant.stat_2954116742|7706	1
+Allocates Crypt Keeper	enchant		enchant.stat_2954116742|4810	1
+Allocates Crystal Elixir	enchant		enchant.stat_2954116742|38895	1
+Allocates Crystalline Flesh	enchant		enchant.stat_2954116742|61026	1
+Allocates Crystalline Resistance	enchant		enchant.stat_2954116742|32151	1
+Allocates Crystallised Immunities	enchant		enchant.stat_2954116742|5332	1
+Allocates Cull the Hordes	enchant		enchant.stat_2954116742|36341	1
+Allocates Curved Weapon	enchant		enchant.stat_2954116742|13708	1
+Allocates Cut to the Bone	enchant		enchant.stat_2954116742|32507	1
+Allocates Danger Close	enchant		enchant.stat_2954116742|64326	1
+Allocates Dangerous Blossom	enchant		enchant.stat_2954116742|7128	1
+Allocates Dark Entries	enchant		enchant.stat_2954116742|63074	1
+Allocates Dark Entropy	enchant		enchant.stat_2954116742|20495	1
+Allocates Dead can Dance	enchant		enchant.stat_2954116742|30523	1
+Allocates Deadly Flourish	enchant		enchant.stat_2954116742|49618	1
+Allocates Deadly Invocations	enchant		enchant.stat_2954116742|29288	1
+Allocates Deafening Cries	enchant		enchant.stat_2954116742|38053	1
+Allocates Death from Afar	enchant		enchant.stat_2954116742|8904	1
+Allocates Deceptive Coin	enchant		enchant.stat_2954116742|19206	1
+Allocates Decisive Retreat	enchant		enchant.stat_2954116742|17664	1
+Allocates Decrepifying Curse	enchant		enchant.stat_2954116742|5594	1
+Allocates Deep Chalice	enchant		enchant.stat_2954116742|4914	1
+Allocates Deep Freeze	enchant		enchant.stat_2954116742|16142	1
+Allocates Deep Trance	enchant		enchant.stat_2954116742|40166	1
+Allocates Defensive Reflexes	enchant		enchant.stat_2954116742|45612	1
+Allocates Defensive Stance	enchant		enchant.stat_2954116742|10681	1
+Allocates Defiance	enchant		enchant.stat_2954116742|32354	1
+Allocates Dekhara Swiftness	enchant		enchant.stat_2954116742|24387	1
+Allocates Delayed Danger	enchant		enchant.stat_2954116742|45329	1
+Allocates Demolitionist	enchant		enchant.stat_2954116742|38570	1
+Allocates Dependable Ward	enchant		enchant.stat_2954116742|4931	1
+Allocates Desensitisation	enchant		enchant.stat_2954116742|28267	1
+Allocates Desert's Scorn	enchant		enchant.stat_2954116742|37967	1
+Allocates Desperate Times	enchant		enchant.stat_2954116742|56616	1
+Allocates Despoliation	enchant		enchant.stat_2954116742|40926	1
+Allocates Deterioration	enchant		enchant.stat_2954116742|14343	1
+Allocates Devastating Devices	enchant		enchant.stat_2954116742|37688	1
+Allocates Devastation	enchant		enchant.stat_2954116742|1155,enchant.stat_2954116742|48006	1
+Allocates Dimensional Weakspot	enchant		enchant.stat_2954116742|2344	1
+Allocates Direct Approach	enchant		enchant.stat_2954116742|24483	1
+Allocates Disciplined Training	enchant		enchant.stat_2954116742|44573	1
+Allocates Disorientation	enchant		enchant.stat_2954116742|38459	1
+Allocates Dispatch Foes	enchant		enchant.stat_2954116742|58939	1
+Allocates Dissimulation	enchant		enchant.stat_2954116742|5207	1
+Allocates Distant Dreamer	enchant		enchant.stat_2954116742|52245	1
+Allocates Distilled Power	enchant		enchant.stat_2954116742|4544	1
+Allocates Distracted Target	enchant		enchant.stat_2954116742|32721	1
+Allocates Dizzying Hits	enchant		enchant.stat_2954116742|47514	1
+Allocates Dizzying Sweep	enchant		enchant.stat_2954116742|1420	1
+Allocates Dominion	enchant		enchant.stat_2954116742|26214	1
+Allocates Dominus' Providence	enchant		enchant.stat_2954116742|58894	1
+Allocates Doomsayer	enchant		enchant.stat_2954116742|57190	1
+Allocates Draiocht Cleansing	enchant		enchant.stat_2954116742|1502	1
+Allocates Dread Engineer's Concoction	enchant		enchant.stat_2954116742|32858	1
+Allocates Dreamcatcher	enchant		enchant.stat_2954116742|11838	1
+Allocates Drenched	enchant		enchant.stat_2954116742|40073	1
+Allocates Dynamism	enchant		enchant.stat_2954116742|3688	1
+Allocates Easy Going	enchant		enchant.stat_2954116742|10315	1
+Allocates Easy Target	enchant		enchant.stat_2954116742|64525	1
+Allocates Echoing Flames	enchant		enchant.stat_2954116742|60692	1
+Allocates Echoing Frost	enchant		enchant.stat_2954116742|5257	1
+Allocates Echoing Pulse	enchant		enchant.stat_2954116742|7302	1
+Allocates Echoing Thunder	enchant		enchant.stat_2954116742|5703	1
+Allocates Effervescent	enchant		enchant.stat_2954116742|33093	1
+Allocates Efficient Alchemy	enchant		enchant.stat_2954116742|46692	1
+Allocates Efficient Casting	enchant		enchant.stat_2954116742|16790	1
+Allocates Efficient Contraptions	enchant		enchant.stat_2954116742|30408	1
+Allocates Efficient Inscriptions	enchant		enchant.stat_2954116742|42245	1
+Allocates Efficient Killing	enchant		enchant.stat_2954116742|94	1
+Allocates Efficient Loading	enchant		enchant.stat_2954116742|53683	1
+Allocates Eldritch Will	enchant		enchant.stat_2954116742|3894	1
+Allocates Electric Amplification	enchant		enchant.stat_2954116742|55708	1
+Allocates Electric Blood	enchant		enchant.stat_2954116742|56988	1
+Allocates Electrified Claw	enchant		enchant.stat_2954116742|30546	1
+Allocates Electrifying Daze	enchant		enchant.stat_2954116742|56767	1
+Allocates Electrifying Nature	enchant		enchant.stat_2954116742|26291	1
+Allocates Electrocuting Exposure	enchant		enchant.stat_2954116742|7275	1
+Allocates Electrocution	enchant		enchant.stat_2954116742|36364	1
+Allocates Electrotherapy	enchant		enchant.stat_2954116742|43090	1
+Allocates Embodiment of Death	enchant		enchant.stat_2954116742|59781	1
+Allocates Embodiment of Frost	enchant		enchant.stat_2954116742|10612	1
+Allocates Embodiment of Lightning	enchant		enchant.stat_2954116742|15991	1
+Allocates Emboldened Avatar	enchant		enchant.stat_2954116742|43423	1
+Allocates Emboldening Casts	enchant		enchant.stat_2954116742|10727	1
+Allocates Emboldening Lead	enchant		enchant.stat_2954116742|34553	1
+Allocates Embracing Frost	enchant		enchant.stat_2954116742|9928	1
+Allocates Emergency Cork	enchant		enchant.stat_2954116742|23685	1
+Allocates Empowering Infusions	enchant		enchant.stat_2954116742|8782	1
+Allocates Empowering Remains	enchant		enchant.stat_2954116742|8397	1
+Allocates Empowering Remnants	enchant		enchant.stat_2954116742|40985	1
+Allocates Encompassing Domain	enchant		enchant.stat_2954116742|7542	1
+Allocates Endless Blizzard	enchant		enchant.stat_2954116742|19955	1
+Allocates Endless Circuit	enchant		enchant.stat_2954116742|8273	1
+Allocates Endless Dance	enchant		enchant.stat_2954116742|62210	1
+Allocates Endurance	enchant		enchant.stat_2954116742|5663	1
+Allocates Endured Suffering	enchant		enchant.stat_2954116742|15443	1
+Allocates Enduring Archon	enchant		enchant.stat_2954116742|59070	1
+Allocates Enduring Deflection	enchant		enchant.stat_2954116742|42103	1
+Allocates Energise	enchant		enchant.stat_2954116742|40399	1
+Allocates Energising Archon	enchant		enchant.stat_2954116742|43633	1
+Allocates Energising Deflection	enchant		enchant.stat_2954116742|34541	1
+Allocates Engineered Blaze	enchant		enchant.stat_2954116742|2814	1
+Allocates Engineering Enigma	enchant		enchant.stat_2954116742|53287	1
+Allocates Enhanced Barrier	enchant		enchant.stat_2954116742|44299	1
+Allocates Enhanced Reflexes	enchant		enchant.stat_2954116742|51707	1
+Allocates Enhancing Attacks	enchant		enchant.stat_2954116742|56237	1
+Allocates Entropic Incarnation	enchant		enchant.stat_2954116742|30720	1
+Allocates Enveloping Presence	enchant		enchant.stat_2954116742|65243	1
+Allocates Equilibrium	enchant		enchant.stat_2954116742|61404	1
+Allocates Erraticism	enchant		enchant.stat_2954116742|20032	1
+Allocates Escalating Mayhem	enchant		enchant.stat_2954116742|42032	1
+Allocates Escalating Toxins	enchant		enchant.stat_2954116742|38628	1
+Allocates Escalation	enchant		enchant.stat_2954116742|9187	1
+Allocates Escape Strategy	enchant		enchant.stat_2954116742|5227	1
+Allocates Escape Velocity	enchant		enchant.stat_2954116742|17854	1
+Allocates Essence Infusion	enchant		enchant.stat_2954116742|42077	1
+Allocates Eternal Agony	enchant		enchant.stat_2954116742|2967	1
+Allocates Ether Flow	enchant		enchant.stat_2954116742|16256	1
+Allocates Event Horizon	enchant		enchant.stat_2954116742|52191	1
+Allocates Everlasting Glory	enchant		enchant.stat_2954116742|13524	1
+Allocates Everlasting Infusions	enchant		enchant.stat_2954116742|24087	1
+Allocates Evocational Practitioner	enchant		enchant.stat_2954116742|41753	1
+Allocates Excruciation	enchant		enchant.stat_2954116742|52977	1
+Allocates Expendable Army	enchant		enchant.stat_2954116742|47420	1
+Allocates Exploit	enchant		enchant.stat_2954116742|39050	1
+Allocates Exploit the Elements	enchant		enchant.stat_2954116742|48581	1
+Allocates Explosive Empowerment	enchant		enchant.stat_2954116742|36333	1
+Allocates Explosive Impact	enchant		enchant.stat_2954116742|21206	1
+Allocates Exposed to the Cosmos	enchant		enchant.stat_2954116742|55835	1
+Allocates Exposed to the Inferno	enchant		enchant.stat_2954116742|10423	1
+Allocates Exposed to the Storm	enchant		enchant.stat_2954116742|40990	1
+Allocates Extinguishing Exhalation	enchant		enchant.stat_2954116742|56112	1
+Allocates Eye for Trouble	enchant		enchant.stat_2954116742|44914	1
+Allocates Falcon Technique	enchant		enchant.stat_2954116742|31172	1
+Allocates Fan the Flames	enchant		enchant.stat_2954116742|60464	1
+Allocates Far Sighted	enchant		enchant.stat_2954116742|35477	1
+Allocates Fast Acting Toxins	enchant		enchant.stat_2954116742|55	1
+Allocates Fate Finding	enchant		enchant.stat_2954116742|3921	1
+Allocates Fated End	enchant		enchant.stat_2954116742|59214	1
+Allocates Favourable Odds	enchant		enchant.stat_2954116742|19546	1
+Allocates Fearful Paralysis	enchant		enchant.stat_2954116742|22532	1
+Allocates Feathered Fletching	enchant		enchant.stat_2954116742|60764	1
+Allocates Feel the Earth	enchant		enchant.stat_2954116742|9968	1
+Allocates Fervour	enchant		enchant.stat_2954116742|21537	1
+Allocates Festering Wounds	enchant		enchant.stat_2954116742|41601	1
+Allocates Final Barrage	enchant		enchant.stat_2954116742|2999	1
+Allocates Finality	enchant		enchant.stat_2954116742|51867	1
+Allocates Finesse	enchant		enchant.stat_2954116742|38969	1
+Allocates Finish Them	enchant		enchant.stat_2954116742|29899	1
+Allocates Finish the Job	enchant		enchant.stat_2954116742|61601	1
+Allocates Firestarter	enchant		enchant.stat_2954116742|54911	1
+Allocates First Approach	enchant		enchant.stat_2954116742|29527	1
+Allocates First Principle of the Hollow	enchant		enchant.stat_2954116742|49356	1
+Allocates First Teachings of the Keeper	enchant		enchant.stat_2954116742|59657	1
+Allocates Flamekeeper	enchant		enchant.stat_2954116742|52669	1
+Allocates Flamewalker	enchant		enchant.stat_2954116742|62963	1
+Allocates Flare	enchant		enchant.stat_2954116742|43584	1
+Allocates Flash Storm	enchant		enchant.stat_2954116742|12337	1
+Allocates Flashy Parrying	enchant		enchant.stat_2954116742|64851	1
+Allocates Fleshcrafting	enchant		enchant.stat_2954116742|21164	1
+Allocates Flip the Script	enchant		enchant.stat_2954116742|4985	1
+Allocates Flow of Life	enchant		enchant.stat_2954116742|59438	1
+Allocates Flow of Time	enchant		enchant.stat_2954116742|32128	1
+Allocates Flurry	enchant		enchant.stat_2954116742|33852	1
+Allocates Focused Channel	enchant		enchant.stat_2954116742|33730	1
+Allocates Focused Thrust	enchant		enchant.stat_2954116742|9227	1
+Allocates For Battle	enchant		enchant.stat_2954116742|44424	1
+Allocates For Honour	enchant		enchant.stat_2954116742|47490	1
+Allocates For Justice	enchant		enchant.stat_2954116742|16981	1
+Allocates Forager	enchant		enchant.stat_2954116742|5780	1
+Allocates Forces of Nature	enchant		enchant.stat_2954116742|3985	1
+Allocates Forcewave	enchant		enchant.stat_2954116742|48103	1
+Allocates Forthcoming	enchant		enchant.stat_2954116742|55568	1
+Allocates Fortified Aegis	enchant		enchant.stat_2954116742|23940	1
+Allocates Fortified Flask	enchant		enchant.stat_2954116742|29875	1
+Allocates Fortified Location	enchant		enchant.stat_2954116742|53607	1
+Allocates Fortifying Blood	enchant		enchant.stat_2954116742|35855	1
+Allocates Frantic Fighter	enchant		enchant.stat_2954116742|59208	1
+Allocates Frantic Reach	enchant		enchant.stat_2954116742|39911	1
+Allocates Frantic Swings	enchant		enchant.stat_2954116742|28441	1
+Allocates Frazzled	enchant		enchant.stat_2954116742|32301	1
+Allocates Freedom of Movement	enchant		enchant.stat_2954116742|51606	1
+Allocates Frenetic	enchant		enchant.stat_2954116742|40270	1
+Allocates Frostwalker	enchant		enchant.stat_2954116742|48699	1
+Allocates Frozen Claw	enchant		enchant.stat_2954116742|20289	1
+Allocates Frozen Limit	enchant		enchant.stat_2954116742|50715	1
+Allocates Fuel the Fight	enchant		enchant.stat_2954116742|14383	1
+Allocates Full Counter	enchant		enchant.stat_2954116742|20827	1
+Allocates Full Recovery	enchant		enchant.stat_2954116742|37543	1
+Allocates Full Salvo	enchant		enchant.stat_2954116742|33887	1
+Allocates Fulmination	enchant		enchant.stat_2954116742|24630	1
+Allocates Gelid Fangs	enchant		enchant.stat_2954116742|17725	1
+Allocates Gem Enthusiast	enchant		enchant.stat_2954116742|32976	1
+Allocates General Electric	enchant		enchant.stat_2954116742|27875	1
+Allocates General's Bindings	enchant		enchant.stat_2954116742|17150	1
+Allocates Giants Bellow	enchant		enchant.stat_2954116742|26278	1
+Allocates Giantslayer	enchant		enchant.stat_2954116742|9020	1
+Allocates Gigantic Following	enchant		enchant.stat_2954116742|46365	1
+Allocates Glaciated	enchant		enchant.stat_2954116742|11645	1
+Allocates Glaciation	enchant		enchant.stat_2954116742|41972	1
+Allocates Glancing Deflection	enchant		enchant.stat_2954116742|56488	1
+Allocates Glazed Flesh	enchant		enchant.stat_2954116742|23939	1
+Allocates Glorious Anticipation	enchant		enchant.stat_2954116742|63031	1
+Allocates Goring	enchant		enchant.stat_2954116742|47316	1
+Allocates Grace of the Ancestors	enchant		enchant.stat_2954116742|27704	1
+Allocates Grandstanding	enchant		enchant.stat_2954116742|14865	1
+Allocates Gravedigger	enchant		enchant.stat_2954116742|41905	1
+Allocates Greatest Defence	enchant		enchant.stat_2954116742|27687	1
+Allocates Greatsword	enchant		enchant.stat_2954116742|10048	1
+Allocates Grenadier	enchant		enchant.stat_2954116742|58714	1
+Allocates Grip of Evil	enchant		enchant.stat_2954116742|31175	1
+Allocates Grit	enchant		enchant.stat_2954116742|20416	1
+Allocates Groundbreaking	enchant		enchant.stat_2954116742|56959	1
+Allocates Grounded Chalice	enchant		enchant.stat_2954116742|19195	1
+Allocates Growing Peril	enchant		enchant.stat_2954116742|13844	1
+Allocates Growing Swarm	enchant		enchant.stat_2954116742|14945	1
+Allocates Guided Hand	enchant		enchant.stat_2954116742|4331	1
+Allocates Guts	enchant		enchant.stat_2954116742|46499	1
+Allocates Guttural Roar	enchant		enchant.stat_2954116742|29762	1
+Allocates Hail	enchant		enchant.stat_2954116742|44974	1
+Allocates Hale Heart	enchant		enchant.stat_2954116742|15374	1
+Allocates Hale Traveller	enchant		enchant.stat_2954116742|52803	1
+Allocates Hallowed	enchant		enchant.stat_2954116742|34531	1
+Allocates Harmonic Generator	enchant		enchant.stat_2954116742|40480	1
+Allocates Harness the Elements	enchant		enchant.stat_2954116742|12611	1
+Allocates Harsh Winter	enchant		enchant.stat_2954116742|26331	1
+Allocates Hastening Barrier	enchant		enchant.stat_2954116742|44293	1
+Allocates Headshot	enchant		enchant.stat_2954116742|48215	1
+Allocates Heart Tissue	enchant		enchant.stat_2954116742|35966	1
+Allocates Heart of the Brave	enchant		enchant.stat_2954116742|16820	1
+Allocates Heartstopping Presence	enchant		enchant.stat_2954116742|9896	1
+Allocates Heatproof	enchant		enchant.stat_2954116742|372	1
+Allocates Heavy Ammunition	enchant		enchant.stat_2954116742|11826	1
+Allocates Heavy Armour	enchant		enchant.stat_2954116742|59589	1
+Allocates Heavy Blade	enchant		enchant.stat_2954116742|27290	1
+Allocates Heavy Buffer	enchant		enchant.stat_2954116742|27491	1
+Allocates Heavy Contact	enchant		enchant.stat_2954116742|56997	1
+Allocates Heavy Drinker	enchant		enchant.stat_2954116742|15617	1
+Allocates Heavy Frost	enchant		enchant.stat_2954116742|4959	1
+Allocates Heavy Weaponry	enchant		enchant.stat_2954116742|41512	1
+Allocates Hefty Unit	enchant		enchant.stat_2954116742|48418	1
+Allocates Hidden Hand	enchant		enchant.stat_2954116742|14258	1
+Allocates Hide of the Bear	enchant		enchant.stat_2954116742|41935	1
+Allocates High Alert	enchant		enchant.stat_2954116742|30456	1
+Allocates Hindered Capabilities	enchant		enchant.stat_2954116742|54805	1
+Allocates Hindering Obstacles	enchant		enchant.stat_2954116742|60273	1
+Allocates Hinekora's Fury	enchant		enchant.stat_2954116742|23935	1
+Allocates Hinekora's Protection	enchant		enchant.stat_2954116742|5660	1
+Allocates Hoarfrost	enchant		enchant.stat_2954116742|28329	1
+Allocates Holy Protector	enchant		enchant.stat_2954116742|23078	1
+Allocates Honed Blade	enchant		enchant.stat_2954116742|53150	1
+Allocates Honourless	enchant		enchant.stat_2954116742|48014	1
+Allocates Hulking Smash	enchant		enchant.stat_2954116742|4673	1
+Allocates Hunker Down	enchant		enchant.stat_2954116742|57471	1
+Allocates Hunter	enchant		enchant.stat_2954116742|48617	1
+Allocates Hunter's Talisman	enchant		enchant.stat_2954116742|33099	1
+Allocates Hunting Companion	enchant		enchant.stat_2954116742|32655	1
+Allocates Ice Storm	enchant		enchant.stat_2954116742|23907	1
+Allocates Ice Walls	enchant		enchant.stat_2954116742|55847	1
+Allocates Icebreaker	enchant		enchant.stat_2954116742|4031	1
+Allocates Ichlotl's Inferno	enchant		enchant.stat_2954116742|32932	1
+Allocates Ignore Pain	enchant		enchant.stat_2954116742|7341	1
+Allocates Ikiaho's Teachings	enchant		enchant.stat_2954116742|51105	1
+Allocates Illuminated Crown	enchant		enchant.stat_2954116742|1823	1
+Allocates Imbibed Power	enchant		enchant.stat_2954116742|50912	1
+Allocates Immaterial	enchant		enchant.stat_2954116742|19156	1
+Allocates Immolation	enchant		enchant.stat_2954116742|53030	1
+Allocates Immortal Infamy	enchant		enchant.stat_2954116742|24062	1
+Allocates Immortal Thirst	enchant		enchant.stat_2954116742|51871	1
+Allocates Impact Area	enchant		enchant.stat_2954116742|16626	1
+Allocates Impact Force	enchant		enchant.stat_2954116742|64443	1
+Allocates Impair	enchant		enchant.stat_2954116742|46696	1
+Allocates Impending Doom	enchant		enchant.stat_2954116742|21748	1
+Allocates Impenetrable Shell	enchant		enchant.stat_2954116742|65023	1
+Allocates In Your Face	enchant		enchant.stat_2954116742|57379	1
+Allocates In the Thick of It	enchant		enchant.stat_2954116742|35028	1
+Allocates Incendiary	enchant		enchant.stat_2954116742|62310	1
+Allocates Inescapable Cold	enchant		enchant.stat_2954116742|47270	1
+Allocates Infernal Limit	enchant		enchant.stat_2954116742|61354	1
+Allocates Infused Edge	enchant		enchant.stat_2954116742|36085	1
+Allocates Infused Flesh	enchant		enchant.stat_2954116742|57110	1
+Allocates Infused Limits	enchant		enchant.stat_2954116742|38965	1
+Allocates Infusing Power	enchant		enchant.stat_2954116742|24764	1
+Allocates Infusion of Power	enchant		enchant.stat_2954116742|59387	1
+Allocates Ingenuity	enchant		enchant.stat_2954116742|39567	1
+Allocates Inherited Strength	enchant		enchant.stat_2954116742|46683	1
+Allocates Initiative	enchant		enchant.stat_2954116742|23227	1
+Allocates Inner Faith	enchant		enchant.stat_2954116742|30562	1
+Allocates Insightfulness	enchant		enchant.stat_2954116742|116	1
+Allocates Inspiring Ally	enchant		enchant.stat_2954116742|16150	1
+Allocates Inspiring Leader	enchant		enchant.stat_2954116742|4661	1
+Allocates Instilled Venom	enchant		enchant.stat_2954116742|33755	1
+Allocates Insulated Treads	enchant		enchant.stat_2954116742|9736	1
+Allocates Insulating Hide	enchant		enchant.stat_2954116742|48649	1
+Allocates Intense Dose	enchant		enchant.stat_2954116742|46182	1
+Allocates Intense Flames	enchant		enchant.stat_2954116742|65016	1
+Allocates Investing Energies	enchant		enchant.stat_2954116742|35369	1
+Allocates Invigorating Archon	enchant		enchant.stat_2954116742|41394	1
+Allocates Invigorating Hate	enchant		enchant.stat_2954116742|28408	1
+Allocates Invocated Echoes	enchant		enchant.stat_2954116742|24491	1
+Allocates Invocated Efficiency	enchant		enchant.stat_2954116742|51934	1
+Allocates Invocated Limit	enchant		enchant.stat_2954116742|338	1
+Allocates Iron Slippers	enchant		enchant.stat_2954116742|31724	1
+Allocates Irreparable	enchant		enchant.stat_2954116742|22626	1
+Allocates Jack of all Trades	enchant		enchant.stat_2954116742|16618	1
+Allocates Javelin	enchant		enchant.stat_2954116742|10265	1
+Allocates Kaom's Blessing	enchant		enchant.stat_2954116742|3663	1
+Allocates Kaom's Roar	enchant		enchant.stat_2954116742|60955	1
+Allocates Kept at Bay	enchant		enchant.stat_2954116742|37302	1
+Allocates Killer Instinct	enchant		enchant.stat_2954116742|56453	1
+Allocates Kitava's Voracity	enchant		enchant.stat_2954116742|5580	1
+Allocates Kite Runner	enchant		enchant.stat_2954116742|26107	1
+Allocates Knight of Chitus	enchant		enchant.stat_2954116742|24736	1
+Allocates Knight of Izaro	enchant		enchant.stat_2954116742|9863	1
+Allocates Knight of Tarcus	enchant		enchant.stat_2954116742|1861	1
+Allocates Last Stand	enchant		enchant.stat_2954116742|2397	1
+Allocates Lasting Anguish	enchant		enchant.stat_2954116742|63365	1
+Allocates Lasting Boons	enchant		enchant.stat_2954116742|64659	1
+Allocates Lasting Incantations	enchant		enchant.stat_2954116742|58096	1
+Allocates Lasting Toxins	enchant		enchant.stat_2954116742|61741	1
+Allocates Lasting Trauma	enchant		enchant.stat_2954116742|18496	1
+Allocates Lavianga's Brew	enchant		enchant.stat_2954116742|8607	1
+Allocates Lay Siege	enchant		enchant.stat_2954116742|45599	1
+Allocates Lead by Example	enchant		enchant.stat_2954116742|40687	1
+Allocates Leather Bound Gauntlets	enchant		enchant.stat_2954116742|51446	1
+Allocates Leeching Toxins	enchant		enchant.stat_2954116742|63431	1
+Allocates Left Hand of Darkness	enchant		enchant.stat_2954116742|19644	1
+Allocates Left Ventricle	enchant		enchant.stat_2954116742|4091	1
+Allocates Licking Wounds	enchant		enchant.stat_2954116742|55375	1
+Allocates Lifelong Friend	enchant		enchant.stat_2954116742|31129	1
+Allocates Light on your Feet	enchant		enchant.stat_2954116742|55131	1
+Allocates Lightning Quick	enchant		enchant.stat_2954116742|13738	1
+Allocates Lightning Rod	enchant		enchant.stat_2954116742|44566	1
+Allocates Lightning Storm	enchant		enchant.stat_2954116742|60878	1
+Allocates Lingering Horror	enchant		enchant.stat_2954116742|56063	1
+Allocates Lingering Whispers	enchant		enchant.stat_2954116742|16499	1
+Allocates Living Death	enchant		enchant.stat_2954116742|62887	1
+Allocates Lockdown	enchant		enchant.stat_2954116742|31745	1
+Allocates Locked On	enchant		enchant.stat_2954116742|56999	1
+Allocates Lone Warrior	enchant		enchant.stat_2954116742|12964	1
+Allocates Long Distance Relationship	enchant		enchant.stat_2954116742|31826	1
+Allocates Loose Flesh	enchant		enchant.stat_2954116742|13542	1
+Allocates Lord of Horrors	enchant		enchant.stat_2954116742|33240	1
+Allocates Lord of the Squall	enchant		enchant.stat_2954116742|27779	1
+Allocates Low Tolerance	enchant		enchant.stat_2954116742|42959	1
+Allocates Lucidity	enchant		enchant.stat_2954116742|51891	1
+Allocates Lucky Rabbit Foot	enchant		enchant.stat_2954116742|59303	1
+Allocates Lunaris' Despair	enchant		enchant.stat_2954116742|53835	1
+Allocates Lust for Power	enchant		enchant.stat_2954116742|1104	1
+Allocates Lust for Sacrifice	enchant		enchant.stat_2954116742|27009	1
+Allocates Made to Last	enchant		enchant.stat_2954116742|44952	1
+Allocates Madness in the Bones	enchant		enchant.stat_2954116742|23738	1
+Allocates Magnum Opus	enchant		enchant.stat_2954116742|39568	1
+Allocates Maiming Strike	enchant		enchant.stat_2954116742|41580	1
+Allocates Marathon Runner	enchant		enchant.stat_2954116742|64050	1
+Allocates Marked Agility	enchant		enchant.stat_2954116742|44756	1
+Allocates Marked for Death	enchant		enchant.stat_2954116742|36976	1
+Allocates Marked for Sickness	enchant		enchant.stat_2954116742|63830	1
+Allocates Martial Artistry	enchant		enchant.stat_2954116742|2113	1
+Allocates Mass Hysteria	enchant		enchant.stat_2954116742|27108	1
+Allocates Mass Rejuvenation	enchant		enchant.stat_2954116742|34340	1
+Allocates Master Fletching	enchant		enchant.stat_2954116742|30341	1
+Allocates Master of Hexes	enchant		enchant.stat_2954116742|40345	1
+Allocates Material Solidification	enchant		enchant.stat_2954116742|27513	1
+Allocates Mauling Stuns	enchant		enchant.stat_2954116742|11886	1
+Allocates Meat Recycling	enchant		enchant.stat_2954116742|25620	1
+Allocates Mechanical Genius	enchant		enchant.stat_2954116742|1403	1
+Allocates Melding	enchant		enchant.stat_2954116742|3215	1
+Allocates Melting Flames	enchant		enchant.stat_2954116742|43939	1
+Allocates Mending Deflection	enchant		enchant.stat_2954116742|9652	1
+Allocates Mental Alacrity	enchant		enchant.stat_2954116742|16466	1
+Allocates Mental Perseverance	enchant		enchant.stat_2954116742|9226	1
+Allocates Mental Toughness	enchant		enchant.stat_2954116742|24120	1
+Allocates Might of the Ossuary	enchant		enchant.stat_2954116742|15287	1
+Allocates Mighty Tower	enchant		enchant.stat_2954116742|10500	1
+Allocates Mind Eraser	enchant		enchant.stat_2954116742|45632	1
+Allocates Molten Being	enchant		enchant.stat_2954116742|11392	1
+Allocates Molten Carapace	enchant		enchant.stat_2954116742|51868	1
+Allocates Molten Claw	enchant		enchant.stat_2954116742|36100	1
+Allocates Moment of Truth	enchant		enchant.stat_2954116742|17548	1
+Allocates Momentum	enchant		enchant.stat_2954116742|44765	1
+Allocates Morgana, the Storm Seer	enchant		enchant.stat_2954116742|64770	1
+Allocates Multi Shot	enchant		enchant.stat_2954116742|47560	1
+Allocates Multitasking	enchant		enchant.stat_2954116742|8810	1
+Allocates Mutewind Agility	enchant		enchant.stat_2954116742|50239	1
+Allocates Mystic Avalanche	enchant		enchant.stat_2954116742|35046	1
+Allocates Mystical Rage	enchant		enchant.stat_2954116742|52764	1
+Allocates Natural Immunity	enchant		enchant.stat_2954116742|934	1
+Allocates Nature's Bite	enchant		enchant.stat_2954116742|53265	1
+Allocates Near Sighted	enchant		enchant.stat_2954116742|4709	1
+Allocates Near at Hand	enchant		enchant.stat_2954116742|35581	1
+Allocates Necrolyte	enchant		enchant.stat_2954116742|14799	1
+Allocates Necromantic Ward	enchant		enchant.stat_2954116742|10499	1
+Allocates Necrosectomy	enchant		enchant.stat_2954116742|55982	1
+Allocates Necrotic Touch	enchant		enchant.stat_2954116742|11376	1
+Allocates Necrotised Flesh	enchant		enchant.stat_2954116742|59541	1
+Allocates Ngamahu's Scorching	enchant		enchant.stat_2954116742|24438	1
+Allocates Nimble Strength	enchant		enchant.stat_2954116742|40292	1
+Allocates Non Lethal	enchant		enchant.stat_2954116742|36630	1
+Allocates Nourishing Ally	enchant		enchant.stat_2954116742|37266	1
+Allocates Nurturing Guardian	enchant		enchant.stat_2954116742|60992	1
+Allocates Oath of the Brotherhood	enchant		enchant.stat_2954116742|20677	1
+Allocates Off-Balancing Retort	enchant		enchant.stat_2954116742|42036	1
+Allocates One For All	enchant		enchant.stat_2954116742|35918	1
+Allocates One With Flame	enchant		enchant.stat_2954116742|44753	1
+Allocates One with the River	enchant		enchant.stat_2954116742|34316	1
+Allocates One with the Storm	enchant		enchant.stat_2954116742|9444	1
+Allocates Ossification	enchant		enchant.stat_2954116742|58183	1
+Allocates Overexposure	enchant		enchant.stat_2954116742|52199	1
+Allocates Overflowing Power	enchant		enchant.stat_2954116742|65204	1
+Allocates Overheating Blow	enchant		enchant.stat_2954116742|42390	1
+Allocates Overload	enchant		enchant.stat_2954116742|47635	1
+Allocates Overwhelm	enchant		enchant.stat_2954116742|25513	1
+Allocates Overwhelming Strike	enchant		enchant.stat_2954116742|57388	1
+Allocates Overzealous	enchant		enchant.stat_2954116742|10295	1
+Allocates Pack Encouragement	enchant		enchant.stat_2954116742|21784	1
+Allocates Paragon	enchant		enchant.stat_2954116742|20686	1
+Allocates Paranoia	enchant		enchant.stat_2954116742|24766	1
+Allocates Passthrough Rounds	enchant		enchant.stat_2954116742|56016	1
+Allocates Patient Barrier	enchant		enchant.stat_2954116742|62230	1
+Allocates Pefected Priming	enchant		enchant.stat_2954116742|65256	1
+Allocates Perandus Heirloom	enchant		enchant.stat_2954116742|56366	1
+Allocates Perfect Opportunity	enchant		enchant.stat_2954116742|60404	1
+Allocates Perfectly Placed Knife	enchant		enchant.stat_2954116742|49661	1
+Allocates Perforation	enchant		enchant.stat_2954116742|17330	1
+Allocates Perpetual Freeze	enchant		enchant.stat_2954116742|2863	1
+Allocates Perpetual Motion	enchant		enchant.stat_2954116742|15435	1
+Allocates Personal Touch	enchant		enchant.stat_2954116742|34308	1
+Allocates Pierce the Heart	enchant		enchant.stat_2954116742|7651	1
+Allocates Piercing Claw	enchant		enchant.stat_2954116742|17260	1
+Allocates Piercing Ice	enchant		enchant.stat_2954116742|9421	1
+Allocates Piercing Shot	enchant		enchant.stat_2954116742|4534	1
+Allocates Pile On	enchant		enchant.stat_2954116742|51129	1
+Allocates Pin and Run	enchant		enchant.stat_2954116742|60083	1
+Allocates Pin their Motivation	enchant		enchant.stat_2954116742|4447	1
+Allocates Planned Departure	enchant		enchant.stat_2954116742|8531	1
+Allocates Pliable Flesh	enchant		enchant.stat_2954116742|38111	1
+Allocates Pocket Sand	enchant		enchant.stat_2954116742|58426	1
+Allocates Polished Iron	enchant		enchant.stat_2954116742|27950	1
+Allocates Polymathy	enchant		enchant.stat_2954116742|57047	1
+Allocates Potent Incantation	enchant		enchant.stat_2954116742|19125	1
+Allocates Potent Port	enchant		enchant.stat_2954116742|28195	1
+Allocates Power Conduction	enchant		enchant.stat_2954116742|15083	1
+Allocates Power Shots	enchant		enchant.stat_2954116742|6178	1
+Allocates Practised Hunter	enchant		enchant.stat_2954116742|42714	1
+Allocates Precise Point	enchant		enchant.stat_2954116742|13895	1
+Allocates Precision Salvo	enchant		enchant.stat_2954116742|19337	1
+Allocates Preemptive Strike	enchant		enchant.stat_2954116742|21380	1
+Allocates Presence Present	enchant		enchant.stat_2954116742|37872	1
+Allocates Preservation	enchant		enchant.stat_2954116742|32951	1
+Allocates Press the Advantage	enchant		enchant.stat_2954116742|45013	1
+Allocates Price of Freedom	enchant		enchant.stat_2954116742|9908	1
+Allocates Primal Growth	enchant		enchant.stat_2954116742|32071	1
+Allocates Primal Protection	enchant		enchant.stat_2954116742|31364	1
+Allocates Primal Rage	enchant		enchant.stat_2954116742|28892	1
+Allocates Primal Sundering	enchant		enchant.stat_2954116742|50884	1
+Allocates Primed to Explode	enchant		enchant.stat_2954116742|26356	1
+Allocates Prism Guard	enchant		enchant.stat_2954116742|62034	1
+Allocates Profane Commander	enchant		enchant.stat_2954116742|54814	1
+Allocates Proficiency	enchant		enchant.stat_2954116742|58397	1
+Allocates Projectile Bulwark	enchant		enchant.stat_2954116742|19236	1
+Allocates Proliferating Weeds	enchant		enchant.stat_2954116742|45874	1
+Allocates Prolonged Assault	enchant		enchant.stat_2954116742|19442	1
+Allocates Prolonged Fury	enchant		enchant.stat_2954116742|49550	1
+Allocates Prospero's Due	enchant		enchant.stat_2954116742|14559	1
+Allocates Prospero's Pact	enchant		enchant.stat_2954116742|27417	1
+Allocates Protraction	enchant		enchant.stat_2954116742|54998	1
+Allocates Psychic Fragmentation	enchant		enchant.stat_2954116742|38614	1
+Allocates Punctured Lung	enchant		enchant.stat_2954116742|13482	1
+Allocates Pure Chaos	enchant		enchant.stat_2954116742|55149	1
+Allocates Pure Power	enchant		enchant.stat_2954116742|28975	1
+Allocates Pyromancer	enchant		enchant.stat_2954116742|14265	1
+Allocates Quick Fingers	enchant		enchant.stat_2954116742|33542	1
+Allocates Quick Recovery	enchant		enchant.stat_2954116742|48240	1
+Allocates Quick Sand	enchant		enchant.stat_2954116742|42354	1
+Allocates Rallying Form	enchant		enchant.stat_2954116742|55450	1
+Allocates Rallying Icon	enchant		enchant.stat_2954116742|43791	1
+Allocates Ramako's Solstice	enchant		enchant.stat_2954116742|62609	1
+Allocates Rapid Reload	enchant		enchant.stat_2954116742|64119	1
+Allocates Rapid Strike	enchant		enchant.stat_2954116742|7604	1
+Allocates Rapier	enchant		enchant.stat_2954116742|6229	1
+Allocates Rattled	enchant		enchant.stat_2954116742|62185	1
+Allocates Raw Mana	enchant		enchant.stat_2954116742|3567	1
+Allocates Reaching Strike	enchant		enchant.stat_2954116742|17372	1
+Allocates Readied Recovery	enchant		enchant.stat_2954116742|8827	1
+Allocates Ready to Strike	enchant		enchant.stat_2954116742|52308	1
+Allocates Reaving	enchant		enchant.stat_2954116742|10602	1
+Allocates Redblade Discipline	enchant		enchant.stat_2954116742|61309	1
+Allocates Refills	enchant		enchant.stat_2954116742|45244	1
+Allocates Refocus	enchant		enchant.stat_2954116742|26447	1
+Allocates Regenerative Flesh	enchant		enchant.stat_2954116742|20388	1
+Allocates Reinforced Rallying	enchant		enchant.stat_2954116742|56388	1
+Allocates Reinvigoration	enchant		enchant.stat_2954116742|35809	1
+Allocates Relentless Fallen	enchant		enchant.stat_2954116742|55180	1
+Allocates Remnant Attraction	enchant		enchant.stat_2954116742|1506	1
+Allocates Repeating Explosives	enchant		enchant.stat_2954116742|65468	1
+Allocates Replenishing Horde	enchant		enchant.stat_2954116742|21251	1
+Allocates Reprisal	enchant		enchant.stat_2954116742|20414	1
+Allocates Repulsion	enchant		enchant.stat_2954116742|10029	1
+Allocates Resolute Reach	enchant		enchant.stat_2954116742|25361	1
+Allocates Resolute Reprisal	enchant		enchant.stat_2954116742|56860	1
+Allocates Resolution	enchant		enchant.stat_2954116742|40325	1
+Allocates Restless Dead	enchant		enchant.stat_2954116742|38972	1
+Allocates Resurging Archon	enchant		enchant.stat_2954116742|31773	1
+Allocates Retaliation	enchant		enchant.stat_2954116742|7395	1
+Allocates Return to Nature	enchant		enchant.stat_2954116742|9009	1
+Allocates Reusable Ammunition	enchant		enchant.stat_2954116742|7062	1
+Allocates Revenge	enchant		enchant.stat_2954116742|3188	1
+Allocates Reverberating Parry	enchant		enchant.stat_2954116742|33400	1
+Allocates Reverberation	enchant		enchant.stat_2954116742|8660	1
+Allocates Rhythm of Fire	enchant		enchant.stat_2954116742|37619	1
+Allocates Rhythm of Ice	enchant		enchant.stat_2954116742|13693	1
+Allocates Right Hand of Darkness	enchant		enchant.stat_2954116742|8957	1
+Allocates Ripping Blade	enchant		enchant.stat_2954116742|59263	1
+Allocates Rivers of Blood	enchant		enchant.stat_2954116742|665	1
+Allocates Roaring Cries	enchant		enchant.stat_2954116742|28613	1
+Allocates Roil	enchant		enchant.stat_2954116742|60269	1
+Allocates Roll and Strike	enchant		enchant.stat_2954116742|61112	1
+Allocates Rongokurai's Grace	enchant		enchant.stat_2954116742|25823	1
+Allocates Ruin	enchant		enchant.stat_2954116742|8483	1
+Allocates Ruination	enchant		enchant.stat_2954116742|35220	1
+Allocates Ruinic Helm	enchant		enchant.stat_2954116742|18959	1
+Allocates Run and Gun	enchant		enchant.stat_2954116742|53566	1
+Allocates Sacrificial Blood	enchant		enchant.stat_2954116742|14294	1
+Allocates Sand in the Eyes	enchant		enchant.stat_2954116742|25619	1
+Allocates Sanguimantic Rituals	enchant		enchant.stat_2954116742|58215	1
+Allocates Sanguine Rite	enchant		enchant.stat_2954116742|61197	1
+Allocates Sanguinic Corruption	enchant		enchant.stat_2954116742|55958	1
+Allocates Saqawal's Guidance	enchant		enchant.stat_2954116742|42070	1
+Allocates Saqawal's Hide	enchant		enchant.stat_2954116742|35743	1
+Allocates Saqawal's Talon	enchant		enchant.stat_2954116742|62237	1
+Allocates Savagery	enchant		enchant.stat_2954116742|63255	1
+Allocates Savoured Blood	enchant		enchant.stat_2954116742|18397	1
+Allocates Savouring	enchant		enchant.stat_2954116742|45713	1
+Allocates Scales of the Wyvern	enchant		enchant.stat_2954116742|60619	1
+Allocates Searing Heat	enchant		enchant.stat_2954116742|39884	1
+Allocates Secrets of the Orb	enchant		enchant.stat_2954116742|52229	1
+Allocates Seeing Stars	enchant		enchant.stat_2954116742|5009	1
+Allocates Self Immolation	enchant		enchant.stat_2954116742|23630	1
+Allocates Self Mortification	enchant		enchant.stat_2954116742|44917	1
+Allocates Shadow Dancing	enchant		enchant.stat_2954116742|13457	1
+Allocates Shapeshifted Damage	enchant		enchant.stat_2954116742|57617	1
+Allocates Sharpened Claw	enchant		enchant.stat_2954116742|61703	1
+Allocates Sharpened Storm	enchant		enchant.stat_2954116742|62001	1
+Allocates Shatter Palm	enchant		enchant.stat_2954116742|41811	1
+Allocates Shattered Crystal	enchant		enchant.stat_2954116742|49740	1
+Allocates Shattering	enchant		enchant.stat_2954116742|48658	1
+Allocates Shattering Blow	enchant		enchant.stat_2954116742|53527	1
+Allocates Shattering Claws	enchant		enchant.stat_2954116742|30395	1
+Allocates Shattering Daze	enchant		enchant.stat_2954116742|64415	1
+Allocates Shedding Skin	enchant		enchant.stat_2954116742|15644	1
+Allocates Shield Expertise	enchant		enchant.stat_2954116742|37244	1
+Allocates Shimmering	enchant		enchant.stat_2954116742|53941	1
+Allocates Shimmering Mirage	enchant		enchant.stat_2954116742|5335	1
+Allocates Shocking Limit	enchant		enchant.stat_2954116742|29800	1
+Allocates Shockproof	enchant		enchant.stat_2954116742|32448	1
+Allocates Shockwaves	enchant		enchant.stat_2954116742|1087	1
+Allocates Short Shot	enchant		enchant.stat_2954116742|46296	1
+Allocates Short Temper	enchant		enchant.stat_2954116742|10201	1
+Allocates Shrapnel	enchant		enchant.stat_2954116742|55060	1
+Allocates Shredding Force	enchant		enchant.stat_2954116742|5284	1
+Allocates Shuriken	enchant		enchant.stat_2954116742|37742	1
+Allocates Sic 'Em	enchant		enchant.stat_2954116742|47088	1
+Allocates Sigil of Fire	enchant		enchant.stat_2954116742|63037	1
+Allocates Sigil of Ice	enchant		enchant.stat_2954116742|40803	1
+Allocates Sigil of Lightning	enchant		enchant.stat_2954116742|46024	1
+Allocates Silent Guardian	enchant		enchant.stat_2954116742|17229	1
+Allocates Silent Steps	enchant		enchant.stat_2954116742|13724	1
+Allocates Singular Purpose	enchant		enchant.stat_2954116742|52392	1
+Allocates Siphon	enchant		enchant.stat_2954116742|15829	1
+Allocates Sitting Duck	enchant		enchant.stat_2954116742|12906	1
+Allocates Skullcrusher	enchant		enchant.stat_2954116742|2645	1
+Allocates Slicing Stance	enchant		enchant.stat_2954116742|33216	1
+Allocates Sling Shots	enchant		enchant.stat_2954116742|55308	1
+Allocates Slippery Ice	enchant		enchant.stat_2954116742|23362	1
+Allocates Slow Burn	enchant		enchant.stat_2954116742|31326	1
+Allocates Smoke Inhalation	enchant		enchant.stat_2954116742|54148	1
+Allocates Sniper	enchant		enchant.stat_2954116742|11526	1
+Allocates Solaris' Wrath	enchant		enchant.stat_2954116742|29530	1
+Allocates Soul Bloom	enchant		enchant.stat_2954116742|51169	1
+Allocates Spaghettification	enchant		enchant.stat_2954116742|34473	1
+Allocates Specialised Shots	enchant		enchant.stat_2954116742|14602	1
+Allocates Specialty Sapper	enchant		enchant.stat_2954116742|55114	1
+Allocates Spectral Ward	enchant		enchant.stat_2954116742|34324	1
+Allocates Spell Haste	enchant		enchant.stat_2954116742|17254	1
+Allocates Spellblade	enchant		enchant.stat_2954116742|49984	1
+Allocates Spike Pit	enchant		enchant.stat_2954116742|3698	1
+Allocates Spiked Armour	enchant		enchant.stat_2954116742|40117	1
+Allocates Spiked Shield	enchant		enchant.stat_2954116742|36808	1
+Allocates Spiral into Depression	enchant		enchant.stat_2954116742|1546	1
+Allocates Spiral into Insanity	enchant		enchant.stat_2954116742|2138	1
+Allocates Spiral into Mania	enchant		enchant.stat_2954116742|14934	1
+Allocates Spirit of Daresso	enchant		enchant.stat_2954116742|46565	1
+Allocates Spirit of the Bear	enchant		enchant.stat_2954116742|9328	1
+Allocates Spirit of the Wolf	enchant		enchant.stat_2954116742|3348	1
+Allocates Spirit of the Wyvern	enchant		enchant.stat_2954116742|26104	1
+Allocates Splinters	enchant		enchant.stat_2954116742|7449	1
+Allocates Split Shot	enchant		enchant.stat_2954116742|42302	1
+Allocates Split the Earth	enchant		enchant.stat_2954116742|13980	1
+Allocates Splitting Ground	enchant		enchant.stat_2954116742|20251	1
+Allocates Spray and Pray	enchant		enchant.stat_2954116742|23736	1
+Allocates Spreading Shocks	enchant		enchant.stat_2954116742|11578	1
+Allocates Spring Forest	enchant		enchant.stat_2954116742|1594	1
+Allocates Spring Well	enchant		enchant.stat_2954116742|50362	1
+Allocates Stacking Toxins	enchant		enchant.stat_2954116742|63759	1
+Allocates Staggering Palm	enchant		enchant.stat_2954116742|39881	1
+Allocates Staggering Wounds	enchant		enchant.stat_2954116742|61104	1
+Allocates Stand Ground	enchant		enchant.stat_2954116742|6304	1
+Allocates Stand and Deliver	enchant		enchant.stat_2954116742|5802	1
+Allocates Staunch Deflection	enchant		enchant.stat_2954116742|34908	1
+Allocates Staunching	enchant		enchant.stat_2954116742|37408	1
+Allocates Steadfast Resolve	enchant		enchant.stat_2954116742|26479	1
+Allocates Stigmata	enchant		enchant.stat_2954116742|47441	1
+Allocates Stimulants	enchant		enchant.stat_2954116742|7163	1
+Allocates Stomped	enchant		enchant.stat_2954116742|64321	1
+Allocates Stopping Power	enchant		enchant.stat_2954116742|55449	1
+Allocates Storm Driven	enchant		enchant.stat_2954116742|1603	1
+Allocates Storm Surge	enchant		enchant.stat_2954116742|61921	1
+Allocates Storm Swell	enchant		enchant.stat_2954116742|336	1
+Allocates Storm's Rebuke	enchant		enchant.stat_2954116742|22726	1
+Allocates Stormbreaker	enchant		enchant.stat_2954116742|43139	1
+Allocates Stormcharged	enchant		enchant.stat_2954116742|38535	1
+Allocates Stormkeeper	enchant		enchant.stat_2954116742|47387	1
+Allocates Stormwalker	enchant		enchant.stat_2954116742|13515	1
+Allocates Straight Shot	enchant		enchant.stat_2954116742|45777	1
+Allocates Strike Fast	enchant		enchant.stat_2954116742|63086	1
+Allocates Strike True	enchant		enchant.stat_2954116742|19183,enchant.stat_2954116742|45177	1
+Allocates Stripped Defences	enchant		enchant.stat_2954116742|33922	1
+Allocates Strong Brew	enchant		enchant.stat_2954116742|29274	1
+Allocates Strong Chin	enchant		enchant.stat_2954116742|10998	1
+Allocates Stupefy	enchant		enchant.stat_2954116742|38342	1
+Allocates Sturdy Ally	enchant		enchant.stat_2954116742|8791	1
+Allocates Stylebender	enchant		enchant.stat_2954116742|60138	1
+Allocates Substitution	enchant		enchant.stat_2954116742|44322	1
+Allocates Subterfuge Mask	enchant		enchant.stat_2954116742|55193	1
+Allocates Succour	enchant		enchant.stat_2954116742|30392	1
+Allocates Sudden Escalation	enchant		enchant.stat_2954116742|10398	1
+Allocates Sudden Infuriation	enchant		enchant.stat_2954116742|29372	1
+Allocates Sundering	enchant		enchant.stat_2954116742|2511	1
+Allocates Surging Beast	enchant		enchant.stat_2954116742|29881	1
+Allocates Surging Currents	enchant		enchant.stat_2954116742|42065	1
+Allocates Sweeping Flame	enchant		enchant.stat_2954116742|19391	1
+Allocates Swift Blocking	enchant		enchant.stat_2954116742|56806	1
+Allocates Swift Claw	enchant		enchant.stat_2954116742|32353	1
+Allocates Swift Flight	enchant		enchant.stat_2954116742|56714	1
+Allocates Swift Interruption	enchant		enchant.stat_2954116742|65265	1
+Allocates Symbol of Defiance	enchant		enchant.stat_2954116742|53367	1
+Allocates Tactical Retreat	enchant		enchant.stat_2954116742|17825	1
+Allocates Tainted Strike	enchant		enchant.stat_2954116742|22864	1
+Allocates Tasalio's Torrent	enchant		enchant.stat_2954116742|43396	1
+Allocates Taste for Blood	enchant		enchant.stat_2954116742|40213	1
+Allocates Taut Flesh	enchant		enchant.stat_2954116742|48774	1
+Allocates Tawhoa's Cultivation	enchant		enchant.stat_2954116742|18419	1
+Allocates Tawhoa's Overgrowth	enchant		enchant.stat_2954116742|23557	1
+Allocates Tempered Chalice	enchant		enchant.stat_2954116742|56156	1
+Allocates Tempered Defences	enchant		enchant.stat_2954116742|18157	1
+Allocates Tempered Mind	enchant		enchant.stat_2954116742|8831	1
+Allocates Temporal Mastery	enchant		enchant.stat_2954116742|12412	1
+Allocates Tenfold Attacks	enchant		enchant.stat_2954116742|25971	1
+Allocates Thaumaturgic Generator	enchant		enchant.stat_2954116742|56666	1
+Allocates The Fabled Stag	enchant		enchant.stat_2954116742|7847	1
+Allocates The Frenzied Bear	enchant		enchant.stat_2954116742|34543	1
+Allocates The Great Boar	enchant		enchant.stat_2954116742|54031	1
+Allocates The Howling Primate	enchant		enchant.stat_2954116742|48734	1
+Allocates The Molten One's Gift	enchant		enchant.stat_2954116742|28542	1
+Allocates The Noble Wolf	enchant		enchant.stat_2954116742|2745	1
+Allocates The Power Within	enchant		enchant.stat_2954116742|27176	1
+Allocates The Quick Fox	enchant		enchant.stat_2954116742|21349	1
+Allocates The Raging Ox	enchant		enchant.stat_2954116742|45370	1
+Allocates The Soul Meridian	enchant		enchant.stat_2954116742|52971	1
+Allocates The Spring Hare	enchant		enchant.stat_2954116742|11774	1
+Allocates The Wild Cat	enchant		enchant.stat_2954116742|22811	1
+Allocates The Winter Owl	enchant		enchant.stat_2954116742|53185	1
+Allocates Thickened Arteries	enchant		enchant.stat_2954116742|35849	1
+Allocates Thicket Warding	enchant		enchant.stat_2954116742|56893	1
+Allocates Thin Ice	enchant		enchant.stat_2954116742|19722	1
+Allocates Thirst for Endurance	enchant		enchant.stat_2954116742|59433	1
+Allocates Thirst for Power	enchant		enchant.stat_2954116742|38532	1
+Allocates Thornhide	enchant		enchant.stat_2954116742|43711	1
+Allocates Thrill of Battle	enchant		enchant.stat_2954116742|25711	1
+Allocates Thrill of the Fight	enchant		enchant.stat_2954116742|15606	1
+Allocates Thrill of the Hunt	enchant		enchant.stat_2954116742|60034	1
+Allocates Throatseeker	enchant		enchant.stat_2954116742|56265	1
+Allocates Throne of Blades	enchant		enchant.stat_2954116742|53600	1
+Allocates Thunderstruck	enchant		enchant.stat_2954116742|63585	1
+Allocates Tides of Change	enchant		enchant.stat_2954116742|42813	1
+Allocates Time Manipulation	enchant		enchant.stat_2954116742|24240	1
+Allocates Titanic	enchant		enchant.stat_2954116742|65160	1
+Allocates Tolerant Equipment	enchant		enchant.stat_2954116742|2843	1
+Allocates Torturer's Thrill	enchant		enchant.stat_2954116742|18357	1
+Allocates Total Incineration	enchant		enchant.stat_2954116742|28482	1
+Allocates Touch of the Grave	enchant		enchant.stat_2954116742|7782	1
+Allocates Touch the Arcane	enchant		enchant.stat_2954116742|27626	1
+Allocates Towering Shield	enchant		enchant.stat_2954116742|53823	1
+Allocates Toxic Sludge	enchant		enchant.stat_2954116742|261	1
+Allocates Toxic Tolerance	enchant		enchant.stat_2954116742|2134	1
+Allocates Trained Deflection	enchant		enchant.stat_2954116742|52180	1
+Allocates Trained Turrets	enchant		enchant.stat_2954116742|57785	1
+Allocates Tribal Fury	enchant		enchant.stat_2954116742|750	1
+Allocates Trick Shot	enchant		enchant.stat_2954116742|23221	1
+Allocates Tukohama's Brew	enchant		enchant.stat_2954116742|53131	1
+Allocates Tukohama's Fury	enchant		enchant.stat_2954116742|52348	1
+Allocates Turn the Clock Back	enchant		enchant.stat_2954116742|35564	1
+Allocates Turn the Clock Forward	enchant		enchant.stat_2954116742|2335	1
+Allocates Unbending	enchant		enchant.stat_2954116742|1352	1
+Allocates Unbothering Cold	enchant		enchant.stat_2954116742|4579	1
+Allocates Unbound Forces	enchant		enchant.stat_2954116742|64543	1
+Allocates Unbreakable	enchant		enchant.stat_2954116742|13489	1
+Allocates Unerring Impact	enchant		enchant.stat_2954116742|38888	1
+Allocates Unexpected Finesse	enchant		enchant.stat_2954116742|31189	1
+Allocates Unfettered	enchant		enchant.stat_2954116742|10169	1
+Allocates Unforgiving	enchant		enchant.stat_2954116742|8881	1
+Allocates Unhindered	enchant		enchant.stat_2954116742|32543	1
+Allocates Unimpeded	enchant		enchant.stat_2954116742|51394	1
+Allocates Unleash Fire	enchant		enchant.stat_2954116742|20008	1
+Allocates Unnatural Resilience	enchant		enchant.stat_2954116742|4547	1
+Allocates Unsight	enchant		enchant.stat_2954116742|51602	1
+Allocates Unspoken Bond	enchant		enchant.stat_2954116742|33585	1
+Allocates Unstoppable Barrier	enchant		enchant.stat_2954116742|33978	1
+Allocates Unyielding	enchant		enchant.stat_2954116742|10774	1
+Allocates Urgent Call	enchant		enchant.stat_2954116742|1169	1
+Allocates Utility Ordnance	enchant		enchant.stat_2954116742|17303	1
+Allocates Utmost Offering	enchant		enchant.stat_2954116742|41033	1
+Allocates Valako's Tempest	enchant		enchant.stat_2954116742|19249	1
+Allocates Vale Shelter	enchant		enchant.stat_2954116742|12750	1
+Allocates Vampiric Embrace	enchant		enchant.stat_2954116742|49467	1
+Allocates Vampiric Transfusion	enchant		enchant.stat_2954116742|52880	1
+Allocates Vastiri Storm	enchant		enchant.stat_2954116742|40904	1
+Allocates Veil Beyond Death	enchant		enchant.stat_2954116742|36776	1
+Allocates Vengeance	enchant		enchant.stat_2954116742|17762	1
+Allocates Vengeful Fury	enchant		enchant.stat_2954116742|54937	1
+Allocates Versatile Arms	enchant		enchant.stat_2954116742|4238	1
+Allocates Vial of Blood	enchant		enchant.stat_2954116742|6475	1
+Allocates Viciousness	enchant		enchant.stat_2954116742|65193	1
+Allocates Vigilance	enchant		enchant.stat_2954116742|22967	1
+Allocates Vigorous Remnants	enchant		enchant.stat_2954116742|63739	1
+Allocates Vile Mending	enchant		enchant.stat_2954116742|36507	1
+Allocates Viridi's Will	enchant		enchant.stat_2954116742|24344	1
+Allocates Vivisection	enchant		enchant.stat_2954116742|31755	1
+Allocates Vocal Empowerment	enchant		enchant.stat_2954116742|31373	1
+Allocates Void	enchant		enchant.stat_2954116742|3492	1
+Allocates Volatile Grenades	enchant		enchant.stat_2954116742|17882	1
+Allocates Volcanic Skin	enchant		enchant.stat_2954116742|11366	1
+Allocates Voll's Protection	enchant		enchant.stat_2954116742|31955	1
+Allocates Voracious	enchant		enchant.stat_2954116742|46060	1
+Allocates Vulgar Methods	enchant		enchant.stat_2954116742|27303	1
+Allocates Waning Hindrances	enchant		enchant.stat_2954116742|25211	1
+Allocates Warding Fetish	enchant		enchant.stat_2954116742|31925	1
+Allocates Warding Potions	enchant		enchant.stat_2954116742|47418	1
+Allocates Warlord Berserker	enchant		enchant.stat_2954116742|53187	1
+Allocates Warlord Leader	enchant		enchant.stat_2954116742|14761	1
+Allocates Warm the Heart	enchant		enchant.stat_2954116742|12998	1
+Allocates Wary Dodging	enchant		enchant.stat_2954116742|64650	1
+Allocates Wasting	enchant		enchant.stat_2954116742|51213	1
+Allocates Wasting Casts	enchant		enchant.stat_2954116742|61444	1
+Allocates Waters of Life	enchant		enchant.stat_2954116742|51509	1
+Allocates Weary Traveller	enchant		enchant.stat_2954116742|26363	1
+Allocates Well of Power	enchant		enchant.stat_2954116742|58198	1
+Allocates Wellspring	enchant		enchant.stat_2954116742|2021	1
+Allocates Whirling Assault	enchant		enchant.stat_2954116742|37514	1
+Allocates Whispers from the Dark	enchant		enchant.stat_2954116742|21877	1
+Allocates Wide Barrier	enchant		enchant.stat_2954116742|46384	1
+Allocates Wild Storm	enchant		enchant.stat_2954116742|7809	1
+Allocates Wither Away	enchant		enchant.stat_2954116742|44373	1
+Allocates Wolf's Claw	enchant		enchant.stat_2954116742|57921	1
+Allocates Woodland Aspect	enchant		enchant.stat_2954116742|62803	1
+Allocates Wrapped Quiver	enchant		enchant.stat_2954116742|30132	1
+Allocates Wyvern's Breath	enchant		enchant.stat_2954116742|35417	1
+Allocates Zarokh's Gift	enchant		enchant.stat_2954116742|11184	1
+Allocates Zone of Control	enchant		enchant.stat_2954116742|50485	1
 Also grants # Guard	explicit		explicit.stat_2676834156	1
 Always Hits	explicit		explicit.stat_4126210832	1
 Always Hits	implicit		implicit.stat_4126210832	1
@@ -11258,7 +12216,964 @@ gain Volatility on Kill	explicit	100	explicit.stat_3749502527	1
 gain Volatility on Kill	fractured	100	fractured.stat_3749502527	1
 Активирует # зловещее гнездо для самоцветов	explicit	1	explicit.stat_3929993388	1
 Активирует # зловещих гнезда для самоцветов	explicit		explicit.stat_3929993388	1
+Активирует Avalanche	enchant		enchant.stat_2954116742|31356	1
+Активирует Blade Capacitor	enchant		enchant.stat_2954116742|21816	1
+Активирует Blade Transistor	enchant		enchant.stat_2954116742|49770	1
+Активирует Clawed Hammer	enchant		enchant.stat_2954116742|1466	1
+Активирует Congelation	enchant		enchant.stat_2954116742|32094	1
+Активирует Danger Close	enchant		enchant.stat_2954116742|64326	1
+Активирует Full Counter	enchant		enchant.stat_2954116742|20827	1
+Активирует Giants Bellow	enchant		enchant.stat_2954116742|26278	1
+Активирует Glaciated	enchant		enchant.stat_2954116742|11645	1
+Активирует Grandstanding	enchant		enchant.stat_2954116742|14865	1
+Активирует Groundbreaking	enchant		enchant.stat_2954116742|56959	1
+Активирует Specialty Sapper	enchant		enchant.stat_2954116742|55114	1
+Активирует Stomped	enchant		enchant.stat_2954116742|64321	1
+Активирует Stopping Power	enchant		enchant.stat_2954116742|55449	1
+Активирует Авторитет	enchant		enchant.stat_2954116742|20397	1
+Активирует Агонизирующее бедствие	enchant		enchant.stat_2954116742|43088	1
+Активирует Адское воздействие	enchant		enchant.stat_2954116742|10423	1
+Активирует Азарт битвы	enchant		enchant.stat_2954116742|15606	1
+Активирует Азарт истязателя	enchant		enchant.stat_2954116742|18357	1
+Активирует Активное наступление	enchant		enchant.stat_2954116742|45013	1
+Активирует Алхимическое масло	enchant		enchant.stat_2954116742|55817	1
+Активирует Амбициозный гений	enchant		enchant.stat_2954116742|27388	1
+Активирует Апокалипсис	enchant		enchant.stat_2954116742|38398	1
+Активирует Апостол тлена	enchant		enchant.stat_2954116742|2226	1
+Активирует Артналёт	enchant		enchant.stat_2954116742|58817	1
+Активирует Архонт бессмертия	enchant		enchant.stat_2954116742|26926	1
+Активирует Архонт бури	enchant		enchant.stat_2954116742|27434	1
+Активирует Архонт вьюги	enchant		enchant.stat_2954116742|42045	1
+Активирует Аскетизм	enchant		enchant.stat_2954116742|12661	1
+Активирует Багровая порча	enchant		enchant.stat_2954116742|55958	1
+Активирует Багровый ритуал	enchant		enchant.stat_2954116742|61197	1
+Активирует Барьер Венария	enchant		enchant.stat_2954116742|50062	1
+Активирует Бастион света	enchant		enchant.stat_2954116742|37846	1
+Активирует Башенный щит	enchant		enchant.stat_2954116742|53823	1
+Активирует Бдительность	enchant		enchant.stat_2954116742|22967	1
+Активирует Бегущий за ветром	enchant		enchant.stat_2954116742|26107	1
+Активирует Безграничный рост	enchant		enchant.stat_2954116742|15114	1
+Активирует Безмолвный страж	enchant		enchant.stat_2954116742|17229	1
+Активирует Безошибочный удар	enchant		enchant.stat_2954116742|38888	1
+Активирует Бей быстро	enchant		enchant.stat_2954116742|63086	1
+Активирует Бей наверняка	enchant		enchant.stat_2954116742|19183	1
+Активирует Бесконечная пурга	enchant		enchant.stat_2954116742|19955	1
+Активирует Бесконечный танец	enchant		enchant.stat_2954116742|62210	1
+Активирует Беспрепятственность	enchant		enchant.stat_2954116742|51394	1
+Активирует Бессмертная жажда	enchant		enchant.stat_2954116742|51871	1
+Активирует Бесчестный	enchant		enchant.stat_2954116742|48014	1
+Активирует Бесшумные шаги	enchant		enchant.stat_2954116742|13724	1
+Активирует Бешеный медведь	enchant		enchant.stat_2954116742|34543	1
+Активирует Благодать предков	enchant		enchant.stat_2954116742|27049	1
+Активирует Благородный волк	enchant		enchant.stat_2954116742|2745	1
+Активирует Благословение Каома	enchant		enchant.stat_2954116742|3663	1
+Активирует Благословение Луны	enchant		enchant.stat_2954116742|48925	1
+Активирует Благословение зверя	enchant		enchant.stat_2954116742|52618	1
+Активирует Близорукость	enchant		enchant.stat_2954116742|4709	1
+Активирует Блокада предков	enchant		enchant.stat_2954116742|6681	1
+Активирует Бодрость архонта	enchant		enchant.stat_2954116742|41394	1
+Активирует Боевая выучка	enchant		enchant.stat_2954116742|24753	1
+Активирует Боевой азарт	enchant		enchant.stat_2954116742|25711	1
+Активирует Боевой раж	enchant		enchant.stat_2954116742|64240	1
+Активирует Боевой транс	enchant		enchant.stat_2954116742|37276	1
+Активирует Большая доза	enchant		enchant.stat_2954116742|46182	1
+Активирует Большой меч	enchant		enchant.stat_2954116742|10048	1
+Активирует Бравада	enchant		enchant.stat_2954116742|14777	1
+Активирует Брат по оружию	enchant		enchant.stat_2954116742|17600	1
+Активирует Бурлящие течения	enchant		enchant.stat_2954116742|42065	1
+Активирует Буря Батира	enchant		enchant.stat_2954116742|15825	1
+Активирует Буря Валако	enchant		enchant.stat_2954116742|19249	1
+Активирует Буря Вастири	enchant		enchant.stat_2954116742|40904	1
+Активирует Бушевание	enchant		enchant.stat_2954116742|60269	1
+Активирует Бык	enchant		enchant.stat_2954116742|25482	1
+Активирует Быстрая буря	enchant		enchant.stat_2954116742|12337	1
+Активирует Быстрая лиса	enchant		enchant.stat_2954116742|21349	1
+Активирует Быстрая перезарядка	enchant		enchant.stat_2954116742|64119	1
+Активирует Быстрая последовательность	enchant		enchant.stat_2954116742|56493	1
+Активирует Быстродействующие токсины	enchant		enchant.stat_2954116742|55	1
+Активирует Быстрое восстановление	enchant		enchant.stat_2954116742|48240	1
+Активирует Быстрое прерывание	enchant		enchant.stat_2954116742|65265	1
+Активирует Быстрота дехара	enchant		enchant.stat_2954116742|24387	1
+Активирует Быстрые пальцы	enchant		enchant.stat_2954116742|33542	1
+Активирует Быстрые чары	enchant		enchant.stat_2954116742|17254	1
+Активирует Быстрый блок	enchant		enchant.stat_2954116742|56806	1
+Активирует Быстрый коготь	enchant		enchant.stat_2954116742|32353	1
+Активирует Быстрый спринтер	enchant		enchant.stat_2954116742|8896	1
+Активирует В голову	enchant		enchant.stat_2954116742|48215	1
+Активирует В гуще боя	enchant		enchant.stat_2954116742|35028	1
+Активирует Вампирские объятия	enchant		enchant.stat_2954116742|49467	1
+Активирует Вампирское переливание	enchant		enchant.stat_2954116742|52880	1
+Активирует Варварская сила	enchant		enchant.stat_2954116742|50562	1
+Активирует Варево чёрного огня	enchant		enchant.stat_2954116742|143	1
+Активирует Вдохновение	enchant		enchant.stat_2954116742|116	1
+Активирует Вдохновляющий лидер	enchant		enchant.stat_2954116742|4661	1
+Активирует Вдохновляющий союзник	enchant		enchant.stat_2954116742|16150	1
+Активирует Вдыхание дыма	enchant		enchant.stat_2954116742|54148	1
+Активирует Ведомая рука	enchant		enchant.stat_2954116742|4331	1
+Активирует Ведомый бурей	enchant		enchant.stat_2954116742|1603	1
+Активирует Великий вепрь	enchant		enchant.stat_2954116742|54031	1
+Активирует Величайшая защита	enchant		enchant.stat_2954116742|27687	1
+Активирует Верзила	enchant		enchant.stat_2954116742|48418	1
+Активирует Верный удар	enchant		enchant.stat_2954116742|45177	1
+Активирует Верх подношения	enchant		enchant.stat_2954116742|41033	1
+Активирует Весенний заяц	enchant		enchant.stat_2954116742|11774	1
+Активирует Весенний лес	enchant		enchant.stat_2954116742|1594	1
+Активирует Ветвящиеся разряды	enchant		enchant.stat_2954116742|37806	1
+Активирует Вечная агония	enchant		enchant.stat_2954116742|2967	1
+Активирует Вечная заморозка	enchant		enchant.stat_2954116742|2863	1
+Активирует Вечная слава	enchant		enchant.stat_2954116742|13524	1
+Активирует Вечное движение	enchant		enchant.stat_2954116742|15435	1
+Активирует Вечное насыщение	enchant		enchant.stat_2954116742|24087	1
+Активирует Взрывное улучшение	enchant		enchant.stat_2954116742|36333	1
+Активирует Взрывной удар	enchant		enchant.stat_2954116742|21206	1
+Активирует Взять!	enchant		enchant.stat_2954116742|47088	1
+Активирует Вивисекция	enchant		enchant.stat_2954116742|31755	1
+Активирует Вихревая атака	enchant		enchant.stat_2954116742|37514	1
+Активирует Вкус крови	enchant		enchant.stat_2954116742|40213	1
+Активирует Властный подбородок	enchant		enchant.stat_2954116742|10998	1
+Активирует Вливание сущности	enchant		enchant.stat_2954116742|42077	1
+Активирует Влитый яд	enchant		enchant.stat_2954116742|33755	1
+Активирует Вложенная энергия	enchant		enchant.stat_2954116742|35369	1
+Активирует Внезапная эскалация	enchant		enchant.stat_2954116742|10398	1
+Активирует Внезапное озверение	enchant		enchant.stat_2954116742|29372	1
+Активирует Внутренняя вера	enchant		enchant.stat_2954116742|30562	1
+Активирует Внутренняя сила	enchant		enchant.stat_2954116742|27176	1
+Активирует Воды жизни	enchant		enchant.stat_2954116742|51509	1
+Активирует Возвращение к природе	enchant		enchant.stat_2954116742|9009	1
+Активирует Возгорание	enchant		enchant.stat_2954116742|53030	1
+Активирует Возделывание Тахоа	enchant		enchant.stat_2954116742|18419	1
+Активирует Возмездие	enchant		enchant.stat_2954116742|7395	1
+Активирует Возрождение архонта	enchant		enchant.stat_2954116742|31773	1
+Активирует Волны перемен	enchant		enchant.stat_2954116742|42813	1
+Активирует Волчий коготь	enchant		enchant.stat_2954116742|57921	1
+Активирует Воля Вириди	enchant		enchant.stat_2954116742|24344	1
+Активирует Воодушевляющая ненависть	enchant		enchant.stat_2954116742|28408	1
+Активирует Вооружённая сила	enchant		enchant.stat_2954116742|49088	1
+Активирует Воплощение молнии	enchant		enchant.stat_2954116742|15991	1
+Активирует Воплощение смерти	enchant		enchant.stat_2954116742|59781	1
+Активирует Воплощение стужи	enchant		enchant.stat_2954116742|10612	1
+Активирует Вопреки стихиям	enchant		enchant.stat_2954116742|59938	1
+Активирует Восполняющая орда	enchant		enchant.stat_2954116742|21251	1
+Активирует Впасть в безумие	enchant		enchant.stat_2954116742|2138	1
+Активирует Впасть в депрессию	enchant		enchant.stat_2954116742|1546	1
+Активирует Впасть в одержимость	enchant		enchant.stat_2954116742|14934	1
+Активирует Время замедляет ход	enchant		enchant.stat_2954116742|35564	1
+Активирует Время ускоряет ход	enchant		enchant.stat_2954116742|2335	1
+Активирует Все за одного	enchant		enchant.stat_2954116742|43854	1
+Активирует Всеобъемлющий холод	enchant		enchant.stat_2954116742|9928	1
+Активирует Всестороннее присутствие	enchant		enchant.stat_2954116742|65243	1
+Активирует Всклокоченный	enchant		enchant.stat_2954116742|32301	1
+Активирует Вспомогательный боезапас	enchant		enchant.stat_2954116742|17303	1
+Активирует Вспышка	enchant		enchant.stat_2954116742|43584	1
+Активирует Вулканическая кожа	enchant		enchant.stat_2954116742|11366	1
+Активирует Вульгарные методы	enchant		enchant.stat_2954116742|27303	1
+Активирует Выбивание из равновесия	enchant		enchant.stat_2954116742|42036	1
+Активирует Выгорание	enchant		enchant.stat_2954116742|35324	1
+Активирует Выдержка	enchant		enchant.stat_2954116742|20416	1
+Активирует Выздоровление	enchant		enchant.stat_2954116742|36623	1
+Активирует Выматывание	enchant		enchant.stat_2954116742|51213	1
+Активирует Вымоченная кромка	enchant		enchant.stat_2954116742|36085	1
+Активирует Выносливая оборона	enchant		enchant.stat_2954116742|42103	1
+Активирует Выносливость	enchant		enchant.stat_2954116742|5663	1
+Активирует Выносливость архонта	enchant		enchant.stat_2954116742|59070	1
+Активирует Выносливый разум	enchant		enchant.stat_2954116742|24120	1
+Активирует Выпивоха	enchant		enchant.stat_2954116742|15617	1
+Активирует Вытягивание	enchant		enchant.stat_2954116742|15829	1
+Активирует Вытягивающие токсины	enchant		enchant.stat_2954116742|63431	1
+Активирует Генеральские скрепы	enchant		enchant.stat_2954116742|17150	1
+Активирует Генератор гармоник	enchant		enchant.stat_2954116742|40480	1
+Активирует Гибкость в нападении	enchant		enchant.stat_2954116742|12822	1
+Активирует Гибкость разума	enchant		enchant.stat_2954116742|16466	1
+Активирует Главный воевода	enchant		enchant.stat_2954116742|14761	1
+Активирует Глубокая заморозка	enchant		enchant.stat_2954116742|16142	1
+Активирует Глубокий кубок	enchant		enchant.stat_2954116742|4914	1
+Активирует Глубокий транс	enchant		enchant.stat_2954116742|40166	1
+Активирует Глухая оборона	enchant		enchant.stat_2954116742|57471	1
+Активирует Гнев Хинекоры	enchant		enchant.stat_2954116742|23935	1
+Активирует Гнетущее присутствие	enchant		enchant.stat_2954116742|9896	1
+Активирует Гниющие раны	enchant		enchant.stat_2954116742|41601	1
+Активирует Горизонт событий	enchant		enchant.stat_2954116742|52191	1
+Активирует Горлодёр	enchant		enchant.stat_2954116742|56265	1
+Активирует Гортанный рёв	enchant		enchant.stat_2954116742|29762	1
+Активирует Горячая натура	enchant		enchant.stat_2954116742|8554	1
+Активирует Горячий норов	enchant		enchant.stat_2954116742|10201	1
+Активирует Горящие удары	enchant		enchant.stat_2954116742|6544	1
+Активирует Господство	enchant		enchant.stat_2954116742|26214	1
+Активирует Готовность к удару	enchant		enchant.stat_2954116742|52308	1
+Активирует Готовый	enchant		enchant.stat_2954116742|56776	1
+Активирует Град	enchant		enchant.stat_2954116742|44974	1
+Активирует Гремучее пламя	enchant		enchant.stat_2954116742|24630	1
+Активирует Гренадёр	enchant		enchant.stat_2954116742|58714	1
+Активирует Грозовая буря	enchant		enchant.stat_2954116742|60878	1
+Активирует Грозоход	enchant		enchant.stat_2954116742|13515	1
+Активирует Громадное оружие	enchant		enchant.stat_2954116742|47363	1
+Активирует Громкий выкрик	enchant		enchant.stat_2954116742|31373	1
+Активирует Громоотвод	enchant		enchant.stat_2954116742|44566	1
+Активирует Грубая сила	enchant		enchant.stat_2954116742|50392	1
+Активирует Групповое ободрение	enchant		enchant.stat_2954116742|21784	1
+Активирует Грядущее бедствие	enchant		enchant.stat_2954116742|28044	1
+Активирует Дальний удар	enchant		enchant.stat_2954116742|17372	1
+Активирует Дальнозоркость	enchant		enchant.stat_2954116742|35477	1
+Активирует Далёкий Спящий	enchant		enchant.stat_2954116742|52245	1
+Активирует Дар Зарока	enchant		enchant.stat_2954116742|11184	1
+Активирует Дар Расплавленного	enchant		enchant.stat_2954116742|28542	1
+Активирует Дар присутствия	enchant		enchant.stat_2954116742|37872	1
+Активирует Дегустация	enchant		enchant.stat_2954116742|45713	1
+Активирует Дезориентация	enchant		enchant.stat_2954116742|38459	1
+Активирует Дезориентированная цель	enchant		enchant.stat_2954116742|32721	1
+Активирует Держать позицию	enchant		enchant.stat_2954116742|6304	1
+Активирует Десенсибилизация	enchant		enchant.stat_2954116742|28267	1
+Активирует Дикая буря	enchant		enchant.stat_2954116742|7809	1
+Активирует Дикая кошка	enchant		enchant.stat_2954116742|22811	1
+Активирует Динамизм	enchant		enchant.stat_2954116742|3688	1
+Активирует Дисциплина Красных сабель	enchant		enchant.stat_2954116742|61309	1
+Активирует Дисциплинированная подготовка	enchant		enchant.stat_2954116742|44573	1
+Активирует Длительная травма	enchant		enchant.stat_2954116742|18496	1
+Активирует Длительное наступление	enchant		enchant.stat_2954116742|19442	1
+Активирует Длительные благословения	enchant		enchant.stat_2954116742|64659	1
+Активирует Длительные воплощения	enchant		enchant.stat_2954116742|58096	1
+Активирует Длительные токсины	enchant		enchant.stat_2954116742|61741	1
+Активирует До костей	enchant		enchant.stat_2954116742|32507	1
+Активирует Довершить дело	enchant		enchant.stat_2954116742|61601	1
+Активирует Довлеющая свирепость	enchant		enchant.stat_2954116742|42660	1
+Активирует Долг Просперо	enchant		enchant.stat_2954116742|14559	1
+Активирует Долг перед тьмой	enchant		enchant.stat_2954116742|47569	1
+Активирует Долгое мучение	enchant		enchant.stat_2954116742|63365	1
+Активирует Дополненная плоть	enchant		enchant.stat_2954116742|17696	1
+Активирует Древняя эгида	enchant		enchant.stat_2954116742|5728	1
+Активирует Дробитель черепов	enchant		enchant.stat_2954116742|2645	1
+Активирует Дробящая сила	enchant		enchant.stat_2954116742|5284	1
+Активирует Друг на всю жизнь	enchant		enchant.stat_2954116742|31129	1
+Активирует Дух Дарессо	enchant		enchant.stat_2954116742|46565	1
+Активирует Дух виверны	enchant		enchant.stat_2954116742|26104	1
+Активирует Дух волка	enchant		enchant.stat_2954116742|3348	1
+Активирует Дух леса	enchant		enchant.stat_2954116742|62803	1
+Активирует Дух медведя	enchant		enchant.stat_2954116742|9328	1
+Активирует Дыхание виверны	enchant		enchant.stat_2954116742|35417	1
+Активирует Дыхание молнии	enchant		enchant.stat_2954116742|61338	1
+Активирует Дыхание холода	enchant		enchant.stat_2954116742|18086	1
+Активирует Единственная цель	enchant		enchant.stat_2954116742|52392	1
+Активирует Единство с бурей	enchant		enchant.stat_2954116742|9444	1
+Активирует Единство с пламенем	enchant		enchant.stat_2954116742|44753	1
+Активирует Единство с рекой	enchant		enchant.stat_2954116742|34316	1
+Активирует Естественная сила	enchant		enchant.stat_2954116742|58016	1
+Активирует Естественный иммунитет	enchant		enchant.stat_2954116742|934	1
+Активирует Жажда большего	enchant		enchant.stat_2954116742|16330	1
+Активирует Жажда власти	enchant		enchant.stat_2954116742|1104	1
+Активирует Жажда выносливости	enchant		enchant.stat_2954116742|59433	1
+Активирует Жажда жертвоприношения	enchant		enchant.stat_2954116742|27009	1
+Активирует Жажда крови	enchant		enchant.stat_2954116742|10772	1
+Активирует Жажда резни	enchant		enchant.stat_2954116742|9323	1
+Активирует Жажда силы	enchant		enchant.stat_2954116742|38532	1
+Активирует Жаропрочность	enchant		enchant.stat_2954116742|372	1
+Активирует Жгучая песчаная буря	enchant		enchant.stat_2954116742|52684	1
+Активирует Железные тапочки	enchant		enchant.stat_2954116742|31724	1
+Активирует Жертвенная кровь	enchant		enchant.stat_2954116742|14294	1
+Активирует Жестокие методы	enchant		enchant.stat_2954116742|42981	1
+Активирует Живая смерть	enchant		enchant.stat_2954116742|62887	1
+Активирует За битву	enchant		enchant.stat_2954116742|44424	1
+Активирует За вуалью смерти	enchant		enchant.stat_2954116742|36776	1
+Активирует За справедливость	enchant		enchant.stat_2954116742|16981	1
+Активирует За честь	enchant		enchant.stat_2954116742|47490	1
+Активирует Заботливый опекун	enchant		enchant.stat_2954116742|60992	1
+Активирует Задувающий выдох	enchant		enchant.stat_2954116742|56112	1
+Активирует Зажигание	enchant		enchant.stat_2954116742|62310	1
+Активирует Заземлённый кубок	enchant		enchant.stat_2954116742|19195	1
+Активирует Закалённая защита	enchant		enchant.stat_2954116742|18157	1
+Активирует Закалённый кубок	enchant		enchant.stat_2954116742|56156	1
+Активирует Закалённый разум	enchant		enchant.stat_2954116742|8831	1
+Активирует Зализывание ран	enchant		enchant.stat_2954116742|55375	1
+Активирует Залповый огонь	enchant		enchant.stat_2954116742|47560	1
+Активирует Заметная ловкость	enchant		enchant.stat_2954116742|44756	1
+Активирует Замкнутый круг	enchant		enchant.stat_2954116742|8273	1
+Активирует Замёрзший коготь	enchant		enchant.stat_2954116742|20289	1
+Активирует Заострённая буря	enchant		enchant.stat_2954116742|62001	1
+Активирует Запасная пробка	enchant		enchant.stat_2954116742|23685	1
+Активирует Запасной план	enchant		enchant.stat_2954116742|53853	1
+Активирует Заправка	enchant		enchant.stat_2954116742|45244	1
+Активирует Заражённые шипы	enchant		enchant.stat_2954116742|57538	1
+Активирует Заражённый клинок	enchant		enchant.stat_2954116742|4423	1
+Активирует Зарастающая плоть	enchant		enchant.stat_2954116742|20388	1
+Активирует Заросли Тахоа	enchant		enchant.stat_2954116742|23557	1
+Активирует Заряженный коготь	enchant		enchant.stat_2954116742|30546	1
+Активирует Затяжная ярость	enchant		enchant.stat_2954116742|49550	1
+Активирует Защита Волла	enchant		enchant.stat_2954116742|31955	1
+Активирует Защита Хинекоры	enchant		enchant.stat_2954116742|5660	1
+Активирует Защитная стойка	enchant		enchant.stat_2954116742|10681	1
+Активирует Защитные зелья	enchant		enchant.stat_2954116742|47418	1
+Активирует Защитные рефлексы	enchant		enchant.stat_2954116742|45612	1
+Активирует Звенящий мороз	enchant		enchant.stat_2954116742|5257	1
+Активирует Звериная шкура	enchant		enchant.stat_2954116742|59720	1
+Активирует Звериный гнев	enchant		enchant.stat_2954116742|10873	1
+Активирует Здоровое сердце	enchant		enchant.stat_2954116742|15374	1
+Активирует Землекол	enchant		enchant.stat_2954116742|13980	1
+Активирует Зимняя сова	enchant		enchant.stat_2954116742|53185	1
+Активирует Знаменосец	enchant		enchant.stat_2954116742|62455	1
+Активирует Зона воздействия	enchant		enchant.stat_2954116742|16626	1
+Активирует Зона контроля	enchant		enchant.stat_2954116742|50485	1
+Активирует Игнорирование боли	enchant		enchant.stat_2954116742|7341	1
+Активирует Идеальная подготовка	enchant		enchant.stat_2954116742|65256	1
+Активирует Идол сплочения	enchant		enchant.stat_2954116742|43791	1
+Активирует Изматывающее сотворение	enchant		enchant.stat_2954116742|61444	1
+Активирует Изобретательность	enchant		enchant.stat_2954116742|39567	1
+Активирует Изолирующая шкура	enchant		enchant.stat_2954116742|48649	1
+Активирует Изящество	enchant		enchant.stat_2954116742|38969	1
+Активирует Импульс	enchant		enchant.stat_2954116742|44765	1
+Активирует Иней	enchant		enchant.stat_2954116742|28329	1
+Активирует Инженерная энигма	enchant		enchant.stat_2954116742|53287	1
+Активирует Инициатива	enchant		enchant.stat_2954116742|23227	1
+Активирует Инстинкт убийцы	enchant		enchant.stat_2954116742|56453	1
+Активирует Инферно Иклотля	enchant		enchant.stat_2954116742|32932	1
+Активирует Искатель неприятностей	enchant		enchant.stat_2954116742|44914	1
+Активирует Искромётный	enchant		enchant.stat_2954116742|33093	1
+Активирует Искры в глазах	enchant		enchant.stat_2954116742|5009	1
+Активирует Искрящая натура	enchant		enchant.stat_2954116742|26291	1
+Активирует Искусственный пожар	enchant		enchant.stat_2954116742|2814	1
+Активирует Искусство рукопашного боя	enchant		enchant.stat_2954116742|2113	1
+Активирует Испитая мощь	enchant		enchant.stat_2954116742|50912	1
+Активирует Источник	enchant		enchant.stat_2954116742|2021	1
+Активирует Исцеляющее отражение	enchant		enchant.stat_2954116742|9652	1
+Активирует Какофония	enchant		enchant.stat_2954116742|6514	1
+Активирует Калечащие токсины	enchant		enchant.stat_2954116742|43677	1
+Активирует Касание могилы	enchant		enchant.stat_2954116742|7782	1
+Активирует Катаклизм	enchant		enchant.stat_2954116742|54603	1
+Активирует Катализ	enchant		enchant.stat_2954116742|31433	1
+Активирует Катализатор призывателя	enchant		enchant.stat_2954116742|35356	1
+Активирует Каталитический взрыватель	enchant		enchant.stat_2954116742|29726	1
+Активирует Катапульта	enchant		enchant.stat_2954116742|9472	1
+Активирует Катись и бей	enchant		enchant.stat_2954116742|61112	1
+Активирует Кластерные бомбы	enchant		enchant.stat_2954116742|29514	1
+Активирует Климатические перемены	enchant		enchant.stat_2954116742|4627	1
+Активирует Клятва Братства	enchant		enchant.stat_2954116742|20677	1
+Активирует Коагуляция	enchant		enchant.stat_2954116742|9290	1
+Активирует Коготь Сакаваля	enchant		enchant.stat_2954116742|62237	1
+Активирует Коктейль призывателя	enchant		enchant.stat_2954116742|15740	1
+Активирует Колдовская интенсивность	enchant		enchant.stat_2954116742|19044	1
+Активирует Колдовская природа	enchant		enchant.stat_2954116742|16940	1
+Активирует Колдовские сгустки	enchant		enchant.stat_2954116742|46124	1
+Активирует Колдовские смеси	enchant		enchant.stat_2954116742|46972	1
+Активирует Колдовской расцвет	enchant		enchant.stat_2954116742|14324	1
+Активирует Колодец к роднику	enchant		enchant.stat_2954116742|50362	1
+Активирует Колодец силы	enchant		enchant.stat_2954116742|58198	1
+Активирует Коналл Затравленный	enchant		enchant.stat_2954116742|34617	1
+Активирует Контрстойка	enchant		enchant.stat_2954116742|27761	1
+Активирует Копатель могил	enchant		enchant.stat_2954116742|41905	1
+Активирует Копьё	enchant		enchant.stat_2954116742|10265	1
+Активирует Кормящий союзник	enchant		enchant.stat_2954116742|37266	1
+Активирует Короткий выстрел	enchant		enchant.stat_2954116742|46296	1
+Активирует Космическое воздействие	enchant		enchant.stat_2954116742|55835	1
+Активирует Костяная броня	enchant		enchant.stat_2954116742|33229	1
+Активирует Костяной шип	enchant		enchant.stat_2954116742|26563	1
+Активирует Кремация	enchant		enchant.stat_2954116742|19715	1
+Активирует Кремирующие крики	enchant		enchant.stat_2954116742|20511	1
+Активирует Крепкий барьер	enchant		enchant.stat_2954116742|27491	1
+Активирует Крепкий путник	enchant		enchant.stat_2954116742|52803	1
+Активирует Крепкий союзник	enchant		enchant.stat_2954116742|8791	1
+Активирует Крепкое варево	enchant		enchant.stat_2954116742|29274	1
+Активирует Крепкое пойло	enchant		enchant.stat_2954116742|28195	1
+Активирует Крепкое снаряжение	enchant		enchant.stat_2954116742|2843	1
+Активирует Кривое оружие	enchant		enchant.stat_2954116742|13708	1
+Активирует Кристаллическая плоть	enchant		enchant.stat_2954116742|61026	1
+Активирует Кристаллический Эликсир	enchant		enchant.stat_2954116742|38895	1
+Активирует Кристальная сопротивляемость	enchant		enchant.stat_2954116742|32151	1
+Активирует Кристальный иммунитет	enchant		enchant.stat_2954116742|5332	1
+Активирует Кровавые ритуалы	enchant		enchant.stat_2954116742|58215	1
+Активирует Кровопотеря	enchant		enchant.stat_2954116742|18308	1
+Активирует Кровопускание	enchant		enchant.stat_2954116742|54990	1
+Активирует Кровь волка	enchant		enchant.stat_2954116742|49214	1
+Активирует Крушитель бури	enchant		enchant.stat_2954116742|43139	1
+Активирует Кусачий мороз	enchant		enchant.stat_2954116742|38329	1
+Активирует Левая рука тьмы	enchant		enchant.stat_2954116742|19644	1
+Активирует Левый желудочек	enchant		enchant.stat_2954116742|4091	1
+Активирует Ледоход	enchant		enchant.stat_2954116742|48699	1
+Активирует Ледяная буря	enchant		enchant.stat_2954116742|23907	1
+Активирует Лимит Вызовов	enchant		enchant.stat_2954116742|338	1
+Активирует Личный контакт	enchant		enchant.stat_2954116742|34308	1
+Активирует Ловец клинков	enchant		enchant.stat_2954116742|17029	1
+Активирует Ловец снов	enchant		enchant.stat_2954116742|11838	1
+Активирует Ловкость Немого ветра	enchant		enchant.stat_2954116742|50239	1
+Активирует Ломающий льды	enchant		enchant.stat_2954116742|4031	1
+Активирует Лёгкая цель	enchant		enchant.stat_2954116742|64525	1
+Активирует Лёгок на подъём	enchant		enchant.stat_2954116742|55131	1
+Активирует Магнум опус	enchant		enchant.stat_2954116742|39568	1
+Активирует Манипуляция временем	enchant		enchant.stat_2954116742|24240	1
+Активирует Марафонец	enchant		enchant.stat_2954116742|64050	1
+Активирует Маска уловки	enchant		enchant.stat_2954116742|55193	1
+Активирует Массовая истерия	enchant		enchant.stat_2954116742|27108	1
+Активирует Массовое омоложение	enchant		enchant.stat_2954116742|34340	1
+Активирует Мастер клинка	enchant		enchant.stat_2954116742|32979	1
+Активирует Мастер луков	enchant		enchant.stat_2954116742|30341	1
+Активирует Мастер на все руки	enchant		enchant.stat_2954116742|16618	1
+Активирует Мастер порчи	enchant		enchant.stat_2954116742|40345	1
+Активирует Мастерство над временем	enchant		enchant.stat_2954116742|12412	1
+Активирует Медвежий рык	enchant		enchant.stat_2954116742|41620	1
+Активирует Медвежья шкура	enchant		enchant.stat_2954116742|41935	1
+Активирует Медленное горение	enchant		enchant.stat_2954116742|31326	1
+Активирует Меридиан души	enchant		enchant.stat_2954116742|52971	1
+Активирует Мертвые могут танцевать	enchant		enchant.stat_2954116742|30523	1
+Активирует Мерцание	enchant		enchant.stat_2954116742|53941	1
+Активирует Мерцающий мираж	enchant		enchant.stat_2954116742|5335	1
+Активирует Меткий стрелок	enchant		enchant.stat_2954116742|11526	1
+Активирует Механический гений	enchant		enchant.stat_2954116742|1403	1
+Активирует Милость Ронгокураи	enchant		enchant.stat_2954116742|25823	1
+Активирует Милость предков	enchant		enchant.stat_2954116742|27704	1
+Активирует Мистическая воля	enchant		enchant.stat_2954116742|3894	1
+Активирует Мистическая свирепость	enchant		enchant.stat_2954116742|52764	1
+Активирует Мистический камнепад	enchant		enchant.stat_2954116742|35046	1
+Активирует Многозадачность	enchant		enchant.stat_2954116742|8810	1
+Активирует Многократные атаки	enchant		enchant.stat_2954116742|25971	1
+Активирует Многоразовые боеприпасы	enchant		enchant.stat_2954116742|7062	1
+Активирует Могучая башня	enchant		enchant.stat_2954116742|10500	1
+Активирует Могучее заклинание	enchant		enchant.stat_2954116742|19125	1
+Активирует Могущество склепа	enchant		enchant.stat_2954116742|15287	1
+Активирует Молниеносный	enchant		enchant.stat_2954116742|13738	1
+Активирует Момент истины	enchant		enchant.stat_2954116742|17548	1
+Активирует Моргана, провидица бури	enchant		enchant.stat_2954116742|64770	1
+Активирует Мороз до костей	enchant		enchant.stat_2954116742|23427	1
+Активирует Морозный ступор	enchant		enchant.stat_2954116742|24721	1
+Активирует Морозостойкость	enchant		enchant.stat_2954116742|5686	1
+Активирует Мощные выстрелы	enchant		enchant.stat_2954116742|6178	1
+Активирует Мощь через край	enchant		enchant.stat_2954116742|65204	1
+Активирует Мстительная ярость	enchant		enchant.stat_2954116742|54937	1
+Активирует Мужество	enchant		enchant.stat_2954116742|46499	1
+Активирует Мысленное упорство	enchant		enchant.stat_2954116742|9226	1
+Активирует На выручку	enchant		enchant.stat_2954116742|30392	1
+Активирует Наводящий порядок	enchant		enchant.stat_2954116742|48565	1
+Активирует Надёжный барьер	enchant		enchant.stat_2954116742|4931	1
+Активирует Накопительные токсины	enchant		enchant.stat_2954116742|15986	1
+Активирует Налетающий зверь	enchant		enchant.stat_2954116742|29881	1
+Активирует Нападающий зверь	enchant		enchant.stat_2954116742|8916	1
+Активирует Напитанный бурей	enchant		enchant.stat_2954116742|38535	1
+Активирует Направленное наследие	enchant		enchant.stat_2954116742|5410	1
+Активирует Наслаждение кровью	enchant		enchant.stat_2954116742|18397	1
+Активирует Наследство Перандусов	enchant		enchant.stat_2954116742|56366	1
+Активирует Наставления Сакаваля	enchant		enchant.stat_2954116742|42070	1
+Активирует Наставник	enchant		enchant.stat_2954116742|35876	1
+Активирует Насыщающая мощь	enchant		enchant.stat_2954116742|24764	1
+Активирует Насыщение энергией	enchant		enchant.stat_2954116742|59387	1
+Активирует Насыщенная плоть	enchant		enchant.stat_2954116742|57110	1
+Активирует Не дать подойти	enchant		enchant.stat_2954116742|37302	1
+Активирует Небесная смесь	enchant		enchant.stat_2954116742|54425	1
+Активирует Неблагоприятный рост	enchant		enchant.stat_2954116742|4295	1
+Активирует Невидимая рука	enchant		enchant.stat_2954116742|14258	1
+Активирует Невозмутимость к холоду	enchant		enchant.stat_2954116742|4579	1
+Активирует Негласные узы	enchant		enchant.stat_2954116742|33585	1
+Активирует Неестественная стойкость	enchant		enchant.stat_2954116742|4547	1
+Активирует Незрячий	enchant		enchant.stat_2954116742|51602	1
+Активирует Неизбежный конец	enchant		enchant.stat_2954116742|59214	1
+Активирует Неизбывный ужас	enchant		enchant.stat_2954116742|56063	1
+Активирует Неистовство	enchant		enchant.stat_2954116742|40270	1
+Активирует Неистовый воевода	enchant		enchant.stat_2954116742|53187	1
+Активирует Некролит	enchant		enchant.stat_2954116742|14799	1
+Активирует Некромантический барьер	enchant		enchant.stat_2954116742|10499	1
+Активирует Некрэктомия	enchant		enchant.stat_2954116742|55982	1
+Активирует Нематериальность	enchant		enchant.stat_2954116742|19156	1
+Активирует Неминуемая гибель	enchant		enchant.stat_2954116742|21748	1
+Активирует Ненасытность Китавы	enchant		enchant.stat_2954116742|5580	1
+Активирует Необузданный	enchant		enchant.stat_2954116742|10169	1
+Активирует Неожиданная прыть	enchant		enchant.stat_2954116742|31189	1
+Активирует Неостановимый барьер	enchant		enchant.stat_2954116742|33978	1
+Активирует Неотвратимость	enchant		enchant.stat_2954116742|51867	1
+Активирует Неотвратимый хлад	enchant		enchant.stat_2954116742|47270	1
+Активирует Неповоротливый удар	enchant		enchant.stat_2954116742|4673	1
+Активирует Непокорность	enchant		enchant.stat_2954116742|32354	1
+Активирует Непоправимый	enchant		enchant.stat_2954116742|22626	1
+Активирует Непреклонность	enchant		enchant.stat_2954116742|10774	1
+Активирует Непреклонный	enchant		enchant.stat_2954116742|1352	1
+Активирует Непробиваемый панцирь	enchant		enchant.stat_2954116742|65023	1
+Активирует Непрощающий	enchant		enchant.stat_2954116742|8881	1
+Активирует Нескованный	enchant		enchant.stat_2954116742|32543	1
+Активирует Несломимый	enchant		enchant.stat_2954116742|13489	1
+Активирует Несмертельность	enchant		enchant.stat_2954116742|36630	1
+Активирует Нестабильные гранаты	enchant		enchant.stat_2954116742|17882	1
+Активирует Несущий огонь	enchant		enchant.stat_2954116742|54911	1
+Активирует Неудержимые силы	enchant		enchant.stat_2954116742|64543	1
+Активирует Неукротимая кровь	enchant		enchant.stat_2954116742|35792	1
+Активирует Неумолимые падшие	enchant		enchant.stat_2954116742|55180	1
+Активирует Неупокоенные мертвецы	enchant		enchant.stat_2954116742|38972	1
+Активирует Неустанный шёпот	enchant		enchant.stat_2954116742|16499	1
+Активирует Нечестивый командир	enchant		enchant.stat_2954116742|54814	1
+Активирует Нечистое исцеление	enchant		enchant.stat_2954116742|36507	1
+Активирует Оберегающий идол	enchant		enchant.stat_2954116742|31925	1
+Активирует Обжигающий жар	enchant		enchant.stat_2954116742|39884	1
+Активирует Обманчивая монета	enchant		enchant.stat_2954116742|19206	1
+Активирует Обмотанный колчан	enchant		enchant.stat_2954116742|30132	1
+Активирует Ободряющее лидерство	enchant		enchant.stat_2954116742|34553	1
+Активирует Ободряющее сотворение	enchant		enchant.stat_2954116742|10727	1
+Активирует Ободряющий клич	enchant		enchant.stat_2954116742|26070	1
+Активирует Обращение в пепел	enchant		enchant.stat_2954116742|53294	1
+Активирует Обречённый на смерть	enchant		enchant.stat_2954116742|36976	1
+Активирует Обречённый на страдания	enchant		enchant.stat_2954116742|63830	1
+Активирует Общая электрификация	enchant		enchant.stat_2954116742|27875	1
+Активирует Общительность	enchant		enchant.stat_2954116742|10315	1
+Активирует Оглушающие крики	enchant		enchant.stat_2954116742|38053	1
+Активирует Оглушение и избиение	enchant		enchant.stat_2954116742|11886	1
+Активирует Огненное дыхание	enchant		enchant.stat_2954116742|24655	1
+Активирует Огнеход	enchant		enchant.stat_2954116742|62963	1
+Активирует Ограниченные возможности	enchant		enchant.stat_2954116742|54805	1
+Активирует Огромная свита	enchant		enchant.stat_2954116742|46365	1
+Активирует Один за всех	enchant		enchant.stat_2954116742|35918	1
+Активирует Одинокий воин	enchant		enchant.stat_2954116742|12964	1
+Активирует Одряхляющее проклятие	enchant		enchant.stat_2954116742|5594	1
+Активирует Ожесточение	enchant		enchant.stat_2954116742|65193	1
+Активирует Оживление	enchant		enchant.stat_2954116742|35809	1
+Активирует Оживляющие сгустки	enchant		enchant.stat_2954116742|63739	1
+Активирует Озаряющий разряд	enchant		enchant.stat_2954116742|50498	1
+Активирует Окостенение	enchant		enchant.stat_2954116742|58183	1
+Активирует Оледенение	enchant		enchant.stat_2954116742|41972	1
+Активирует Омертвевшая плоть	enchant		enchant.stat_2954116742|59541	1
+Активирует Омертвляющее касание	enchant		enchant.stat_2954116742|11376	1
+Активирует Опаление Нгамаху	enchant		enchant.stat_2954116742|24438	1
+Активирует Опасное цветение	enchant		enchant.stat_2954116742|7128	1
+Активирует Опустошение	enchant		enchant.stat_2954116742|1155	1
+Активирует Опытные орудия	enchant		enchant.stat_2954116742|57785	1
+Активирует Осада	enchant		enchant.stat_2954116742|45599	1
+Активирует Освящённая корона	enchant		enchant.stat_2954116742|1823	1
+Активирует Осенний лес	enchant		enchant.stat_2954116742|28272	1
+Активирует Осколки	enchant		enchant.stat_2954116742|7449	1
+Активирует Ослабевающие помехи	enchant		enchant.stat_2954116742|25211	1
+Активирует Осмотрительный уворот	enchant		enchant.stat_2954116742|64650	1
+Активирует Остаточные волны	enchant		enchant.stat_2954116742|50253	1
+Активирует Остаточный образ	enchant		enchant.stat_2954116742|4716	1
+Активирует Острый клинок	enchant		enchant.stat_2954116742|53150	1
+Активирует Острый коготь	enchant		enchant.stat_2954116742|61703	1
+Активирует Отбивание вскользь	enchant		enchant.stat_2954116742|56488	1
+Активирует Отвар Лавианги	enchant		enchant.stat_2954116742|8607	1
+Активирует Отвар Тукохамы	enchant		enchant.stat_2954116742|53131	1
+Активирует Отверждение материала	enchant		enchant.stat_2954116742|27513	1
+Активирует Отголоски Вызова	enchant		enchant.stat_2954116742|24491	1
+Активирует Отгремевший	enchant		enchant.stat_2954116742|62185	1
+Активирует Отложенная опасность	enchant		enchant.stat_2954116742|45329	1
+Активирует Отмщение	enchant		enchant.stat_2954116742|3188	1
+Активирует Отношения на расстоянии	enchant		enchant.stat_2954116742|31826	1
+Активирует Отогрей сердце	enchant		enchant.stat_2954116742|12998	1
+Активирует Отпор бури	enchant		enchant.stat_2954116742|22726	1
+Активирует Отражающее парирование	enchant		enchant.stat_2954116742|33400	1
+Активирует Отскок	enchant		enchant.stat_2954116742|63541	1
+Активирует Отталкивание	enchant		enchant.stat_2954116742|10029	1
+Активирует Отчаянные времена	enchant		enchant.stat_2954116742|56616	1
+Активирует Отчаянный боец	enchant		enchant.stat_2954116742|59208	1
+Активирует Отчаянье Лунарис	enchant		enchant.stat_2954116742|53835	1
+Активирует Охват территории	enchant		enchant.stat_2954116742|7542	1
+Активирует Охотник	enchant		enchant.stat_2954116742|48617	1
+Активирует Охотник за наживой	enchant		enchant.stat_2954116742|23244	1
+Активирует Охотничий азарт	enchant		enchant.stat_2954116742|60034	1
+Активирует Охотничий компаньон	enchant		enchant.stat_2954116742|32655	1
+Активирует Очищение Дриохт	enchant		enchant.stat_2954116742|1502	1
+Активирует Очищенная мощь	enchant		enchant.stat_2954116742|4544	1
+Активирует Ошеломление	enchant		enchant.stat_2954116742|38342	1
+Активирует Ошеломляющая ладонь	enchant		enchant.stat_2954116742|39881	1
+Активирует Ошеломляющая подсечка	enchant		enchant.stat_2954116742|1420	1
+Активирует Ошеломляющие раны	enchant		enchant.stat_2954116742|61104	1
+Активирует Ошеломляющие удары	enchant		enchant.stat_2954116742|47514	1
+Активирует Ощути землю	enchant		enchant.stat_2954116742|9968	1
+Активирует Пагуба	enchant		enchant.stat_2954116742|14343	1
+Активирует Пакт Просперо	enchant		enchant.stat_2954116742|27417	1
+Активирует Пальба на авось	enchant		enchant.stat_2954116742|23736	1
+Активирует Паранойя	enchant		enchant.stat_2954116742|24766	1
+Активирует Первобытная защита	enchant		enchant.stat_2954116742|31364	1
+Активирует Первобытная свирепость	enchant		enchant.stat_2954116742|28892	1
+Активирует Первобытное раздирание	enchant		enchant.stat_2954116742|50884	1
+Активирует Первобытный рост	enchant		enchant.stat_2954116742|32071	1
+Активирует Первые учения Хранителя	enchant		enchant.stat_2954116742|59657	1
+Активирует Первый Полый Принцип	enchant		enchant.stat_2954116742|49356	1
+Активирует Первый подход	enchant		enchant.stat_2954116742|29527	1
+Активирует Перегрузка	enchant		enchant.stat_2954116742|47635	1
+Активирует Перекрёстный удар	enchant		enchant.stat_2954116742|45488	1
+Активирует Переливание крови	enchant		enchant.stat_2954116742|48524	1
+Активирует Переменный ток	enchant		enchant.stat_2954116742|23764	1
+Активирует Перенесённое страдание	enchant		enchant.stat_2954116742|15443	1
+Активирует Переработка мяса	enchant		enchant.stat_2954116742|25620	1
+Активирует Перефокусировка	enchant		enchant.stat_2954116742|26447	1
+Активирует Песок в глаза	enchant		enchant.stat_2954116742|25619	1
+Активирует Песок в кармане	enchant		enchant.stat_2954116742|58426	1
+Активирует Печать льда	enchant		enchant.stat_2954116742|40803	1
+Активирует Печать молнии	enchant		enchant.stat_2954116742|46024	1
+Активирует Печать огня	enchant		enchant.stat_2954116742|63037	1
+Активирует Пиромант	enchant		enchant.stat_2954116742|14265	1
+Активирует Плавящий огонь	enchant		enchant.stat_2954116742|43939	1
+Активирует Плетёные перчатки	enchant		enchant.stat_2954116742|51446	1
+Активирует Плохая переносимость	enchant		enchant.stat_2954116742|42959	1
+Активирует По твоему приказу	enchant		enchant.stat_2954116742|35560	1
+Активирует Повелитель кошмаров	enchant		enchant.stat_2954116742|33240	1
+Активирует Повелитель шквала	enchant		enchant.stat_2954116742|27779	1
+Активирует Повторные взрывы	enchant		enchant.stat_2954116742|65468	1
+Активирует Повышенная боеготовность	enchant		enchant.stat_2954116742|30456	1
+Активирует Под рукой	enchant		enchant.stat_2954116742|35581	1
+Активирует Подавление	enchant		enchant.stat_2954116742|25513	1
+Активирует Подавляющий удар	enchant		enchant.stat_2954116742|57388	1
+Активирует Податливая плоть	enchant		enchant.stat_2954116742|38111	1
+Активирует Подающий пример	enchant		enchant.stat_2954116742|40687	1
+Активирует Подготовка к взрыву	enchant		enchant.stat_2954116742|26356	1
+Активирует Подготовленное восстановление	enchant		enchant.stat_2954116742|8827	1
+Активирует Поджигатель	enchant		enchant.stat_2954116742|12245	1
+Активирует Подзарядка	enchant		enchant.stat_2954116742|40399	1
+Активирует Подкрепление	enchant		enchant.stat_2954116742|56388	1
+Активирует Подлый удар	enchant		enchant.stat_2954116742|22864	1
+Активирует Подрывник	enchant		enchant.stat_2954116742|38570	1
+Активирует Подстановка	enchant		enchant.stat_2954116742|44322	1
+Активирует Подтянутая плоть	enchant		enchant.stat_2954116742|48774	1
+Активирует Подчинение стихий	enchant		enchant.stat_2954116742|12611	1
+Активирует Поиск судьбы	enchant		enchant.stat_2954116742|3921	1
+Активирует Покров холода	enchant		enchant.stat_2954116742|35618	1
+Активирует Покровительство чащи	enchant		enchant.stat_2954116742|56893	1
+Активирует Полимат	enchant		enchant.stat_2954116742|57047	1
+Активирует Полированное железо	enchant		enchant.stat_2954116742|27950	1
+Активирует Полная очередь	enchant		enchant.stat_2954116742|33887	1
+Активирует Полное восстановление	enchant		enchant.stat_2954116742|37543	1
+Активирует Полное сжигание	enchant		enchant.stat_2954116742|28482	1
+Активирует Полный контакт	enchant		enchant.stat_2954116742|56997	1
+Активирует Поломка	enchant		enchant.stat_2954116742|21453	1
+Активирует Полумесяц Арохонгуи	enchant		enchant.stat_2954116742|51820	1
+Активирует Поменять ход событий	enchant		enchant.stat_2954116742|4985	1
+Активирует Поражение	enchant		enchant.stat_2954116742|46696	1
+Активирует Поражённый громом	enchant		enchant.stat_2954116742|63585	1
+Активирует Порыв клинков	enchant		enchant.stat_2954116742|2394	1
+Активирует Последний залп	enchant		enchant.stat_2954116742|2999	1
+Активирует Последний рубеж	enchant		enchant.stat_2954116742|2397	1
+Активирует Посмертная подлость	enchant		enchant.stat_2954116742|24062	1
+Активирует Посреди орд	enchant		enchant.stat_2954116742|20558	1
+Активирует Поток Тасалио	enchant		enchant.stat_2954116742|43396	1
+Активирует Поток времени	enchant		enchant.stat_2954116742|32128	1
+Активирует Поток жизни	enchant		enchant.stat_2954116742|59438	1
+Активирует Поток эфира	enchant		enchant.stat_2954116742|16256	1
+Активирует Правая рука тьмы	enchant		enchant.stat_2954116742|8957	1
+Активирует Практикующий вызыватель	enchant		enchant.stat_2954116742|41753	1
+Активирует Предвестник рока	enchant		enchant.stat_2954116742|57190	1
+Активирует Предвкушение	enchant		enchant.stat_2954116742|62431	1
+Активирует Предел жара	enchant		enchant.stat_2954116742|61354	1
+Активирует Предел мороза	enchant		enchant.stat_2954116742|50715	1
+Активирует Предел разрушения	enchant		enchant.stat_2954116742|7777	1
+Активирует Предел шока	enchant		enchant.stat_2954116742|29800	1
+Активирует Пределы насыщения	enchant		enchant.stat_2954116742|38965	1
+Активирует Презрение пустыни	enchant		enchant.stat_2954116742|37967	1
+Активирует Прекрасная возможность	enchant		enchant.stat_2954116742|60404	1
+Активирует Прибивание	enchant		enchant.stat_2954116742|31745	1
+Активирует Приближение	enchant		enchant.stat_2954116742|55568	1
+Активирует Привычная кожа	enchant		enchant.stat_2954116742|43250	1
+Активирует Придавить их	enchant		enchant.stat_2954116742|4447	1
+Активирует Прижми и беги	enchant		enchant.stat_2954116742|60083	1
+Активирует Призматический страж	enchant		enchant.stat_2954116742|62034	1
+Активирует Призрачный барьер	enchant		enchant.stat_2954116742|34324	1
+Активирует Прикончи их	enchant		enchant.stat_2954116742|29899	1
+Активирует Прикосновение к волшебству	enchant		enchant.stat_2954116742|27626	1
+Активирует Прилив адреналина	enchant		enchant.stat_2954116742|17340	1
+Активирует Прилив крови	enchant		enchant.stat_2954116742|39083	1
+Активирует Пристрастие к зелью	enchant		enchant.stat_2954116742|48974	1
+Активирует Притворство	enchant		enchant.stat_2954116742|5207	1
+Активирует Притяжение сгустков	enchant		enchant.stat_2954116742|1506	1
+Активирует Пробивание сопротивления огню	enchant		enchant.stat_2954116742|19391	1
+Активирует Пробивающие снаряды	enchant		enchant.stat_2954116742|56016	1
+Активирует Пробитое лёгкое	enchant		enchant.stat_2954116742|13482	1
+Активирует Пробой	enchant		enchant.stat_2954116742|17330	1
+Активирует Провидение Владыки	enchant		enchant.stat_2954116742|58894	1
+Активирует Проводник энергии	enchant		enchant.stat_2954116742|15083	1
+Активирует Проводящий охват	enchant		enchant.stat_2954116742|52257	1
+Активирует Проворная сила	enchant		enchant.stat_2954116742|40292	1
+Активирует Продвинутые боеприпасы	enchant		enchant.stat_2954116742|43829	1
+Активирует Прожорливость	enchant		enchant.stat_2954116742|46060	1
+Активирует Прозрачность	enchant		enchant.stat_2954116742|51891	1
+Активирует Промедление	enchant		enchant.stat_2954116742|54998	1
+Активирует Промокший	enchant		enchant.stat_2954116742|40073	1
+Активирует Пронзание сердца	enchant		enchant.stat_2954116742|7651	1
+Активирует Пронзающий выстрел	enchant		enchant.stat_2954116742|4534	1
+Активирует Пронзающий коготь	enchant		enchant.stat_2954116742|17260	1
+Активирует Пронзающий лёд	enchant		enchant.stat_2954116742|9421	1
+Активирует Пропитка	enchant		enchant.stat_2954116742|14383	1
+Активирует Прореживание орд	enchant		enchant.stat_2954116742|36341	1
+Активирует Прореха в межмирье	enchant		enchant.stat_2954116742|2344	1
+Активирует Просушенная плоть	enchant		enchant.stat_2954116742|23939	1
+Активирует Прямо в лицо	enchant		enchant.stat_2954116742|57379	1
+Активирует Прямой выстрел	enchant		enchant.stat_2954116742|45777	1
+Активирует Прямой подход	enchant		enchant.stat_2954116742|24483	1
+Активирует Пустота	enchant		enchant.stat_2954116742|3492	1
+Активирует Пушистое оперение	enchant		enchant.stat_2954116742|60764	1
+Активирует Пылающее оружие	enchant		enchant.stat_2954116742|25753	1
+Активирует Равновесие	enchant		enchant.stat_2954116742|61404	1
+Активирует Разбивание	enchant		enchant.stat_2954116742|48658	1
+Активирует Разбивающая ладонь	enchant		enchant.stat_2954116742|41811	1
+Активирует Разбивающее оцепенение	enchant		enchant.stat_2954116742|64415	1
+Активирует Разбивающие когти	enchant		enchant.stat_2954116742|30395	1
+Активирует Разбивающий удар	enchant		enchant.stat_2954116742|53527	1
+Активирует Развитые рефлексы	enchant		enchant.stat_2954116742|51707	1
+Активирует Разграбление	enchant		enchant.stat_2954116742|10602	1
+Активирует Раздувшееся пламя	enchant		enchant.stat_2954116742|60464	1
 Активирует Разложение каждые 1.2 м пройденного расстояния	explicit		explicit.stat_3371943724	1
+Активирует Размытые движения	enchant		enchant.stat_2954116742|42177	1
+Активирует Разорение	enchant		enchant.stat_2954116742|40926,enchant.stat_2954116742|48006	1
+Активирует Разрезание	enchant		enchant.stat_2954116742|2511	1
+Активирует Разросшиеся сорняки	enchant		enchant.stat_2954116742|45874	1
+Активирует Разрушение	enchant		enchant.stat_2954116742|35220,enchant.stat_2954116742|8483	1
+Активирует Разрушительные устройства	enchant		enchant.stat_2954116742|37688	1
+Активирует Разрывающий клинок	enchant		enchant.stat_2954116742|59263	1
+Активирует Рапира	enchant		enchant.stat_2954116742|6229	1
+Активирует Раскалённый удар	enchant		enchant.stat_2954116742|42390	1
+Активирует Раскаты грома	enchant		enchant.stat_2954116742|5703	1
+Активирует Раскол земли	enchant		enchant.stat_2954116742|20251	1
+Активирует Расколотый выстрел	enchant		enchant.stat_2954116742|42302	1
+Активирует Расколотый кристалл	enchant		enchant.stat_2954116742|49740	1
+Активирует Расплавленная сущность	enchant		enchant.stat_2954116742|11392	1
+Активирует Расплавленный коготь	enchant		enchant.stat_2954116742|36100	1
+Активирует Расплавленный панцирь	enchant		enchant.stat_2954116742|51868	1
+Активирует Расплата	enchant		enchant.stat_2954116742|17762	1
+Активирует Расправа	enchant		enchant.stat_2954116742|20414	1
+Активирует Расправа над врагами	enchant		enchant.stat_2954116742|58939	1
+Активирует Распространяя шок	enchant		enchant.stat_2954116742|11578	1
+Активирует Растущая опасность	enchant		enchant.stat_2954116742|13844	1
+Активирует Растущая суматоха	enchant		enchant.stat_2954116742|42032	1
+Активирует Растущая толпа	enchant		enchant.stat_2954116742|14945	1
+Активирует Расходная армия	enchant		enchant.stat_2954116742|47420	1
+Активирует Расцвет души	enchant		enchant.stat_2954116742|51169	1
+Активирует Расщепление психики	enchant		enchant.stat_2954116742|38614	1
+Активирует Рвение	enchant		enchant.stat_2954116742|21537	1
+Активирует Рвение предков	enchant		enchant.stat_2954116742|2575	1
+Активирует Реверберация	enchant		enchant.stat_2954116742|8660	1
+Активирует Ревущая обезьяна	enchant		enchant.stat_2954116742|48734	1
+Активирует Ревущее пламя	enchant		enchant.stat_2954116742|60692	1
+Активирует Ревущие крики	enchant		enchant.stat_2954116742|28613	1
+Активирует Регулярный приём	enchant		enchant.stat_2954116742|15030	1
+Активирует Режущая стойка	enchant		enchant.stat_2954116742|33216	1
+Активирует Резонанс	enchant		enchant.stat_2954116742|7302	1
+Активирует Реки крови	enchant		enchant.stat_2954116742|665	1
+Активирует Решимость	enchant		enchant.stat_2954116742|40325	1
+Активирует Решительная расправа	enchant		enchant.stat_2954116742|56860	1
+Активирует Решительное отступление	enchant		enchant.stat_2954116742|17664	1
+Активирует Решительный охват	enchant		enchant.stat_2954116742|25361	1
+Активирует Ритм льда	enchant		enchant.stat_2954116742|13693	1
+Активирует Ритм огня	enchant		enchant.stat_2954116742|37619	1
+Активирует Ритуалы плоти	enchant		enchant.stat_2954116742|21164	1
+Активирует Рогатка	enchant		enchant.stat_2954116742|55308	1
+Активирует Рубцевание	enchant		enchant.stat_2954116742|37408	1
+Активирует Рунический шлем	enchant		enchant.stat_2954116742|18959	1
+Активирует Рыхлая плоть	enchant		enchant.stat_2954116742|13542	1
+Активирует Рыцарь Изаро	enchant		enchant.stat_2954116742|9863	1
+Активирует Рыцарь Тарка	enchant		enchant.stat_2954116742|1861	1
+Активирует Рыцарь Титуса	enchant		enchant.stat_2954116742|24736	1
+Активирует Рёв Каома	enchant		enchant.stat_2954116742|60955	1
+Активирует Самосожжение	enchant		enchant.stat_2954116742|23630	1
+Активирует Сброс кожи	enchant		enchant.stat_2954116742|15644	1
+Активирует Свалка	enchant		enchant.stat_2954116742|51129	1
+Активирует Сверхвосприимчивость	enchant		enchant.stat_2954116742|52199	1
+Активирует Свет Сирэл Тарта	enchant		enchant.stat_2954116742|21213	1
+Активирует Свирепость	enchant		enchant.stat_2954116742|63255	1
+Активирует Свирепость Морской гнили	enchant		enchant.stat_2954116742|9535	1
+Активирует Свирепый бык	enchant		enchant.stat_2954116742|45370	1
+Активирует Свобода движений	enchant		enchant.stat_2954116742|51606	1
+Активирует Свободный огонь	enchant		enchant.stat_2954116742|20008	1
+Активирует Святой защитник	enchant		enchant.stat_2954116742|23078	1
+Активирует Святость	enchant		enchant.stat_2954116742|34531	1
+Активирует Сделано на совесть	enchant		enchant.stat_2954116742|44952	1
+Активирует Сдержанное сотворение	enchant		enchant.stat_2954116742|34300	1
+Активирует Секреты сфер	enchant		enchant.stat_2954116742|52229	1
+Активирует Сердечные ткани	enchant		enchant.stat_2954116742|35966	1
+Активирует Сердце храбрых	enchant		enchant.stat_2954116742|16820	1
+Активирует Силовая волна	enchant		enchant.stat_2954116742|48103	1
+Активирует Силы природы	enchant		enchant.stat_2954116742|3985	1
+Активирует Сильный мороз	enchant		enchant.stat_2954116742|4959	1
+Активирует Символ непокорности	enchant		enchant.stat_2954116742|53367	1
+Активирует Сказочный олень	enchant		enchant.stat_2954116742|7847	1
+Активирует Скапливающиеся токсины	enchant		enchant.stat_2954116742|63759	1
+Активирует Сковывающие препятствия	enchant		enchant.stat_2954116742|60273	1
+Активирует Скользкий лёд	enchant		enchant.stat_2954116742|23362	1
+Активирует Скорость побега	enchant		enchant.stat_2954116742|17854	1
+Активирует Славное предвкушение	enchant		enchant.stat_2954116742|63031	1
+Активирует Слепящий удар	enchant		enchant.stat_2954116742|20916	1
+Активирует Слияние	enchant		enchant.stat_2954116742|3215	1
+Активирует Служитель крипты	enchant		enchant.stat_2954116742|7706	1
+Активирует Смазанное оружие	enchant		enchant.stat_2954116742|44330	1
+Активирует Смелый аватар	enchant		enchant.stat_2954116742|43423	1
+Активирует Смертельное процветание	enchant		enchant.stat_2954116742|49618	1
+Активирует Смертоносные Вызовы	enchant		enchant.stat_2954116742|29288	1
+Активирует Смерть издалека	enchant		enchant.stat_2954116742|8904	1
+Активирует Смесь инженера ужаса	enchant		enchant.stat_2954116742|32858	1
+Активирует Смотритель склепа	enchant		enchant.stat_2954116742|4810	1
+Активирует Снарядный бастион	enchant		enchant.stat_2954116742|19236	1
+Активирует Снова в деле	enchant		enchant.stat_2954116742|33059	1
+Активирует Сноровка	enchant		enchant.stat_2954116742|58397	1
+Активирует Сокрушающее правосудие	enchant		enchant.stat_2954116742|35739	1
+Активирует Сокрушающий страх	enchant		enchant.stat_2954116742|7668	1
+Активирует Сокрушительные удары	enchant		enchant.stat_2954116742|39347	1
+Активирует Сокрушительный приговор	enchant		enchant.stat_2954116742|18505	1
+Активирует Солнцестояние Рамако	enchant		enchant.stat_2954116742|62609	1
+Активирует Солёный панцирь	enchant		enchant.stat_2954116742|53935	1
+Активирует Сопутствие волка	enchant		enchant.stat_2954116742|5191	1
+Активирует Сопутствие гадюки	enchant		enchant.stat_2954116742|34478	1
+Активирует Сопутствие кошки	enchant		enchant.stat_2954116742|1448	1
+Активирует Сопутствие мамбы	enchant		enchant.stat_2954116742|47853	1
+Активирует Сопутствие обезьяны	enchant		enchant.stat_2954116742|712	1
+Активирует Сопутствие совы	enchant		enchant.stat_2954116742|52568	1
+Активирует Сорванная защита	enchant		enchant.stat_2954116742|33922	1
+Активирует Сосуд крови	enchant		enchant.stat_2954116742|6475	1
+Активирует Сотворение каскадов	enchant		enchant.stat_2954116742|44005	1
+Активирует Сотрясающая атака	enchant		enchant.stat_2954116742|36931	1
+Активирует Сотрясения	enchant		enchant.stat_2954116742|1087	1
+Активирует Сохранение	enchant		enchant.stat_2954116742|32951	1
+Активирует Спагеттификация	enchant		enchant.stat_2954116742|34473	1
+Активирует Специализированные выстрелы	enchant		enchant.stat_2954116742|14602	1
+Активирует Спланированный отход	enchant		enchant.stat_2954116742|8531	1
+Активирует Сплачивающая фигура	enchant		enchant.stat_2954116742|55450	1
+Активирует Срочный зов	enchant		enchant.stat_2954116742|1169	1
+Активирует Стены льда	enchant		enchant.stat_2954116742|55847	1
+Активирует Стигматы	enchant		enchant.stat_2954116742|47441	1
+Активирует Стильный изгиб	enchant		enchant.stat_2954116742|60138	1
+Активирует Стимуляторы	enchant		enchant.stat_2954116742|7163	1
+Активирует Стиратель разума	enchant		enchant.stat_2954116742|45632	1
+Активирует Стой и стреляй	enchant		enchant.stat_2954116742|5802	1
+Активирует Стратегия бегства	enchant		enchant.stat_2954116742|5227	1
+Активирует Стрельба на бегу	enchant		enchant.stat_2954116742|53566	1
+Активирует Стремительный песок	enchant		enchant.stat_2954116742|42354	1
+Активирует Стремительный полёт	enchant		enchant.stat_2954116742|56714	1
+Активирует Стремительный удар	enchant		enchant.stat_2954116742|7604	1
+Активирует Студёные когти	enchant		enchant.stat_2954116742|17725	1
+Активирует Сумасшествие в костях	enchant		enchant.stat_2954116742|23738	1
+Активирует Суматошные взмахи	enchant		enchant.stat_2954116742|28441	1
+Активирует Сумбурность	enchant		enchant.stat_2954116742|20032	1
+Активирует Суровая зима	enchant		enchant.stat_2954116742|26331	1
+Активирует Сфокусированное поддержание	enchant		enchant.stat_2954116742|33730	1
+Активирует Счастливая кроличья лапка	enchant		enchant.stat_2954116742|59303	1
+Активирует Сырая мана	enchant		enchant.stat_2954116742|3567	1
+Активирует Сюрикен	enchant		enchant.stat_2954116742|37742	1
+Активирует Тактическое отступление	enchant		enchant.stat_2954116742|17825	1
+Активирует Талисман охотника	enchant		enchant.stat_2954116742|33099	1
+Активирует Танец битвы	enchant		enchant.stat_2954116742|3608	1
+Активирует Танец с тенями	enchant		enchant.stat_2954116742|13457	1
+Активирует Твёрдая защита	enchant		enchant.stat_2954116742|34908	1
+Активирует Твёрдая решимость	enchant		enchant.stat_2954116742|26479	1
+Активирует Терзание	enchant		enchant.stat_2954116742|52977	1
+Активирует Терпимость к токсинам	enchant		enchant.stat_2954116742|2134	1
+Активирует Тесное пространство	enchant		enchant.stat_2954116742|38479	1
+Активирует Техника сокола	enchant		enchant.stat_2954116742|31172	1
+Активирует Течение энергии	enchant		enchant.stat_2954116742|50687	1
+Активирует Титанический	enchant		enchant.stat_2954116742|65160	1
+Активирует Толстые артерии	enchant		enchant.stat_2954116742|35849	1
+Активирует Тонкий лёд	enchant		enchant.stat_2954116742|19722	1
+Активирует Точная очередь	enchant		enchant.stat_2954116742|19337	1
+Активирует Точно приставленный нож	enchant		enchant.stat_2954116742|49661	1
+Активирует Точное место	enchant		enchant.stat_2954116742|13895	1
+Активирует Точное прицеливание	enchant		enchant.stat_2954116742|50795	1
+Активирует Точный выпад	enchant		enchant.stat_2954116742|9227	1
+Активирует Трон из клинков	enchant		enchant.stat_2954116742|53600	1
+Активирует Тщательное планирование	enchant		enchant.stat_2954116742|17955,enchant.stat_2954116742|47994	1
+Активирует Тяжеловес	enchant		enchant.stat_2954116742|5642	1
+Активирует Тяжёлая броня	enchant		enchant.stat_2954116742|59589	1
+Активирует Тяжёлое вооружение	enchant		enchant.stat_2954116742|41512	1
+Активирует Тяжёлый боеприпас	enchant		enchant.stat_2954116742|11826	1
+Активирует Тяжёлый клинок	enchant		enchant.stat_2954116742|27290	1
+Активирует Тёмная энтропия	enchant		enchant.stat_2954116742|20495	1
+Активирует Тёмные элементы	enchant		enchant.stat_2954116742|63074	1
+Активирует Убийца гигантов	enchant		enchant.stat_2954116742|9020	1
+Активирует Увечащий удар	enchant		enchant.stat_2954116742|41580	1
+Активирует Увлекательное товарищество	enchant		enchant.stat_2954116742|32799	1
+Активирует Увядание	enchant		enchant.stat_2954116742|44373	1
+Активирует Удар по черепу	enchant		enchant.stat_2954116742|63451	1
+Активирует Ударная сила	enchant		enchant.stat_2954116742|64443	1
+Активирует Удачный расклад	enchant		enchant.stat_2954116742|19546	1
+Активирует Удобная мишень	enchant		enchant.stat_2954116742|12906	1
+Активирует Удушение	enchant		enchant.stat_2954116742|54640	1
+Активирует Укрепляющая кровь	enchant		enchant.stat_2954116742|35855	1
+Активирует Укреплённая позиция	enchant		enchant.stat_2954116742|53607	1
+Активирует Укреплённая эгида	enchant		enchant.stat_2954116742|23940	1
+Активирует Укреплённый флакон	enchant		enchant.stat_2954116742|29875	1
+Активирует Укрытие в долу	enchant		enchant.stat_2954116742|12750	1
+Активирует Укус природы	enchant		enchant.stat_2954116742|53265	1
+Активирует Улучшенные атаки	enchant		enchant.stat_2954116742|56237	1
+Активирует Улучшенный барьер	enchant		enchant.stat_2954116742|44299	1
+Активирует Умаление	enchant		enchant.stat_2954116742|7338	1
+Активирует Умелое отклонение	enchant		enchant.stat_2954116742|52180	1
+Активирует Умелый охотник	enchant		enchant.stat_2954116742|42714	1
+Активирует Умерщвление плоти	enchant		enchant.stat_2954116742|44917	1
+Активирует Унаследованная сила	enchant		enchant.stat_2954116742|46683	1
+Активирует Универсальное оружие	enchant		enchant.stat_2954116742|4238	1
+Активирует Упреждающий удар	enchant		enchant.stat_2954116742|21380	1
+Активирует Упреждение	enchant		enchant.stat_2954116742|50673	1
+Активирует Урон при превращении	enchant		enchant.stat_2954116742|57617	1
+Активирует Усиленные токсины	enchant		enchant.stat_2954116742|38628	1
+Активирует Усиливающее насыщение	enchant		enchant.stat_2954116742|8782	1
+Активирует Усиливающие останки	enchant		enchant.stat_2954116742|8397	1
+Активирует Усиливающие сгустки	enchant		enchant.stat_2954116742|40985	1
+Активирует Ускорение	enchant		enchant.stat_2954116742|43082	1
+Активирует Ускоряющий барьер	enchant		enchant.stat_2954116742|44293	1
+Активирует Усталый путник	enchant		enchant.stat_2954116742|26363	1
+Активирует Устойчивый барьер	enchant		enchant.stat_2954116742|62230	1
+Активирует Устрашающий паралич	enchant		enchant.stat_2954116742|22532	1
+Активирует Усугубление	enchant		enchant.stat_2954116742|6655	1
+Активирует Утеплённые ботинки	enchant		enchant.stat_2954116742|9736	1
+Активирует Учения Икиао	enchant		enchant.stat_2954116742|51105	1
+Активирует Фокусировка	enchant		enchant.stat_2954116742|56999	1
+Активирует Фонтан крови	enchant		enchant.stat_2954116742|47316	1
+Активирует Фуражир	enchant		enchant.stat_2954116742|5780	1
+Активирует Хватка зла	enchant		enchant.stat_2954116742|31175	1
+Активирует Хитрость предков	enchant		enchant.stat_2954116742|26339	1
+Активирует Хитроумная конструкция	enchant		enchant.stat_2954116742|63659	1
+Активирует Хитрый выстрел	enchant		enchant.stat_2954116742|23221	1
+Активирует Холодная натура	enchant		enchant.stat_2954116742|26518	1
+Активирует Хранитель бури	enchant		enchant.stat_2954116742|47387	1
+Активирует Хранитель клинков	enchant		enchant.stat_2954116742|53237	1
+Активирует Хранитель огня	enchant		enchant.stat_2954116742|52669	1
+Активирует Хрономантия	enchant		enchant.stat_2954116742|39990	1
+Активирует Цена свободы	enchant		enchant.stat_2954116742|9908	1
+Активирует Чакра воздействия	enchant		enchant.stat_2954116742|25362	1
+Активирует Чакра дыхания	enchant		enchant.stat_2954116742|32664	1
+Активирует Чакра жизни	enchant		enchant.stat_2954116742|35031	1
+Активирует Чакра зрения	enchant		enchant.stat_2954116742|42347	1
+Активирует Чакра мысли	enchant		enchant.stat_2954116742|29306	1
+Активирует Чакра ритма	enchant		enchant.stat_2954116742|28963	1
+Активирует Чакра стихий	enchant		enchant.stat_2954116742|63400	1
+Активирует Чакра устойчивости	enchant		enchant.stat_2954116742|42760	1
+Активирует Чародейный генератор	enchant		enchant.stat_2954116742|56666	1
+Активирует Чародейская алхимия	enchant		enchant.stat_2954116742|46224	1
+Активирует Чародейский клинок	enchant		enchant.stat_2954116742|49984	1
+Активирует Чемпион Сарна	enchant		enchant.stat_2954116742|43370	1
+Активирует Чемпион Теополиса	enchant		enchant.stat_2954116742|23537	1
+Активирует Чешуя виверны	enchant		enchant.stat_2954116742|60619	1
+Активирует Чистая мощь	enchant		enchant.stat_2954116742|28975	1
+Активирует Чистый хаос	enchant		enchant.stat_2954116742|55149	1
+Активирует Чрезмерное усердие	enchant		enchant.stat_2954116742|10295	1
+Активирует Шипастая броня	enchant		enchant.stat_2954116742|40117	1
+Активирует Шипастая шкура	enchant		enchant.stat_2954116742|43711	1
+Активирует Шипастый наконечник	enchant		enchant.stat_2954116742|22817	1
+Активирует Шипастый щит	enchant		enchant.stat_2954116742|36808	1
+Активирует Широкий барьер	enchant		enchant.stat_2954116742|46384	1
+Активирует Шквал	enchant		enchant.stat_2954116742|33852	1
+Активирует Шкура Сакаваля	enchant		enchant.stat_2954116742|35743	1
+Активирует Шокоустойчивость	enchant		enchant.stat_2954116742|32448	1
+Активирует Шрапнель	enchant		enchant.stat_2954116742|55060	1
+Активирует Штормовая волна	enchant		enchant.stat_2954116742|336	1
+Активирует Штормовое воздействие	enchant		enchant.stat_2954116742|40990	1
+Активирует Штормовой всплеск	enchant		enchant.stat_2954116742|61921	1
+Активирует Шёпот из темноты	enchant		enchant.stat_2954116742|21877	1
+Активирует Щит колосса	enchant		enchant.stat_2954116742|45751	1
+Активирует Эксперт по щитам	enchant		enchant.stat_2954116742|37244	1
+Активирует Эксплуатация	enchant		enchant.stat_2954116742|39050	1
+Активирует Эксплуатация стихий	enchant		enchant.stat_2954116742|48581	1
+Активирует Элекризующая восприимчивость	enchant		enchant.stat_2954116742|7275	1
+Активирует Электризация	enchant		enchant.stat_2954116742|36364	1
+Активирует Электризующее оцепенение	enchant		enchant.stat_2954116742|56767	1
+Активирует Электрическая кровь	enchant		enchant.stat_2954116742|56988	1
+Активирует Электрическое усиление	enchant		enchant.stat_2954116742|55708	1
+Активирует Электротерапия	enchant		enchant.stat_2954116742|43090	1
+Активирует Энергичное отражение	enchant		enchant.stat_2954116742|34541	1
+Активирует Энергичность архонта	enchant		enchant.stat_2954116742|43633	1
+Активирует Энтропийное воплощение	enchant		enchant.stat_2954116742|30720	1
+Активирует Энтузиаст камней	enchant		enchant.stat_2954116742|32976	1
+Активирует Эскалация	enchant		enchant.stat_2954116742|9187	1
+Активирует Эталон	enchant		enchant.stat_2954116742|20686	1
+Активирует Эффективная алхимия	enchant		enchant.stat_2954116742|46692	1
+Активирует Эффективное заряжание	enchant		enchant.stat_2954116742|53683	1
+Активирует Эффективное сотворение	enchant		enchant.stat_2954116742|16790	1
+Активирует Эффективное убийство	enchant		enchant.stat_2954116742|94	1
+Активирует Эффективные начертания	enchant		enchant.stat_2954116742|42245	1
+Активирует Эффективные приспособления	enchant		enchant.stat_2954116742|30408	1
+Активирует Эффективный призыв	enchant		enchant.stat_2954116742|51934	1
+Активирует Эффектное парирование	enchant		enchant.stat_2954116742|64851	1
+Активирует Ядовитый осадок	enchant		enchant.stat_2954116742|261	1
+Активирует Ядро Хранителя	enchant		enchant.stat_2954116742|6133	1
+Активирует Языки пламени	enchant		enchant.stat_2954116742|65016	1
+Активирует Яма с шипами	enchant		enchant.stat_2954116742|3698	1
+Активирует Яростный охват	enchant		enchant.stat_2954116742|39911	1
+Активирует Ярость Солярис	enchant		enchant.stat_2954116742|29530	1
+Активирует Ярость Тукохамы	enchant		enchant.stat_2954116742|52348	1
+Активирует Ярость племени	enchant		enchant.stat_2954116742|750	1
 Алтари Ритуала в области позволяют обновить дары еще # раза	explicit		explicit.stat_120737942	1
 Алтари Ритуала в области позволяют обновить дары еще 1 раз	explicit	1	explicit.stat_120737942	1
 Алтари Ритуала на ваших картах позволяют обновить дары еще # раза	explicit		explicit.stat_120737942	1

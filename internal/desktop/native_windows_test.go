@@ -184,8 +184,8 @@ func TestNativeOverlay(t *testing.T) {
 		t.Fatal("stale click dismissed the new item")
 	}
 	app.click(u.px(200), u.px(16))
-	app.click(u.px(modeLeft+modeWidth+8), u.px(modeTop+15))
-	if app.leagues.Name() != "Standard" || !u.search.Exact {
+	app.click(u.px(modeLeft+3*modeWidth+8), u.px(modeTop+15))
+	if app.leagues.Name() != "Standard" || u.search.Bounds != trade.BoundExact {
 		t.Fatal("league or mode")
 	}
 	app.click(u.px(collapseEnd+20), u.px(u.controlsTop()+12))

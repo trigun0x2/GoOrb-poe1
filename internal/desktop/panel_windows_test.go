@@ -49,7 +49,7 @@ func TestUnmappedFilterIsVisibleAndReadOnly(t *testing.T) {
 		t.Fatal("unmapped row changed search")
 	}
 	u.search.Rows[0].Enabled = true
-	u.search.SetExact(true)
+	u.search.SetBounds(trade.BoundExact)
 	body, err := u.search.Payload()
 	if err != nil || !strings.Contains(string(body), "explicit.stat_3398787959") || strings.Contains(string(body), "Dexterity") {
 		t.Fatal(string(body), err)
@@ -62,6 +62,7 @@ func TestTradeButtonAndFilters(t *testing.T) {
 		t.Fatal(err)
 	}
 	u := overlay{search: trade.New(it), dpi: 96, box: rect{Bottom: 900, Right: width}}
+	u.search.SetBounds(trade.BoundSuggested)
 	u.arrangeFilters()
 	if len(u.search.Rows) != 4 || len(u.lines) != 4 || u.tradeTop() != header+4*rowHeight+controlsHeight {
 		t.Fatal(u.search.Rows)
@@ -90,7 +91,7 @@ func TestTradeButtonAndFilters(t *testing.T) {
 			t.Fatal(rows)
 		}
 	}
-	u.search.SetExact(true)
+	u.search.SetBounds(trade.BoundExact)
 	for i, id := range []string{"3398787959", "2505884597", "2709367754", "3676141501"} {
 		r := &u.search.Rows[i]
 		if !r.Numeric() || r.Enabled {
@@ -172,7 +173,7 @@ func TestCompactFilterControls(t *testing.T) {
 		if u.lines[1].index != 1 {
 			t.Fatal("active secondary filter became invisible")
 		}
-		u.search.SetExact(true)
+		u.search.SetBounds(trade.BoundExact)
 		l := u.lines[3]
 		a.prices.link = "cached"
 		a.click(u.px(thresholdLeft+3), u.px(l.top+14))
@@ -258,6 +259,39 @@ func TestScopeControls(t *testing.T) {
 	}
 }
 
+func TestPropertyButtons(t *testing.T) {
+	it, err := item.Parse("Item Class: Rings\nRarity: Rare\nName\nRuby Ring\n--------\n+100(80-120) to maximum Life")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, dpi := range []int{96, 144} {
+		a := application{ui: overlay{visible: true, dpi: dpi, search: trade.New(it)}}
+		u := &a.ui
+		r := &u.search.Rows[0]
+		if u.search.Bounds != trade.BoundMin || r.Min != "100" || r.Max != "" {
+			t.Fatal("expected Min on open", r)
+		}
+		r.Enabled = true
+		for _, tc := range []struct {
+			button int
+			mode   trade.BoundMode
+			lo, hi string
+		}{
+			{1, trade.BoundSuggested, "90", ""},
+			{2, trade.BoundMax, "", "100"},
+			{3, trade.BoundExact, "100", "100"},
+			{0, trade.BoundMin, "100", ""},
+		} {
+			a.prices.link = "old"
+			r.Min, r.Max = "1", "200"
+			a.click(u.px(modeLeft+tc.button*modeWidth+10), u.px(modeTop+10))
+			if u.search.Bounds != tc.mode || !r.Enabled || r.Min != tc.lo || r.Max != tc.hi || a.prices.link != "" {
+				t.Fatal(dpi, tc, r)
+			}
+		}
+	}
+}
+
 func TestQuickCheck(t *testing.T) {
 	it, err := item.Parse(item.Example)
 	if err != nil {
@@ -298,13 +332,13 @@ func TestQuickCheck(t *testing.T) {
 	if u.compared != nil || a.prices.link != "filtered" {
 		t.Fatal("comparison changed filter")
 	}
-	a.click(modeLeft-10, modeTop+3)
+	a.click(modeLeft+2*modeWidth+5, modeTop+3)
 	if a.prices.unfiltered != 0 || len(a.prices.hits) != 0 {
 		t.Fatal("stale comparison")
 	}
 	for _, r := range u.search.Rows {
-		if r.Enabled {
-			t.Fatal("all should clear all filters")
+		if r.Numeric() && !r.Fixed && (r.Min != "" || r.Max != r.Default(true)) {
+			t.Fatal("Max should use the original roll", r)
 		}
 	}
 	rows := []trade.Listing{{Currency: "exalted", Amount: 32}, {Currency: "divine", Amount: 1}, {Currency: "ex", Amount: 12}, {Currency: "greater-exalted-orb", Amount: 3}}

@@ -41,9 +41,26 @@ func componentLot(lines ...string) Listing {
 	return x
 }
 
+func TestRepeatedComponentRetainsBothBounds(t *testing.T) {
+	const low = "5% chance for Recouped Life or Mana to have 20% increased Recoup Speed"
+	const high = "10% chance for Recouped Life or Mana to have 20% increased Recoup Speed"
+	for _, text := range []string{high + "\n{ Suffix Modifier }\n" + low, low + "\n{ Suffix Modifier }\n" + high} {
+		s := componentSearch(t, text)
+		lots := []Listing{componentLot(low), componentLot(high)}
+		if len(s.Rows) != 4 || len(s.Refine(lots[:1])) != 0 || len(s.Refine(lots)) != 1 || len(s.Match(lots)) != 1 {
+			t.Fatal("expected only the 10% roll to match", text)
+		}
+		s.SetBounds(BoundExact)
+		if len(s.Refine(lots)) != 0 {
+			t.Fatal("incompatible exact bounds matched")
+		}
+	}
+}
+
 func TestLocalBoundsAndCache(t *testing.T) {
 	const text = "10% chance for Recouped Life or Mana to have 20% increased Recoup Speed"
 	s := componentSearch(t, "10(5-15)% chance for Recouped Life or Mana to have 20(10-30)% increased Recoup Speed")
+	s.SetBounds(BoundSuggested)
 	a, b := &s.Rows[0], &s.Rows[1]
 	if a.Min != "9" || b.Min != "18" || a.ColumnKey() == b.ColumnKey() || a.Range == nil || *a.Range != [2]float64{5, 15} {
 		t.Fatal(s.Rows)
@@ -52,7 +69,7 @@ func TestLocalBoundsAndCache(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s.SetExact(true)
+	s.SetBounds(BoundExact)
 	data, err := s.Payload()
 	if err != nil || strings.Count(string(data), "explicit.stat_1356088065") != 1 || !strings.Contains(string(data), `"value":{}`) {
 		t.Fatal(err, string(data))
@@ -93,7 +110,7 @@ func TestLocalParameterIdentity(t *testing.T) {
 		{"Gain 1.5% increased Critical Hit Chance each second, up to 30%. This Critical Hit Chance is lost whenever you Critically Hit", "Gain 1.5% increased Critical Hit Chance each second, up to 30%. This Critical Hit Chance is lost whenever you Critically Hit", "Gain 1.6% increased Critical Hit Chance each second, up to 30%. This Critical Hit Chance is lost whenever you Critically Hit", []float64{1.5, 30}},
 	} {
 		s := componentSearch(t, tc.text)
-		s.SetExact(true)
+		s.SetBounds(BoundExact)
 		hits := s.Refine([]Listing{componentLot(tc.miss), componentLot(tc.match)})
 		if len(hits) != 1 || len(s.Rows) != len(tc.values) {
 			t.Fatalf("%s: %d hits, %d rows", tc.text, len(hits), len(s.Rows))

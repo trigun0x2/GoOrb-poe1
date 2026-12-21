@@ -32,6 +32,7 @@ type marketResult struct {
 }
 type pricesPanel struct {
 	offers                   market.Offers
+	pendingFetch             market.Offers
 	offerError               error
 	offerStarted             time.Time
 	request                  market.OfferRequest

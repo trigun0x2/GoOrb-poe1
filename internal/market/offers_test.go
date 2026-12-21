@@ -10,6 +10,15 @@ import (
 	"time"
 )
 
+func TestEmptyPageAdvancesSearch(t *testing.T) {
+	before := Offers{Fetched: time.Now(), remaining: []string{"gone"}}
+	after := before
+	after.remaining = nil
+	if !after.Advances(before) || before.Advances(after) {
+		t.Fatal("missing listing must still advance pagination")
+	}
+}
+
 func TestConcurrentOfferSlots(t *testing.T) {
 	c := New()
 	c.nextRequest = time.Now().Add(20 * time.Millisecond)

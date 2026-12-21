@@ -56,6 +56,10 @@ func TestImportedOffers(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := New(it)
+	if got := s.Match(rows); len(got) != 0 {
+		t.Fatal("Min accepted a lower roll", got)
+	}
+	s.SetBounds(BoundSuggested)
 	if got := s.Match(rows); len(got) != 1 || got[0].Seller != "Fixture" {
 		t.Fatal(got)
 	}
@@ -95,6 +99,7 @@ func TestDirectionalDefaults(t *testing.T) {
 	} {
 		m := item.ParseMod(tc.text, item.Mod{Kind: "explicit"})
 		s := New(item.Item{Rarity: tc.rarity, Name: "Heart of the Well", Base: "Diamond", Mods: []item.Mod{m}})
+		s.SetBounds(BoundSuggested)
 		r := s.Rows[0]
 		if !r.Numeric() || r.Min != tc.lo || r.Max != tc.hi {
 			t.Errorf("%s got %q .. %q", tc.text, r.Min, r.Max)

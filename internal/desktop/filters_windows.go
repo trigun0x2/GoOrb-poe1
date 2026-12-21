@@ -324,34 +324,24 @@ func (a *application) drawFilters() {
 	u.drawScope()
 	u.fill(1, modeTop-10, width-2, 1, lineColor)
 	if u.compared != nil {
-		u.text(margin, modeTop, 252, modeHeight, 3, mint, "×  "+lang.Text("Comparing · ", "Сравнение · ")+u.compared.Seller, false)
+		u.text(margin, modeTop, modeLeft-margin-6, modeHeight, 3, mint, "×  "+lang.Text("Comparing · ", "Сравнение · ")+u.compared.Seller, false)
 	} else if u.hoverColumn != nil {
-		hint := lang.Text("Right-click · Show roll in listings", "ПКМ · Показать ролл в таблице")
+		hint := lang.Text("Right-click · Show roll", "ПКМ · Показать ролл")
 		if u.hoverColumn == u.column {
 			hint = lang.Text("Right-click · Hide roll", "ПКМ · Скрыть ролл")
 		}
-		u.text(margin, modeTop, 252, modeHeight, 5, columnYellow, hint, false)
+		u.text(margin, modeTop, modeLeft-margin-6, modeHeight, 5, columnYellow, hint, false)
 	} else {
 		u.text(margin, modeTop, 170, modeHeight, 3, white, lang.Text("Properties", "Свойства"), false)
-	}
-	active := false
-	for _, r := range u.search.Rows {
-		if r.Enabled {
-			active = true
-			break
-		}
 	}
 	preset := lang.Text("Auto", "Авто")
 	if percent := u.search.Tolerance(); percent > 0 {
 		preset = fmt.Sprintf("±%d%%", percent)
 	}
-	for i, label := range []string{lang.Text("All", "Все"), preset, lang.Text("Exact", "Точно")} {
-		x := modeLeft + (i-1)*modeWidth
+	for i, label := range []string{lang.Text("Min", "Мин"), preset, lang.Text("Max", "Макс"), lang.Text("Exact", "Точно")} {
+		x := modeLeft + i*modeWidth
 		bg, fg := uintptr(panel), uintptr(dim)
-		if i == 0 && !active {
-			fg = mint
-		}
-		if i > 0 && (i == 2) == u.search.Exact {
+		if trade.BoundMode(i) == u.search.Bounds {
 			bg, fg = white, dark
 		}
 		u.rounded(x, modeTop, modeWidth-2, modeHeight, bg)

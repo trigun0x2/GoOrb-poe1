@@ -196,6 +196,14 @@ func (m *Mod) resolve(it *Item) {
 		return m.lookup(pattern, kind)
 	}
 	match, ok := lookup(m.Kind)
+	// Plain copies may omit the Enhancement header. Only an amulet can
+	// infer this domain here, since jewels have separate allocation IDs.
+	if !ok && m.Kind == "explicit" && (it.Class == "Amulets" || it.Category() == "Amulet") &&
+		(strings.HasPrefix(pattern, "Allocates ") || strings.HasPrefix(pattern, "Активирует ")) {
+		if match, ok = lookup("enchant"); ok {
+			m.Kind = "enchant"
+		}
+	}
 	if !ok && m.Kind == "crafted" {
 		match, ok = lookup("explicit")
 	}

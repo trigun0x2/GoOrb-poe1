@@ -99,7 +99,7 @@ func TestStatRulePayload(t *testing.T) {
 		t.Run(tc.text, func(t *testing.T) {
 			m := item.ParseMod(tc.text, item.Mod{Kind: tc.kind})
 			s := New(item.Item{Class: "Rings", Rarity: "Rare", Mods: []item.Mod{m}})
-			s.SetExact(true)
+			s.SetBounds(BoundExact)
 			s.Rows[0].Enabled = true
 			body, err := s.Payload()
 			want := `"id":"` + tc.kind + ".stat_" + tc.id + `"`
@@ -152,7 +152,7 @@ func TestCandidateActivation(t *testing.T) {
 	for _, text := range []string{en, "7(7-9)% увеличение силы и ловкости"} {
 		s := parse(text)
 		r := &s.Rows[0]
-		if r.Pending || !r.Available() || r.Min != "7" || r.Max != "7" {
+		if r.Pending || !r.Available() || r.Min != "7" || r.Max != "" {
 			t.Fatal(r)
 		}
 		r.Enabled = true
@@ -174,6 +174,7 @@ func TestURL(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := New(it)
+	s.SetBounds(BoundSuggested)
 	if len(s.Rows) != 5 || s.Rows[0].Min != "90" || s.Rows[0].Max != "" || s.Rows[0].Default(true) != "110" || s.Rows[0].Enabled || !s.Rows[3].Enabled || s.Rows[2].Available() {
 		t.Fatal(s.Rows)
 	}
@@ -201,7 +202,7 @@ func TestURL(t *testing.T) {
 	if strings.Contains(q, "Lost Orb") || strings.Contains(q, "Mystery") || strings.Contains(q, "ilvl") || strings.Contains(q, "Ruby Ring") {
 		t.Fatal(q)
 	}
-	s.SetExact(true)
+	s.SetBounds(BoundExact)
 	if s.Rows[0].Min != "100" || s.Rows[0].Max != "100" {
 		t.Fatal(s.Rows)
 	}

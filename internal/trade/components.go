@@ -80,7 +80,12 @@ func (x *Listing) addParts(id string, m item.Mod) {
 
 // One occurrence must satisfy every selected component of that stat.
 // Never combine the high rolls of two different modifiers.
-type componentBounds map[string]map[string]object
+type componentBound struct {
+	part   string
+	bounds object
+}
+
+type componentBounds map[string][]componentBound
 
 func (s Search) localBounds() (componentBounds, error) {
 	var filters componentBounds
@@ -96,10 +101,7 @@ func (s Search) localBounds() (componentBounds, error) {
 			filters = make(componentBounds)
 		}
 		id := r.ids[0]
-		if filters[id] == nil {
-			filters[id] = make(map[string]object)
-		}
-		filters[id][r.part] = b
+		filters[id] = append(filters[id], componentBound{r.part, b})
 	}
 	return filters, nil
 }
@@ -109,9 +111,9 @@ func (f componentBounds) matches(x Listing) bool {
 		found := false
 		for _, values := range x.parts[id] {
 			found = true
-			for key, b := range bounds {
-				v, ok := values[key]
-				if !ok || !within(v, b) {
+			for _, b := range bounds {
+				v, ok := values[b.part]
+				if !ok || !within(v, b.bounds) {
 					found = false
 					break
 				}

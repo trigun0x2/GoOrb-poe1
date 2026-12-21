@@ -6,7 +6,7 @@ import (
 	"github.com/ward-sentry/GoOrb/internal/item"
 )
 
-// Exact item selection is independent of the ±10% / Exact roll buttons.
+// Item selection is independent of the numeric bound mode.
 func exactPreset(it item.Item) bool {
 	if it.Unidentified || it.Rarity == "Normal" || it.Name == "Mageblood" {
 		return true

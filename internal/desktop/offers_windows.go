@@ -26,6 +26,7 @@ func (a *application) clearOffers() {
 	a.offerSeq = 0
 	p := &a.prices
 	p.offers = market.Offers{}
+	p.pendingFetch = market.Offers{}
 	p.blockedHover = false
 	p.link, p.filterError, p.offerError = "", "", nil
 	p.cached = false
@@ -65,8 +66,16 @@ func (a *application) setHits(rows []trade.Listing) {
 	}
 }
 
+// Keep the previous rows and their timestamp visible while retrying a refresh.
+func (p *pricesPanel) nextOffers() market.Offers {
+	if p.pendingFetch.Fresh() {
+		return p.pendingFetch
+	}
+	return p.offers
+}
+
 func (a *application) needsOffers() bool {
-	o := a.prices.offers
+	o := a.prices.nextOffers()
 	return a.remoteOffers() && a.cancelOffers == nil && (!o.Fresh() || o.Pending())
 }
 
@@ -119,7 +128,7 @@ func (a *application) requestOffers(action offerAction) {
 		p.filterError = err.Error()
 		return
 	}
-	o := p.offers
+	o := p.nextOffers()
 	// Complete an interrupted fetch without spending a second search.
 	if o.Fresh() {
 		if o.Pending() {
@@ -191,6 +200,11 @@ func (a *application) receiveOffers(r marketResult) {
 		return
 	}
 	a.stopOffers()
+	a.finishOffers(r)
+}
+
+func (a *application) finishOffers(r marketResult) {
+	p := &a.prices
 	p.offerError = r.err
 	if r.err != nil {
 		if errors.Is(r.err, market.ErrLimited) {
@@ -199,12 +213,13 @@ func (a *application) receiveOffers(r marketResult) {
 				p.link = ""
 			}
 		}
-		if r.offers.Pending() && len(p.hits) == 0 {
-			p.offers = r.offers
+		if r.offers.Pending() {
+			p.pendingFetch = r.offers
 		}
 		return
 	}
 	p.cached = false
+	p.pendingFetch = market.Offers{}
 	if p.offers.Fetched != r.offers.Fetched {
 		p.scroll = 0
 	}
@@ -217,7 +232,7 @@ func (a *application) cacheOffers(link string, offers market.Offers) {
 	if a.offerCache == nil {
 		a.offerCache = make(map[string]market.Offers)
 	}
-	if old, ok := a.offerCache[link]; ok && old.Fetched.After(offers.Fetched) {
+	if old, ok := a.offerCache[link]; ok && !offers.Advances(old) {
 		return
 	}
 	if _, exists := a.offerCache[link]; !exists && len(a.offerCache) >= 32 {

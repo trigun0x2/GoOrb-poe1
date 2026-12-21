@@ -52,7 +52,7 @@ func probe(context, text, lang string) (item.Item, string) {
 // source row so a pseudo filter cannot hide a missing modifier.
 func checkFilter(it item.Item, expected []string) string {
 	s := trade.New(it)
-	s.SetExact(true)
+	s.SetBounds(trade.BoundExact)
 	m := it.Mods[0]
 	seen := map[string]bool{}
 	for i := range s.Rows {

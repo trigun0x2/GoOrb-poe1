@@ -140,7 +140,7 @@ func (a *application) listingStatus() listingStatus {
 		if a.parent != nil {
 			return listingStatus{tr("Loading failed", "Ошибка загрузки"), tr("Could not update prices", "Не удалось обновить цены"), tr("Click Refresh to try again.", "Нажми «Обновить», чтобы повторить"), red}
 		}
-		if p.offers.More() && !p.offers.Pending() {
+		if p.offers.More() && !p.nextOffers().Pending() {
 			return listingStatus{tr("Loading failed", "Ошибка загрузки"), tr("Could not load prices", "Не удалось загрузить цены"), tr("Scroll down to retry.", "Прокрути вниз, чтобы повторить"), red}
 		}
 		return listingStatus{tr("Loading failed", "Ошибка загрузки"), tr("Could not load listings", "Не удалось получить лоты"), tr("Move the cursor away and hover again to retry.", "Уведи курсор и наведи снова для повтора"), red}

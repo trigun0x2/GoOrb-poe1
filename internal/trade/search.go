@@ -51,10 +51,20 @@ const (
 	Unique    Rarity = "unique"
 )
 
+// BoundMode follows the order of the four property buttons.
+type BoundMode int
+
+const (
+	BoundMin BoundMode = iota
+	BoundSuggested
+	BoundMax
+	BoundExact
+)
+
 type Search struct {
 	Item       item.Item
 	Rows       []Row
-	Exact      bool
+	Bounds     BoundMode
 	Mode       ListingMode
 	SameBase   bool
 	Rarity     Rarity
@@ -263,7 +273,7 @@ func New(it item.Item) Search {
 	} else {
 		add("Sockets", "equipment_filters", "rune_sockets", float64(it.Sockets), socketsSelected(it))
 	}
-	s.SetExact(false)
+	s.SetBounds(BoundMin)
 	return s
 }
 
@@ -324,8 +334,8 @@ func (s Search) Tolerance() int {
 	return 10
 }
 
-func (s *Search) SetExact(exact bool) {
-	s.Exact = exact
+func (s *Search) SetBounds(mode BoundMode) {
+	s.Bounds = mode
 	percent := float64(s.Tolerance())
 	magicPerfect := s.Item.Rarity == "Magic" && (s.Category() == "jewel" || s.Category() == "map.tablet")
 	for i := range s.Rows {
@@ -335,11 +345,21 @@ func (s *Search) SetExact(exact bool) {
 		}
 		v := r.Original()
 		r.autoMin, r.autoMax = format(v), format(v)
-		if !exact && r.Fixed && len(r.ids) == 1 && strings.HasPrefix(r.ids[0], legacyPrefix) {
+		if mode != BoundExact && r.Fixed && len(r.ids) == 1 && strings.HasPrefix(r.ids[0], legacyPrefix) {
 			r.Min, r.Max = "", ""
 			continue
 		}
-		if exact || r.Fixed || r.Better == 0 || r.key == "map_tier" || r.key == "gem_level" {
+		switch {
+		case mode == BoundExact || r.Fixed:
+			r.Min, r.Max = r.autoMin, r.autoMax
+			continue
+		case mode == BoundMin:
+			r.Min, r.Max = r.autoMin, ""
+			continue
+		case mode == BoundMax:
+			r.Min, r.Max = "", r.autoMax
+			continue
+		case r.Better == 0 || r.key == "map_tier" || r.key == "gem_level":
 			r.Min, r.Max = r.autoMin, r.autoMax
 			continue
 		}

@@ -78,8 +78,8 @@ Right-click the tray icon and open **Default search mode**. Choose **Online**, *
 | Highlight sellers | Open **Me, friends & enemies** in the tray. Enter full account names from **Seller**, including any `#1234` tag, one per line. **You** appears in gold, **Friend** in blue and **Enemy** in red, including in pinned lists. |
 | See each seller’s roll | Right-click a numeric property’s checkbox. A yellow outline marks the one property shown in the listings. Right-click it again to clear it. GoOrb remembers the choice per unique or base type. |
 | Apply a number | Hover over the listings to search with the current value. You can skip Enter. Press Esc while editing to undo. |
-| Match your exact rolls | Select **Exact**. Use the button beside it to restore the suggested bounds, usually **±10%** within the roll range. |
-| Clear mod filters | Select **All**. |
+| Choose roll limits | **Min** starts each check at the item’s value or higher. **Max** accepts the same value or lower. **Exact** matches it exactly. |
+| Apply suggested bounds | Use **±10%**. The tolerance depends on the item. Switching modes preserves your checkboxes. |
 | Keep prices on screen | Click the pin next to **×**. Drag the title bar to move the window or any edge or corner to resize it. **Ctrl+D** opens a separate check. |
 | Refresh listings | Click **↻** to search again with the same league, mode and filters. Click the pin again to edit the filters. |
 | See more listings | Click **Collapse** to hide the filters. Scroll down for more results. |
@@ -138,7 +138,7 @@ If nothing opens, press **Ctrl+D** in the game and check the GoOrb tray menu. Th
 
 If **PoE 2 is running as administrator** appears, restart the game without administrator privileges. If you need to keep the game elevated, exit GoOrb from the tray and run **GoOrb.exe** as administrator. Click the warning in the tray menu to see these steps again.
 
-If the table is empty, check your league, try **All**, or click **Trade ↗** to search in your browser.
+If the table is empty, check your league, uncheck some properties, or click **Trade ↗** to search in your browser.
 
 </details>
 

@@ -32,7 +32,10 @@ func TestSlider(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			s := trade.New(item.Item{Base: "Ruby Ring", Rarity: "Rare", Mods: []item.Mod{{IDs: []string{"explicit.stat_3299347043"}, Value: &tc.value, Better: 1, Decimal: tc.value == 1.25}}})
-			s.SetExact(tc.exact)
+			s.SetBounds(trade.BoundSuggested)
+			if tc.exact {
+				s.SetBounds(trade.BoundExact)
+			}
 			r := &s.Rows[0]
 			r.Max = r.Default(true) // Both handles have been explicitly enabled.
 			r.Enabled = true
@@ -72,7 +75,7 @@ Ruby Ring
 	r := &s.Rows[0]
 	r.Enabled = true
 	scale := scaleFor(*r)
-	if scale.low != 0 || scale.high != 35 || scale.origin != 34 || r.Min != "31" || r.Max != "" {
+	if scale.low != 0 || scale.high != 35 || scale.origin != 34 || r.Min != "34" || r.Max != "" {
 		t.Fatalf("scale %+v, bounds %q..%q", scale, r.Min, r.Max)
 	}
 	if scale.value(scale.pixel(34)-2, false) != 34 || scale.value(sliderRight, false) != 35 {
@@ -90,7 +93,7 @@ Ruby Ring
 	if !d.move(sliderRight) || r.Min != "35" || r.Max != "" {
 		t.Fatal("clicking the track must only change the active bound", r)
 	}
-	s.SetExact(false)
+	s.SetBounds(trade.BoundSuggested)
 	d = newDrag(r, scale.position(r.Min, sliderLeft)-5, header)
 	if !d.move(sliderLeft) || r.Min != "0" || r.Max != "" {
 		t.Fatal("cannot drag minimum to zero", r)
@@ -99,11 +102,11 @@ Ruby Ring
 	if err != nil || !strings.Contains(string(payload), `"value":{"min":0}`) {
 		t.Fatalf("expected an explicit zero minimum, got %s, %v", payload, err)
 	}
-	s.SetExact(true)
+	s.SetBounds(trade.BoundExact)
 	if r.Min != "34" || r.Max != "34" {
 		t.Fatal("exact roll changed", r)
 	}
-	s.SetExact(false)
+	s.SetBounds(trade.BoundSuggested)
 	if r.Min != "31" || r.Max != "" || r.Range == nil || *r.Range != [2]float64{31, 35} {
 		t.Fatal("tier preset changed", r)
 	}
@@ -122,7 +125,7 @@ func TestSliderManualBounds(t *testing.T) {
 	if r.Min != "" || r.Max != "82" {
 		t.Fatal(r)
 	}
-	s.SetExact(false)
+	s.SetBounds(trade.BoundSuggested)
 	if r.Min != "82" || r.Max != "" {
 		t.Fatal(r)
 	}
@@ -130,6 +133,7 @@ func TestSliderManualBounds(t *testing.T) {
 
 func TestGrabKeepsFractionalPreset(t *testing.T) {
 	s := trade.New(item.Item{Mods: []item.Mod{{IDs: []string{"test"}, Value: new(1.25), Better: 1, Decimal: true}}})
+	s.SetBounds(trade.BoundSuggested)
 	r := &s.Rows[0]
 	x := scaleFor(*r).position(r.Min, sliderLeft) + 2
 	d := newDrag(r, x, header)

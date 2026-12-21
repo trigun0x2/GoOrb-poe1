@@ -22,7 +22,7 @@ const (
 	fieldY      = 4
 	fieldHeight = 24
 	modeTop     = header - 36
-	modeLeft    = width - margin - 2*modeWidth
+	modeLeft    = width - margin - 4*modeWidth
 	modeHeight  = 26
 	modeWidth   = 57
 	titleHeight = 34

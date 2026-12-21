@@ -124,7 +124,7 @@ func (a *application) drawTitle() {
 	u.text(closeLeft, 0, 38, titleHeight, 1, dim, "×", true)
 	if u.stash != nil {
 		u.text(margin, 0, 92, titleHeight, 4, white, "GoOrb", false)
-		u.text(102, 0, refreshLeft-106, titleHeight, 5, dim, "Shift + Space", true)
+		u.text(102, 0, refreshLeft-106, titleHeight, 5, dim, a.root().shortcuts().Regex.String(), true)
 		if u.stash.fields[0] == 0 {
 			a.drawPinButton(pinLeft)
 		}

@@ -48,7 +48,7 @@ func TestRussianSword(t *testing.T) {
 		t.Fatal(it.Mods[1])
 	}
 	initial, err := s.Payload()
-	if err != nil || !strings.Contains(string(initial), `"category":{"option":"weapon.twosword"}`) || !strings.Contains(string(initial), `"pdps":{"min":246}`) || strings.Contains(string(initial), "Holy Longsword") || strings.Contains(string(initial), "ilvl") {
+	if err != nil || !strings.Contains(string(initial), `"category":{"option":"weapon.twosword"}`) || !strings.Contains(string(initial), `"pdps":{"min":257.61}`) || strings.Contains(string(initial), "Holy Longsword") || strings.Contains(string(initial), "ilvl") {
 		t.Fatal(string(initial), err)
 	}
 	s.SameBase = true
