@@ -1,10 +1,6 @@
 package desktop
 
-import (
-	"slices"
-
-	"github.com/ward-sentry/GoOrb/internal/trade"
-)
+import "github.com/ward-sentry/GoOrb/internal/trade"
 
 func (a *application) scroll(delta int) {
 	u := &a.ui
@@ -66,7 +62,10 @@ func (a *application) click(x, y int) {
 		return
 	}
 	x, y = u.logical(x), u.logical(y)
-	if u.limitBar > 0 && y >= u.height()-u.limitBar {
+	if y < titleHeight && x >= refreshLeft {
+		u.closePriceMenu()
+	}
+	if u.menu == noMenu && u.limitBar > 0 && y >= u.height()-u.limitBar {
 		return
 	}
 	refreshLeft, pinLeft, closeLeft := u.titleButtons()
@@ -97,6 +96,9 @@ func (a *application) click(x, y int) {
 	if u.search.Item.Base == "" {
 		return
 	}
+	if a.parent == nil && a.clickPriceMenu(x, y) {
+		return
+	}
 	if y < titleHeight {
 		switch {
 		case x >= pinLeft:
@@ -117,31 +119,19 @@ func (a *application) click(x, y int) {
 		a.clickExchange(x, y)
 		return
 	}
+
 	top := u.tradeTop()
 	u.status = idleStatus
 	if y >= scopeTop && y < scopeTop+modeHeight {
 		a.clickScope(x)
 		return
 	}
-	if y >= rarityTop && y < rarityTop+modeHeight && u.search.CanFilterRarity() {
-		for _, option := range rarityOptions {
-			if x >= option.left && x < option.right && option.value != u.search.Rarity {
-				u.search.Rarity = option.value
-				a.resetQuery()
-				break
-			}
-		}
-		return
-	}
-	statusHit := x >= margin && x < margin+statusWidth && y >= top+7 && y < top+barHeight-7
 	modeHit := y >= modeTop && y < modeTop+modeHeight && x >= modeLeft && x < width-margin
-	if modeHit || statusHit {
-		a.clearOffers()
-	}
 	switch {
 	case u.compared != nil && x < modeLeft && y >= modeTop && y < modeTop+modeHeight:
 		a.setComparison(nil)
 	case modeHit:
+		a.clearOffers()
 		u.search.SetBounds(trade.BoundMode((x - modeLeft) / modeWidth))
 	case y >= top+barHeight+27 && a.prices.filterError == "":
 		if row := a.listingRow(y); row > 0 {
@@ -162,7 +152,18 @@ func (a *application) click(x, y int) {
 			return
 		case x >= modsLeft:
 			u.showMods = !u.showMods
-		case u.extra:
+		case x >= craftLeft && u.search.CanCraftBase():
+			a.clearOffers()
+			if u.alternate == nil {
+				base := u.search.BaseSearch()
+				u.alternate = &base
+			}
+			u.alternate.Mode, u.alternate.PriceCurrency = u.search.Mode, u.search.PriceCurrency
+			u.search, *u.alternate = *u.alternate, u.search
+			u.showHidden = false
+			u.wheelField = nil
+			a.restoreColumn()
+		case u.extra && x < craftLeft:
 			u.showHidden = !u.showHidden
 		default:
 			return
@@ -172,9 +173,6 @@ func (a *application) click(x, y int) {
 		a.prices.scroll = 0
 	case u.tradeHit(x, y):
 		a.openTrade()
-	case statusHit:
-		i := slices.Index(listingModes[:], u.search.Mode)
-		u.search.Mode = listingModes[(i+1)%len(listingModes)]
 	case u.scrollable() && y >= top+7 && y < top+barHeight-7 && x >= scrollLeft && x < scrollLeft+2*scrollWidth:
 		if x < scrollLeft+scrollWidth {
 			a.scroll(1)

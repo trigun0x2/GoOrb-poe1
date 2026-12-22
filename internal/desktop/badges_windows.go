@@ -73,7 +73,7 @@ func sourceBadge(it item.Item, r *trade.Row) badge {
 		return badge{tr("unconfirmed", "не подтверждено"), dark, dim, dark}
 	}
 	if !r.Available() {
-		return badge{tr("unmapped", "нет фильтра"), dark, dim, dark}
+		return badge{tr("No Trade ID", "Нет ID Trade"), dark, dim, dark}
 	}
 	switch it.Base {
 	case "Chronicle of Atzoatl", "Mirrored Tablet", "Filled Coffin":

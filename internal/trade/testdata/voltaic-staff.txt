@@ -1,0 +1,9 @@
+Item Class: Staves
+Rarity: Normal
+Exceptional Voltaic Staff
+--------
+Sockets: S S S
+--------
+Item Level: 86
+--------
+Grants Skill: Level 20 Lightning Bolt

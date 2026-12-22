@@ -16,7 +16,9 @@ type Item struct {
 	Corrupted, Fractured                               bool
 	TwiceCorrupted, Unidentified, Mirrored, Sanctified bool
 	PhysicalDPS, ElementalDPS, DPS                     float64
-	AttacksPerSecond                                   float64
+	AttacksPerSecond, CritChance, ReloadTime           float64
+	Block, Ward, Spirit                                int
+	Prefixes, Suffixes                                 int
 	Mods                                               []Mod
 	Waystone                                           []WaystoneProperty
 }
@@ -35,7 +37,9 @@ type Mod struct {
 	Better                 int
 	Invert, Decimal        bool
 	AutoSelect, CharmSlot  bool
+	CorruptionEnhancement  bool
 	Tier, Rank             int
+	Section                int // One-based clipboard section, shared by all modifiers between separators.
 	Rolls                  []Roll
 	// Parts names independent rolls in clipboard order. They share one Trade ID.
 	Parts []string
@@ -148,7 +152,7 @@ func Parse(text string) (Item, error) {
 		it.MapTier = integer(it.Base)
 	}
 	var physical, elemental, split, chaos, aps float64
-	for _, section := range sections[1:] {
+	for index, section := range sections[1:] {
 		meta := Mod{Kind: "explicit"}
 		marked := false
 		start := len(it.Mods)
@@ -165,6 +169,13 @@ func Parse(text string) (Item, error) {
 			}
 			if strings.HasPrefix(line, "{") {
 				meta = metadata(russianMetadata.Replace(line))
+				// One affix header may describe several stat lines.
+				switch meta.Affix {
+				case "Prefix":
+					it.Prefixes++
+				case "Suffix":
+					it.Suffixes++
+				}
 				marked = true
 				block = len(it.Mods)
 				properties = false
@@ -178,7 +189,7 @@ func Parse(text string) (Item, error) {
 				key = translate(propertiesRU, key)
 				if it.Language == Russian {
 					value = groupSpace.ReplaceAllString(value, "$1$2")
-					if key == "Attacks per Second" {
+					if key == "Attacks per Second" || key == "Critical Hit Chance" || key == "Reload Time" {
 						value = strings.ReplaceAll(value, ",", ".")
 					}
 				}
@@ -207,6 +218,16 @@ func Parse(text string) (Item, error) {
 					it.Evasion = integer(value)
 				case "Energy Shield":
 					it.Shield = integer(value)
+				case "Critical Hit Chance":
+					it.CritChance = decimal(number.FindString(value))
+				case "Reload Time":
+					it.ReloadTime = decimal(number.FindString(value))
+				case "Block Chance", "Chance to Block", "Block":
+					it.Block = integer(value)
+				case "Runic Ward":
+					it.Ward = integer(value)
+				case "Spirit":
+					it.Spirit = integer(value)
 				case "Attacks per Second":
 					aps = decimal(number.FindString(value))
 				case "Physical Damage":
@@ -288,6 +309,10 @@ func Parse(text string) (Item, error) {
 		// modifiers, but discard unrelated sections such as unique lore.
 		if !modSection {
 			it.Mods = it.Mods[:start]
+			continue
+		}
+		for i := start; i < len(it.Mods); i++ {
+			it.Mods[i].Section = index + 1
 		}
 	}
 	if elemental == 0 {
@@ -302,7 +327,10 @@ func Parse(text string) (Item, error) {
 
 func metadata(s string) Mod {
 	m := Mod{Kind: "explicit"}
-	switch strings.TrimSpace(strings.Trim(s, "{}")) {
+	header, _, _ := strings.Cut(strings.Trim(s, "{}"), " — ")
+	switch strings.TrimSpace(header) {
+	case "Corruption Enhancement":
+		m.Kind, m.CorruptionEnhancement = "enchant", true
 	case "Enhancement", "Улучшение", "Зачарование":
 		m.Kind = "enchant"
 	}

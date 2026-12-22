@@ -34,36 +34,14 @@ func (a *application) clearOffers() {
 	p.scroll = 0
 }
 
-// Compare only with an existing result for this exact item and purchase mode.
-// Changing a filter must never start another search in the background.
 func (a *application) setHits(rows []trade.Listing) {
 	a.setComparison(nil)
 	p := &a.prices
 	rows = a.sortedListings(a.ui.search.Refine(rows))
 	p.scroll = min(p.scroll, max(0, len(rows)-1))
-	p.hits, p.unfiltered = rows, 0
-	p.summary = priceStats(rows)
+	p.hits = rows
 	if a.parent != nil && a.ui.visible && a.ui.exchange == "" {
 		a.fitListings(len(rows))
-	}
-	if len(rows) == 0 {
-		return
-	}
-	s := a.ui.search
-	s.Rows = nil
-	link, err := s.URL(a.leagues.Name())
-	if err != nil || link == p.link {
-		return
-	}
-	cached, ok := a.root().offerCache[link]
-	if !ok || !cached.Fresh() {
-		return
-	}
-	unit := currencyFor(rows[0].Currency)
-	for _, lot := range cached.Rows {
-		if currencyFor(lot.Currency) == unit && (p.unfiltered == 0 || lot.Amount < p.unfiltered) {
-			p.unfiltered = lot.Amount
-		}
 	}
 }
 

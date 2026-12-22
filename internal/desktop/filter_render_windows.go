@@ -7,6 +7,7 @@ import (
 	"unsafe"
 
 	"github.com/ward-sentry/GoOrb/internal/item"
+	"github.com/ward-sentry/GoOrb/internal/market"
 	"github.com/ward-sentry/GoOrb/internal/trade"
 )
 
@@ -14,28 +15,46 @@ func (u *overlay) drawScope() {
 	s := &u.search
 	tr := s.Item.Language.Text
 	button := func(x, w int, label string, on, locked bool) {
-		bg, fg := uintptr(panel), uintptr(dim)
+		bg, fg, edge := uintptr(dark), uintptr(white), uintptr(lineColor)
 		if locked {
-			bg = dark
+			fg = dim
 		} else if on {
-			bg, fg = selected, mint
+			bg, fg, edge = selected, mint, mint
 		}
-		u.rounded(x, scopeTop, w, modeHeight, bg)
+		if x == corruptionLeft && (s.Corruption == trade.Corrupted || s.Item.Corrupted && s.Corruption != trade.Uncorrupted) {
+			bg, fg, edge = 0x391d26, 0xff8189, 0xc74a5a
+		}
+		u.rounded(x, scopeTop, w, modeHeight, edge)
+		u.rounded(x+1, scopeTop+1, w-2, modeHeight-2, bg)
+		if x != corruptionLeft && !locked {
+			u.rounded(x+7, scopeTop+7, 12, 12, fg)
+			if on {
+				u.text(x+7, scopeTop, 12, modeHeight, symbolFont, dark, "✓", true)
+			} else {
+				u.rounded(x+8, scopeTop+8, 10, 10, bg)
+			}
+			x += 20
+			w -= 20
+		}
 		u.text(x, scopeTop, w, modeHeight, 6, fg, label, true)
 	}
 	base := tr("Same base", "Та же база")
 	if s.UniqueName() != "" {
-		base = tr("Unique name", "По имени")
+		base = tr("By name", "По имени")
 	}
 	button(margin, levelLeft-margin-6, base, s.SameBase, s.Category() == "")
 	r := s.LevelRow()
-	level := tr("iLvl", "Ур. предмета")
-	if r == nil {
-		level += "  —"
-	} else if r.Enabled {
-		level = tr("iLvl", "Уровень") + "  " + threshold(r, tr("Any", "Любой"))
-	} else {
-		level += "  " + r.Default(false)
+	level := tr("iLvl", "Ур.")
+	if r != nil {
+		val := r.Default(false)
+		if r.Enabled {
+			val = threshold(r, tr("Any", "Любой"))
+		}
+		if u.textWidth(6, level+" "+val) > 68 {
+			level = val
+		} else {
+			level += " " + val
+		}
 	}
 	button(levelLeft, corruptionLeft-levelLeft-6, level, r != nil && r.Enabled, r == nil)
 	state := tr("Any", "Любое")
@@ -47,18 +66,17 @@ func (u *overlay) drawScope() {
 	case trade.NotTwiceCorrupted:
 		state = "≤ 1"
 	}
-	button(corruptionLeft, width-margin-corruptionLeft, tr("Corrupted", "Осквернение")+" · "+state, s.Corruption != trade.AnyCorruption, s.Item.Rarity == "Currency")
+	button(corruptionLeft, u.corruptionEnd()-corruptionLeft, tr("Corrupted: ", "Оскверн.: ")+state, s.Corruption != trade.AnyCorruption, s.Item.Rarity == "Currency")
 	if s.CanFilterRarity() {
-		u.rounded(margin, rarityTop, width-2*margin, modeHeight, panel)
-		for _, option := range rarityOptions {
-			fg := option.color
-			w := option.right - option.left
-			if option.value == s.Rarity {
-				u.fill(option.left+5, rarityTop+modeHeight-2, w-10, 2, fg)
-			}
-			u.text(option.left, rarityTop, w, modeHeight, 6, fg, tr(option.en, option.ru), true)
-		}
+		u.drawMenuButton(rarityMenu)
 	}
+}
+
+func (u *overlay) corruptionEnd() int {
+	if u.search.CanFilterRarity() {
+		return rarityLeft - 6
+	}
+	return width - margin
 }
 
 func (a *application) drawFilters() {
@@ -78,14 +96,28 @@ func (a *application) drawFilters() {
 	if it.Level > 0 {
 		base += fmt.Sprintf(lang.Text("  ·  iLvl %d", "  ·  Ур. %d"), it.Level)
 	}
-	u.text(margin, 36, width-2*margin, 28, 1, gold, title, false)
-	baseWidth := width - 2*margin
-	if it.Corrupted {
-		baseWidth -= 100
-		u.text(margin+baseWidth, 60, 100, 21, 6, red, lang.Text("Corrupted", "Осквернено"), true)
+	const space = width - 2*margin
+	titleWidth := u.textWidth(1, title)
+	wrap := titleWidth+14+u.textWidth(2, base) > space
+	estimate := a.priceQuery() != (market.Query{})
+	if !wrap {
+		y := 44
+		if estimate {
+			y = 34
+		}
+		u.text(margin, y, titleWidth+4, 28, 1, gold, title, false)
+		u.text(margin+titleWidth+14, y+3, space-titleWidth-14, 24, 2, dim, base, false)
+	} else {
+		u.text(margin, 34, space, 27, 1, gold, title, false)
+		baseWidth := space
+		if estimate {
+			baseWidth = space / 2
+		}
+		u.text(margin, 61, baseWidth, 21, 2, dim, base, false)
 	}
-	u.text(margin, 60, baseWidth, 21, 2, dim, base, false)
-	a.drawEstimate()
+	if estimate {
+		a.drawEstimate(wrap)
+	}
 	u.drawScope()
 	u.fill(1, modeTop-10, width-2, 1, lineColor)
 	if u.compared != nil {
@@ -100,9 +132,9 @@ func (a *application) drawFilters() {
 		u.text(margin, modeTop, modeLeft-margin-6, modeHeight, 5, columnYellow, hint, false)
 	} else {
 		title := lang.Text("Properties", "Свойства")
-		u.text(margin, modeTop, 110, modeHeight, 3, white, title, false)
+		u.text(margin, modeTop, 110, modeHeight, 7, white, title, false)
 		if u.filterCount != "" {
-			u.text(margin+u.textWidth(3, title)+10, modeTop, 76, modeHeight, 6, mint, u.filterCount, false)
+			u.text(margin+u.textWidth(7, title)+10, modeTop, 76, modeHeight, 6, mint, u.filterCount, false)
 		}
 	}
 	preset := lang.Text("Auto", "Авто")
@@ -140,7 +172,10 @@ func (a *application) drawFilters() {
 		return
 	}
 	if u.extra {
-		u.drawToggle(collapseEnd+14, y, lang.Text("Hidden", "Скрытые"), u.showHidden)
+		u.drawToggle(collapseEnd+6, y, lang.Text("Hidden", "Скрытые"), u.showHidden)
+	}
+	if u.search.CanCraftBase() {
+		u.drawToggle(craftLeft+8, y, lang.Text("Craft", "Крафт"), u.search.CraftBase)
 	}
 	u.drawToggle(modsLeft+12, y, lang.Text("Mods", "Моды"), u.showMods)
 }
@@ -211,6 +246,11 @@ func (u *overlay) drawRow(l *filterLine) {
 	if r.Enabled {
 		u.fill(margin-4, y+1, 2, rowHeight-3, mint)
 	}
+	if l.divider {
+		const mid = width / 2
+		u.gradient(margin, y, mid-margin, 2, lineColor, 0xb28b59)
+		u.gradient(mid, y, mid-margin, 2, 0xb28b59, lineColor)
+	}
 	x := margin + 5
 	if r == u.column {
 		u.rounded(x-4, y+14, 23, 23, columnYellow)
@@ -245,7 +285,17 @@ func (u *overlay) drawRow(l *filterLine) {
 	} else {
 		end = u.drawBadges(l, end)
 	}
-	first, tail := u.splitLabel(r.Label, end-labelLeft)
+	label := r.Label
+	if r.Kind == "pseudo" && l.fields {
+		if name, roll, ok := strings.Cut(label, "  "); ok && (roll == r.Min || roll == r.Max) {
+			label = name
+		}
+	}
+	font := 5
+	if r.Enabled {
+		font = 3
+	}
+	first, tail := u.wrapLabel(label, end-labelLeft, font)
 	if tail == "" {
 		l.tooltip = u.modifierText(y+7, end, first, fg)
 	} else {
@@ -257,11 +307,15 @@ func (u *overlay) drawRow(l *filterLine) {
 	if r.Local() || u.showMods && r.SourceText != "" && (r.SourceText != r.Label || r.Source != "" && !r.Variant) {
 		l.tooltip = true
 	}
-	u.fill(margin-4, y+l.height-1, width-2*margin+8, 1, dark)
+	u.fill(margin-4, y+l.height-1, width-2*margin+8, 1, lineColor)
 }
 
 func (u *overlay) splitLabel(label string, available int) (string, string) {
-	if u.textWidth(5, label) <= available-6 {
+	return u.wrapLabel(label, available, 5)
+}
+
+func (u *overlay) wrapLabel(label string, available, font int) (string, string) {
+	if u.textWidth(font, label) <= available-6 {
 		return label, ""
 	}
 	var spaces []int
@@ -270,7 +324,7 @@ func (u *overlay) splitLabel(label string, available int) (string, string) {
 			spaces = append(spaces, pos)
 		}
 	}
-	i := sort.Search(len(spaces), func(i int) bool { return u.textWidth(5, label[:spaces[i]]) > available-6 })
+	i := sort.Search(len(spaces), func(i int) bool { return u.textWidth(font, label[:spaces[i]]) > available-6 })
 	if i == 0 {
 		return label, ""
 	}

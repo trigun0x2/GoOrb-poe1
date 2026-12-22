@@ -106,8 +106,12 @@ func (u *overlay) titleHit(p point) bool {
 }
 
 func (u *overlay) modeLabel() string {
+	return u.listingLabel(u.search.Mode)
+}
+
+func (u *overlay) listingLabel(mode trade.ListingMode) string {
 	tr := u.search.Item.Language.Text
-	switch u.search.Mode {
+	switch mode {
 	case trade.Instant:
 		return tr("Instant", "Инста")
 	case trade.Available:
@@ -131,10 +135,10 @@ func (a *application) drawTitle() {
 		return
 	}
 	if a.parent == nil {
-		size := uintptr(u.px(20))
-		drawIcon.Call(u.dc, uintptr(u.px(12)), uintptr(u.px(7)), a.tray.icon, size, size, 0, 0, 3)
-		u.text(39, 0, 62, titleHeight, 4, white, "GoOrb", false)
-		u.text(102, 0, refreshLeft-106, titleHeight, 5, dim, a.leagues.Name(), true)
+		u.text(margin, 0, 80, titleHeight, 4, white, "GoOrb", false)
+		if it.Base != "" {
+			u.menuButtonLabel(leagueMenu, a.leagues.Name(), white)
+		}
 	} else {
 		// Drag grip, item name and the league captured when the window was pinned.
 		for x := 11; x <= 16; x += 5 {
@@ -272,7 +276,7 @@ func (a *application) pin() {
 	p := &application{
 		parent: a, hwnd: h, cfg: a.cfg, demo: a.demo, leagues: config.Leagues{Selected: a.leagues.Name()},
 		offerClient: a.offerClient, marketContext: a.marketContext, copyOrigin: a.copyOrigin,
-		ui: overlay{search: u.search, column: u.column, exchange: u.exchange, stash: u.stash, box: u.box, visible: true, hovered: -1},
+		ui: overlay{search: u.search, alternate: u.alternate, column: u.column, exchange: u.exchange, stash: u.stash, box: u.box, visible: true, hovered: -1},
 	}
 	pw, ph := u.px(width), u.px(pinHeight(len(a.prices.hits)))
 	if u.stash != nil {
@@ -332,6 +336,7 @@ func (p *application) unpin() {
 	}
 	a.copyOrigin = p.copyOrigin
 	a.display(p.ui.search, idleStatus)
+	a.ui.alternate = p.ui.alternate
 	if a.ui.visible && a.leagues.Name() == p.leagues.Name() {
 		p.moveListingsTo(a)
 		a.redraw()

@@ -5,11 +5,9 @@ import (
 	"runtime"
 	"strings"
 	"testing"
-	"time"
 	"unsafe"
 
 	"github.com/ward-sentry/GoOrb/internal/item"
-	"github.com/ward-sentry/GoOrb/internal/market"
 	"github.com/ward-sentry/GoOrb/internal/trade"
 )
 
@@ -32,29 +30,29 @@ func TestWaystoneSection(t *testing.T) {
 	u := &a.ui
 	u.arrangeFilters()
 	y := header + rowHeight + 16
-	if len(u.lines) < 3 || u.lines[0].index != 0 || u.lineAt(y).index != waystoneHeader || u.lines[2].index != 4 {
+	if len(u.lines) != 2 || u.lines[0].index != 0 || u.lineAt(y).index != waystoneHeader {
 		t.Fatal(u.lines)
 	}
 	top := u.tradeTop()
 	a.click(100, y)
-	if !u.showWaystone || u.tradeTop() != top+3*rowHeight {
+	if !u.showWaystone || u.tradeTop() != top+rowHeight || u.lines[2].index != 1 {
 		t.Fatal(u.lines)
 	}
-	u.search.Rows[3].Enabled = true
-	u.search.Rows[3].Min = "5"
+	u.search.Rows[1].Enabled = true
+	u.search.Rows[1].Min = "5"
 	before, err := u.search.Payload()
 	if err != nil || !strings.Contains(string(before), "map_packsize") {
 		t.Fatal(err, string(before))
 	}
 	a.prices.hits = make([]trade.Listing, 10)
-	a.prices.scroll = len(a.prices.hits) - a.listingRows()
+	a.prices.scroll = max(0, len(a.prices.hits)-a.listingRows())
 	a.click(100, y)
 	after, err := u.search.Payload()
 	if err != nil || string(before) != string(after) || u.tradeTop() != top || len(a.prices.hits) != 10 || a.prices.scroll != max(0, 10-a.listingRows()) {
 		t.Fatal(err, string(after))
 	}
 	a.click(100, y)
-	if u.search.Rows[3].Min != "5" || !u.search.Rows[3].Enabled {
+	if u.search.Rows[1].Min != "5" || !u.search.Rows[1].Enabled {
 		t.Fatal("lost filter")
 	}
 }
@@ -76,13 +74,9 @@ func TestOffersUnderStationaryCursor(t *testing.T) {
 	if a.prices.hoverRow != 1 || a.listingRow(y) != 1 {
 		t.Fatal("first listing not highlighted")
 	}
-	s := a.prices.summary
-	if s.count != 3 || s.low != 4 || s.median != 10 || s.peak != 2 || s.bins[0] != 1 || s.bins[11] != 2 {
-		t.Fatal(s)
-	}
 	a.clearOffers()
-	if a.prices.summary != (priceSummary{}) {
-		t.Fatal("stale summary")
+	if len(a.prices.hits) != 0 {
+		t.Fatal("stale listings")
 	}
 }
 
@@ -104,6 +98,9 @@ func TestListingRowAfterScroll(t *testing.T) {
 }
 
 func TestUnmappedFilterIsVisibleAndReadOnly(t *testing.T) {
+	if b := sourceBadge(item.Item{}, &trade.Row{}); b.label != "No Trade ID" || b.fg != dim {
+		t.Fatal(b)
+	}
 	it, err := item.Parse(heartOfTheWell + "\n{ Unique Modifier }\n7(7-9)% increased Strength and Dexterity")
 	if err != nil {
 		t.Fatal(err)
@@ -217,12 +214,12 @@ func TestCompactFilterControls(t *testing.T) {
 		if track.Right > maxInput.Right || track.Top < maxInput.Bottom || track.Left < int32(u.px(fieldMin)) || track.Bottom >= int32(u.px(rowHeight)) {
 			t.Fatal("incorrect slider layout", dpi, track, maxInput)
 		}
-		u.box = rect{Bottom: int32(u.px(840)), Right: int32(u.px(width))}
+		u.box = rect{Bottom: int32(u.px(1100)), Right: int32(u.px(width))}
 		u.arrangeFilters()
-		if len(u.lines) != 6 || !u.extra || !u.lines[0].slider || u.lines[1].fields || !u.lines[2].slider || !u.lines[2].fields || u.lines[2].index != 3 {
+		if len(u.lines) != 6 || !u.extra || !u.lines[0].slider || u.lines[3].fields || !u.lines[4].slider || !u.lines[4].fields || u.lines[4].index != 5 {
 			t.Fatalf("bad default layout %+v", u.lines)
 		}
-		if u.search.Rows[2].Min != "100" || u.search.Rows[2].Max != "100" {
+		if u.search.Rows[3].Min != "100" || u.search.Rows[3].Max != "100" {
 			t.Fatal("fixed modifier was widened")
 		}
 		for _, l := range u.lines {
@@ -233,11 +230,11 @@ func TestCompactFilterControls(t *testing.T) {
 		a.prices.link = "cached"
 		toggle := func(x int) { a.click(u.px(x), u.px(u.controlsTop()+12)) }
 		toggle(collapseEnd + 20)
-		if !u.showHidden || len(u.lines) != 8 || a.prices.link != "cached" {
+		if !u.showHidden || len(u.lines) != len(u.search.Rows) || a.prices.link != "cached" {
 			t.Fatal("hidden toggle changed search")
 		}
 		toggle(modsLeft + 20)
-		if !u.showMods || !u.lines[0].slider || u.lines[2].slider || u.lines[3].tier.label != "Ур 3" || !strings.Contains(u.search.Rows[3].SourceText, "28(21-32)") {
+		if !u.showMods || !u.lines[0].slider || u.lines[3].slider || u.lines[4].tier.label != "Ур 3" || !strings.Contains(u.search.Rows[4].SourceText, "28(21-32)") {
 			t.Fatal(u.lines)
 		}
 		toggle(margin + 10)
@@ -245,19 +242,19 @@ func TestCompactFilterControls(t *testing.T) {
 			t.Fatal("collapse changed filters")
 		}
 		toggle(margin + 10)
-		a.click(u.px(margin+6), u.px(u.lines[1].top+14))
-		if !u.search.Rows[1].Enabled || a.prices.link != "" {
+		a.click(u.px(margin+6), u.px(u.lines[4].top+14))
+		if !u.search.Rows[4].Enabled || a.prices.link != "" {
 			t.Fatal("incorrect row toggled")
 		}
 		toggle(collapseEnd + 20)
-		if u.lines[1].index != 1 {
+		if u.lines[4].index != 4 {
 			t.Fatal("active secondary filter became invisible")
 		}
 		u.search.SetBounds(trade.BoundExact)
-		l := u.lines[3]
+		l := u.lines[4]
 		a.prices.link = "cached"
 		a.click(u.px(thresholdLeft+3), u.px(l.top+14))
-		if !u.lines[3].slider || u.lines[3].height != rowHeight || a.prices.link != "cached" {
+		if !l.slider || l.height != rowHeight || a.prices.link != "cached" {
 			t.Fatal("click in gap changed layout or query", u.lines)
 		}
 		a.clickFilter(fieldMax+3, l.top+fieldY+14, true)
@@ -284,6 +281,34 @@ func TestCompactFilterControls(t *testing.T) {
 		}
 	}
 }
+func TestCraftSwitch(t *testing.T) {
+	it, err := item.Parse(swordRU(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := application{ui: overlay{visible: true, canvas: canvas{dpi: 96}, box: rect{Bottom: 1000, Right: width}, search: trade.New(it)}}
+	u := &a.ui
+	u.search.Rows[0].Min = "215"
+	u.search.Mode = trade.Instant
+	u.arrangeFilters()
+	toggle := func() { a.click(craftLeft+12, u.controlsTop()+12) }
+	a.prices.link = "old"
+	toggle()
+	if !u.search.CraftBase || !u.search.SameBase || !u.search.LevelRow().Enabled || a.prices.link != "" || u.search.Mode != trade.Instant {
+		t.Fatal("failed to activate craft preset")
+	}
+	u.search.LevelRow().Min = "72"
+	u.search.PriceCurrency = "divine"
+	toggle()
+	if u.search.CraftBase || u.search.Rows[0].Min != "215" || u.search.PriceCurrency != "divine" {
+		t.Fatal("lost original search or currency")
+	}
+	toggle()
+	if u.search.LevelRow().Min != "72" {
+		t.Fatal("lost craft search edits")
+	}
+}
+
 func TestScopeControls(t *testing.T) {
 	it, err := item.Parse(swordRU(t))
 	if err != nil {
@@ -311,11 +336,11 @@ func TestScopeControls(t *testing.T) {
 		}
 		origin := point{1400, 360}
 		a.prices.origin = origin
-		for _, option := range rarityOptions {
+		for i, option := range rarityOptions {
 			a.prices.link = "old"
 			a.prices.hits = []trade.Listing{{Seller: "stale"}}
 			u.compared = &a.prices.hits[0]
-			a.click(u.px((option.left+option.right)/2), u.px(rarityTop+12))
+			choosePriceOption(t, &a, rarityMenu, i)
 			if a.prices.origin != origin || u.search.Rarity != option.value || u.search.Item.Rarity != "Rare" || !u.search.SameBase || !r.Enabled || r.Min != "79" ||
 				a.prices.link != "" || len(a.prices.hits) != 0 || u.compared != nil || a.cancelOffers != nil {
 				t.Fatal("rarity changed other filters or retained previous prices", dpi, option)
@@ -386,17 +411,7 @@ func TestQuickCheck(t *testing.T) {
 		t.Fatal(err)
 	}
 	a.prices.link = "filtered"
-	all := u.search
-	all.Rows = nil
-	link, err := all.URL(a.leagues.Name())
-	if err != nil {
-		t.Fatal(err)
-	}
-	a.offerCache = map[string]market.Offers{link: {Rows: lots, Fetched: time.Now()}}
 	a.setHits(lots[:1])
-	if a.prices.unfiltered != 12 {
-		t.Fatal("wrong baseline", a.prices.unfiltered)
-	}
 	y := u.tradeTop() + barHeight + 35
 	a.click(150, y)
 	if u.compared == nil {
@@ -413,7 +428,7 @@ func TestQuickCheck(t *testing.T) {
 		t.Fatal("comparison changed filter")
 	}
 	a.click(modeLeft+2*modeWidth+5, modeTop+3)
-	if a.prices.unfiltered != 0 || len(a.prices.hits) != 0 {
+	if len(a.prices.hits) != 0 {
 		t.Fatal("stale comparison")
 	}
 	for _, r := range u.search.Rows {
@@ -421,8 +436,131 @@ func TestQuickCheck(t *testing.T) {
 			t.Fatal("Max should use the original roll", r)
 		}
 	}
-	rows := []trade.Listing{{Currency: "exalted", Amount: 32}, {Currency: "divine", Amount: 1}, {Currency: "ex", Amount: 12}, {Currency: "greater-exalted-orb", Amount: 3}}
-	if stats := priceStats(rows); stats.unit != "exalted" || stats.low != 12 || stats.median != 22 || stats.count != 2 || rows[0].Amount != 32 {
-		t.Fatal(stats)
+}
+
+const redemptionSample = `Item Class: Crossbows
+Rarity: Unique
+Redemption
+Trarthan Cannon
+--------
+Quality: +20% (augmented)
+Physical Damage: 309-717 (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.40
+--------
+Requires: Level 65, 100 (augmented) Str, 50 (augmented) Dex
+--------
+Sockets: S S
+--------
+Item Level: 82
+--------
++30 to Spirit (rune)
+--------
+{ Implicit Modifier }
+Cannot load or fire Ammunition
+{ Implicit Modifier }
+28(25-35)% increased Cooldown Recovery Rate for Grenade Skills
+--------
+{ Unique Modifier — Damage, Physical, Attack }
+386(300-400)% increased Physical Damage
+{ Unique Modifier — Damage, Critical }
+Hits with this Weapon have no Critical Damage Bonus — Unscalable Value
+{ Unique Modifier }
+20(40-20)% reduced Cooldown Recovery Rate
+{ Unique Modifier }
+Gain 1 Explosive Rhythm every 1(1-2) time you use a Grenade Skill
+Remove all Explosive Rhythm on reaching 10 to gain Explosive Fervour for 10 Seconds`
+
+func TestClipboardGroups(t *testing.T) {
+	it, err := item.Parse(redemptionSample)
+	if err != nil {
+		t.Fatal(err)
+	}
+	u := overlay{canvas: canvas{dpi: 96}, box: rect{Bottom: 1200}, search: trade.New(it)}
+	check := func(want ...int) {
+		t.Helper()
+		u.arrangeFilters()
+		n := 0
+		for _, l := range u.lines {
+			r := u.search.Rows[l.index]
+			if r.Section == 0 {
+				continue
+			}
+			// Dividers follow visible sections, even if a section starts with a hidden stat.
+			if n >= len(want) || r.Label != it.Mods[want[n]].Text || l.divider != (n == 0 || it.Mods[want[n]].Section != it.Mods[want[n-1]].Section) {
+				t.Fatalf("row %d: %s, divider %v, expected mod order %v", n, r.Label, l.divider, want)
+			}
+			n++
+		}
+		if n != len(want) {
+			t.Fatalf("rendered %d mods, expected %v", n, want)
+		}
+	}
+	check(2, 5, 6)
+	u.showHidden = true
+	check(0, 1, 2, 3, 4, 5, 6)
+}
+
+func choosePriceOption(t *testing.T, a *application, m priceMenu, i int) {
+	t.Helper()
+	u := &a.ui
+	x, y, _ := u.menuButton(m)
+	a.hoverMenu(u.px(x+9), u.px(y+11))
+	if u.menuHot != m {
+		t.Fatalf("missing menu hover %d", m)
+	}
+	a.click(u.px(x+9), u.px(y+11))
+	if u.menu != m {
+		t.Fatalf("menu %d not opened", m)
+	}
+	x, y = u.menuOrigin(m)
+	x, y = u.px(x+18), u.px(y+i*menuRow+12)
+	a.hoverMenu(x, y)
+	if u.menuRowHot != i+1 {
+		t.Fatal("missing option hover", i, u.menuRowHot)
+	}
+	a.priceHover(x, y)
+	if a.prices.hover {
+		t.Fatal("menu hovered listings underneath")
+	}
+	a.click(x, y)
+	if u.menu != noMenu {
+		t.Fatal("menu stayed open")
+	}
+}
+
+func TestPriceCurrencyMenu(t *testing.T) {
+	it, err := item.Parse(item.Example)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, dpi := range []int{96, 120, 144, 192} {
+		a := application{ui: overlay{visible: true, canvas: canvas{dpi: dpi}, search: trade.New(it)}}
+		u := &a.ui
+		for _, height := range []int{500, 1000} {
+			u.box = rect{Bottom: int32(u.px(height))}
+			u.arrangeFilters()
+			u.search.Mode = trade.Available
+			for _, i := range []int{1, 2, 3, 0} {
+				a.prices.link = "old"
+				a.prices.hits = []trade.Listing{{Seller: "stale"}}
+				choosePriceOption(t, &a, currencyMenu, i)
+				if a.prices.link != "" || len(a.prices.hits) > 0 || u.search.Mode != trade.Available || u.compared != nil {
+					t.Fatal("currency selection affected other controls or kept results")
+				}
+				raw, err := u.search.Payload()
+				if err != nil {
+					t.Fatal(err)
+				}
+				id := []string{"", "exalted", "chaos", "divine"}[i]
+				if id == "" && strings.Contains(string(raw), "trade_filters") || id != "" && !strings.Contains(string(raw), `"trade_filters":{"filters":{"price":{"option":"`+id+`"}}}`) {
+					t.Fatal(string(raw))
+				}
+				link, err := u.search.URL("Standard")
+				if err != nil || !strings.Contains(link, strings.ReplaceAll(url.QueryEscape(string(raw)), "+", "%20")) {
+					t.Fatal(link, err)
+				}
+			}
+		}
 	}
 }

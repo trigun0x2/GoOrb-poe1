@@ -49,6 +49,24 @@ func TestPinRate(t *testing.T) {
 	}
 }
 
+func TestExchangeCells(t *testing.T) {
+	for i := range market.Units {
+		for _, buy := range []bool{false, true} {
+			left, top := exchangeColumn(buy), exchangeBody+i*exchangeRow
+			for _, p := range [][2]int{{left, top}, {left + exchangeFieldWidth - 1, top + exchangeRow - 1}} {
+				if got, side, ok := exchangeCell(p[0], p[1]); !ok || got != i || side != buy {
+					t.Fatal(p, got, side)
+				}
+			}
+		}
+	}
+	for _, p := range [][2]int{{exchangeField - 1, exchangeBody}, {width - margin, exchangeBody}, {exchangeField, exchangeBody - 1}, {exchangeField, exchangeFoot}} {
+		if _, _, ok := exchangeCell(p[0], p[1]); ok {
+			t.Fatal(p)
+		}
+	}
+}
+
 func TestExchangeOverlay(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()

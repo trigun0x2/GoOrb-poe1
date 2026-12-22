@@ -84,8 +84,8 @@ func TestDisableExchangeReusesOnlyManualRates(t *testing.T) {
 	}
 }
 
-func TestZeroRevivesSlider(t *testing.T) {
-	s := trade.New(item.Item{Class: "Waystones", MapTier: 15, Waystone: []item.WaystoneProperty{{Name: "Revives Available", Value: 0}}})
+func TestZeroPackSizeSlider(t *testing.T) {
+	s := trade.New(item.Item{Class: "Waystones", MapTier: 15, Waystone: []item.WaystoneProperty{{Name: "Pack Size", Value: 0}}})
 	scale := scaleFor(s.Rows[1])
 	if scale.low != 0 || scale.high <= 0 || scale.pixel(0) != sliderLeft {
 		t.Fatal(scale)

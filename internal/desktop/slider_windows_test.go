@@ -100,7 +100,7 @@ Ruby Ring
 		t.Fatal(err)
 	}
 	s := trade.New(it)
-	if len(s.Rows) != 2 || s.Rows[1].Kind != "pseudo" {
+	if len(s.Rows) < 3 || s.Rows[1].Kind != "pseudo" || !s.Rows[2].Secondary() {
 		t.Fatal(s.Rows)
 	}
 	s.Rows[1].Enabled = false

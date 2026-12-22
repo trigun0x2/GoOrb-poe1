@@ -126,7 +126,7 @@ func TestNativeOverlay(t *testing.T) {
 	app.present(item.Example)
 	first := time.Since(start)
 	u := &app.ui
-	if u.dc == 0 || u.bmp == 0 || !u.visible || app.outsideHook == 0 || len(u.search.Rows) != 12 {
+	if u.dc == 0 || u.bmp == 0 || !u.visible || app.outsideHook == 0 || len(u.lines) != 4 || u.search.Rows[u.lines[0].index].Kind != "pseudo" {
 		t.Fatalf("paint failure: %+v", u)
 	}
 	if before != foreground() {
@@ -138,7 +138,7 @@ func TestNativeOverlay(t *testing.T) {
 	if u.search.Mode != trade.Instant {
 		t.Fatal("missing tray default", u.search.Mode)
 	}
-	app.click(u.px(margin+10), u.px(u.tradeTop()+12))
+	choosePriceOption(t, &app, listingMenu, 2)
 	if u.search.Mode != trade.Available || app.leagues.Mode != trade.Instant {
 		t.Fatal("expected a temporary switch to both listing types")
 	}
@@ -184,25 +184,33 @@ func TestNativeOverlay(t *testing.T) {
 		t.Fatal("stale click dismissed the new item")
 	}
 	app.click(u.px(200), u.px(16))
+	if u.menu != leagueMenu {
+		t.Fatal("league menu did not open")
+	}
+	app.click(u.px(200), u.px(16))
 	app.click(u.px(modeLeft+3*modeWidth+8), u.px(modeTop+15))
 	if app.leagues.Name() != "Standard" || u.search.Bounds != trade.BoundExact {
 		t.Fatal("league or mode")
 	}
 	app.click(u.px(collapseEnd+20), u.px(u.controlsTop()+12))
-	origin := scaleFor(u.search.Rows[0]).pixel(28)
+	primary := &u.search.Rows[u.lines[0].index]
+	if primary.Kind != "implicit" {
+		t.Fatal("expected implicit first")
+	}
+	origin := scaleFor(*primary).pixel(28)
 	app.click(u.px(origin), u.px(header+sliderY))
-	if u.drag.row != &u.search.Rows[0] {
+	if u.drag.row != primary {
 		t.Fatal("slider did not capture first row")
 	}
 	app.moveDrag(u.px(sliderLeft))
 	updateWindow.Call(app.hwnd)
-	if u.search.Rows[0].Min != "0" || u.search.Rows[0].Max != "28" {
-		t.Fatal("wrong bound moved", u.search.Rows[0])
+	if primary.Min != "0" || primary.Max != "28" {
+		t.Fatal("wrong bound moved", primary)
 	}
 	app.moveDrag(u.px(origin - 3))
 	app.endDrag()
-	if u.drag.row != nil || u.search.Rows[0].Min != "28" || foreground() != before {
-		t.Fatal("snap, release or focus", u.drag.row != nil, u.search.Rows[0].Min, foreground() == before)
+	if u.drag.row != nil || primary.Min != "28" || foreground() != before {
+		t.Fatal("snap, release or focus", u.drag.row != nil, primary.Min, foreground() == before)
 	}
 	app.click(u.px(fieldMin+12), u.px(header+fieldY+15))
 	if u.edit == 0 {
@@ -218,11 +226,11 @@ func TestNativeOverlay(t *testing.T) {
 		t.Fatal("missed wheel tick")
 	}
 	wheelAtField(&app, margin, 120)
-	if u.edit == 0 || u.search.Rows[0].Min != "28" || editorText(u.edit) != "13" {
+	if u.edit == 0 || primary.Min != "28" || editorText(u.edit) != "13" {
 		t.Fatal("scrolling over the label committed the draft")
 	}
 	u.finishEdit(false)
-	if u.search.Rows[0].Min != "28" {
+	if primary.Min != "28" {
 		t.Fatal("wheel cancel")
 	}
 	app.click(u.px(fieldMin+12), u.px(header+fieldY+15))
@@ -234,11 +242,11 @@ func TestNativeOverlay(t *testing.T) {
 	}
 	app.startPrice()
 	want, err := u.search.URL(app.leagues.Name())
-	if err != nil || u.edit != 0 || u.search.Rows[0].Min != "12" || app.prices.filterError != "" || app.prices.link != want {
+	if err != nil || u.edit != 0 || primary.Min != "12" || app.prices.filterError != "" || app.prices.link != want {
 		t.Fatal("hover must use last edit without Enter", app.prices.filterError, err)
 	}
 	app.priceHover(-1, -1)
-	u.search.Rows[0].Decimal = true
+	primary.Decimal = true
 	app.click(u.px(fieldMax+12), u.px(header+fieldY+15))
 	sendMessage.Call(u.edit, 0xc, 0, uintptr(unsafe.Pointer(wide("27,99"))))
 	wheelAtField(&app, fieldMax, 120)
@@ -246,7 +254,13 @@ func TestNativeOverlay(t *testing.T) {
 		t.Fatal("decimal step", editorText(u.edit))
 	}
 	u.finishEdit(true)
-	u.search.Rows[0].Decimal = false
+	primary.Decimal = false
+	app.present(swordRU(t))
+	u.search.Rows[0].Min = "215"
+	app.click(u.px(craftLeft+12), u.px(u.controlsTop()+12))
+	if !u.search.CraftBase {
+		t.Fatal("missing craft mode before pin")
+	}
 	checkPinnedWindows(t)
 	app.present("invalid")
 	if u.search.Item.Base != "" || len(u.search.Rows) != 0 {

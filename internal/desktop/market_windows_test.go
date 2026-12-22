@@ -164,7 +164,7 @@ func TestHover(t *testing.T) {
 		t.Fatal("wrong league or rare sent to Scout")
 	}
 	a.priceHover(margin+10, u.tradeTop()+12)
-	a.click(margin+10, u.tradeTop()+12)
+	choosePriceOption(t, &a, listingMenu, 1)
 	if u.search.Mode != trade.Instant || a.prices.link != "" {
 		t.Fatal("stale link after listing type change")
 	}
@@ -175,7 +175,7 @@ func TestHover(t *testing.T) {
 	}
 	a.leagues.Mode = trade.Instant
 	for _, mode := range []trade.ListingMode{trade.Available, trade.Online, trade.Instant} {
-		a.click(margin+10, u.tradeTop()+12)
+		choosePriceOption(t, &a, listingMenu, slices.Index(listingModes[:], mode))
 		if u.search.Mode != mode || a.prices.link != "" || a.leagues.Mode != trade.Instant {
 			t.Fatal("temporary mode change", u.search.Mode, a.prices.link, a.leagues.Mode)
 		}
@@ -222,4 +222,30 @@ func TestHover(t *testing.T) {
 		t.Fatal("missing price was not cached")
 	}
 	a.resetPrices()
+}
+
+func TestOverlayLeaguePicker(t *testing.T) {
+	for _, dpi := range []int{96, 120, 144, 192} {
+		a := application{configDir: t.TempDir(), leagues: config.Leagues{Selected: "Standard", Current: []string{"Season", "HC Season"}, Updated: time.Now()}}
+		u := &a.ui
+		u.visible, u.dpi = true, dpi
+		u.box = rect{Bottom: int32(u.px(800))}
+		u.search = trade.New(item.Item{Base: "Ruby Ring", Class: "Rings", Rarity: "Rare"})
+		u.search.PriceCurrency = "divine"
+		a.prices.link = "old"
+		choosePriceOption(t, &a, leagueMenu, 1)
+		if config.LoadLeagues(a.leaguePath(), nil).Name() != "HC Season" || a.prices.link != "" || u.search.PriceCurrency != "divine" {
+			t.Fatal("league selection was not saved or changed filters")
+		}
+		u.exchange = "Divine Orb"
+		choosePriceOption(t, &a, leagueMenu, 2)
+		if a.leagues.Name() != "Standard" {
+			t.Fatal("exchange league")
+		}
+		a.click(u.px(200), u.px(15))
+		a.marketResult(marketResult{leagues: []string{"Next"}})
+		if u.menu != noMenu {
+			t.Fatal("stale league list after refresh")
+		}
+	}
 }

@@ -50,7 +50,7 @@ func (s *Search) addParts(m item.Mod, source string) {
 		}
 		r := Row{
 			Label:      s.Item.Language.Text(label[0], label[1]) + "  " + format(roll.Value) + unit,
-			SourceText: m.Raw, Source: source, Kind: m.Kind, Tier: m.Tier,
+			SourceText: m.Raw, Source: source, Kind: m.Kind, Tier: m.Tier, Section: m.Section,
 			Variant: s.Item.Variant(m),
 			part:    part, ids: m.IDs, value: &roll.Value, Better: better,
 			Decimal: math.Trunc(roll.Value) != roll.Value, AllowZeroMin: roll.Value > 0,

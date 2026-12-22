@@ -46,6 +46,17 @@ func (a *application) mouseWheel(w, l uintptr) {
 	if !u.visible || u.altHidden || u.drag.row != nil {
 		return
 	}
+	if u.menu != noMenu {
+		if u.menu == leagueMenu && delta != 0 {
+			step := 1
+			if delta > 0 {
+				step = -1
+			}
+			u.menuOffset = max(0, min(u.menuOffset+step, len(u.menuLeagues)-u.visibleOptions(leagueMenu)))
+			a.redraw()
+		}
+		return
+	}
 	if a.parent != nil || u.stash != nil || u.exchange != "" {
 		a.scroll(delta)
 		return

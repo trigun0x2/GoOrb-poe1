@@ -1,0 +1,39 @@
+Item Class: Crossbows
+Rarity: Rare
+Chimeric Core
+Esoteric Crossbow
+--------
+Quality: +20% (augmented)
+Physical Damage: 35-104 (augmented)
+Fire Damage: 280-418 (fire)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.45
+Reload Time: 0.95
+--------
+Requires: Level 64, 58 (augmented) Str, 58 (augmented) Dex
+--------
+Sockets: S S S
+--------
+Item Level: 82
+--------
+Forged by the Passion of Aldur (rune)
+40% increased Elemental Damage with Attacks (rune)
+40% increased Ignite Magnitude (rune)
+--------
+{ Implicit Modifier }
+16(15-20)% chance to double Projectiles of Merging Skills
+--------
+{ Prefix Modifier "Carbonising" (Tier: 1) — Damage, Elemental, Fire, Attack }
+Adds 142(123-143) to 212(187-216) Fire Damage
+{ Prefix Modifier "Carbonising" (Tier: 1) — Damage, Elemental, Fire, Attack }
+Adds 138(123-143) to 206(187-216) Fire Damage
+{ Desecrated Prefix Modifier "Devastating" (Tier: 1) — Damage, Elemental, Fire, Cold, Lightning }
+134(120-139)% increased Elemental Damage with Attacks
+{ Fractured Suffix Modifier "of Blood" (Tier: 1) }
+23(15-25)% chance to double Projectiles of Merging Skills
+{ Suffix Modifier "of the Sniper" (Tier: 1) }
++5 to Level of all Projectile Skills
+{ Crafted Suffix Modifier "of the Stars" (Tier: 1) — Damage, Ailment }
+26(20-30)% increased Magnitude of Ailments you inflict
+--------
+Fractured Item

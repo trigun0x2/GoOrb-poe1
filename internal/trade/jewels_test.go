@@ -24,7 +24,7 @@ func TestAmuletAllocations(t *testing.T) {
 		s := New(it)
 		for i, id := range ids {
 			r := &s.Rows[i]
-			if r.Kind != "enchant" || !r.Available() || r.Numeric() || r.Enabled || strings.Join(r.ids, ",") != id {
+			if r.Kind != "enchant" || !r.Available() || r.Numeric() || !r.Enabled || strings.Join(r.ids, ",") != id {
 				t.Fatal(r)
 			}
 		}

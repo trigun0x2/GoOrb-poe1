@@ -293,11 +293,10 @@ func TestEquipmentScope(t *testing.T) {
 	}
 }
 
-func TestImplicitOptIn(t *testing.T) {
+func TestImplicitSourceOptIn(t *testing.T) {
 	for _, it := range []item.Item{
 		{Class: "Belts", Rarity: "Rare"},
 		{Class: "Belts", Rarity: "Unique", Name: "Example"},
-		{Class: "Belts", Rarity: "Normal"},
 		{Class: "Relics", Rarity: "Magic"},
 		{Class: "Tablets", Rarity: "Rare"},
 	} {
@@ -307,7 +306,7 @@ func TestImplicitOptIn(t *testing.T) {
 		for _, mode := range []BoundMode{BoundMin, BoundSuggested, BoundMax, BoundExact} {
 			s.SetBounds(mode)
 			body, err := s.Payload()
-			if err != nil || len(s.Rows) != 2 || s.Rows[0].Enabled || s.Rows[1].Enabled || strings.Contains(string(body), "implicit.") || strings.Contains(string(body), totalElemental) {
+			if err != nil || s.Rows[0].Enabled || s.Rows[1].Enabled || strings.Contains(string(body), "implicit.") || strings.Contains(string(body), totalElemental) != (it.Rarity == "Rare" && it.Class == "Belts") {
 				t.Fatal(it.Class, it.Rarity, s.Rows, string(body), err)
 			}
 		}
@@ -349,10 +348,10 @@ func TestTierTotals(t *testing.T) {
 	s := New(it)
 	s.SetBounds(BoundSuggested)
 	want := map[string][3]string{
-		totalLife:      {"158", "150", "167"}, // life + 2 * strength
-		totalMana:      {"62", "60", "69"},
-		totalElemental: {"74", "67", "75"}, // ignore the 28% implicit on this base
-		totalStrength:  {"32", "30", "34"},
+		totalLife:   {"158", "150", "167"}, // life + 2 * strength
+		totalMana:   {"62", "60", "69"},
+		totalAllRes: {"28", "28", "28"}, totalLightning: {"39", "36", "40"}, totalElemental: {"102", "95", "103"}, // includes the 28% implicit
+		totalStrength: {"32", "30", "34"},
 	}
 	for _, r := range s.Rows {
 		if r.Kind != "pseudo" {

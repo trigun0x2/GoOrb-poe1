@@ -103,7 +103,18 @@ func TestMixedClient(t *testing.T) {
 	en, _ := item.Parse("Item Class: Rings\nRarity: Rare\nName\nRuby Ring\n--------\n+95 to maximum Life\n+32% to Fire Resistance\n--------\nCorrupted")
 	for _, it := range []item.Item{ru, en} {
 		s := trade.New(it)
-		if len(s.Rows) != 4 || s.Rows[0].Enabled || s.Rows[1].Enabled || !s.Rows[2].Enabled || !s.Rows[3].Enabled {
+		var covered, active, secondary int
+		for _, r := range s.Rows {
+			switch {
+			case r.HiddenBy == trade.IncludedInTotal && !r.Enabled:
+				covered++
+			case r.Kind == "pseudo" && r.Enabled:
+				active++
+			case r.Kind == "pseudo" && r.Secondary():
+				secondary++
+			}
+		}
+		if covered != 2 || active != 2 || secondary != 1 {
 			t.Fatal(s.Rows)
 		}
 	}

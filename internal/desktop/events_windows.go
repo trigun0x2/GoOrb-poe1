@@ -96,6 +96,13 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 				}
 			}
 			if a.ui.titleHit(pt) {
+				u := &a.ui
+				if a.parent == nil && u.stash == nil && u.search.Item.Base != "" {
+					x, y := u.logical(int(pt.x-u.box.Left)), u.logical(int(pt.y-u.box.Top))
+					if m, _ := u.menuHit(x, y); m == leagueMenu || u.menu != noMenu {
+						return 1
+					}
+				}
 				return 2 // HTCAPTION
 			}
 		}
@@ -227,6 +234,7 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 			return 0
 		}
 		x, y := int(int16(l))-a.ui.mainInset(), int(int16(l>>16))
+		a.hoverMenu(x, y)
 		a.priceHover(x, y)
 		a.hoverFilter(x, y)
 		if a.ui.drag.row != nil {
@@ -245,6 +253,7 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 		if a.ui.altHidden {
 			return 0
 		}
+		a.hoverMenu(-1, -1)
 		a.priceHover(-1, -1)
 		a.hoverFilter(-1, -1)
 	case 0x201:
@@ -259,6 +268,11 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 			a.click(x, int(int16(l>>16)))
 		}
 	case 0x204: // WM_RBUTTONDOWN
+		if a.ui.menu != noMenu {
+			a.ui.closePriceMenu()
+			a.redraw()
+			return 0
+		}
 		if u := &a.ui; a.parent == nil && u.visible && u.exchange == "" && u.drag.row == nil {
 			a.clickFilter(u.logical(int(int16(l))-u.mainInset()), u.logical(int(int16(l>>16))), true)
 		}

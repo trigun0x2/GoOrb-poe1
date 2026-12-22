@@ -117,6 +117,9 @@ func (u *overlay) drawPrice(x, y, w, h int, amount, unit string, fg uintptr) {
 	label := amount + " " + symbol.label
 	const size = 20
 	style := 3
+	if h == listingHeight {
+		style = 7
+	}
 	space := w - size - 5
 	fits := u.textWidth(style, label) <= space
 	if !fits {

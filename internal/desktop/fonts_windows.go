@@ -72,7 +72,14 @@ func (u *canvas) textWidth(style int, s string) int {
 
 // Draw a line with emphasized rolls and report whether any text was clipped.
 func (u *overlay) modifierText(y, end int, label string, fg uintptr) bool {
-	box := u.area(labelLeft, y+8, end-labelLeft, 22)
+	numbers, style := fg, 5
+	if fg == white {
+		numbers, style = 0xffffff, 3
+	}
+	return u.rollText(u.area(labelLeft, y+8, end-labelLeft, 22), label, style, fg, numbers)
+}
+
+func (u *canvas) rollText(box rect, label string, style int, fg, numbers uintptr) bool {
 	start, face := 0, -1
 	run := func(to int) bool {
 		s := label[start:to]
@@ -81,8 +88,8 @@ func (u *overlay) modifierText(y, end int, label string, fg uintptr) bool {
 		var extent point
 		textExtent.Call(u.dc, uintptr(unsafe.Pointer(p)), uintptr(utf16Len(s)), uintptr(unsafe.Pointer(&extent)))
 		colorRun := fg
-		if face == 3 && fg == white {
-			colorRun = 0xffffff
+		if face == 3 {
+			colorRun = numbers
 		}
 		textColor.Call(u.dc, color(colorRun))
 		drawText.Call(u.dc, uintptr(unsafe.Pointer(p)), ^uintptr(0), uintptr(unsafe.Pointer(&box)), 0x8824)
@@ -90,8 +97,10 @@ func (u *overlay) modifierText(y, end int, label string, fg uintptr) bool {
 		return box.Left < box.Right
 	}
 	for pos, r := range label {
-		next := 5
+		next := style
 		if r >= '0' && r <= '9' || (r == '+' || r == '-' || r == '.') && pos+1 < len(label) && label[pos+1] >= '0' && label[pos+1] <= '9' {
+			next = 3
+		} else if r == '%' && face == 3 {
 			next = 3
 		} else if r == ' ' && face >= 0 {
 			next = face

@@ -75,7 +75,10 @@ Corrupted`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, key := range []string{`"map_revives":{"min":0}`, `"map_packsize":{"min":6}`, `"map_iir":{"min":27}`, `"map_rare_monsters":{"min":42}`, `"map_magic_monsters":{"min":44}`, `"map_bonus":{"min":120}`} {
+	if strings.Contains(string(b), "map_revives") || len(s.Rows) != 8 {
+		t.Fatal(s.Rows, string(b))
+	}
+	for _, key := range []string{`"map_packsize":{"min":6}`, `"map_iir":{"min":27}`, `"map_rare_monsters":{"min":42}`, `"map_magic_monsters":{"min":44}`, `"map_bonus":{"min":120}`} {
 		if !strings.Contains(string(b), key) {
 			t.Fatal(key, string(b))
 		}

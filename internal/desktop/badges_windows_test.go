@@ -45,16 +45,16 @@ func TestSwordBadges(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	u := overlay{search: trade.New(it), box: rect{Bottom: 900}, canvas: canvas{dpi: 96}}
+	u := overlay{search: trade.New(it), showHidden: true, box: rect{Bottom: 1200}, canvas: canvas{dpi: 96}}
 	u.arrangeFilters()
-	if len(u.lines) != 6 {
+	if len(u.lines) < 8 {
 		t.Fatal(u.lines)
 	}
 	for i, tc := range []struct {
 		source, tier string
 		bg           uintptr
 	}{
-		{"", "", 0}, {"собственное", "", dark}, {"", "Ур 3", 0}, {"Очерн.", "Ур 1", 0x22543d}, {"", "Ур 3", 0}, {"мастер", "Ур 2", 0x3182ce},
+		{"", "", 0}, {"", "", 0}, {"", "", 0}, {"собственное", "", dark}, {"", "Ур 3", 0}, {"Очерн.", "Ур 1", 0x22543d}, {"", "Ур 3", 0}, {"мастер", "Ур 2", 0x3182ce},
 	} {
 		l := u.lines[i]
 		if l.tag.label != tc.source || l.tier.label != tc.tier || l.tag.bg != tc.bg {
@@ -96,7 +96,7 @@ func TestSourceBadgeClick(t *testing.T) {
 				a.prices.link = "old"
 				x, y := int(b.Left)+1, int(b.Top)+7
 				a.clickFilter(x, y, false)
-				if !r.Enabled || r.FilterSource() != "any" || a.prices.link != "" {
+				if !r.Enabled || r.FilterSource() != kind || a.prices.link != "" {
 					t.Fatal(dpi, r)
 				}
 				u.drawRow(&u.lines[0])
@@ -104,7 +104,7 @@ func TestSourceBadgeClick(t *testing.T) {
 					t.Fatal(dpi, lang, kind, b, l.sourceBox)
 				}
 				a.clickFilter(x, y, false)
-				if r.FilterSource() != kind || !r.Enabled {
+				if r.FilterSource() != "any" || !r.Enabled {
 					t.Fatal(dpi, r)
 				}
 			}

@@ -11,35 +11,40 @@ import (
 )
 
 const (
-	width       = 466
-	header      = 252
-	rowHeight   = 52
-	footer      = 168
-	margin      = 16
-	fieldWidth  = 62
-	fieldMax    = width - margin - fieldWidth - 4
-	fieldMin    = fieldMax - fieldWidth - 8
-	fieldY      = 4
-	fieldHeight = 24
-	modeTop     = header - 36
-	modeLeft    = width - margin - 4*modeWidth
-	modeHeight  = 26
-	modeWidth   = 57
-	titleHeight = 34
-	closeLeft   = width - 38
-	pinLeft     = closeLeft - 34
-	refreshLeft = pinLeft - 34
-	tradeWidth  = 72
-	statusWidth = 82
-	tradeLeft   = width - margin - tradeWidth
-	barHeight   = 40
-	scrollWidth = 36
-	scrollLeft  = tradeLeft - 2*scrollWidth - 8
-	idleStatus  = ""
+	width        = 466
+	header       = 168
+	rowHeight    = 52
+	footer       = 168
+	margin       = 16
+	fieldWidth   = 62
+	fieldMax     = width - margin - fieldWidth - 4
+	fieldMin     = fieldMax - fieldWidth - 8
+	fieldY       = 4
+	fieldHeight  = 24
+	modeTop      = header - 36
+	modeLeft     = width - margin - 4*modeWidth
+	modeHeight   = 26
+	modeWidth    = 57
+	titleHeight  = 34
+	closeLeft    = width - 38
+	pinLeft      = closeLeft - 34
+	refreshLeft  = pinLeft - 34
+	tradeWidth   = 72
+	currencyLeft = tradeLeft - 96
+	listingLeft  = currencyLeft - 98
+	tradeLeft    = width - margin - tradeWidth
+	barHeight    = 40
+	scrollWidth  = 24
+	scrollLeft   = listingLeft - 2*scrollWidth - 8
+	idleStatus   = ""
 )
 
 type overlay struct {
 	canvas
+	menu                            priceMenu
+	menuHot                         priceMenu
+	menuRowHot, menuOffset          int
+	menuLeagues                     []string
 	search                          trade.Search
 	stash                           *stashPanel
 	exchange                        string
@@ -51,6 +56,7 @@ type overlay struct {
 	limitSide                       rect
 	collapsed, showHidden, showMods bool
 	showWaystone                    bool
+	alternate                       *trade.Search
 	lines                           []filterLine
 	extra, more                     bool
 	filterCount                     string
@@ -59,7 +65,7 @@ type overlay struct {
 	column, hoverColumn             *trade.Row
 	hoverSource                     *trade.Row
 	compareSide                     rect
-	compareLines                    []trade.ListingLine
+	compareLines                    []comparisonLine
 	compareOffset                   int
 	compareHover                    bool
 	offset                          int
@@ -186,7 +192,9 @@ func (a *application) display(s trade.Search, status string) {
 	u.cancelDrag()
 	u.finishEdit(false)
 	a.generation++
+	u.closePriceMenu()
 	u.search = s
+
 	a.restoreColumn()
 	u.exchange = market.ExchangeItem(s.Item)
 	if u.exchange != "" {
@@ -195,7 +203,8 @@ func (a *application) display(s trade.Search, status string) {
 	u.status = status
 	u.offset = 0
 	u.collapsed, u.showHidden, u.showMods = false, false, false
-	u.showWaystone = false
+	u.showWaystone = true
+	u.alternate = nil
 	p := cursor()
 	if a.game != 0 && s.Item.Base != "" {
 		p = a.copyOrigin
@@ -305,6 +314,7 @@ func (a *application) hide() {
 		return
 	}
 	u.visible = false
+	u.closePriceMenu()
 	u.altHidden, u.restoreMarker = false, false
 	a.marker.hide()
 	if u.sideBox() != (rect{}) {
@@ -324,6 +334,7 @@ func (a *application) hide() {
 	u.column, u.hoverColumn, u.hoverSource = nil, nil, nil
 	u.wheelField = nil
 	u.search = trade.Search{}
+	u.alternate = nil
 	u.lines = u.lines[:0]
 	u.exchange = ""
 	a.generation++

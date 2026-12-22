@@ -221,6 +221,10 @@ func checkPinnedWindows(t *testing.T) {
 	if err != nil || got != want || len(app.pins) != 0 || len(app.prices.hits) != 10 || !u.visible {
 		t.Fatal("unpin lost filters or rows", err)
 	}
+	app.click(u.px(craftLeft+12), u.px(u.controlsTop()+12))
+	if u.search.CraftBase || u.search.Rows[0].Min != "215" {
+		t.Fatal("unpin lost alternate filters")
+	}
 	app.present("Item Class: Stackable Currency\nRarity: Currency\nDivine Orb\n--------\nStack Size: 2/10")
 	app.click(u.px(pinLeft+10), u.px(15))
 	if len(app.pins) != 1 {

@@ -106,6 +106,8 @@ var raritiesRU = map[string]string{
 	"Редкий": "Rare", "Уникальный": "Unique", "Волшебный": "Magic", "Магический": "Magic", "Обычный": "Normal", "Камень": "Gem", "Валюта": "Currency",
 }
 var propertiesRU = map[string]string{
+	"Шанс крит. попадания": "Critical Hit Chance", "Шанс критического удара": "Critical Hit Chance", "Время перезарядки": "Reload Time", "Время перезаряжания": "Reload Time",
+	"Шанс блока": "Block Chance", "Шанс блокировать": "Block Chance", "Рунический оберег": "Runic Ward", "Дух": "Spirit",
 	"Уровень монстров": "Monster Level", "Доступно возрождений": "Revives Available", "Доступные возрождения": "Revives Available",
 	"Редкость предметов": "Item Rarity", "Размер групп": "Pack Size", "Размер групп монстров": "Pack Size",
 	"Редкость монстров": "Monster Rarity", "Эффективность монстров": "Monster Effectiveness", "Шанс выпадения путевых камней": "Waystone Drop Chance",

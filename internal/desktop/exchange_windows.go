@@ -16,13 +16,13 @@ import (
 )
 
 const (
-	exchangeHead       = 96
-	exchangeRow        = 38
-	exchangeSection    = 154
-	exchangeFieldWidth = 148
-	exchangeField      = width - margin - exchangeFieldWidth - 8
-	exchangeFoot       = exchangeHead + 2*exchangeSection
-	exchangeHeight     = exchangeFoot + 88
+	exchangeHead       = 94
+	exchangeBody       = exchangeHead + 32
+	exchangeRow        = 40
+	exchangeFieldWidth = 122
+	exchangeField      = width - margin - 2*exchangeFieldWidth
+	exchangeFoot       = exchangeBody + 3*exchangeRow
+	exchangeHeight     = exchangeFoot + 52
 )
 
 var symbols = [3]string{"Ex", "Chaos", "Div"}
@@ -155,27 +155,31 @@ func (a *application) clickExchange(x, y int) {
 		a.openTrade()
 		return
 	}
-	if x < exchangeField || x >= exchangeField+exchangeFieldWidth {
+	i, buy, ok := exchangeCell(x, y)
+	if !ok || u.exchange == market.Units[i] {
 		return
 	}
-	for section := range 2 {
-		top := exchangeHead + section*exchangeSection + 31
-		if y < top || y >= top+3*exchangeRow {
-			continue
-		}
-		i := (y - top) / exchangeRow
-		if u.exchange == market.Units[i] {
-			return
-		}
-		e.unit, e.buy = i, section == 1
-		e.input, e.message = "", ""
-		rate := a.exchangeRates(e.buy, time.Now())[i]
-		if !rate.ManualAt.IsZero() {
-			e.input = strconv.FormatFloat(rate.Price, 'g', 9, 64)
-		}
-		a.startEdit(&e.input, exchangeField, top+i*exchangeRow+5, "")
-		return
+	e.unit, e.buy = i, buy
+	e.input, e.message = "", ""
+	rate := a.exchangeRates(buy, time.Now())[i]
+	if !rate.ManualAt.IsZero() {
+		e.input = strconv.FormatFloat(rate.Price, 'g', 9, 64)
 	}
+	a.startEdit(&e.input, exchangeColumn(buy), exchangeBody+i*exchangeRow+(exchangeRow-28)/2, "")
+}
+
+func exchangeColumn(buy bool) int {
+	if buy {
+		return exchangeField + exchangeFieldWidth
+	}
+	return exchangeField
+}
+
+func exchangeCell(x, y int) (unit int, buy, ok bool) {
+	if x < exchangeField || x >= width-margin || y < exchangeBody || y >= exchangeFoot {
+		return 0, false, false
+	}
+	return (y - exchangeBody) / exchangeRow, x >= exchangeColumn(true), true
 }
 
 func amount(value float64, estimate bool) string {
@@ -306,60 +310,69 @@ func (a *application) drawExchange() {
 		info, tint = tr("No exchange ID · enter order book prices manually", "Нет ID биржи · введи цены из стакана вручную"), listingAmber
 	}
 	u.text(margin, 69, width-2*margin, 21, 2, tint, info, false)
-	for section := range 2 {
-		buy := section == 1
-		rates := a.exchangeRates(buy, now)
-		y := exchangeHead + section*exchangeSection
-		title, verb, color := tr("Sell", "Продать"), tr("You receive", "Получишь"), uintptr(listingGreen)
-		if buy {
-			title, verb, color = tr("Buy", "Купить"), tr("You pay", "Заплатишь"), listingBlue
+	u.fill(margin, exchangeHead, width-2*margin, exchangeBody-exchangeHead, panel)
+	u.text(margin+9, exchangeHead, exchangeField-margin-12, 32, 3, white, tr("Currency", "Валюта"), false)
+	for i, unit := range market.Units {
+		y := exchangeBody + i*exchangeRow
+		fg := uintptr(white)
+		if unit == u.exchange {
+			fg = dim
 		}
-		u.fill(margin, y, width-2*margin, 31, panel)
-		u.text(margin+9, y, 150, 31, 4, color, title, false)
-		u.text(exchangeField, y, exchangeFieldWidth, 31, 2, white, verb, true)
-		for i, r := range rates {
-			top := y + 31 + i*exchangeRow
-			name := market.Units[i]
-			self := name == u.exchange
-			fg := uintptr(white)
-			if self {
-				fg = dim
-			}
-			if r.Best {
-				u.fill(margin, top, width-2*margin, exchangeRow, 0x233d38)
-				u.fill(margin, top, 3, exchangeRow, listingGreen)
-				fg = listingGreen
-			}
-			label := tr(name, [3]string{"Сфера возвышения", "Сфера хаоса", "Божественная сфера"}[i])
-			left := margin + 7
-			left += u.drawCurrencyIcon(currencyFor(name), left, top, exchangeRow, 24)
-			u.text(left, top, exchangeField-82-left, exchangeRow, 3, fg, label, false)
-			if r.Via != "" {
-				for j, via := range market.Units {
-					if r.Via == via {
-						u.text(exchangeField-78, top, 74, exchangeRow, 2, dim, tr("via "+symbols[j], "через "+[3]string{"возв.", "хаос", "бож."}[j]), true)
-					}
-				}
-			} else if !r.ManualAt.IsZero() {
-				u.text(exchangeField-60, top, 54, exchangeRow, 2, listingAmber, r.ManualAt.Local().Format("15:04"), true)
-			}
-			if !self {
-				u.fill(exchangeField, top+5, exchangeFieldWidth, 28, panel)
-			}
-			u.text(exchangeField, top+5, exchangeFieldWidth, 28, 3, fg, amount(r.Price, !self && r.ManualAt.IsZero()), true)
-			u.fill(margin, top+exchangeRow-1, width-2*margin, 1, lineColor)
+		label := tr(unit, [3]string{"Сфера возвышения", "Сфера хаоса", "Божественная сфера"}[i])
+		left := margin + 7
+		left += u.drawCurrencyIcon(currencyFor(unit), left, y, exchangeRow, 23)
+		font := 3
+		if u.textWidth(font, label) > exchangeField-left-5 {
+			font = 2
+		}
+		u.text(left, y, exchangeField-left-5, exchangeRow, font, fg, label, false)
+		u.fill(margin, y+exchangeRow-1, width-2*margin, 1, lineColor)
+	}
+	for _, buy := range []bool{false, true} {
+		left := exchangeColumn(buy)
+		title, color := tr("Sell · Receive", "Продать · Получу"), uintptr(listingGreen)
+		if buy {
+			title, color = tr("Buy · Pay", "Купить · Отдам"), listingBlue
+		}
+		u.fill(left, exchangeHead, 1, exchangeFoot-exchangeHead, lineColor)
+		u.text(left, exchangeHead, exchangeFieldWidth, 32, 6, color, title, true)
+		for i, r := range a.exchangeRates(buy, now) {
+			u.drawExchangeRate(left, exchangeBody+i*exchangeRow, r, market.Units[i] == u.exchange)
 		}
 	}
-	u.text(margin, exchangeFoot, width-2*margin, 21, 2, dim, tr("≈ Excludes gold · best estimated rate in green", "≈ Оценка без золота · зелёный — лучший по расчёту"), false)
-	tip, fg := tr("Click a price to enter an order book rate · Enter to save", "Нажми на цену для ввода из стакана · Enter для записи"), uintptr(white)
+	tip, fg := tr("Click a rate to edit", "Нажми на курс для изменения"), uintptr(white)
+	note := tr("≈ Excludes gold · Best rate in green", "≈ Без учёта золота · Лучший курс выделен зелёным")
 	if u.edit != 0 {
-		tip = tr("Competing Trades · selling price per item", "Встречные предложения · цена продажи за 1 шт.")
+		tip = tr("Sell price per item · Enter to save", "Цена продажи за 1 шт. · Enter для записи")
 		if e.buy {
-			tip = tr("Available Trades · purchase price per item", "Доступные предложения · цена покупки за 1 шт.")
+			tip = tr("Buy price per item · Enter to save", "Цена покупки за 1 шт. · Enter для записи")
 		}
+		note = tr("Saved for 30 min · 321 or 1:321 · Clear to reset", "На 30 мин · 321 или 1:321 · Очисти для сброса")
 	} else if e.message != "" {
 		tip, fg = e.message, red
 	}
-	u.text(margin, exchangeFoot+24, width-2*margin, 24, 2, fg, tip, false)
-	u.text(margin, exchangeFoot+48, width-2*margin, 23, 2, dim, tr("Saved for 30 min · enter 321 or 1:321 · clear to reset", "Ввод на 30 мин · формат 321 или 1:321 · очисти для сброса"), false)
+	u.text(margin, exchangeFoot+4, width-2*margin, 22, 2, fg, tip, false)
+	u.text(margin, exchangeFoot+26, width-2*margin, 20, 6, dim, note, false)
+}
+
+func (u *overlay) drawExchangeRate(left, y int, r market.Rate, self bool) {
+	fg := uintptr(white)
+	if self {
+		fg = dim
+	} else if r.Best {
+		u.fill(left+3, y+2, exchangeFieldWidth-6, exchangeRow-5, 0x233d38)
+		fg = listingGreen
+	}
+	note, tint := "", uintptr(dim)
+	if r.Via != "" {
+		note = u.search.Item.Language.Text("via ", "через ") + currencyFor(r.Via).label
+	} else if !r.ManualAt.IsZero() {
+		note, tint = r.ManualAt.Local().Format("15:04"), listingAmber
+	}
+	h := exchangeRow
+	if note != "" {
+		h = 23
+		u.text(left, y+21, exchangeFieldWidth, 16, 6, tint, note, true)
+	}
+	u.text(left, y, exchangeFieldWidth, h, 3, fg, amount(r.Price, !self && r.ManualAt.IsZero()), true)
 }

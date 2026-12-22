@@ -24,51 +24,81 @@ func (p propertyMods) bounds(value, quality, factor float64) statSpan {
 	return out
 }
 
-func equipmentSpans(it item.Item, factor float64) map[string]statSpan {
-	if it.DPS == 0 && it.PhysicalDPS == 0 && it.ElementalDPS == 0 && it.Armour == 0 && it.Shield == 0 && it.Evasion == 0 {
-		return nil
-	}
-	var phys, ele, speed, armour, evasion, shield propertyMods
-	for _, m := range it.Mods {
+// Track the exact source rows while computing the displayed totals. Never
+// suppress a modifier just because its ID also occurs on other equipment.
+func equipmentSpans(it item.Item, factor float64) (map[string]statSpan, []HideReason) {
+	covered := make([]HideReason, len(it.Mods))
+	var phys, ele, speed, armour, evasion, shield, crit, block, ward, spirit propertyMods
+	for i, m := range it.Mods {
 		id := statID(m)
 		if id == "" {
 			continue
 		}
 		v := signedSpan(m)
-		increase := func(props ...*propertyMods) {
-			for _, p := range props {
+		apply := func(p *propertyMods, present bool, flat bool) {
+			if !present {
+				return
+			}
+			switch p {
+			case &phys, &ele, &speed:
+				covered[i] = IncludedInDPS
+			case &armour, &evasion, &shield, &block, &ward:
+				covered[i] = IncludedInDefence
+			default:
+				covered[i] = IncludedInEquipment
+			}
+			if flat {
+				p.flat = p.flat.plus(v)
+			} else {
 				p.increased = p.increased.plus(v)
 			}
 		}
 		switch id {
 		case "1940865751":
-			phys.flat = phys.flat.plus(v)
+			apply(&phys, it.PhysicalDPS > 0, true)
 		case "1509134228":
-			phys.increased = phys.increased.plus(v)
+			apply(&phys, it.PhysicalDPS > 0, false)
 		case "210067635":
-			speed.increased = speed.increased.plus(v)
+			apply(&speed, it.AttacksPerSecond > 0, false)
 		case "1037193709", "709508406", "3336890334":
-			ele.flat = ele.flat.plus(v)
+			apply(&ele, it.ElementalDPS > 0, true)
 		case "3484657501", "809229260":
-			armour.flat = armour.flat.plus(v)
+			apply(&armour, it.Armour > 0, true)
 		case "2144192055", "53045048":
-			evasion.flat = evasion.flat.plus(v)
+			apply(&evasion, it.Evasion > 0, true)
 		case "3489782002", "4052037485":
-			shield.flat = shield.flat.plus(v)
+			apply(&shield, it.Shield > 0, true)
 		case "1062208444", "2866361420":
-			increase(&armour)
+			apply(&armour, it.Armour > 0, false)
 		case "124859000", "2106365538":
-			increase(&evasion)
+			apply(&evasion, it.Evasion > 0, false)
 		case "4015621042":
-			increase(&shield)
+			apply(&shield, it.Shield > 0, false)
 		case "3321629045":
-			increase(&armour, &shield)
+			apply(&armour, it.Armour > 0, false)
+			apply(&shield, it.Shield > 0, false)
 		case "2451402625":
-			increase(&armour, &evasion)
+			apply(&armour, it.Armour > 0, false)
+			apply(&evasion, it.Evasion > 0, false)
 		case "1999113824":
-			increase(&evasion, &shield)
+			apply(&evasion, it.Evasion > 0, false)
+			apply(&shield, it.Shield > 0, false)
 		case "3523867985":
-			increase(&armour, &evasion, &shield)
+			apply(&armour, it.Armour > 0, false)
+			apply(&evasion, it.Evasion > 0, false)
+			apply(&shield, it.Shield > 0, false)
+		case "2375316951":
+			apply(&crit, it.CritChance > 0, false)
+		case "518292764":
+			apply(&crit, it.CritChance > 0, true)
+		case "2481353198":
+			apply(&block, it.Block > 0, false)
+		case "3336230913", "774059442":
+			apply(&ward, it.Ward > 0, true)
+		case "1416406066", "3984865854":
+			apply(&spirit, it.Spirit > 0, false)
+		case "830161081":
+			apply(&ward, it.Ward > 0, false)
 		}
 	}
 	quality := 1 + float64(it.Quality)/100
@@ -84,8 +114,10 @@ func equipmentSpans(it item.Item, factor float64) map[string]statSpan {
 	pdps, edps := dps(phys, it.PhysicalDPS, quality, factor), dps(ele, it.ElementalDPS, 1, 1)
 	return map[string]statSpan{
 		"pdps": pdps, "edps": edps, "dps": pdps.plus(edps),
-		"ar": armour.bounds(float64(it.Armour), quality, factor),
-		"ev": evasion.bounds(float64(it.Evasion), quality, factor),
-		"es": shield.bounds(float64(it.Shield), quality, factor),
-	}
+		"ar":     armour.bounds(float64(it.Armour), quality, factor),
+		"ev":     evasion.bounds(float64(it.Evasion), quality, factor),
+		"es":     shield.bounds(float64(it.Shield), quality, factor),
+		"spirit": spirit.bounds(float64(it.Spirit), 1, 1), "aps": attack, "crit": crit.bounds(it.CritChance, 1, 1),
+		"block": block.bounds(float64(it.Block), 1, 1), "ward": ward.bounds(float64(it.Ward), quality, factor),
+	}, covered
 }

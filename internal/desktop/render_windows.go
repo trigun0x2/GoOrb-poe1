@@ -103,23 +103,26 @@ func (a *application) draw() {
 	if u.exchange != "" {
 		a.drawExchange()
 		a.drawLimits()
+		if u.menu != noMenu {
+			a.drawPriceMenu()
+		}
 		return
 	}
 	a.drawFilters()
-	a.drawPriceSummary()
+
 	top := u.tradeTop()
 	u.fill(margin, top, width-2*margin, 1, lineColor)
-	u.rounded(margin, top+7, statusWidth, barHeight-14, selected)
-	u.text(margin, top+7, 18, barHeight-14, symbolFont, mint, "⇄", true)
-	u.text(margin+20, top+7, statusWidth-20, barHeight-14, 5, mint, u.modeLabel(), false)
 	status := a.listingStatus()
-	left := margin + statusWidth + 10
-	u.rounded(left, top+17, 6, 6, status.color)
-	right := tradeLeft
+	right := listingLeft - 6
 	if u.scrollable() {
-		right = scrollLeft
+		right = scrollLeft - 4
 	}
-	u.text(left+12, top, right-left-16, barHeight, 5, status.color, status.badge, false)
+	u.text(margin, top, 56, barHeight, 7, white, it.Language.Text("Prices", "Цены"), false)
+	if status.title != "" {
+		u.text(margin+60, top, right-margin-60, barHeight, 6, status.color, status.badge, false)
+	}
+	u.drawMenuButton(listingMenu)
+	u.drawMenuButton(currencyMenu)
 	if u.scrollable() {
 		for i, label := range []string{"↑", "↓"} {
 			x := scrollLeft + i*scrollWidth
@@ -127,11 +130,15 @@ func (a *application) draw() {
 			u.text(x, top+7, scrollWidth-3, barHeight-14, symbolFont, white, label, true)
 		}
 	}
-	u.rounded(tradeLeft, top+10, tradeWidth, barHeight-20, lineColor)
-	u.text(tradeLeft, top+10, tradeWidth-14, barHeight-20, 5, white, it.Language.Text("Trade", "Трейд"), true)
-	u.text(tradeLeft+tradeWidth-20, top+10, 16, barHeight-20, symbolFont, white, "↗", true)
+	u.rounded(tradeLeft, top+7, tradeWidth, modeHeight, lineColor)
+	u.text(tradeLeft, top+7, tradeWidth-14, modeHeight, 5, white, it.Language.Text("Trade", "Трейд"), true)
+	u.text(tradeLeft+tradeWidth-20, top+7, 16, modeHeight, symbolFont, white, "↗", true)
 	a.drawPrices(top+barHeight, status)
 	a.drawLimits()
+	if u.menu != noMenu {
+		a.drawPriceMenu()
+		return
+	}
 	if u.hovered >= 0 {
 		for _, l := range u.lines {
 			if l.index == u.hovered && l.tooltip {

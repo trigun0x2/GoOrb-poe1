@@ -10,36 +10,22 @@ const (
 	thresholdLeft  = fieldMin - 6
 	controlsHeight = 34
 	collapseEnd    = margin + 160
-	modsLeft       = width - margin - 100
+	craftLeft      = collapseEnd + 101
+	modsLeft       = width - margin - 90
 	labelLeft      = margin + 28
-	rarityTop      = modeTop - 43
-	scopeTop       = rarityTop - 32
-	levelLeft      = margin + 116
-	corruptionLeft = levelLeft + 156
+	scopeTop       = modeTop - 43
+	levelLeft      = margin + 102
+	corruptionLeft = levelLeft + 100
+	rarityLeft     = width - margin - 105
 	waystoneHeader = -1
 )
 
-// Shared hit boxes leave wider segments for the longer Russian labels.
-var rarityOptions = [...]struct {
-	value       trade.Rarity
-	left, right int
-	en, ru      string
-	color       uintptr
-}{
-	{trade.AnyRarity, margin, 66, "Any", "Любая", mint},
-	{trade.NonUnique, 70, 148, "Non-unique", "Не уник.", mint},
-	{trade.Normal, 152, 218, "Normal", "Обычная", white},
-	{trade.Magic, 222, 304, "Magic", "Магическая", 0x9caaff},
-	{trade.Rare, 308, 364, "Rare", "Редкая", 0xffe475},
-	{trade.Unique, 368, width - margin, "Unique", "Уникальная", 0xf3a063},
-}
-
 // A filter's measured position is shared by drawing, hit testing and scrolling.
 type filterLine struct {
-	index, top, height      int
-	tag, tier               badge
-	sourceBox               rect
-	slider, fields, tooltip bool
+	index, top, height               int
+	tag, tier                        badge
+	sourceBox                        rect
+	slider, fields, tooltip, divider bool
 }
 
 func (l *filterLine) checkboxAt(x, y int) bool {
@@ -79,11 +65,12 @@ func (u *overlay) arrangeFilters() {
 	for i := range u.search.Rows {
 		if u.search.Rows[i].Secondary() {
 			u.extra = true
-		} else if u.search.Rows[i].Available() {
+		} else {
 			hasPrimary = true
 		}
 	}
-	u.extra = u.extra && hasPrimary
+	// A bare base with only a level or sockets still needs an editable row.
+	u.extra = u.extra && (hasPrimary || len(u.search.Item.Mods) > 0)
 	// Section headers occupy a scroll step but never become search filters.
 	appendLine := func(line filterLine) bool {
 		if skip > 0 {
@@ -117,6 +104,9 @@ func (u *overlay) arrangeFilters() {
 			continue
 		}
 		line := filterLine{index: i, height: rowHeight, tag: sourceBadge(u.search.Item, r), tier: tierBadge(u.search.Item, r)}
+		if n := len(u.lines); n > 0 && u.lines[n-1].index >= 0 {
+			line.divider = u.search.Rows[u.lines[n-1].index].Section != r.Section
+		}
 		line.fields = r.Numeric() && !r.Fixed
 		line.slider = line.fields && (r.Range == nil || r.Range[0] < r.Range[1] || r.AllowZeroMin)
 		if !appendLine(line) {
@@ -250,7 +240,7 @@ func (a *application) hoverFilter(x, y int) {
 		}
 		return
 	}
-	if !u.visible || len(u.lines) == 0 || u.drag.row != nil {
+	if u.menu != noMenu || !u.visible || len(u.lines) == 0 || u.drag.row != nil {
 		return
 	}
 	x, y = u.logical(x), u.logical(y)
@@ -296,7 +286,7 @@ func (a *application) clickScope(x int) {
 		}
 		u.offset = 0
 		u.arrangeFilters()
-	case x >= corruptionLeft && x < width-margin && s.Item.Rarity != "Currency":
+	case x >= corruptionLeft && x < u.corruptionEnd() && s.Item.Rarity != "Currency":
 		switch s.Corruption {
 		case trade.AnyCorruption:
 			s.Corruption = trade.Corrupted

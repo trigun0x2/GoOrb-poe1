@@ -29,8 +29,8 @@ func TestModifierTooltip(t *testing.T) {
 		}
 		for _, option := range rarityOptions {
 			for _, label := range []string{option.en, option.ru} {
-				if w := u.textWidth(6, label); w+2 > option.right-option.left {
-					t.Errorf("DPI %d, rarity %q needs %d, available %d", dpi, label, w, option.right-option.left)
+				if w := u.textWidth(6, label); w+2 > menuWidth-30 {
+					t.Errorf("DPI %d, rarity %q needs %d, available %d", dpi, label, w, menuWidth-30)
 				}
 			}
 		}

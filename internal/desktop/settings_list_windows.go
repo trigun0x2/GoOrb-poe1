@@ -65,6 +65,10 @@ const (
 )
 
 func (a *application) refreshLeagueList() {
+	if u := &a.ui; u.menu == leagueMenu && !slices.Equal(u.menuLeagues, a.leagues.Options(a.cfg.Leagues)) {
+		u.closePriceMenu()
+		a.redraw()
+	}
 	s := &a.settings
 	if d := s.list; d != nil && d.id == settingLeague {
 		// A click may already be queued for the old row. Never move a different league under it.

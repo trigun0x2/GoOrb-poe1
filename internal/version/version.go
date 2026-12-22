@@ -2,7 +2,7 @@
 package version
 
 const (
-	Number        = "1.7.1"
+	Number        = "1.8.0"
 	HTTPEngine    = "Go net/http"
 	UserAgent     = "GoOrb/" + Number
 	Repository    = "https://github.com/ward-sentry/GoOrb"

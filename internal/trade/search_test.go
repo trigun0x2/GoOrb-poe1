@@ -17,7 +17,7 @@ func TestTradeSourceSelection(t *testing.T) {
 	r.Min, r.Max = "2", "4"
 	const original = "crafted.stat_3035140377"
 	lot := Listing{values: map[string]*float64{"explicit.stat_3035140377": new(3.0)}}
-	for _, kind := range []string{"any", "crafted", "any", "crafted"} {
+	for _, kind := range []string{"crafted", "any", "crafted", "any"} {
 		r.ToggleSource()
 		body, err := s.Payload()
 		if err != nil || !r.Enabled || r.Min != "2" || r.Max != "4" || r.FilterSource() != kind || r.ColumnKey() != original || it.Mods[0].IDs[0] != original {
@@ -41,7 +41,7 @@ func TestAnyMatchingRoll(t *testing.T) {
 	s := New(it)
 	s.Rows = s.Rows[:1]
 	r := &s.Rows[0]
-	r.ToggleSource()
+	r.Enabled = true
 	x := Listing{Online: true, Instant: true, base: it.Base, rarity: it.Rarity, values: map[string]*float64{
 		"implicit.stat_3299347043": new(10.0), "explicit.stat_3299347043": new(95.0),
 	}}
@@ -72,11 +72,11 @@ func TestAnyFracturedPreset(t *testing.T) {
 	s.Rows = s.Rows[:1]
 	r := &s.Rows[0]
 	x := Listing{Online: true, Instant: true, base: it.Base, rarity: it.Rarity, fractured: true, values: map[string]*float64{"fractured.stat_3299347043": new(95.0)}}
-	for _, anySource := range []bool{true, false} {
+	for _, anySource := range []bool{false, true} {
 		r.ToggleSource()
 		r.Min, r.Max = "80", ""
 		body, err := s.Payload()
-		if err != nil || strings.Contains(string(body), "fractured_item") == anySource || (len(s.Match([]Listing{x})) == 1) != anySource {
+		if err != nil || !strings.Contains(string(body), "fractured_item") || len(s.Match([]Listing{x})) != 0 || (r.FilterSource() == "any") != anySource {
 			t.Fatal(anySource, err, string(body))
 		}
 	}
@@ -87,7 +87,7 @@ func TestAnySameSourcesAcrossLanguages(t *testing.T) {
 		it := item.Item{Base: "Ruby Ring", Class: "Rings", Rarity: "Rare"}
 		it.Mods = []item.Mod{it.ParseMod(text, item.Mod{Kind: "implicit"})}
 		s := New(it)
-		s.Rows[0].ToggleSource()
+		s.Rows[0].Enabled = true
 		body, err := s.Payload()
 		if err != nil {
 			t.Fatal(err)
@@ -106,7 +106,6 @@ func TestSourceWithFixedNumbers(t *testing.T) {
 		it.Mods = []item.Mod{it.ParseMod(text, item.Mod{Kind: "crafted"})}
 		s := New(it)
 		r := &s.Rows[0]
-		r.ToggleSource()
 		if r.Original() != 10 || len(it.Mods[0].Rolls) != 1 || r.FilterSource() != "any" || len(r.filterIDs()) != 3 {
 			t.Fatal(text, r, it.Mods)
 		}

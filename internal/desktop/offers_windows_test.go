@@ -49,7 +49,7 @@ func TestLiveTradeAny(t *testing.T) {
 	it.Mods = []item.Mod{it.ParseMod("+3 to Level of all Attack Skills", item.Mod{Kind: "crafted"})}
 	s := trade.New(it)
 	r := &s.Rows[0]
-	r.ToggleSource()
+	r.Enabled = true
 	if r.FilterSource() != "any" || r.Min != "3" {
 		t.Fatal("unexpected test filter")
 	}

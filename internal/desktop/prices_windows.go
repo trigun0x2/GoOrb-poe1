@@ -127,7 +127,11 @@ func (a *application) drawPrices(y int, status listingStatus) {
 			}
 			u.text(w-78, top, 70, listingHeight, 3, fg, label, true)
 		}
-		u.drawPrice(margin, top, seller-margin-5, listingHeight, fmt.Sprintf("%g", lot.Amount), lot.Currency, white)
+		priceColor := uintptr(white)
+		if i+p.scroll == 0 {
+			priceColor = mint
+		}
+		u.drawPrice(margin, top, seller-margin-5, listingHeight, fmt.Sprintf("%g", lot.Amount), lot.Currency, priceColor)
 		age := "—"
 		if !lot.Indexed.IsZero() {
 			d := max(0, time.Since(lot.Indexed))
@@ -149,7 +153,7 @@ func (a *application) drawPrices(y int, status listingStatus) {
 			u.text(seller, top+2, nameWidth, 20, 3, tint, lot.Seller, false)
 			u.text(seller, top+20, nameWidth, 16, 6, tint, label, false)
 		} else {
-			u.text(seller, top, nameWidth, listingHeight, 5, white, lot.Seller, false)
+			u.text(seller, top, nameWidth, listingHeight, 5, 0xd5dce5, lot.Seller, false)
 		}
 		if withDPS {
 			value := "—"
@@ -175,93 +179,14 @@ func (a *application) drawPrices(y int, status listingStatus) {
 	u.text(margin, y+28+(end-p.scroll)*listingHeight, w-margin*2, 22, 2, tint, fmt.Sprintf(lang.Text("%d–%d of %d  ·  %s", "%d–%d из %d  ·  %s"), p.scroll+1, end, len(p.hits), source), false)
 }
 
-type priceSummary struct {
-	unit        string
-	low, median float64
-	count, peak int
-	bins        [12]int
-}
-
-// The first offer determines the unit. Never order raw numbers across currencies.
-func priceStats(rows []trade.Listing) priceSummary {
-	if len(rows) == 0 {
-		return priceSummary{}
-	}
-	unit := rows[0].Currency
-	symbol := currencyFor(unit)
-	amounts := make([]float64, 0, len(rows))
-	for _, lot := range rows {
-		if currencyFor(lot.Currency) == symbol {
-			amounts = append(amounts, lot.Amount)
-		}
-	}
-	slices.Sort(amounts)
-	n := len(amounts)
-	summary := priceSummary{unit: unit, count: n, low: amounts[0], median: amounts[(n-1)/2]/2 + amounts[n/2]/2}
-	high := amounts[n-1]
-	if n >= 3 && high > summary.low {
-		for _, amount := range amounts {
-			i := min(len(summary.bins)-1, int((amount-summary.low)/(high-summary.low)*float64(len(summary.bins))))
-			summary.bins[i]++
-			summary.peak = max(summary.peak, summary.bins[i])
-		}
-	}
-	return summary
-}
-
-func (a *application) drawPriceSummary() {
-	u, p := &a.ui, &a.prices
-	tr := u.search.Item.Language.Text
-	unit, low, median, count := p.summary.unit, p.summary.low, p.summary.median, p.summary.count
-	const top = scopeTop - 46
-	u.rounded(margin, top, width-2*margin, 40, panel)
-	medianTitle := tr("MEDIAN", "МЕДИАНА")
-	if count > 0 && count != len(p.hits) {
-		medianTitle += fmt.Sprintf(" · %d", count)
-	}
-	for i, label := range []string{tr("MIN PRICE", "МИНИМУМ"), medianTitle, tr("LISTINGS", "ЛОТЫ")} {
-		x := margin + 12 + i*145
-		if i > 0 {
-			u.fill(x-12, top+6, 1, 28, lineColor)
-		}
-		u.text(x, top+2, 128, 18, 6, dim, label, false)
-		if count == 0 {
-			u.text(x, top+16, 118, 23, 3, dim, "—", false)
-			continue
-		}
-		switch i {
-		case 0:
-			u.drawPrice(x, top+16, 130, 23, fmt.Sprintf("%g", low), unit, mint)
-		case 1:
-			u.drawPrice(x, top+16, 130, 23, fmt.Sprintf("%.6g", median), unit, white)
-		case 2:
-			u.text(x, top+16, 48, 23, 7, white, fmt.Sprint(len(p.hits)), false)
-			if p.summary.peak > 0 {
-				u.drawDistribution(x+48, top+33, p.summary)
-			}
-		}
-	}
-	if count > 0 && p.unfiltered > 0 {
-		u.text(330, 76, 120, 18, 6, dim, fmt.Sprintf(tr("All · %g %s", "Все · %g %s"), p.unfiltered, currencyFor(unit).label), false)
-	}
-}
-
-// Equal-width price buckets, from the cheapest listing to the most expensive.
-func (u *overlay) drawDistribution(x, bottom int, summary priceSummary) {
-	for i, n := range summary.bins {
-		h, tint := 2, uintptr(lineColor)
-		if n > 0 {
-			h, tint = max(3, 24*n/summary.peak), mint
-		}
-		u.fill(x+6*i, bottom-h, 4, h, tint)
-	}
-}
-
-func (a *application) drawEstimate() {
+func (a *application) drawEstimate(compact bool) {
 	u, p := &a.ui, &a.prices
 	lang := u.search.Item.Language
-	if a.priceQuery() == (market.Query{}) {
-		return
+
+	x, w := margin, width-2*margin
+	if compact {
+		x += w/2 + 6
+		w -= w/2 + 6
 	}
 	if p.quote.Price == 0 {
 		note := p.note
@@ -273,18 +198,18 @@ func (a *application) drawEstimate() {
 		if note == "" {
 			note = lang.Text("Hover listings for PoE2Scout estimate", "Оценка PoE2Scout при наведении на лоты")
 		}
-		u.text(margin, 76, 310, 18, 6, dim, note, false)
+		u.text(x, 62, w, 18, 6, dim, note, false)
 		return
 	}
-	u.drawPrice(margin, 76, 108, 18, fmt.Sprintf("%.5g", p.quote.Price), "exalted", 0xffdf80)
-	u.text(margin+108, 76, 80, 18, 2, dim, "PoE2Scout", false)
-	if len(p.quote.History) > 0 {
+	u.drawPrice(x, 62, 108, 18, fmt.Sprintf("%.5g", p.quote.Price), "exalted", 0xffdf80)
+	u.text(x+108, 62, 80, 18, 2, dim, "PoE2Scout", false)
+	if !compact && len(p.quote.History) > 0 {
 		prev := p.quote.History[0]
 		change := (p.quote.Price/prev.Price - 1) * 100
 		color := uintptr(0x9fd6be)
 		if change < 0 {
 			color = red
 		}
-		u.text(margin+190, 76, 125, 18, 2, color, fmt.Sprintf("%+.1f%% · %s", change, prev.Time.Format("02.01")), false)
+		u.text(x+190, 62, 125, 18, 2, color, fmt.Sprintf("%+.1f%% · %s", change, prev.Time.Format("02.01")), false)
 	}
 }

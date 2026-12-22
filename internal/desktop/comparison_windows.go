@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	compareLineHeight = 21
+	compareLineHeight = 24
 	compareChrome     = 126
 	compareMinHeight  = compareChrome + 4*compareLineHeight
 )
@@ -62,6 +62,18 @@ func (a *application) setComparison(lot *trade.Listing) {
 	}
 }
 
+type comparisonLine struct {
+	trade.ListingLine
+	right            trade.ListingLine
+	heading, divider bool
+}
+
+const comparisonCell = (limitSideWidth - 28) / 2
+
+func (u *overlay) propertyWidth(l trade.ListingLine) int {
+	return u.textWidth(6, l.Text) + u.textWidth(6, l.Value) + 18
+}
+
 func (u *overlay) prepareComparison() {
 	u.compareLines = nil
 	if u.compared == nil {
@@ -80,28 +92,94 @@ func (u *overlay) prepareComparison() {
 		"mutated":    tr("Mutated", "Мутации"),
 		"veiled":     tr("Veiled", "Завуалированные свойства"),
 	}
-	add := func(kind, text string) {
-		u.compareLines = append(u.compareLines, trade.ListingLine{Kind: kind, Text: text})
+	labels["skill"] = tr("Skills", "Умения")
+	if dps, ok := u.compared.PhysicalDPS(); ok {
+		u.compareLines = append(u.compareLines, comparisonLine{ListingLine: trade.ListingLine{
+			Kind: "dps", Text: tr("Physical DPS", "Физический DPS"), Value: fmt.Sprintf("%.1f", dps),
+		}})
 	}
 	prev := ""
-	if dps, ok := u.compared.PhysicalDPS(); ok {
-		add("heading", labels["property"])
-		add("property", fmt.Sprintf(tr("Physical DPS  %.1f", "Физический DPS  %.1f"), dps))
-		prev = "property"
-	}
-	for _, l := range u.compared.Details {
-		if l.Kind != prev {
-			add("heading", labels[l.Kind])
+	for i := 0; i < len(u.compared.Details); i++ {
+		l := u.compared.Details[i]
+		if l.Kind == "property" && l.Value != "" && u.propertyWidth(l) <= 2*comparisonCell {
+			row := comparisonLine{ListingLine: l}
+			if i+1 < len(u.compared.Details) && u.propertyWidth(l) <= comparisonCell {
+				next := u.compared.Details[i+1]
+				if next.Kind == "property" && next.Value != "" && u.propertyWidth(next) <= comparisonCell {
+					row.right = next
+					i++
+				}
+			}
+			u.compareLines = append(u.compareLines, row)
 			prev = l.Kind
+			continue
 		}
-		for text := l.Text; text != ""; {
-			line, rest := u.splitLabel(text, limitSideWidth-32)
-			add(l.Kind, line)
-			text = rest
+		if l.Kind != prev && labels[l.Kind] != "" {
+			u.compareLines = append(u.compareLines, comparisonLine{ListingLine: trade.ListingLine{Kind: l.Kind, Text: labels[l.Kind]}, heading: true})
+		}
+		divider := prev == l.Kind
+		prev = l.Kind
+		for text := strings.TrimSpace(l.Text + " " + l.Value); text != ""; {
+			line, rest := u.wrapLabel(text, limitSideWidth-40, 3)
+			u.compareLines = append(u.compareLines, comparisonLine{ListingLine: trade.ListingLine{Kind: l.Kind, Text: line}, divider: divider})
+			text, divider = rest, false
 		}
 	}
 	if len(u.compareLines) == 0 {
-		add("empty", tr("No item properties in the listing", "В ответе нет свойств предмета"))
+		u.compareLines = append(u.compareLines, comparisonLine{ListingLine: trade.ListingLine{Kind: "empty", Text: tr("No item properties in the listing", "В ответе нет свойств предмета")}})
+	}
+}
+
+func comparisonAccent(kind string) uintptr {
+	switch kind {
+	case "implicit":
+		return listingGreen
+	case "explicit", "fractured":
+		return gold
+	case "desecrated", "mutated":
+		return 0xd2acf8
+	case "crafted", "enchant":
+		return listingBlue
+	default:
+		return 0x63e0e5
+	}
+}
+
+func (u *overlay) drawComparisonCell(x, y, w int, l trade.ListingLine) {
+	u.fill(x, y, w, compareLineHeight-1, panel)
+	v := u.textWidth(6, l.Value) + 2
+	u.text(x+5, y, w-v-13, compareLineHeight, 6, white, l.Text, false)
+	u.text(x+w-v-5, y, v, compareLineHeight, 6, mint, l.Value, false)
+}
+
+func (u *overlay) drawComparisonLine(y int, l comparisonLine) {
+	const w = limitSideWidth
+	switch {
+	case l.Kind == "dps":
+		u.text(14, y, w-144, compareLineHeight, 3, white, l.Text, false)
+		v := min(120, u.textWidth(1, l.Value)+2)
+		u.text(w-19-v, y, v, compareLineHeight, 1, mint, l.Value, false)
+	case l.Kind == "property" && l.Value != "":
+		if l.right.Value == "" {
+			u.drawComparisonCell(14, y, 2*comparisonCell, l.ListingLine)
+		} else {
+			u.drawComparisonCell(14, y, comparisonCell-1, l.ListingLine)
+			u.drawComparisonCell(14+comparisonCell, y, comparisonCell, l.right)
+		}
+	case l.Kind == "empty":
+		u.text(14, y, w-28, compareLineHeight, 2, dim, l.Text, false)
+	default:
+		accent := comparisonAccent(l.Kind)
+		if l.heading {
+			u.fill(14, y+4, 3, compareLineHeight-4, accent)
+			u.text(26, y+2, w-40, compareLineHeight, 3, accent, l.Text, false)
+			return
+		}
+		u.fill(14, y, 3, compareLineHeight, accent)
+		if l.divider {
+			u.fill(26, y, w-40, 1, lineColor)
+		}
+		u.rollText(u.area(26, y, w-40, compareLineHeight), l.Text, 5, white, mint)
 	}
 }
 
@@ -144,20 +222,7 @@ func (u *overlay) drawComparison() {
 	u.compareOffset = min(u.compareOffset, n-visible)
 	for i, line := range u.compareLines[u.compareOffset : u.compareOffset+visible] {
 		y := 94 + i*compareLineHeight
-		style, fg := 5, uintptr(white)
-		switch line.Kind {
-		case "heading":
-			style, fg = 6, mint
-		case "implicit", "rune", "enchant":
-			fg = 0xb3c6ff
-		case "fractured":
-			fg = gold
-		case "desecrated":
-			fg = 0xd2acf8
-		case "empty":
-			fg = dim
-		}
-		u.text(14, y, w-28, compareLineHeight, style, fg, line.Text, false)
+		u.drawComparisonLine(y, line)
 	}
 	u.fill(1, h-27, w-2, 26, panel)
 	hint := tr("Click the same listing to close", "Нажми на тот же лот, чтобы закрыть")
