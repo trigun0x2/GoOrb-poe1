@@ -12,12 +12,20 @@ import (
 
 const LimitStep = 500 * time.Millisecond
 
+type DisabledCaches struct {
+	Search   bool `json:"search,omitempty"`
+	Fetch    bool `json:"fetch,omitempty"`
+	Scout    bool `json:"scout,omitempty"`
+	Exchange bool `json:"exchange,omitempty"`
+}
+
 type Leagues struct {
 	Current          []string          `json:"current"`
 	Updated          time.Time         `json:"updated"`
 	Selected         string            `json:"selected,omitempty"`
 	Mode             trade.ListingMode `json:"listingMode,omitempty"`
 	ShowRateLimit    bool              `json:"showRateLimit,omitempty"`
+	DisabledCaches   DisabledCaches    `json:"disabledCaches,omitzero"`
 	RateLimitExtraMS int64             `json:"rateLimitExtraMs,omitempty"`
 }
 

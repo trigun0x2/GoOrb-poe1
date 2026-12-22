@@ -172,7 +172,35 @@ func threshold(r *trade.Row, fallback string) string {
 	}
 }
 
+func (u *overlay) drawWaystoneHeader(y int) {
+	active, total := 0, 0
+	for i := range u.search.Rows {
+		r := &u.search.Rows[i]
+		if r.Kind == "waystone" && r.Available() {
+			total++
+			if r.Enabled {
+				active++
+			}
+		}
+	}
+	arrow, tint := chevronDown, uintptr(dim)
+	if u.showWaystone {
+		arrow = chevronUp
+	}
+	if active > 0 {
+		tint = mint
+	}
+	u.rounded(margin, y+2, width-2*margin, 28, panel)
+	u.text(margin+12, y+2, 300, 28, 3, white, u.search.Item.Language.Text("Waystone properties", "Свойства путевого камня"), false)
+	u.text(width-margin-90, y+2, 54, 28, 5, tint, fmt.Sprintf("%d / %d", active, total), true)
+	u.text(width-margin-32, y+2, 24, 28, navigationFont, tint, arrow, true)
+}
+
 func (u *overlay) drawRow(l *filterLine) {
+	if l.index == waystoneHeader {
+		u.drawWaystoneHeader(l.top)
+		return
+	}
 	r := &u.search.Rows[l.index]
 	y := l.top
 	bg, fg := uintptr(dark), uintptr(dim)

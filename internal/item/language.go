@@ -106,6 +106,9 @@ var raritiesRU = map[string]string{
 	"Редкий": "Rare", "Уникальный": "Unique", "Волшебный": "Magic", "Магический": "Magic", "Обычный": "Normal", "Камень": "Gem", "Валюта": "Currency",
 }
 var propertiesRU = map[string]string{
+	"Уровень монстров": "Monster Level", "Доступно возрождений": "Revives Available", "Доступные возрождения": "Revives Available",
+	"Редкость предметов": "Item Rarity", "Размер групп": "Pack Size", "Размер групп монстров": "Pack Size",
+	"Редкость монстров": "Monster Rarity", "Эффективность монстров": "Monster Effectiveness", "Шанс выпадения путевых камней": "Waystone Drop Chance",
 	"Уровень предмета": "Item Level", "Качество": "Quality", "Гнезда": "Sockets", "Гнёзда": "Sockets", "Уровень": "Level", "Уровень путевого камня": "Waystone Tier", "Карта Ранг": "Map Tier", "Уровень карты": "Map Tier",
 	"Броня": "Armour", "Уклонение": "Evasion Rating", "Энергетический щит": "Energy Shield", "Атак в секунду": "Attacks per Second", "Физический урон": "Physical Damage", "Урон от стихий": "Elemental Damage", "Урон от огня": "Fire Damage", "Урон от холода": "Cold Damage", "Урон от молнии": "Lightning Damage", "Урон хаосом": "Chaos Damage", "Урон от хаоса": "Chaos Damage",
 }

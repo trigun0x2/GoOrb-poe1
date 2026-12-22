@@ -23,6 +23,42 @@ Gain 9(7-13)% of Damage as Extra Cold Damage
 Gain 1 Rage on Melee Hit
 +1% to Maximum Cold Resistance`
 
+func TestWaystoneSection(t *testing.T) {
+	it, err := item.Parse("Item Class: Waystones\nRarity: Rare\nBlood Progression\nWaystone (Tier 15)\n--------\nMonster Level: 79\nRevives Available: 0\nPack Size: +6%\n--------\n{ Prefix Modifier }\n23(20-25)% more Monster Life")
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := application{ui: overlay{search: trade.New(it), visible: true, canvas: canvas{dpi: 96}, box: rect{Right: width, Bottom: 960}}}
+	u := &a.ui
+	u.arrangeFilters()
+	y := header + rowHeight + 16
+	if len(u.lines) < 3 || u.lines[0].index != 0 || u.lineAt(y).index != waystoneHeader || u.lines[2].index != 4 {
+		t.Fatal(u.lines)
+	}
+	top := u.tradeTop()
+	a.click(100, y)
+	if !u.showWaystone || u.tradeTop() != top+3*rowHeight {
+		t.Fatal(u.lines)
+	}
+	u.search.Rows[3].Enabled = true
+	u.search.Rows[3].Min = "5"
+	before, err := u.search.Payload()
+	if err != nil || !strings.Contains(string(before), "map_packsize") {
+		t.Fatal(err, string(before))
+	}
+	a.prices.hits = make([]trade.Listing, 10)
+	a.prices.scroll = len(a.prices.hits) - a.listingRows()
+	a.click(100, y)
+	after, err := u.search.Payload()
+	if err != nil || string(before) != string(after) || u.tradeTop() != top || len(a.prices.hits) != 10 || a.prices.scroll != max(0, 10-a.listingRows()) {
+		t.Fatal(err, string(after))
+	}
+	a.click(100, y)
+	if u.search.Rows[3].Min != "5" || !u.search.Rows[3].Enabled {
+		t.Fatal("lost filter")
+	}
+}
+
 func TestOffersUnderStationaryCursor(t *testing.T) {
 	var a application
 	u := &a.ui

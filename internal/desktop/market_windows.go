@@ -66,6 +66,7 @@ func (a *application) startMarket() func() {
 	a.exchange.init(a.configDir)
 	if a.cfg.ListingsURL != "" {
 		a.offerClient = market.New()
+		a.offerClient.DisableFetchCache(a.leagues.DisabledCaches.Fetch)
 	}
 	a.applyLimitExtra()
 	if a.configDir != "" && !a.demo {
@@ -166,12 +167,15 @@ func (a *application) marketResult(r marketResult) {
 
 // Cache empty results too. A missing market price is not a request failure.
 func (a *application) cacheQuote(q market.Query, quote market.Quote) {
+	a.prices.quote = quote
+	a.prices.note = ""
+	if a.leagues.DisabledCaches.Scout {
+		return
+	}
 	if a.quotes == nil || len(a.quotes) >= 100 {
 		a.quotes = make(map[market.Query]market.Quote)
 	}
 	a.quotes[q] = quote
-	a.prices.quote = quote
-	a.prices.note = ""
 }
 
 func (a *application) resetPrices() {
@@ -283,7 +287,7 @@ func (a *application) beginPrice() {
 		return
 	}
 	q := a.priceQuery()
-	if q == (market.Query{}) || p.loading {
+	if q == (market.Query{}) || p.loading || time.Since(p.quote.Fetched) < quoteTTL {
 		return
 	}
 	if quote, ok := a.quotes[q]; ok && time.Since(quote.Fetched) < quoteTTL {

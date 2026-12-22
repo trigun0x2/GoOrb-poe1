@@ -97,6 +97,21 @@ func TestListingCacheByID(t *testing.T) {
 		}
 		search(base, "Hardcore", false, "b,c,a")
 		search("https://other.example", "Standard", false, "b,c,a")
+		c.DisableFetchCache(true)
+		idsOnly := fresh.SearchOnly()
+		if !idsOnly.Pending() || len(idsOnly.Rows) != 0 {
+			t.Fatal("expected only query and IDs")
+		}
+		for range 2 {
+			n := len(pages)
+			o, err := c.NextOffers(t.Context(), base, "Standard", idsOnly, nil)
+			if err != nil || len(o.Rows) != 3 || len(pages) != n+1 || pages[n] != "b,c,a" || len(c.listings) != 0 {
+				t.Fatal(err, pages, o)
+			}
+		}
+		c.DisableFetchCache(false)
+		search(base, "Standard", false, "b,c,a")
+		search(base, "Standard", false, "")
 	})
 }
 

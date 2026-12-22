@@ -16,6 +16,7 @@ const (
 	scopeTop       = rarityTop - 32
 	levelLeft      = margin + 116
 	corruptionLeft = levelLeft + 156
+	waystoneHeader = -1
 )
 
 // Shared hit boxes leave wider segments for the longer Russian labels.
@@ -83,24 +84,44 @@ func (u *overlay) arrangeFilters() {
 		}
 	}
 	u.extra = u.extra && hasPrimary
+	// Section headers occupy a scroll step but never become search filters.
+	appendLine := func(line filterLine) bool {
+		if skip > 0 {
+			skip--
+			return true
+		}
+		if y+line.height > limit && len(u.lines) > 0 {
+			u.more = true
+			return false
+		}
+		line.top = y
+		u.lines = append(u.lines, line)
+		y += line.height
+		return true
+	}
+	groupStarted := false
 	for i := range u.search.Rows {
 		r := &u.search.Rows[i]
+		if r.Kind == "waystone" {
+			if !groupStarted {
+				groupStarted = true
+				if !appendLine(filterLine{index: waystoneHeader, height: 34}) {
+					break
+				}
+			}
+			if !u.showWaystone {
+				continue
+			}
+		}
 		if u.extra && r.Secondary() && !u.showHidden && !r.Enabled && r != u.column {
 			continue
 		}
-		if skip > 0 {
-			skip--
-			continue
-		}
-		line := filterLine{index: i, top: y, height: rowHeight, tag: sourceBadge(u.search.Item, r), tier: tierBadge(u.search.Item, r)}
+		line := filterLine{index: i, height: rowHeight, tag: sourceBadge(u.search.Item, r), tier: tierBadge(u.search.Item, r)}
 		line.fields = r.Numeric() && !r.Fixed
 		line.slider = line.fields && (r.Range == nil || r.Range[0] < r.Range[1] || r.AllowZeroMin)
-		if y+line.height > limit && len(u.lines) > 0 {
-			u.more = true
+		if !appendLine(line) {
 			break
 		}
-		u.lines = append(u.lines, line)
-		y += line.height
 	}
 }
 
@@ -149,6 +170,14 @@ func (a *application) clickFilter(x, y int, rightClick bool) {
 	u := &a.ui
 	l := u.lineAt(y)
 	if l == nil || x < margin-4 {
+		return
+	}
+	if l.index == waystoneHeader {
+		if !rightClick && x < width-margin {
+			u.showWaystone = !u.showWaystone
+			u.arrangeFilters()
+			a.prices.scroll = min(a.prices.scroll, max(0, len(a.prices.hits)-a.listingRows()))
+		}
 		return
 	}
 	r := &u.search.Rows[l.index]
@@ -228,7 +257,7 @@ func (a *application) hoverFilter(x, y int) {
 	next := -1
 	var checkbox, slider, source *trade.Row
 	handle := noBound
-	if l := u.lineAt(y); l != nil {
+	if l := u.lineAt(y); l != nil && l.index != waystoneHeader {
 		if containsPoint(l.sourceBox, point{int32(x), int32(y)}) {
 			source = &u.search.Rows[l.index]
 		} else if handle = l.inputAt(x, y); handle != noBound {

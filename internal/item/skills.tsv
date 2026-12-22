@@ -1,0 +1,432 @@
+Дарует умение: Адский шаг # уровня	skill		skill.infernal_step	1
+Дарует умение: Архимаг # уровня	skill		skill.archmage	1
+Дарует умение: Багровый пир # уровня	skill		skill.sanguine_revelry	1
+Дарует умение: Бастион света # уровня	skill		skill.bastion_of_light	1
+Дарует умение: Берсерк # уровня	skill		skill.berserk	1
+Дарует умение: Бессветный охотник # уровня	skill		skill.lightless_stalker	1
+Дарует умение: Благословение Лунарис # уровня	skill		skill.blessing_of_lunaris	1
+Дарует умение: Боевое бешенство # уровня	skill		skill.combat_frenzy	1
+Дарует умение: Брандер # уровня	skill		skill.bunkerbuster	1
+Дарует умение: Бурлящий металл # уровня	skill		skill.seething_metal	1
+Дарует умение: Буря маны # уровня	skill		skill.mana_tempest	1
+Дарует умение: Вершина мощи # уровня	skill		skill.pinnacle_of_power	1
+Дарует умение: Вестник грома # уровня	skill		skill.herald_of_thunder	1
+Дарует умение: Вестник крови # уровня	skill		skill.herald_of_blood	1
+Дарует умение: Вестник льда # уровня	skill		skill.herald_of_ice	1
+Дарует умение: Вестник пепла # уровня	skill		skill.herald_of_ash	1
+Дарует умение: Вестник чумы # уровня	skill		skill.herald_of_plague	1
+Дарует умение: Вечная ярость # уровня	skill		skill.eternal_rage	1
+Дарует умение: Вечные крики # уровня	skill		skill.eternal_screams	1
+Дарует умение: Взрыв чёрного пороха # уровня	skill		skill.black_powder_blitz_reservation	1
+Дарует умение: Взрывная болотная жаба # уровня	skill		skill.exploding_poison_toad	1
+Дарует умение: Волк азмири # уровня	skill		skill.summon_azmerian_wolf	1
+Дарует умение: Волчья стая # уровня	skill		skill.wolf_pack	1
+Дарует умение: Ворон тумана # уровня	skill		skill.summon_mist_raven	1
+Дарует умение: Временная иллюзия # уровня	skill		skill.lingering_illusion	1
+Дарует умение: Всплеск Близнецов # уровня	skill		skill.gemini_surge	1
+Дарует умение: Всплеск хаоса # уровня	skill		skill.chaos_surge	1
+Дарует умение: Вуаль тьмы # уровня	skill		skill.cloak_of_darkness	1
+Дарует умение: Вызов барьера # уровня	skill		skill.barrier_invocation	1
+Дарует умение: Вызов дикости # уровня	skill		skill.feral_invocation	1
+Дарует умение: Вызов жнеца # уровня	skill		skill.reapers_invocation	1
+Дарует умение: Вызов стихии # уровня	skill		skill.elemental_invocation	1
+Дарует умение: Высвобождение # уровня	skill		skill.unleash	1
+Дарует умение: Высвобождение токсинов # уровня	skill		skill.release_toxins	1
+Дарует умение: Вытягивание маны # уровня	skill		skill.mana_drain	1
+Дарует умение: Вытягивание стихий # уровня	skill		skill.siphon_elements	1
+Дарует умение: Вьющийся заговор # уровня	skill		skill.summon_spiraling_conspiracy	1
+Дарует умение: Гейзер # уровня	skill		skill.geyser	1
+Дарует умение: Гильотина # уровня	skill		skill.guillotine_drop	1
+Дарует умение: Глашатай царицы # уровня	skill		skill.atziri_herald	1
+Дарует умение: Гнев бога грома # уровня	skill		skill.cast_lightning_spell_on_hit	1
+Дарует умение: Горящее чучело # уровня	skill		skill.flame_effigy	1
+Дарует умение: Грибная поросль # уровня	skill		skill.fungal_terrain	1
+Дарует умение: Громовой удар # уровня	skill		skill.triggered_thunderous_impact	1
+Дарует умение: Громы и молнии # уровня	skill		skill.fulmination	1
+Дарует умение: Дар алхимика # уровня	skill		skill.alchemists_boon	1
+Дарует умение: Дары Диколесья # уровня	skill		skill.ancient_gifts	1
+Дарует умение: Дикая ярость # уровня	skill		skill.savage_fury	1
+Дарует умение: Дисциплина # уровня	skill		skill.discipline	1
+Дарует умение: Договор Бездны # уровня	skill		skill.abyssal_pact	1
+Дарует умение: Долговечное наследие # уровня	skill		skill.enduring_legacy_reservation	1
+Дарует умение: Дубовая кожа # уровня	skill		skill.barkskin	1
+Дарует умение: Духи Нгамаху # уровня	skill		skill.summon_spirit_of_ngamahu	1
+Дарует умение: Его гиблое явление # уровня	skill		skill.his_foul_emergence	1
+Дарует умение: Его жестокое вмешательство # уровня	skill		skill.vile_disruption	1
+Дарует умение: Его мрачный приказ # уровня	skill		skill.grave_command	1
+Дарует умение: Его овеивающее пламя # уровня	skill		skill.his_winnowing_flame	1
+Дарует умение: Его разметающее бедствие # уровня	skill		skill.scattering_calamity	1
+Дарует умение: Ездовой роа # уровня	skill		skill.summon_rhoa_mount	1
+Дарует умение: Железный барьер # уровня	skill		skill.iron_ward	1
+Дарует умение: Живая бомба # уровня	skill		skill.living_bomb_player	1
+Дарует умение: Жучиный рой # уровня	skill		skill.beetle_swarm	1
+Дарует умение: Зазубренная кромка # уровня	skill		skill.jagged_edge	1
+Дарует умение: Занавес # уровня	skill		skill.curtain_call	1
+Дарует умение: Застывание во времени # уровня	skill		skill.suspend_in_time	1
+Дарует умение: Звёздный вердикт # уровня	skill		skill.the_stars_answer	1
+Дарует умение: Звёздный прорыв # уровня	skill		skill.starborn_onslaught	1
+Дарует умение: Зенит полуночи # уровня	skill		skill.midnight_star	1
+Дарует умение: Злость # уровня	skill		skill.malice	1
+Дарует умение: Змееносец # уровня	skill		skill.serpent_bearer	1
+Дарует умение: Знамя войны # уровня	skill		skill.war_banner_reservation	1
+Дарует умение: Знамя непокорности # уровня	skill		skill.defiance_banner_reservation	1
+Дарует умение: Знамя страха # уровня	skill		skill.dread_banner_reservation	1
+Дарует умение: Идеальный натяг # уровня	skill		skill.perfect_draw	1
+Дарует умение: Идеальный шквал # уровня	skill		skill.perfect_squall	1
+Дарует умение: Измор # уровня	skill		skill.attrition	1
+Дарует умение: Изнуряющее кольцо # уровня	skill		skill.enervating_nova	1
+Дарует умение: Искра # уровня	skill		skill.unique_earthbound_triggered_spark	1
+Дарует умение: Искрящаяся ладонь # уровня	skill		skill.crackling_palm	1
+Дарует умение: Испепеление свечедела # уровня	skill		skill.candlemakers_incinerate_player	1
+Дарует умение: Истощающее присутствие # уровня	skill		skill.withering_presence	1
+Дарует умение: Каменный барьер # уровня	skill		skill.stone_ward	1
+Дарует умение: Клыки Агнара # уровня	skill		skill.fangs_of_agnar	1
+Дарует умение: Колдовское парирование # уровня	skill		skill.arcane_parry	1
+Дарует умение: Колючие кусты # уровня	skill		skill.briarpatch	1
+Дарует умение: Костяной взрыв # уровня	skill		skill.bone_blast	1
+Дарует умение: Кристаллы кровавой луны # уровня	skill		skill.triggered_blood_moon_crystal	1
+Дарует умение: Кровавая жатва # уровня	skill		skill.reap	1
+Дарует умение: Кровавая луна Арохонгуи # уровня	skill		skill.arohongui_blood_moon	1
+Дарует умение: Кровавое жертвоприношение # уровня	skill		skill.blood_sacrifice	1
+Дарует умение: Кровавое кольцо # уровня	skill		skill.triggered_blood_nova_from_life_flask	1
+Дарует умение: Куски льда # уровня	skill		skill.triggered_ice_fragments_attack_on_hit	1
+Дарует умение: Куски плоти # уровня	skill		skill.triggered_flesh_chunks_on_kill	1
+Дарует умение: Ледяное сердце # уровня	skill		skill.heart_of_ice	1
+Дарует умение: Ледяной шторм # уровня	skill		skill.icestorm	1
+Дарует умение: Летучий морок # уровня	skill		skill.batwing_brume	1
+Дарует умение: Лужа крови # уровня	skill		skill.triggered_sand_disk_blood_ground	1
+Дарует умение: Лунный луч # уровня	skill		skill.triggered_empowered_moonbeam_from_power_charge	1
+Дарует умение: Магматический барьер # уровня	skill		skill.magma_barrier	1
+Дарует умение: Морозное пламя # уровня	skill		skill.frostflame_reservation	1
+Дарует умение: Морозные осколки # уровня	skill		skill.freezing_shards	1
+Дарует умение: Мрачная сделка # уровня	skill		skill.grim_bargain	1
+Дарует умение: Неистовые духи # уровня	skill		skill.raging_spirits	1
+Дарует умение: Нестабильный труп # уровня	skill		skill.volatile_dead	1
+Дарует умение: Носитель чумы # уровня	skill		skill.plague_bearer	1
+Дарует умение: Объятия тьмы # уровня	skill		skill.engulfed_in_darkness	1
+Дарует умение: Огненный снаряд # уровня	skill		skill.firebolt	1
+Дарует умение: Огненный шар # уровня	skill		skill.fireball	1
+Дарует умение: Огнеход # уровня	skill		skill.flamewalker	1
+Дарует умение: Оздоровление # уровня	skill		skill.convalescence	1
+Дарует умение: Освящение # уровня	skill		skill.consecrate	1
+Дарует умение: Осколок зимы # уровня	skill		skill.shard_of_winter	1
+Дарует умение: Падение якоря # уровня	skill		skill.anchor_drop	1
+Дарует умение: Парирование # уровня	skill		skill.parry	1
+Дарует умение: Парящая полночь # уровня	skill		skill.nightfall_soaring_midnight	1
+Дарует умение: Перелив энергии # уровня	skill		skill.power_siphon	1
+Дарует умение: Переработанная броня # уровня	skill		skill.scavenged_plating	1
+Дарует умение: Песчаная осада # уровня	skill		skill.siege_of_sands	1
+Дарует умение: Песчаный скачок # уровня	skill		skill.sand_blink	1
+Дарует умение: Петляющие снаряды # уровня	skill		skill.coiling_bolts	1
+Дарует умение: Печать силы # уровня	skill		skill.sigil_of_power	1
+Дарует умение: Пир плоти # уровня	skill		skill.feast_of_flesh	1
+Дарует умение: Пирующий клинок # уровня	skill		skill.blood_harvest_reservation	1
+Дарует умение: Пламя Старого дуба # уровня	skill		skill.oaksworn_flame	1
+Дарует умение: Подавляющее присутствие # уровня	skill		skill.overwhelming_presence	1
+Дарует умение: Поднятие оболочки # уровня	skill		skill.raise_husk	1
+Дарует умение: Поднять щит # уровня	skill		skill.shield_block	1
+Дарует умение: Поле костяных копий # уровня	skill		skill.bonespear_field	1
+Дарует умение: Праведное нисхождение # уровня	skill		skill.righteous_descent	1
+Дарует умение: Праздные руки # уровня	skill		skill.idle_hands	1
+Дарует умение: Предвестник безумия # уровня	skill		skill.harbinger_of_madness	1
+Дарует умение: Преломляющее зеркало # уровня	skill		skill.mirror_of_refraction	1
+Дарует умение: Призрачный лучник # уровня	skill		skill.mirage_archer	1
+Дарует умение: Призрачный танец # уровня	skill		skill.ghost_dance	1
+Дарует умение: Принесение в жертву # уровня	skill		skill.sacrifice	1
+Дарует умение: Приспешник скелет-воин # уровня	skill		skill.summon_skeleton_warrior	1
+Дарует умение: Пробуждение горы # уровня	skill		skill.triggered_mountains_wake	1
+Дарует умение: Проводник # уровня	skill		skill.trap_lightning_beam	1
+Дарует умение: Прожорливый рой # уровня	skill		skill.ravenous_swarm	1
+Дарует умение: Прокалывающий клинок # уровня	skill		skill.triggered_impaling_blade_on_stun	1
+Дарует умение: Прорыв сквозь реальность # уровня	skill		skill.tear_through_reality	1
+Дарует умение: Прошлое и будущее # уровня	skill		skill.future_past	1
+Дарует умение: Пылающий вихрь # уровня	skill		skill.blazing_vortex	1
+Дарует умение: Раж Валако # уровня	skill		skill.valakos_charge	1
+Дарует умение: Раж Тасалио # уровня	skill		skill.tasalios_charge	1
+Дарует умение: Разбивающая злоба # уровня	skill		skill.shattering_spite	1
+Дарует умение: Развязка # уровня	skill		skill.abyssal_living_bomb	1
+Дарует умение: Раздирание # уровня	skill		skill.shred	1
+Дарует умение: Разложение # уровня	skill		skill.corpse_cloud,skill.corpse_cloud_triggered	1
+Дарует умение: Разрыв души # уровня	skill		skill.soulrend	1
+Дарует умение: Расплавленное сокрушение # уровня	skill		skill.molten_crash	1
+Дарует умение: Расплавленный ливень # уровня	skill		skill.triggered_molten_shower	1
+Дарует умение: Рваная рана # уровня	skill		skill.rend	1
+Дарует умение: Ритуал восстановления # уровня	skill		skill.sigil_of_life	1
+Дарует умение: Рои азмири # уровня	skill		skill.azmerian_swarm	1
+Дарует умение: Рунная закалка # уровня	skill		skill.runic_tempering	1
+Дарует умение: Самопожертвование # уровня	skill		skill.self_sacrifice	1
+Дарует умение: Священно-пламенная связь # уровня	skill		skill.holyflame_link	1
+Дарует умение: Сгустки жизни # уровня	skill		skill.life_remnants	1
+Дарует умение: Сгустки маны # уровня	skill		skill.mana_remnants	1
+Дарует умение: Северная броня # уровня	skill		skill.new_new_arctic_armour	1
+Дарует умение: Северный вихрь # уровня	skill		skill.arctic_cyclone	1
+Дарует умение: Северный свод # уровня	skill		skill.arctic_tomb	1
+Дарует умение: Сияние # уровня	skill		skill.radiance	1
+Дарует умение: Скачок # уровня	skill		skill.blink,skill.blink_reservation	1
+Дарует умение: Слияние стихий # уровня	skill		skill.elemental_conflux	1
+Дарует умение: Снаряд хаоса # уровня	skill		skill.chaosbolt	1
+Дарует умение: Собиратель обломков # уровня	skill		skill.parts_scavenger	1
+Дарует умение: Собиратель осколков # уровня	skill		skill.shard_scavenger	1
+Дарует умение: Сокрушающая земля # уровня	skill		skill.crushing_earth	1
+Дарует умение: Сокрушающий страх # уровня	skill		skill.crushing_fear	1
+Дарует умение: Сосуд духа # уровня	skill		skill.spirit_vessel_companion	1
+Дарует умение: Сотворение чар при блоке # уровня	skill		skill.cast_on_block	1
+Дарует умение: Сотворение чар при использовании оберега # уровня	skill		skill.cast_on_charm_use	1
+Дарует умение: Сотворение чар при критическом попадании # уровня	skill		skill.cast_on_critical_strike	1
+Дарует умение: Сотворение чар при кувырке # уровня	skill		skill.cast_on_dodge	1
+Дарует умение: Сотворение чар при смерти приспешников # уровня	skill		skill.cast_on_minion_death	1
+Дарует умение: Сотворение чар при стихийном состоянии # уровня	skill		skill.cast_on_elemental_ailment	1
+Дарует умение: Сочинение реквиема # уровня	skill		skill.requiem_ammo	1
+Дарует умение: Спасение от молний # уровня	skill		skill.purity_of_lightning	1
+Дарует умение: Спасение от огня # уровня	skill		skill.purity_of_fire	1
+Дарует умение: Спасение от хаоса # уровня	skill		skill.impurity	1
+Дарует умение: Спасение от холода # уровня	skill		skill.purity_of_ice	1
+Дарует умение: Стая волколаков # уровня	skill		skill.werewolf_pack	1
+Дарует умение: Сфера солнца # уровня	skill		skill.solar_orb	1
+Дарует умение: Танцующие миражи # уровня	skill		skill.dancing_mirages	1
+Дарует умение: Танцующий с ветром # уровня	skill		skill.wind_dancer	1
+Дарует умение: Творец бури # уровня	skill		skill.byrnabas_tornado_cold,skill.byrnabas_tornado_lightning	1
+Дарует умение: Теневая иллюзия # уровня	skill		skill.shadow_illusion	1
+Дарует умение: Теневой шаг # уровня	skill		skill.shadowstep	1
+Дарует умение: Теплота # уровня	skill		skill.warmth	1
+Дарует умение: Трёпка # уровня	skill		skill.bear_maul	1
+Дарует умение: Триединство # уровня	skill		skill.trinity	1
+Дарует умение: Тропа из кальтропов # уровня	skill		skill.trail_of_caltrops	1
+Дарует умение: Удар грома # уровня	skill		skill.lightning_bolt,skill.unique_breach_lightning_bolt	1
+Дарует умение: Управление зарядами # уровня	skill		skill.charge_regulation	1
+Дарует умение: Усиливающий медальон # уровня	skill		skill.empowered_medallion	1
+Дарует умение: Фантомная стрела # уровня	skill		skill.phantasmal_arrow	1
+Дарует умение: Хватка Чаюлы # уровня	skill		skill.chayulas_grasp	1
+Дарует умение: Хохочущие спутники # уровня	skill		skill.hyena_cackle	1
+Дарует умение: Чароплёт # уровня	skill		skill.spellslinger_invocation	1
+Дарует умение: Час нужды # уровня	skill		skill.time_of_need	1
+Дарует умение: Чешуя сирены # уровня	skill		skill.sirens_scales	1
+Дарует умение: Электризующее поле # уровня	skill		skill.galvanic_field	1
+Дарует умение: Энергетические линии # уровня	skill		skill.power_leylines	1
+Дарует умение: Янтарный шквал # уровня	skill		skill.unique_dusk_vigil_triggered_blazing_cluster	1
+Дарует умение: Accelerated Growth # уровня	skill		skill.triggered_explosive_growth_spell_on_drench	1
+Дарует умение: Blazing Glare # уровня	skill		skill.blazing_glare	1
+Дарует умение: Crater # уровня	skill		skill.triggered_crater_from_endurance_charge	1
+Дарует умение: DNT Poison Coating # уровня	skill		skill.poison_coating	1
+Дарует умение: Elemental Discharge # уровня	skill		skill.triggered_elemental_discharge_on_consume_ignite	1
+Дарует умение: Load Graven Stakes # уровня	skill		skill.graven_stakes_ammo	1
+Дарует умение: Poison Pustule # уровня	skill		skill.triggered_toxic_pustule_on_poison	1
+Дарует умение: Skittering Stone # уровня	skill		skill.triggered_hatching_elementals_on_slam	1
+Дарует умение: Spirits of Solerai # уровня	skill		skill.spirits_of_solerai	1
+Дарует умение: Transience # уровня	skill		skill.transience	1
+Grants Skill: Level # Abyssal Pact	skill		skill.abyssal_pact	1
+Grants Skill: Level # Accelerated Growth	skill		skill.triggered_explosive_growth_spell_on_drench	1
+Grants Skill: Level # Alchemist's Boon	skill		skill.alchemists_boon	1
+Grants Skill: Level # Anchor Drop	skill		skill.anchor_drop	1
+Grants Skill: Level # Arcane Parry	skill		skill.arcane_parry	1
+Grants Skill: Level # Archmage	skill		skill.archmage	1
+Grants Skill: Level # Arctic Armour	skill		skill.new_new_arctic_armour	1
+Grants Skill: Level # Arctic Cyclone	skill		skill.arctic_cyclone	1
+Grants Skill: Level # Arctic Tomb	skill		skill.arctic_tomb	1
+Grants Skill: Level # Arohongui's Bloodmoon	skill		skill.arohongui_blood_moon	1
+Grants Skill: Level # Attrition	skill		skill.attrition	1
+Grants Skill: Level # Azmerian Swarms	skill		skill.azmerian_swarm	1
+Grants Skill: Level # Azmerian Wolf	skill		skill.summon_azmerian_wolf	1
+Grants Skill: Level # Barkskin	skill		skill.barkskin	1
+Grants Skill: Level # Barrier Invocation	skill		skill.barrier_invocation	1
+Grants Skill: Level # Bastion of Light	skill		skill.bastion_of_light	1
+Grants Skill: Level # Batwing Brume	skill		skill.batwing_brume	1
+Grants Skill: Level # Beetle Swarm	skill		skill.beetle_swarm	1
+Grants Skill: Level # Berserk	skill		skill.berserk	1
+Grants Skill: Level # Black Powder Blitz	skill		skill.black_powder_blitz_reservation	1
+Grants Skill: Level # Blazing Glare	skill		skill.blazing_glare	1
+Grants Skill: Level # Blazing Vortex	skill		skill.blazing_vortex	1
+Grants Skill: Level # Blessing of Lunaris	skill		skill.blessing_of_lunaris	1
+Grants Skill: Level # Blink	skill		skill.blink,skill.blink_reservation	1
+Grants Skill: Level # Blood Nova	skill		skill.triggered_blood_nova_from_life_flask	1
+Grants Skill: Level # Blood Pool	skill		skill.triggered_sand_disk_blood_ground	1
+Grants Skill: Level # Blood Sacrifice	skill		skill.blood_sacrifice	1
+Grants Skill: Level # Bloodmoon Crystals	skill		skill.triggered_blood_moon_crystal	1
+Grants Skill: Level # Bone Blast	skill		skill.bone_blast	1
+Grants Skill: Level # Bonespear Field	skill		skill.bonespear_field	1
+Grants Skill: Level # Briarpatch	skill		skill.briarpatch	1
+Grants Skill: Level # Bunkerbuster	skill		skill.bunkerbuster	1
+Grants Skill: Level # Burning Effigy	skill		skill.flame_effigy	1
+Grants Skill: Level # Bursting Fen Toad	skill		skill.exploding_poison_toad	1
+Grants Skill: Level # Cackling Companions	skill		skill.hyena_cackle	1
+Grants Skill: Level # Candlemaker's Incinerate	skill		skill.candlemakers_incinerate_player	1
+Grants Skill: Level # Cast on Block	skill		skill.cast_on_block	1
+Grants Skill: Level # Cast on Charm Use	skill		skill.cast_on_charm_use	1
+Grants Skill: Level # Cast on Critical	skill		skill.cast_on_critical_strike	1
+Grants Skill: Level # Cast on Dodge	skill		skill.cast_on_dodge	1
+Grants Skill: Level # Cast on Elemental Ailment	skill		skill.cast_on_elemental_ailment	1
+Grants Skill: Level # Cast on Minion Death	skill		skill.cast_on_minion_death	1
+Grants Skill: Level # Chaos Bolt	skill		skill.chaosbolt	1
+Grants Skill: Level # Chaotic Surge	skill		skill.chaos_surge	1
+Grants Skill: Level # Charge Regulation	skill		skill.charge_regulation	1
+Grants Skill: Level # Chayula's Grasp	skill		skill.chayulas_grasp	1
+Grants Skill: Level # Cloak of Darkness	skill		skill.cloak_of_darkness	1
+Grants Skill: Level # Coiling Bolts	skill		skill.coiling_bolts	1
+Grants Skill: Level # Combat Frenzy	skill		skill.combat_frenzy	1
+Grants Skill: Level # Compose Requiem	skill		skill.requiem_ammo	1
+Grants Skill: Level # Conduit	skill		skill.trap_lightning_beam	1
+Grants Skill: Level # Consecrate	skill		skill.consecrate	1
+Grants Skill: Level # Convalescence	skill		skill.convalescence	1
+Grants Skill: Level # Crackling Palm	skill		skill.crackling_palm	1
+Grants Skill: Level # Crater	skill		skill.triggered_crater_from_endurance_charge	1
+Grants Skill: Level # Crushing Earth	skill		skill.crushing_earth	1
+Grants Skill: Level # Crushing Fear	skill		skill.crushing_fear	1
+Grants Skill: Level # Curtain Call	skill		skill.curtain_call	1
+Grants Skill: Level # Dancing Mirages	skill		skill.dancing_mirages	1
+Grants Skill: Level # Decompose	skill		skill.corpse_cloud,skill.corpse_cloud_triggered	1
+Grants Skill: Level # Defiance Banner	skill		skill.defiance_banner_reservation	1
+Grants Skill: Level # Discipline	skill		skill.discipline	1
+Grants Skill: Level # DNT Poison Coating	skill		skill.poison_coating	1
+Grants Skill: Level # Dread Banner	skill		skill.dread_banner_reservation	1
+Grants Skill: Level # Elemental Conflux	skill		skill.elemental_conflux	1
+Grants Skill: Level # Elemental Discharge	skill		skill.triggered_elemental_discharge_on_consume_ignite	1
+Grants Skill: Level # Elemental Invocation	skill		skill.elemental_invocation	1
+Grants Skill: Level # Ember Fusillade	skill		skill.unique_dusk_vigil_triggered_blazing_cluster	1
+Grants Skill: Level # Empower Medallion	skill		skill.empowered_medallion	1
+Grants Skill: Level # Enduring Legacy	skill		skill.enduring_legacy_reservation	1
+Grants Skill: Level # Enervating Nova	skill		skill.enervating_nova	1
+Grants Skill: Level # Eternal Rage	skill		skill.eternal_rage	1
+Grants Skill: Level # Eternal Screams	skill		skill.eternal_screams	1
+Grants Skill: Level # Fangs of Agnar	skill		skill.fangs_of_agnar	1
+Grants Skill: Level # Feast of Flesh	skill		skill.feast_of_flesh	1
+Grants Skill: Level # Feasting Blade	skill		skill.blood_harvest_reservation	1
+Grants Skill: Level # Feral Invocation	skill		skill.feral_invocation	1
+Grants Skill: Level # Fireball	skill		skill.fireball	1
+Grants Skill: Level # Firebolt	skill		skill.firebolt	1
+Grants Skill: Level # Flamewalker	skill		skill.flamewalker	1
+Grants Skill: Level # Flesh Chunks	skill		skill.triggered_flesh_chunks_on_kill	1
+Grants Skill: Level # Freezing Shards	skill		skill.freezing_shards	1
+Grants Skill: Level # Frostflame	skill		skill.frostflame_reservation	1
+Grants Skill: Level # Fulmination	skill		skill.fulmination	1
+Grants Skill: Level # Fungal Terrain	skill		skill.fungal_terrain	1
+Grants Skill: Level # Future-Past	skill		skill.future_past	1
+Grants Skill: Level # Galvanic Field	skill		skill.galvanic_field	1
+Grants Skill: Level # Gemini Surge	skill		skill.gemini_surge	1
+Grants Skill: Level # Geyser	skill		skill.geyser	1
+Grants Skill: Level # Ghost Dance	skill		skill.ghost_dance	1
+Grants Skill: Level # Grasp of Darkness	skill		skill.engulfed_in_darkness	1
+Grants Skill: Level # Grim Bargain	skill		skill.grim_bargain	1
+Grants Skill: Level # Guillotine	skill		skill.guillotine_drop	1
+Grants Skill: Level # Harbinger of Madness	skill		skill.harbinger_of_madness	1
+Grants Skill: Level # Heart of Ice	skill		skill.heart_of_ice	1
+Grants Skill: Level # Herald of Ash	skill		skill.herald_of_ash	1
+Grants Skill: Level # Herald of Blood	skill		skill.herald_of_blood	1
+Grants Skill: Level # Herald of Ice	skill		skill.herald_of_ice	1
+Grants Skill: Level # Herald of Plague	skill		skill.herald_of_plague	1
+Grants Skill: Level # Herald of the Royal Queen	skill		skill.atziri_herald	1
+Grants Skill: Level # Herald of Thunder	skill		skill.herald_of_thunder	1
+Grants Skill: Level # His Foul Emergence	skill		skill.his_foul_emergence	1
+Grants Skill: Level # His Grave Command	skill		skill.grave_command	1
+Grants Skill: Level # His Scattering Calamity	skill		skill.scattering_calamity	1
+Grants Skill: Level # His Vile Intrusion	skill		skill.vile_disruption	1
+Grants Skill: Level # His Winnowing Flame	skill		skill.his_winnowing_flame	1
+Grants Skill: Level # Holyflame Link	skill		skill.holyflame_link	1
+Grants Skill: Level # Ice Fragments	skill		skill.triggered_ice_fragments_attack_on_hit	1
+Grants Skill: Level # Icestorm	skill		skill.icestorm	1
+Grants Skill: Level # Idle Hands	skill		skill.idle_hands	1
+Grants Skill: Level # Impaling Blade	skill		skill.triggered_impaling_blade_on_stun	1
+Grants Skill: Level # Impurity	skill		skill.impurity	1
+Grants Skill: Level # Infernal Step	skill		skill.infernal_step	1
+Grants Skill: Level # Iron Ward	skill		skill.iron_ward	1
+Grants Skill: Level # Jagged Edge	skill		skill.jagged_edge	1
+Grants Skill: Level # Life Remnants	skill		skill.life_remnants	1
+Grants Skill: Level # Lightless Stalker	skill		skill.lightless_stalker	1
+Grants Skill: Level # Lightning Bolt	skill		skill.lightning_bolt,skill.unique_breach_lightning_bolt	1
+Grants Skill: Level # Lingering Illusion	skill		skill.lingering_illusion	1
+Grants Skill: Level # Living Bomb	skill		skill.living_bomb_player	1
+Grants Skill: Level # Load Graven Stakes	skill		skill.graven_stakes_ammo	1
+Grants Skill: Level # Magma Barrier	skill		skill.magma_barrier	1
+Grants Skill: Level # Malice	skill		skill.malice	1
+Grants Skill: Level # Mana Drain	skill		skill.mana_drain	1
+Grants Skill: Level # Mana Remnants	skill		skill.mana_remnants	1
+Grants Skill: Level # Mana Tempest	skill		skill.mana_tempest	1
+Grants Skill: Level # Maul	skill		skill.bear_maul	1
+Grants Skill: Level # Midnight Zenith	skill		skill.midnight_star	1
+Grants Skill: Level # Mirror of Refraction	skill		skill.mirror_of_refraction	1
+Grants Skill: Level # Mist Raven	skill		skill.summon_mist_raven	1
+Grants Skill: Level # Molten Crash	skill		skill.molten_crash	1
+Grants Skill: Level # Molten Shower	skill		skill.triggered_molten_shower	1
+Grants Skill: Level # Moonbeam	skill		skill.triggered_empowered_moonbeam_from_power_charge	1
+Grants Skill: Level # Mountain's Wake	skill		skill.triggered_mountains_wake	1
+Grants Skill: Level # Oaksworn Flame	skill		skill.oaksworn_flame	1
+Grants Skill: Level # Overwhelming Presence	skill		skill.overwhelming_presence	1
+Grants Skill: Level # Parry	skill		skill.parry	1
+Grants Skill: Level # Perfect Draw	skill		skill.perfect_draw	1
+Grants Skill: Level # Perfect Squall	skill		skill.perfect_squall	1
+Grants Skill: Level # Phantasmal Arrow	skill		skill.phantasmal_arrow	1
+Grants Skill: Level # Pinnacle of Power	skill		skill.pinnacle_of_power	1
+Grants Skill: Level # Plague Bearer	skill		skill.plague_bearer	1
+Grants Skill: Level # Poison Pustule	skill		skill.triggered_toxic_pustule_on_poison	1
+Grants Skill: Level # Power Leylines	skill		skill.power_leylines	1
+Grants Skill: Level # Power Siphon	skill		skill.power_siphon	1
+Grants Skill: Level # Projected Mirage	skill		skill.mirage_archer	1
+Grants Skill: Level # Purity of Fire	skill		skill.purity_of_fire	1
+Grants Skill: Level # Purity of Ice	skill		skill.purity_of_ice	1
+Grants Skill: Level # Purity of Lightning	skill		skill.purity_of_lightning	1
+Grants Skill: Level # Radiance	skill		skill.radiance	1
+Grants Skill: Level # Raging Spirits	skill		skill.raging_spirits	1
+Grants Skill: Level # Raise Husk	skill		skill.raise_husk	1
+Grants Skill: Level # Raise Shield	skill		skill.shield_block	1
+Grants Skill: Level # Ravenous Swarm	skill		skill.ravenous_swarm	1
+Grants Skill: Level # Reap	skill		skill.reap	1
+Grants Skill: Level # Reaper's Invocation	skill		skill.reapers_invocation	1
+Grants Skill: Level # Release Toxins	skill		skill.release_toxins	1
+Grants Skill: Level # Rend	skill		skill.rend	1
+Grants Skill: Level # Rhoa Mount	skill		skill.summon_rhoa_mount	1
+Grants Skill: Level # Righteous Descent	skill		skill.righteous_descent	1
+Grants Skill: Level # Rite of Restoration	skill		skill.sigil_of_life	1
+Grants Skill: Level # Runic Tempering	skill		skill.runic_tempering	1
+Grants Skill: Level # Sacrifice	skill		skill.sacrifice	1
+Grants Skill: Level # Sand Blink	skill		skill.sand_blink	1
+Grants Skill: Level # Sanguine Revelry	skill		skill.sanguine_revelry	1
+Grants Skill: Level # Savage Fury	skill		skill.savage_fury	1
+Grants Skill: Level # Scavenged Plating	skill		skill.scavenged_plating	1
+Grants Skill: Level # Scrap Collector	skill		skill.parts_scavenger	1
+Grants Skill: Level # Seething Metal	skill		skill.seething_metal	1
+Grants Skill: Level # Self Sacrifice	skill		skill.self_sacrifice	1
+Grants Skill: Level # Serpent Bearer	skill		skill.serpent_bearer	1
+Grants Skill: Level # Shadow Illusion	skill		skill.shadow_illusion	1
+Grants Skill: Level # Shadowstep	skill		skill.shadowstep	1
+Grants Skill: Level # Shard of Winter	skill		skill.shard_of_winter	1
+Grants Skill: Level # Shard Scavenger	skill		skill.shard_scavenger	1
+Grants Skill: Level # Shattering Spite	skill		skill.shattering_spite	1
+Grants Skill: Level # Shred	skill		skill.shred	1
+Grants Skill: Level # Siege of Sands	skill		skill.siege_of_sands	1
+Grants Skill: Level # Sigil of Power	skill		skill.sigil_of_power	1
+Grants Skill: Level # Siphon Elements	skill		skill.siphon_elements	1
+Grants Skill: Level # Siren's Scales	skill		skill.sirens_scales	1
+Grants Skill: Level # Skeletal Warrior Minion	skill		skill.summon_skeleton_warrior	1
+Grants Skill: Level # Skittering Stone	skill		skill.triggered_hatching_elementals_on_slam	1
+Grants Skill: Level # Soaring Midnight	skill		skill.nightfall_soaring_midnight	1
+Grants Skill: Level # Solar Orb	skill		skill.solar_orb	1
+Grants Skill: Level # Soulrend	skill		skill.soulrend	1
+Grants Skill: Level # Spark	skill		skill.unique_earthbound_triggered_spark	1
+Grants Skill: Level # Spellslinger	skill		skill.spellslinger_invocation	1
+Grants Skill: Level # Spiralling Conspiracy	skill		skill.summon_spiraling_conspiracy	1
+Grants Skill: Level # Spirit Vessel	skill		skill.spirit_vessel_companion	1
+Grants Skill: Level # Spirits of Ngamahu	skill		skill.summon_spirit_of_ngamahu	1
+Grants Skill: Level # Spirits of Solerai	skill		skill.spirits_of_solerai	1
+Grants Skill: Level # Starborn Onslaught	skill		skill.starborn_onslaught	1
+Grants Skill: Level # Stone Ward	skill		skill.stone_ward	1
+Grants Skill: Level # Storm Caster	skill		skill.byrnabas_tornado_cold,skill.byrnabas_tornado_lightning	1
+Grants Skill: Level # Suspend in Time	skill		skill.suspend_in_time	1
+Grants Skill: Level # Tasalio's Charge	skill		skill.tasalios_charge	1
+Grants Skill: Level # Tear Through Reality	skill		skill.tear_through_reality	1
+Grants Skill: Level # The Stars Answer	skill		skill.the_stars_answer	1
+Grants Skill: Level # Thundergod's Wrath	skill		skill.cast_lightning_spell_on_hit	1
+Grants Skill: Level # Thunderous Impact	skill		skill.triggered_thunderous_impact	1
+Grants Skill: Level # Time of Need	skill		skill.time_of_need	1
+Grants Skill: Level # Trail of Caltrops	skill		skill.trail_of_caltrops	1
+Grants Skill: Level # Transience	skill		skill.transience	1
+Grants Skill: Level # Trinity	skill		skill.trinity	1
+Grants Skill: Level # Unleash	skill		skill.unleash	1
+Grants Skill: Level # Untether	skill		skill.abyssal_living_bomb	1
+Grants Skill: Level # Valako's Charge	skill		skill.valakos_charge	1
+Grants Skill: Level # Volatile Dead	skill		skill.volatile_dead	1
+Grants Skill: Level # War Banner	skill		skill.war_banner_reservation	1
+Grants Skill: Level # Warmth	skill		skill.warmth	1
+Grants Skill: Level # Werewolf Pack	skill		skill.werewolf_pack	1
+Grants Skill: Level # Wildwood's Gifts	skill		skill.ancient_gifts	1
+Grants Skill: Level # Wind Dancer	skill		skill.wind_dancer	1
+Grants Skill: Level # Withering Presence	skill		skill.withering_presence	1
+Grants Skill: Level # Wolf Pack	skill		skill.wolf_pack	1

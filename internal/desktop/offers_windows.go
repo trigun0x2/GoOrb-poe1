@@ -39,7 +39,7 @@ func (a *application) clearOffers() {
 func (a *application) setHits(rows []trade.Listing) {
 	a.setComparison(nil)
 	p := &a.prices
-	rows = a.ui.search.Refine(rows)
+	rows = a.sortedListings(a.ui.search.Refine(rows))
 	p.scroll = min(p.scroll, max(0, len(rows)-1))
 	p.hits, p.unfiltered = rows, 0
 	p.summary = priceStats(rows)
@@ -89,7 +89,7 @@ func (a *application) showCachedOffers() {
 	if err != nil {
 		return
 	}
-	if o, ok := a.root().offerCache[link]; ok && o.Fresh() {
+	if o, ok := a.root().offerCache[link]; ok && o.Fresh() && !o.Pending() {
 		p.link = link
 		p.offers = o
 		a.setHits(o.Rows)
@@ -148,6 +148,13 @@ func (a *application) requestOffers(action offerAction) {
 	p.blockedHover = false
 	// A search can move between an editable window and a pin mid-request.
 	root := a.root()
+	// A cached list of IDs is optional. Only reuse it for a normal check,
+	// after the hover guard. Explicit refresh must always get new IDs.
+	if action == searchOnHover {
+		if cached := root.offerCache[p.link]; cached.Pending() && cached.Fresh() {
+			o, action = cached, loadNextPage
+		}
+	}
 	root.nextOfferSeq++
 	a.offerSeq = root.nextOfferSeq
 	seq, league, base := a.offerSeq, a.leagues.Name(), a.cfg.ListingsURL
@@ -230,6 +237,15 @@ func (a *application) finishOffers(r marketResult) {
 }
 
 func (a *application) cacheOffers(link string, offers market.Offers) {
+	if a.leagues.DisabledCaches.Search {
+		return
+	}
+	if a.leagues.DisabledCaches.Fetch {
+		offers = offers.SearchOnly()
+		if offers.Fetched.IsZero() {
+			return
+		}
+	}
 	if a.offerCache == nil {
 		a.offerCache = make(map[string]market.Offers)
 	}

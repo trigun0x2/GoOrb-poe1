@@ -248,6 +248,12 @@ func TestNativeSettings(t *testing.T) {
 	if app.settings.hwnd != h {
 		t.Fatal("settings closed on Escape or focus change")
 	}
+	app.activateSetting(settingCache)
+	updateWindow.Call(h)
+	if d := app.settings.list; d == nil || d.id != settingCache || len(d.choices) != 4 {
+		t.Fatal("cache settings unavailable")
+	}
+	app.settingsKey(vkEscape, false)
 	app.activateSetting(settingLimits)
 	if !app.leagues.ShowRateLimit || app.settings.hwnd != h {
 		t.Fatal("limit toggle")

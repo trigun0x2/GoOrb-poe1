@@ -22,7 +22,7 @@ type settingsWindow struct {
 
 const (
 	settingsWidth  = 568
-	settingsHeight = 542
+	settingsHeight = 580
 	settingsAction = settingsWidth - margin - 134
 	settingsStyle  = 0x02c80000 // WS_CLIPCHILDREN | WS_CAPTION | WS_SYSMENU
 )
@@ -35,6 +35,7 @@ const (
 	settingRegex
 	settingChat
 	settingLimits
+	settingCache
 	settingExtra
 	settingPing
 	settingClient
@@ -324,7 +325,7 @@ func (a *application) activateSetting(id int) {
 		a.setLimitMode(!a.leagues.ShowRateLimit)
 	case settingPing:
 		a.openDiagnostics()
-	case settingClient, settingLeague, settingMode, settingExtra, settingChat:
+	case settingClient, settingLeague, settingMode, settingExtra, settingChat, settingCache:
 		if id == settingClient && a.lastClient.state == clientElevated {
 			a.showAdminHelp()
 			return
@@ -358,7 +359,8 @@ func (a *application) drawSettings() {
 	tr := a.language().Text
 	u.fill(0, 0, settingsWidth, settingsHeight, dark)
 	chat := s.list != nil && s.list.id == settingChat
-	if s.binding != nil || s.sellerEditor != nil || chat {
+	cache := s.list != nil && s.list.id == settingCache
+	if s.binding != nil || s.sellerEditor != nil || chat || cache {
 		back := tr("‹  Settings", "‹  Настройки")
 		if chat && (s.binding != nil || s.list.command >= 0) {
 			back = tr("‹  Chat commands", "‹  Команды чата")
@@ -369,6 +371,8 @@ func (a *application) drawSettings() {
 			a.drawBinding()
 		case chat:
 			a.drawChatCommands()
+		case cache:
+			a.drawCacheSettings()
 		default:
 			a.drawSellers()
 		}
@@ -417,6 +421,7 @@ func (a *application) drawSettings() {
 		limit = tr("On", "Вкл.")
 	}
 	row(settingLimits, tr("Show rate limit", "Показывать лимиты запросов"), limit, "")
+	row(settingCache, tr("Cache", "Кеш"), tr("Configure", "Настроить"), chevronRight)
 	row(settingExtra, tr("Extra time to prevent spurious rate limiting", "Запас времени для лимитов запросов"), a.limitExtraLabel(a.leagues.LimitExtra()), chevronDown)
 	ping := tr("Run test", "Запустить")
 	if a.diagnostics != nil {

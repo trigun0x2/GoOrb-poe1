@@ -34,6 +34,7 @@ type Client struct {
 	http                            http.Client
 	offerSlot                       chan struct{}
 	listings                        map[listingKey]cachedListing
+	disableFetchCache               bool
 	historyPath                     string
 	mu                              sync.Mutex
 	nextRequest, retry, searchPause time.Time

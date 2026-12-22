@@ -157,7 +157,7 @@ func (r Row) ColumnKey() string {
 func (r Row) RollText(v float64) string {
 	s := format(v)
 	switch r.ColumnKey() {
-	case "quality", totalElemental, totalChaos, totalSpeed:
+	case "quality", totalElemental, totalChaos, totalSpeed, "map_iir", "map_packsize", "map_rare_monsters", "map_magic_monsters", "map_bonus":
 		return s + "%"
 	}
 	// Equipment rows can mention estimated DPS at (20%) quality.
@@ -217,6 +217,16 @@ func New(it item.Item) Search {
 	}
 	add("Gem level", "misc_filters", "gem_level", float64(it.GemLevel), true)
 	add("Waystone tier", "map_filters", "map_tier", float64(it.MapTier), true)
+	for _, prop := range it.Waystone {
+		f := waystoneFields[prop.Name]
+		label := it.Language.Text(prop.Name, f.ru)
+		r := Row{Kind: "waystone", key: f.key, Better: 1, AllowZeroMin: true}
+		if f.key != "" {
+			r.group, r.value = "map_filters", new(float64(prop.Value))
+		}
+		r.Label = label + "  " + r.RollText(float64(prop.Value))
+		s.Rows = append(s.Rows, r)
+	}
 	gear := !exactPreset(it)
 	pdps := it.PhysicalDPS * qualityFactor
 	damage := pdps + it.ElementalDPS
@@ -393,7 +403,7 @@ func (s *Search) SetBounds(mode BoundMode) {
 			r.Min, r.Max = r.autoMin, r.autoMax
 			continue
 		}
-		if r.key == "" || r.group == "equipment_filters" && r.key != "rune_sockets" {
+		if r.key == "" || r.group == "map_filters" || r.group == "equipment_filters" && r.key != "rune_sockets" {
 			// Compare with the raw roll before precision rounding. Unique
 			// tolerance uses the spread of possible rolls, not the value.
 			v = *r.value

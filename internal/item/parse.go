@@ -18,6 +18,12 @@ type Item struct {
 	PhysicalDPS, ElementalDPS, DPS                     float64
 	AttacksPerSecond                                   float64
 	Mods                                               []Mod
+	Waystone                                           []WaystoneProperty
+}
+
+type WaystoneProperty struct {
+	Name  string
+	Value int
 }
 type Roll struct {
 	Value float64
@@ -179,6 +185,10 @@ func Parse(text string) (Item, error) {
 				value = strings.ReplaceAll(value, ",", "")
 				handled := true
 				switch key {
+				case "Monster Level", "Revives Available", "Item Rarity", "Pack Size", "Monster Rarity", "Monster Effectiveness", "Waystone Drop Chance":
+					if (it.MapTier > 0 || it.Class == "Waystones") && number.MatchString(value) {
+						it.Waystone = append(it.Waystone, WaystoneProperty{key, integer(value)})
+					}
 				case "Item Level":
 					it.Level = integer(value)
 				case "Quality":

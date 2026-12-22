@@ -1,6 +1,7 @@
 package desktop
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 	"time"
@@ -8,6 +9,44 @@ import (
 	"github.com/ward-sentry/GoOrb/internal/market"
 	"github.com/ward-sentry/GoOrb/internal/trade"
 )
+
+// Keep the cached Trade order intact. If a common price is unavailable,
+// keep the server's currency slots and sort only within each currency.
+func (a *application) sortedListings(rows []trade.Listing) []trade.Listing {
+	if len(rows) < 2 {
+		return rows
+	}
+	root := a.root()
+	h := root.exchange.history
+	useRates := !root.leagues.DisabledCaches.Exchange && h.Hour.Equal(time.Now().UTC().Truncate(time.Hour).Add(-time.Hour))
+	rates := map[currencySymbol]float64{}
+	if useRates {
+		for _, name := range market.Units {
+			rates[currencyFor(name)] = h.ExaltedValue(a.leagues.Name(), name)
+		}
+	}
+	groups := make(map[currencySymbol][]int)
+	for i, lot := range rows {
+		unit := currencyFor(lot.Currency)
+		groups[unit] = append(groups[unit], i)
+		useRates = useRates && rates[unit] > 0
+	}
+	out := slices.Clone(rows)
+	if useRates && len(groups) > 1 {
+		slices.SortStableFunc(out, func(x, y trade.Listing) int {
+			return cmp.Compare(x.Amount*rates[currencyFor(x.Currency)], y.Amount*rates[currencyFor(y.Currency)])
+		})
+		return out
+	}
+	for _, slots := range groups {
+		order := slices.Clone(slots)
+		slices.SortStableFunc(order, func(i, j int) int { return cmp.Compare(rows[i].Amount, rows[j].Amount) })
+		for i, src := range order {
+			out[slots[i]] = rows[src]
+		}
+	}
+	return out
+}
 
 func (a *application) listingRows() int {
 	if a.parent != nil {
@@ -122,7 +161,7 @@ func (a *application) drawPrices(y int, status listingStatus) {
 	}
 	end := min(p.scroll+a.listingRows(), len(p.hits))
 	tint := uintptr(dim)
-	source := lang.Text("Fetched at ", "Получено в ") + p.offers.Fetched.Local().Format("15:04:05")
+	source := lang.Text("Fetched at ", "Получено в ") + p.offers.PriceTime().Local().Format("15:04:05")
 	switch {
 	case p.offerError != nil:
 		source = status.hint

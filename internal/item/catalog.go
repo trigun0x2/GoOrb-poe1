@@ -19,6 +19,11 @@ var basesEN string
 //go:embed stats.tsv
 var statTemplates string
 
+// Trade skill IDs use a separate namespace. Homonyms share a count filter.
+//
+//go:embed skills.tsv
+var skillTemplates string
+
 //go:embed jewel-options.tsv
 var jewelOptions string
 
@@ -105,6 +110,7 @@ func init() {
 		sourcesByStat[stat] = slices.Compact(ids)
 	}
 	loadStats(jewelOptions)
+	loadStats(skillTemplates)
 	indexLiterals()
 	for line := range strings.Lines(variantRows) {
 		f := strings.Split(strings.TrimSpace(line), "\t")
@@ -234,6 +240,11 @@ func (m *Mod) resolve(it *Item) {
 		return m.lookup(pattern, kind)
 	}
 	match, ok := lookup(m.Kind)
+	if !ok && m.Kind == "explicit" {
+		if match, ok = stats[pattern+"\tskill"]; ok {
+			m.Kind = "skill"
+		}
+	}
 	// Plain copies may omit the Enhancement header. Only an amulet can
 	// infer this domain here, since jewels have separate allocation IDs.
 	if !ok && m.Kind == "explicit" && (it.Class == "Amulets" || it.Category() == "Amulet") &&

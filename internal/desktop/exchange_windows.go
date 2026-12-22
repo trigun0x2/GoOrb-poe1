@@ -64,6 +64,9 @@ func (a *application) startExchange(refresh bool) {
 	e.message = ""
 	now := time.Now()
 	hour := now.UTC().Truncate(time.Hour).Add(-time.Hour)
+	if a.leagues.DisabledCaches.Exchange && !refresh && !e.loading {
+		e.history = market.History{}
+	}
 	if a.demo || e.client == nil || e.loading || !refresh && e.history.Hour.Equal(hour) || now.Before(e.retry) {
 		return
 	}

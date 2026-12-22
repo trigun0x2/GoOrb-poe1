@@ -370,14 +370,89 @@ func TestListingsInstaEndToEnd(t *testing.T) {
 	testListingsStart(t, true)
 }
 
-func testListingsStart(t *testing.T, instant bool) {
+func TestIndependentListingCaches(t *testing.T) {
+	for _, tc := range []struct {
+		searchOff, fetchOff   bool
+		wantSearch, wantFetch int32
+	}{{false, false, 1, 1}, {true, false, 2, 1}, {false, true, 1, 2}, {true, true, 2, 2}} {
+		t.Run(fmt.Sprintf("searchOff=%t/fetchOff=%t", tc.searchOff, tc.fetchOff), func(t *testing.T) {
+			var searches, fetches atomic.Int32
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("X-Rate-Limit-Rules", "Ip")
+				w.Header().Set("X-Rate-Limit-Ip", "10:10:30")
+				w.Header().Set("X-Rate-Limit-Ip-State", "1:10:0")
+				if r.Method == http.MethodPost {
+					searches.Add(1)
+					_, _ = io.WriteString(w, `{"id":"q","result":["one"]}`)
+					return
+				}
+				_, _ = fmt.Fprintf(w, `{"result":[{"id":"one","listing":{"account":{"name":"Fixture"},"price":{"amount":%d,"currency":"divine"}}}]}`, fetches.Add(1))
+			}))
+			defer server.Close()
+			a := application{hwnd: listingTestWindow(t), cfg: config.Config{ListingsURL: server.URL}, offerClient: market.New(), marketContext: t.Context(), inbox: make(chan marketResult, 4)}
+			a.applyLeagues(config.Leagues{Selected: "Standard", DisabledCaches: config.DisabledCaches{Search: tc.searchOff, Fetch: tc.fetchOff}})
+			it, err := item.Parse(item.Example)
+			if err != nil {
+				t.Fatal(err)
+			}
+			a.ui = overlay{visible: true, canvas: canvas{dpi: 96}, search: trade.New(it)}
+			defer a.resetPrices()
+			waitForPrices := func() {
+				t.Helper()
+				for a.cancelOffers != nil {
+					select {
+					case r := <-a.inbox:
+						if r.err != nil {
+							t.Fatal(r.err)
+						}
+						a.marketResult(r)
+					case <-time.After(5 * time.Second):
+						t.Fatal("listing timeout")
+					}
+				}
+			}
+			for range 2 {
+				a.resetPrices()
+				a.beginPrice()
+				waitForPrices()
+				a.beginPrice()
+				if a.cancelOffers != nil || len(a.prices.hits) != 1 {
+					t.Fatal("repeated hover or missing price")
+				}
+			}
+			if searches.Load() != tc.wantSearch || fetches.Load() != tc.wantFetch || a.prices.hits[0].Amount != float64(tc.wantFetch) {
+				t.Fatal(searches.Load(), fetches.Load(), a.prices.hits)
+			}
+			if !tc.searchOff && tc.fetchOff {
+				if !a.prices.offers.PriceTime().After(a.prices.offers.Fetched) {
+					t.Fatal("fresh price labelled with old search time")
+				}
+				a.resetPrices()
+				a.showCachedOffers()
+				a.refreshPrices()
+				waitForPrices()
+				if searches.Load() != 2 || fetches.Load() != 3 {
+					t.Fatal("manual refresh reused search IDs", searches.Load(), fetches.Load())
+				}
+			}
+		})
+	}
+}
+
+func listingTestWindow(t *testing.T) uintptr {
+	t.Helper()
 	runtime.LockOSThread()
-	defer runtime.UnlockOSThread()
+	t.Cleanup(runtime.UnlockOSThread)
 	h, _, err := createWindow.Call(0, uintptr(unsafe.Pointer(wide("STATIC"))), 0, 0x80000000, 0, 0, 0, 0, 0, 0, 0, 0)
 	if h == 0 {
 		t.Fatal(err)
 	}
-	defer destroyWindow.Call(h)
+	t.Cleanup(func() { destroyWindow.Call(h) })
+	return h
+}
+
+func testListingsStart(t *testing.T, instant bool) {
+	h := listingTestWindow(t)
 	var calls, connections atomic.Int32
 	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Rate-Limit-Rules", "Ip")

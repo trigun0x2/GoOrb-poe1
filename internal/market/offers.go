@@ -44,6 +44,7 @@ type Offers struct {
 	Rows       []trade.Listing
 	Fetched    time.Time
 	token      string
+	ids        []string
 	remaining  []string
 	pageLoaded bool
 	refresh    bool
@@ -55,7 +56,34 @@ func (o Offers) Fresh() bool {
 	return time.Since(o.Fetched) < OfferTTL && (o.oldest.IsZero() || time.Since(o.oldest) < OfferTTL)
 }
 
-func (o Offers) More() bool    { return len(o.remaining) > 0 }
+func (o Offers) More() bool { return len(o.remaining) > 0 }
+
+// PriceTime is the oldest visible listing snapshot. Fetched tracks the
+// original search, which can be reused across multiple fresh fetches.
+func (o Offers) PriceTime() time.Time {
+	if !o.oldest.IsZero() {
+		return o.oldest
+	}
+	return o.Fetched
+}
+
+// SearchOnly keeps the original query and IDs, including listings that
+// disappeared before Fetch. The next check starts again at the first page.
+func (o Offers) SearchOnly() Offers {
+	if len(o.ids) == 0 && len(o.Rows) > 0 {
+		return Offers{}
+	}
+	return Offers{Fetched: o.Fetched, token: o.token, ids: o.ids, remaining: o.ids}
+}
+
+func (c *Client) DisableFetchCache(disabled bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.disableFetchCache = disabled
+	if disabled {
+		c.listings = nil
+	}
+}
 func (o Offers) Pending() bool { return o.More() && !o.pageLoaded }
 func (o Offers) PageSize() int { return min(10, len(o.remaining)) }
 
@@ -209,6 +237,7 @@ func (c *Client) searchOffers(ctx context.Context, base, league string, payload 
 			seen[id] = true
 		}
 	}
+	o.ids = o.remaining
 	return c.fetch(ctx, base, league, o, policy.onOffer, time.Time{})
 }
 
@@ -227,21 +256,25 @@ func (c *Client) NextOffers(ctx context.Context, base, league string, o Offers, 
 	return c.fetch(ctx, base, league, o, onRequest, deadline)
 }
 
-// offerSlot serializes both cache access and downloads across all pins.
+// offerSlot serializes downloads across pins. The settings window can
+// clear the cache while a request is in flight, so never lock across I/O.
 func (c *Client) fetch(ctx context.Context, base, league string, o Offers, onRequest func(OfferRequest), deadline time.Time) (Offers, error) {
 	ids := o.remaining[:o.PageSize()]
 	base = strings.TrimRight(base, "/")
 	now := time.Now()
 	missing := make([]string, 0, len(ids))
 	hits := make(map[string]cachedListing, len(ids))
+	c.mu.Lock()
+	cacheable := !c.disableFetchCache
 	for _, id := range ids {
 		entry, ok := c.listings[listingKey{base, league, id}]
-		if !o.refresh && ok && now.Sub(entry.fetched) < OfferTTL {
+		if cacheable && !o.refresh && ok && now.Sub(entry.fetched) < OfferTTL {
 			hits[id] = entry
 		} else {
 			missing = append(missing, id)
 		}
 	}
+	c.mu.Unlock()
 	if len(missing) > 0 {
 		// First page shares its search's turn. Later pages are paced independently.
 		if !deadline.IsZero() {
@@ -254,7 +287,9 @@ func (c *Client) fetch(ctx context.Context, base, league string, o Offers, onReq
 			return o, err
 		}
 		now = time.Now()
-		if c.listings == nil {
+		c.mu.Lock()
+		cacheable = cacheable && !c.disableFetchCache
+		if cacheable && c.listings == nil {
 			c.listings = make(map[listingKey]cachedListing)
 		}
 		for _, id := range missing {
@@ -262,7 +297,9 @@ func (c *Client) fetch(ctx context.Context, base, league string, o Offers, onReq
 			delete(c.listings, key)
 			if row, ok := rows[id]; ok {
 				entry := cachedListing{row, now}
-				c.listings[key] = entry
+				if cacheable {
+					c.listings[key] = entry
+				}
 				hits[id] = entry
 			}
 		}
@@ -275,6 +312,7 @@ func (c *Client) fetch(ctx context.Context, base, league string, o Offers, onReq
 			}
 			delete(c.listings, oldest)
 		}
+		c.mu.Unlock()
 	}
 	o.Rows = o.Rows[:len(o.Rows):len(o.Rows)]
 	for _, id := range ids {

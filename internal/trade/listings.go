@@ -91,6 +91,10 @@ type offerItem struct {
 		Type   int
 		Values [][2]json.RawMessage
 	}
+	GrantedSkills []struct {
+		Name, Hash string
+		Values     [][2]json.RawMessage
+	}
 	Extended json.RawMessage
 }
 
@@ -214,6 +218,26 @@ func (x *Listing) setItem(it offerItem) {
 		}
 	}
 	x.addProperties(&it)
+	for _, skill := range it.GrantedSkills {
+		if len(skill.Values) == 0 {
+			continue
+		}
+		var value string
+		if json.Unmarshal(skill.Values[0][0], &value) != nil || len(value) > 512 {
+			continue
+		}
+		line := tradeText(skill.Name) + ": " + tradeText(value)
+		mod := item.ParseMod(line, item.Mod{Kind: "skill"})
+		if mod.Value == nil {
+			continue
+		}
+		for _, id := range mod.IDs {
+			if skill.Hash == "" || strings.TrimPrefix(skill.Hash, "stat.") == id {
+				x.values[id] = mod.Value
+			}
+		}
+		x.Details = append(x.Details, ListingLine{"skill", line})
+	}
 	var totals statTotals
 	source := item.Item{Base: x.base, Rarity: x.rarity}
 	legacies, distinct := 0, 0
@@ -283,6 +307,16 @@ func (x *Listing) setItem(it offerItem) {
 	}
 }
 
+var waystoneFields = map[string]struct{ key, ru string }{
+	"Monster Level":         {"", "Уровень монстров"},
+	"Revives Available":     {"map_revives", "Доступно возрождений"},
+	"Item Rarity":           {"map_iir", "Редкость предметов"},
+	"Pack Size":             {"map_packsize", "Размер групп"},
+	"Monster Rarity":        {"map_rare_monsters", "Редкость монстров"},
+	"Monster Effectiveness": {"map_magic_monsters", "Эффективность монстров"},
+	"Waystone Drop Chance":  {"map_bonus", "Шанс выпадения путевых камней"},
+}
+
 func (x *Listing) addProperties(it *offerItem) {
 	// The numeric property type is independent of the trade site language.
 	keys := map[int]string{1: "map_tier", 5: "gem_level", 6: "quality", 16: "ar", 17: "ev", 18: "es"}
@@ -306,6 +340,9 @@ func (x *Listing) addProperties(it *offerItem) {
 		}
 		x.Details = append(x.Details, ListingLine{"property", name + "  " + values})
 		key := keys[prop.Type]
+		if field, ok := waystoneFields[name]; ok {
+			key = field.key
+		}
 		if prop.Type == 0 {
 			switch name {
 			case "Quality", "Качество":

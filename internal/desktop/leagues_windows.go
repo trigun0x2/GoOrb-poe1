@@ -27,8 +27,24 @@ func (a *application) applyLeagues(p config.Leagues) {
 	previousMode := a.leagues.Mode
 	previousLimits := a.leagues.ShowRateLimit
 	previousExtra := a.leagues.LimitExtra()
+	oldCache := a.leagues.DisabledCaches
 	p.Normalize(a.cfg.Leagues)
 	a.leagues = p
+	if next := p.DisabledCaches; next != oldCache {
+		if next.Search {
+			a.offerCache = nil
+		} else if next.Fetch && !oldCache.Fetch {
+			for link, o := range a.offerCache {
+				a.offerCache[link] = o.SearchOnly()
+			}
+		}
+		if next.Fetch != oldCache.Fetch && a.offerClient != nil {
+			a.offerClient.DisableFetchCache(next.Fetch)
+		}
+		if next.Scout {
+			a.quotes = nil
+		}
+	}
 	if previousExtra != p.LimitExtra() {
 		a.applyLimitExtra()
 		a.redraw()
@@ -47,6 +63,8 @@ func (a *application) applyLeagues(p config.Leagues) {
 		slog.Warn("league settings not saved", "error", err)
 		if previous != a.leagues.Name() {
 			showMessage("GoOrb", a.language().Text("League selected for this session. Could not save leagues.json.", "Лига выбрана до выхода из программы. Не удалось сохранить leagues.json."), 0x30)
+		} else if oldCache != p.DisabledCaches {
+			showMessage("GoOrb", a.language().Text("Cache settings changed for this session only.", "Настройки кеша изменены только до выхода из GoOrb."), 0x30)
 		} else if previousMode != p.Mode {
 			showMessage("GoOrb", a.language().Text("Could not save the default search mode. It will apply until you exit GoOrb.", "Не удалось сохранить режим поиска. Он будет действовать до выхода из GoOrb."), 0x30)
 		} else if previousLimits != p.ShowRateLimit {

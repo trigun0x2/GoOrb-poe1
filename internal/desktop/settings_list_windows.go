@@ -112,6 +112,10 @@ func (a *application) openList(id, command int) {
 		}
 	case settingClient:
 		d.choices = a.loginChoices()
+	case settingCache:
+		for i, entry := range cacheSettings {
+			add(uintptr(i), tr(entry.en, entry.ru), *entry.flag(&a.leagues.DisabledCaches), false)
+		}
 	case settingChat:
 		keyName := func(k uint8) string {
 			if k == 0 {
@@ -142,7 +146,9 @@ func (a *application) openList(id, command int) {
 		return
 	}
 	d.top = settingY(id) + 38
-	if id == settingChat {
+	if id == settingCache {
+		d.top = 120
+	} else if id == settingChat {
 		d.top = 90
 	} else if d.top+d.rows()*choiceHeight > settingsHeight-6 {
 		d.top = settingY(id) - d.rows()*choiceHeight
@@ -159,6 +165,9 @@ func (d *settingsList) rows() int {
 }
 
 func (d *settingsList) rowHeight() int {
+	if d.id == settingCache {
+		return 76
+	}
 	if d.id == settingChat {
 		if d.command < 0 {
 			return 40
@@ -276,6 +285,11 @@ func (a *application) chooseSetting() {
 	}
 	prefs := a.leagues
 	switch d.id {
+	case settingCache:
+		flag := cacheSettings[c.id].flag(&prefs.DisabledCaches)
+		*flag = !*flag
+		d.choices[d.index].selected = *flag
+		s.list = d
 	case settingLeague:
 		if !slices.Contains(prefs.Options(a.cfg.Leagues), c.label) {
 			return
@@ -376,7 +390,7 @@ func (a *application) settingsPointer(pt point, click bool) {
 	}
 	if d := s.list; d != nil {
 		left, width, height := choiceLeft, choiceWidth, d.rowHeight()
-		if d.id == settingChat {
+		if d.id == settingChat || d.id == settingCache {
 			left, width = 20, settingsWidth-40
 			if click && containsPoint(u.area(0, 0, 165, 36), pt) {
 				a.listKey(vkEscape)
@@ -405,7 +419,7 @@ func (a *application) settingsPointer(pt point, click bool) {
 				return
 			}
 		}
-		if click && d.id != settingChat {
+		if click && d.id != settingChat && d.id != settingCache {
 			s.list = nil
 			s.redraw()
 		}

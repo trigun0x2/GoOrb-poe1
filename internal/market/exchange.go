@@ -56,6 +56,14 @@ func (h History) HasRates(league, name string) bool {
 	return ok
 }
 
+// ExaltedValue uses only the hourly market, never a user's manual quote.
+func (h History) ExaltedValue(league, name string) float64 {
+	if name == Units[0] {
+		return 1
+	}
+	return h.Rates[league][exchangeIDs[name]][0]
+}
+
 type digest struct {
 	Next    int64 `json:"next_change_id"`
 	Markets []struct {

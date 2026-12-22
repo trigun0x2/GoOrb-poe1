@@ -50,6 +50,7 @@ type overlay struct {
 	limitHover                      bool
 	limitSide                       rect
 	collapsed, showHidden, showMods bool
+	showWaystone                    bool
 	lines                           []filterLine
 	extra, more                     bool
 	filterCount                     string
@@ -194,6 +195,7 @@ func (a *application) display(s trade.Search, status string) {
 	u.status = status
 	u.offset = 0
 	u.collapsed, u.showHidden, u.showMods = false, false, false
+	u.showWaystone = false
 	p := cursor()
 	if a.game != 0 && s.Item.Base != "" {
 		p = a.copyOrigin

@@ -158,12 +158,16 @@ func scaleFor(r trade.Row) sliderScale {
 		}
 	}
 	radius := max(1, math.Abs(v)/2)
-	if r.AllowZeroMin {
+	if r.AllowZeroMin && v > 0 {
 		// Without tier data keep the roll centred even after selecting zero.
 		radius = v
 	}
 	radius = max(radius, math.Abs(bound(r.Min, v)-v), math.Abs(bound(r.Max, v)-v))
-	return sliderScale{origin: v, low: v - radius, high: v + radius, decimal: r.Decimal}
+	low := v - radius
+	if r.AllowZeroMin && v == 0 {
+		low = 0
+	}
+	return sliderScale{origin: v, low: low, high: v + radius, decimal: r.Decimal}
 }
 
 func (s sliderScale) atOrigin(text string) bool {

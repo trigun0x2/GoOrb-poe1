@@ -10,6 +10,23 @@ import (
 //go:embed testdata/sword-ru.txt
 var swordRU string
 
+func TestGrantedSkillTemplates(t *testing.T) {
+	for line := range strings.Lines(skillTemplates) {
+		f := strings.Split(strings.TrimSpace(line), "\t")
+		mod := ParseMod(strings.Replace(f[0], "#", "19", 1), Mod{Kind: "explicit"})
+		if mod.Kind != "skill" || mod.Value == nil || *mod.Value != 19 || strings.Join(mod.IDs, ",") != f[3] {
+			t.Errorf("unresolved skill %s", f[0])
+		}
+	}
+}
+
+func TestRussianWaystoneProperties(t *testing.T) {
+	it, err := Parse("Класс предмета: Путевые камни\nРедкость: Обычный\nПутевой камень (Ур. 13)\n--------\nУровень монстров: 77\nДоступно возрождений: 0\nРазмер групп: +12%\nРедкость предметов: +20%")
+	if err != nil || len(it.Waystone) != 4 || it.Waystone[1].Value != 0 || it.Waystone[2].Name != "Pack Size" || it.Waystone[2].Value != 12 {
+		t.Fatal(err, it)
+	}
+}
+
 func TestUnusableEquipmentHeader(t *testing.T) {
 	const crossbow = `Item Class: Crossbows
 Rarity: Rare
