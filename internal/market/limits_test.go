@@ -88,7 +88,7 @@ func TestRollingLimitExtra(t *testing.T) {
 		time.Sleep(4 * time.Second)
 		c.reserveLimits(RateFetch, time.Now())
 		// A stale count must not release a slot reserved at send time.
-		c.recordLimits(RateFetch, &http.Response{StatusCode: 200, Header: h}, time.Now())
+		c.recordLimits(RateFetch, &http.Response{StatusCode: 200, Header: h}, start.Add(-time.Second))
 		if g := c.SearchLimit(); !g.Safety || !g.Until.Equal(start.Add(12*time.Second)) {
 			t.Fatal("fetch reserve must hold back new searches", g)
 		}
@@ -105,6 +105,77 @@ func TestRollingLimitExtra(t *testing.T) {
 		c.reserveLimits(RateFetch, time.Now())
 		if time.Until(c.SearchLimit().Until) != 4*time.Second {
 			t.Fatal("second slot did not keep its original timestamp")
+		}
+	})
+}
+
+func TestSearchServerCorrectsRestoredSixHourWindow(t *testing.T) {
+	dir := t.TempDir()
+	synctest.Test(t, func(t *testing.T) {
+		open := func() *Client {
+			c := New()
+			c.EnableLimitHistory(dir, "trade")
+			return c
+		}
+		c := open()
+		h := http.Header{}
+		h.Set("X-Rate-Limit-Rules", "Ip")
+		h.Set("X-Rate-Limit-Ip", "600:21600:3600")
+		record := func(state string) {
+			h.Set("X-Rate-Limit-Ip-State", state)
+			c.recordLimits(RateSearch, &http.Response{StatusCode: 200, Header: h}, time.Now())
+		}
+		check := func(want uint32) {
+			t.Helper()
+			if w := c.Limits(RateSearch).Windows; len(w) != 1 || w[0].Used != want {
+				t.Fatalf("want %d used, got %v", want, w)
+			}
+		}
+		record("567:21600:0")
+		c.saveLimitHistory()
+		time.Sleep(32 * time.Second)
+		c = open()
+		check(567)
+		c.reserveLimits(RateSearch, time.Now())
+		check(568)
+		record("488:21600:0")
+		check(488)
+		c.saveLimitHistory()
+		c = open()
+		check(488)
+		time.Sleep(6*time.Hour + DefaultLimitExtra - 32*time.Second)
+		check(1)
+		record("554:21600:0")
+		time.Sleep(time.Second)
+		c.reserveLimits(RateSearch, time.Now())
+		record("1:21600:0")
+		check(1)
+		time.Sleep(6*time.Hour + DefaultLimitExtra - time.Second)
+		check(1)
+		time.Sleep(time.Second)
+		check(0)
+	})
+}
+
+func TestFetchCorrectionKeepsServerPenalty(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		c := New()
+		h := http.Header{}
+		h.Set("X-Rate-Limit-Rules", "Ip")
+		h.Set("X-Rate-Limit-Ip", "1000:21600:1800")
+		h.Set("X-Rate-Limit-Ip-State", "999:21600:0")
+		h.Set("Retry-After", "60")
+		c.recordLimits(RateFetch, &http.Response{StatusCode: 429, Header: h}, time.Now())
+		time.Sleep(time.Second)
+		h.Del("Retry-After")
+		h.Set("X-Rate-Limit-Ip-State", "0:21600:0")
+		c.recordLimits(RateFetch, &http.Response{StatusCode: 200, Header: h}, time.Now())
+		if g := c.SearchLimit(); !g.Server || time.Until(g.Until) != 59*time.Second {
+			t.Fatal(g)
+		}
+		time.Sleep(59 * time.Second)
+		if g := c.SearchLimit(); g != (SearchLimit{}) {
+			t.Fatal(g)
 		}
 	})
 }

@@ -109,7 +109,7 @@ type rateState struct {
 }
 
 // Preserve the age of individual requests when the server reorders its rules.
-func (s *rateState) syncWindows(rules []RateWindow, now time.Time, extra time.Duration) {
+func (s *rateState) syncWindows(rules []RateWindow, now time.Time, extra time.Duration, allowDecrease bool) {
 	type key struct {
 		rule   string
 		limit  uint32
@@ -130,18 +130,32 @@ func (s *rateState) syncWindows(rules []RateWindow, now time.Time, extra time.Du
 			b.RateWindow = w
 			b.Used = 0
 		}
-		// A lower server count must not free a local slot early.
 		if w.Used > b.Used {
 			b.add(now, w.Used-b.Used)
+		} else if allowDecrease && w.Used < b.Used {
+			// The server can expire part of a batch restored from disk.
+			// Keep the newest reservations and their original expiry times.
+			b.releaseOldest(b.Used - w.Used)
 		}
 		s.Budgets[i] = b
 	}
 }
 
+func (b *rateBudget) releaseOldest(count uint32) {
+	for count > 0 {
+		n := min(count, b.Batches[0].Count)
+		b.Batches[0].Count -= n
+		b.Used -= n
+		count -= n
+		if b.Batches[0].Count == 0 {
+			b.Batches = b.Batches[1:]
+		}
+	}
+}
+
 func (b *rateBudget) expire(now time.Time, extra time.Duration) {
 	for len(b.Batches) > 0 && now.Sub(b.Batches[0].At) >= b.Period+extra {
-		b.Used -= b.Batches[0].Count
-		b.Batches = b.Batches[1:]
+		b.releaseOldest(b.Batches[0].Count)
 	}
 }
 
@@ -343,7 +357,10 @@ func (c *Client) recordLimits(endpoint RateEndpoint, resp *http.Response, now ti
 	}
 	applied := !now.Before(state.Observed) && (len(rules) > 0 || len(state.Budgets) == 0)
 	if applied {
-		state.syncWindows(rules, now, c.extra(endpoint))
+		// Trade calls are serialized by offerSlot, exchange by its worker.
+		// Scout can have concurrent requests whose reservations are still pending.
+		allowDecrease := endpoint != scout && resp.StatusCode == http.StatusOK && blockedFor == 0
+		state.syncWindows(rules, now, c.extra(endpoint), allowDecrease)
 		state.Observed = now
 		if endpoint == RateSearch {
 			c.protectSearch(now)

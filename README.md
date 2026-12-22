@@ -28,16 +28,16 @@
 
 <br>
 
-<h2 align="center">Compare item prices by roll</h2>
+<h2 align="center">Compare similar items</h2>
 
 <p align="center">
-  Right-click the checkbox beside <strong>+85 to maximum Life</strong>.<br>
-  The <strong>Roll</strong> column shows what each seller offers. Here, 14 Ex buys +85 Life and 20 Ex buys +96.
+  Filter by <strong>Life</strong> and <strong>elemental resistances</strong> to find similar rings.<br>
+  Seven listings match. Prices start at <strong>14 Ex</strong>, with a median of <strong>20 Ex</strong>.
 </p>
 
 <table>
   <tr>
-    <td width="50%" valign="top"><a href="docs/overlay.png"><img src="docs/overlay.png" width="100%" alt="Ember Loop price check with a minimum Life roll of 85 and a median price of 20 Ex"></a></td>
+    <td width="50%" valign="top"><a href="docs/overlay.png"><img src="docs/overlay.png" width="100%" alt="Ember Loop price check with seven listings from 14 Ex and a median of 20 Ex"></a></td>
     <td width="50%" valign="top">
       <a href="docs/exchange-en.png"><img src="docs/exchange-en.png" width="100%" alt="Sell and Buy rates for one Divine Orb in Exalted, Chaos and Divine Orbs"></a>
       <br><br>
@@ -93,7 +93,6 @@ In **Settings**, open **Default search mode**. Choose **Online**, **Instant buyo
 | Find the item you checked | The gold ring marks where you pressed **Ctrl+D** until you close or pin the panel. |
 | Change a roll’s range | Drag the slider or click **Min** or **Max** to type or use the mouse wheel. The gold mark shows your roll. Right-click a field to clear it. |
 | Highlight sellers | Open **Me, friends & enemies** in **Settings**. Enter full account names from **Seller**, including any `#1234` tag, one per line. **You** appears in gold, **Friend** in blue and **Enemy** in red, including in pinned lists. |
-| See each seller’s roll | Right-click a numeric property’s checkbox. A yellow outline marks the one property shown in the listings. Right-click it again to clear it. GoOrb remembers the choice per unique or base type. |
 | Apply a number | Hover over the listings to search with the current value. You can skip Enter. Press Esc while editing to undo. |
 | Choose roll limits | **Min** starts each check at the item’s value or higher. **Max** accepts the same value or lower. **Exact** matches it exactly. |
 | Apply suggested bounds | Use **±10%**. The tolerance depends on the item. Switching modes preserves your checkboxes. |

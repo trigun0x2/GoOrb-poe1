@@ -28,9 +28,9 @@ for (const lang of ['en','ru']) {
     'Бесплатный прайсчекер для PoE 2 на Windows. Нажмите Ctrl+D в Path of Exile 2, чтобы сравнить цены на предметы, выбрать свойства или проверить курс валюты.')
   const guide = repo + '/blob/master/' + t('README.md','README.ru.md')
   const panels = [
-    ['overlay.png', t('Price check','Оценка'), t('Find the roll that matters.','Сравните нужное свойство.'),
-     t('Right-click a property checkbox to see its value for every listing. Here, 14 Ex buys a ring with +85 Life. For 20 Ex, you can get +96.',
-       'Нажмите правой кнопкой на флажок свойства, чтобы увидеть его значение у каждого продавца. В примере за 14 Ex можно купить кольцо с +85 здоровья, а за 20 Ex — с +96.')],
+    ['overlay.png', t('Price check','Оценка'), t('What’s your ring worth?','Сколько стоит кольцо?'),
+     t('Filter by Life and elemental resistances. Of the seven matching rings, the cheapest costs 14 Ex. The median is 20 Ex.',
+       'Выберите здоровье и сопротивления стихиям. Из семи подходящих колец самое дешёвое стоит 14 Ex. Медианная цена — 20 Ex.')],
     ['exchange-en.png', t('Currency','Валюта'), t('Pay in Chaos or Exalted?','Хаосы или экзальты?'),
      t('GoOrb highlights the better rate in green. Estimates use trades from the last full hour. Enter current rates to compare offers before gold fees.',
        'Выгодный курс подсвечен зелёным. Оценка основана на сделках за последний завершённый час. Введите текущие курсы для сравнения без комиссии в золоте.')],
@@ -73,7 +73,6 @@ for (const lang of ['en','ru']) {
 <a class="brand" href="#top"><img src="goorb.png" width="36" height="36" alt="">GoOrb</a>
 <a class="nav" href="#preview">${t('Features','Возможности')}</a>
 <a class="nav" href="#start">${t('Quick start','Как начать')}</a>
-<a class="nav" href="${root}diamond/">${t('Diamond calculator','Калькулятор Diamond')} ↗</a>
 <a class="lang" href="${t('ru.html','index.html')}" lang="${t('ru','en')}">${t('Русский','English')}</a>
 <a class="github" href="${repo}">GitHub ↗</a>
 </nav></header>
@@ -112,7 +111,6 @@ ${panels.map(([img,name,heading,body],i)=>`<article id="panel${i}"><div><h3>${he
 </section>
 </main>
 <footer><a href="${repo}">GoOrb</a><a href="${repo}/blob/master/PRIVACY.md${t('','#русский')}">${t('Privacy','Конфиденциальность')}</a><a href="https://t.me/GoOrbushka">Telegram ↗</a><a href="${repo}/issues">${t('Report a bug','Сообщить об ошибке')} ↗</a>
-<a href="${root}diamond/">Heart of the Well · ${t('Diamond calculator','Прогноз роллов')}</a>
 <small>${t('GoOrb is not affiliated with or endorsed by Grinding Gear Games.','GoOrb не связан с Grinding Gear Games и не получил одобрения компании.')} · ${t('Currency icons','Иконки валют')} © Grinding Gear Games</small></footer>
 </body></html>`)
 }
