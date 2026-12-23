@@ -138,7 +138,9 @@ For a custom shortcut, choose **+ Add command**, type one slash command, click t
 
 Request limits appear in a compact bar at the bottom of the price panel. Hover for counts and time windows. Enable **Show rate limit** in **Settings** to show the details alongside the panel every time you press **Ctrl+D**. Both parts move and close together.
 
-When one search remains, GoOrb keeps it in reserve and pauses new searches for **at least 30 seconds**. The countdown also applies to **Refresh** and pinned windows. A red timer means a limit is full or the server has requested a pause. You can still compare loaded items. Once the timer ends, hover over the list again or click **Refresh**.
+**Rate Limit Guard** is on by default under **Settings → Requests**. When one search remains, GoOrb keeps it in reserve and pauses new searches for **at least 30 seconds**. The countdown also applies to **Refresh** and pinned windows. You can still compare loaded items. Once the timer ends, hover over the list again or click **Refresh**.
+
+Turning the guard off lets requests continue even when the local counter reaches 100%. This increases the risk of HTTP 429. GoOrb still tracks usage, spaces out searches and respects server cooldowns.
 
 GoOrb reuses matching searches and listing details for up to **five minutes**. Use **Refresh** for current prices. Server cooldowns survive a restart and turn the affected rows red even when the last reported percentages were low.
 

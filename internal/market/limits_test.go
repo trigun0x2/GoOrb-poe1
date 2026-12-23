@@ -12,6 +12,73 @@ import (
 	"time"
 )
 
+func TestRateLimitGuardToggle(t *testing.T) {
+	c := New()
+	h := http.Header{}
+	h.Set("X-Rate-Limit-Rules", "Ip")
+	h.Set("X-Rate-Limit-Ip", "3:60:600")
+	h.Set("X-Rate-Limit-Ip-State", "2:60:0")
+	c.recordLimits(RateSearch, &http.Response{StatusCode: 200, Header: h}, time.Now())
+	if !c.SearchLimit().Safety {
+		t.Fatal("guard must default to on")
+	}
+	h.Set("X-Rate-Limit-Ip-State", "3:60:0")
+	c.recordLimits(RateFetch, &http.Response{StatusCode: 200, Header: h}, time.Now())
+	c.SetRateLimitGuard(false)
+	if g := c.SearchLimit(); g != (SearchLimit{}) {
+		t.Fatal(g)
+	}
+	calls := 0
+	c.http.Transport = roundTrip(func(req *http.Request) (*http.Response, error) {
+		calls++
+		body := `{"id":"abc","result":["one"]}`
+		if req.Method == http.MethodGet {
+			body = `{"result":[]}`
+		}
+		return &http.Response{StatusCode: 200, Header: h, Body: io.NopCloser(strings.NewReader(body))}, nil
+	})
+	if _, err := c.SearchOffers(t.Context(), "https://example.invalid", "Standard", nil, nil); err != nil || calls != 2 {
+		t.Fatal(err, calls)
+	}
+	for _, ep := range []RateEndpoint{RateSearch, RateFetch} {
+		s := c.Limits(ep)
+		if len(s.Windows) != 1 || s.Windows[0].Used != 3 || !s.RetryUntil.IsZero() {
+			t.Fatal(s)
+		}
+	}
+	c.SetRateLimitGuard(true)
+	if c.SearchLimit().Until.IsZero() {
+		t.Fatal("lost counters while guard was off")
+	}
+}
+
+func TestRateLimitGuardKeepsServerCooldown(t *testing.T) {
+	for _, ep := range []RateEndpoint{RateSearch, RateFetch, RateExchange} {
+		c := New()
+		c.SetRateLimitGuard(false)
+		now := time.Now()
+		c.recordLimits(ep, &http.Response{StatusCode: 200}, now)
+		if !c.requestLimit(ep).Until.IsZero() {
+			t.Fatal("startup pause", ep)
+		}
+		h := http.Header{}
+		h.Set("Retry-After", "45")
+		c.recordLimits(ep, &http.Response{StatusCode: 429, Header: h}, now)
+		g := c.requestLimit(ep)
+		if !g.Server || g.Until.Sub(now) != 45*time.Second {
+			t.Fatal(ep, g)
+		}
+		h.Del("Retry-After")
+		h.Set("X-Rate-Limit-Rules", "Ip")
+		h.Set("X-Rate-Limit-Ip", "3:60:600")
+		h.Set("X-Rate-Limit-Ip-State", "3:60:120")
+		c.recordLimits(ep, &http.Response{StatusCode: 200, Header: h}, now)
+		if g = c.requestLimit(ep); !g.Server || g.Until.Sub(now) != 120*time.Second {
+			t.Fatal(ep, g)
+		}
+	}
+}
+
 func TestRateSnapshotsFromSearchAndFetch(t *testing.T) {
 	c := New()
 	requests := 0

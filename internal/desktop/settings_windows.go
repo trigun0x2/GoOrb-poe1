@@ -22,7 +22,7 @@ type settingsWindow struct {
 
 const (
 	settingsWidth  = 568
-	settingsHeight = 580
+	settingsHeight = 618
 	settingsAction = settingsWidth - margin - 134
 	settingsStyle  = 0x02c80000 // WS_CLIPCHILDREN | WS_CAPTION | WS_SYSMENU
 )
@@ -35,6 +35,7 @@ const (
 	settingRegex
 	settingChat
 	settingLimits
+	settingGuard
 	settingCache
 	settingExtra
 	settingPing
@@ -286,6 +287,14 @@ func (s *settingsWindow) highlight(id int) {
 	}
 }
 
+func (u *canvas) settingsCheckbox(x, y int, checked bool) {
+	u.rounded(x, y, 20, 20, lineColor)
+	u.rounded(x+1, y+1, 18, 18, dark)
+	if checked {
+		u.text(x-1, y-1, 22, 22, symbolFont, mint, "✓", true)
+	}
+}
+
 func settingY(id int) int {
 	if id == settingClient {
 		return settingsHeight - 46
@@ -323,6 +332,10 @@ func (a *application) activateSetting(id int) {
 		a.openBinding(bindRegex)
 	case settingLimits:
 		a.setLimitMode(!a.leagues.ShowRateLimit)
+	case settingGuard:
+		prefs := a.leagues
+		prefs.DisableRateLimitGuard = !prefs.DisableRateLimitGuard
+		a.applyLeagues(prefs)
 	case settingPing:
 		a.openDiagnostics()
 	case settingClient, settingLeague, settingMode, settingExtra, settingChat, settingCache:
@@ -421,6 +434,13 @@ func (a *application) drawSettings() {
 		limit = tr("On", "Вкл.")
 	}
 	row(settingLimits, tr("Show rate limit", "Показывать лимиты запросов"), limit, "")
+	guard := !a.leagues.DisableRateLimitGuard
+	hint := tr("Pause near the limit", "Пауза у лимита")
+	if !guard {
+		hint = tr("Higher risk of HTTP 429", "Выше риск HTTP 429")
+	}
+	row(settingGuard, tr("Rate Limit Guard", "Защита от лимитов"), hint, "")
+	u.settingsCheckbox(settingsWidth-49, settingY(settingGuard)+9, guard)
 	row(settingCache, tr("Cache", "Кеш"), tr("Configure", "Настроить"), chevronRight)
 	row(settingExtra, tr("Extra time to prevent spurious rate limiting", "Запас времени для лимитов запросов"), a.limitExtraLabel(a.leagues.LimitExtra()), chevronDown)
 	ping := tr("Run test", "Запустить")

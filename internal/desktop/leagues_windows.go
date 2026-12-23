@@ -12,13 +12,16 @@ func (a *application) leaguePath() string {
 	return filepath.Join(a.configDir, "leagues.json")
 }
 
-func (a *application) applyLimitExtra() {
+func (a *application) applyLimitSettings() {
 	extra := a.leagues.LimitExtra()
+	guard := !a.leagues.DisableRateLimitGuard
 	if a.offerClient != nil {
 		a.offerClient.SetLimitExtra(extra)
+		a.offerClient.SetRateLimitGuard(guard)
 	}
 	if a.exchange.client != nil {
 		a.exchange.client.SetLimitExtra(extra)
+		a.exchange.client.SetRateLimitGuard(guard)
 	}
 }
 
@@ -27,6 +30,7 @@ func (a *application) applyLeagues(p config.Leagues) {
 	previousMode := a.leagues.Mode
 	previousLimits := a.leagues.ShowRateLimit
 	previousExtra := a.leagues.LimitExtra()
+	guardChanged := a.leagues.DisableRateLimitGuard != p.DisableRateLimitGuard
 	oldCache := a.leagues.DisabledCaches
 	p.Normalize(a.cfg.Leagues)
 	a.leagues = p
@@ -45,8 +49,8 @@ func (a *application) applyLeagues(p config.Leagues) {
 			a.quotes = nil
 		}
 	}
-	if previousExtra != p.LimitExtra() {
-		a.applyLimitExtra()
+	if guardChanged || previousExtra != p.LimitExtra() {
+		a.applyLimitSettings()
 		a.redraw()
 	}
 	if previous != a.leagues.Name() {
@@ -69,6 +73,8 @@ func (a *application) applyLeagues(p config.Leagues) {
 			showMessage("GoOrb", a.language().Text("Could not save the default search mode. It will apply until you exit GoOrb.", "Не удалось сохранить режим поиска. Он будет действовать до выхода из GoOrb."), 0x30)
 		} else if previousLimits != p.ShowRateLimit {
 			showMessage("GoOrb", a.language().Text("Rate limit display changed for this session only.", "Отображение лимитов изменено только до выхода из GoOrb."), 0x30)
+		} else if guardChanged {
+			showMessage("GoOrb", a.language().Text("Rate Limit Guard changed for this session only.", "Настройка защиты от лимитов изменена только до выхода из GoOrb."), 0x30)
 		} else if previousExtra != p.LimitExtra() {
 			showMessage("GoOrb", a.language().Text("Extra time changed for this session only.", "Запас времени изменён только до выхода из GoOrb."), 0x30)
 		}

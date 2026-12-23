@@ -254,6 +254,14 @@ func TestNativeSettings(t *testing.T) {
 		t.Fatal("cache settings unavailable")
 	}
 	app.settingsKey(vkEscape, false)
+	for _, disabled := range []bool{true, false} {
+		click := uintptr(app.settings.canvas.px(settingsWidth-39)) | uintptr(app.settings.canvas.px(settingY(settingGuard)+18))<<16
+		sendMessage.Call(h, wmLeftUp, 0, click)
+		updateWindow.Call(h)
+		if app.leagues.DisableRateLimitGuard != disabled || app.settings.hwnd != h {
+			t.Fatal("guard checkbox", disabled)
+		}
+	}
 	app.activateSetting(settingLimits)
 	if !app.leagues.ShowRateLimit || app.settings.hwnd != h {
 		t.Fatal("limit toggle")

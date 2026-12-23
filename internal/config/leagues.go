@@ -20,13 +20,14 @@ type DisabledCaches struct {
 }
 
 type Leagues struct {
-	Current          []string          `json:"current"`
-	Updated          time.Time         `json:"updated"`
-	Selected         string            `json:"selected,omitempty"`
-	Mode             trade.ListingMode `json:"listingMode,omitempty"`
-	ShowRateLimit    bool              `json:"showRateLimit,omitempty"`
-	DisabledCaches   DisabledCaches    `json:"disabledCaches,omitzero"`
-	RateLimitExtraMS int64             `json:"rateLimitExtraMs,omitempty"`
+	Current               []string          `json:"current"`
+	Updated               time.Time         `json:"updated"`
+	Selected              string            `json:"selected,omitempty"`
+	Mode                  trade.ListingMode `json:"listingMode,omitempty"`
+	ShowRateLimit         bool              `json:"showRateLimit,omitempty"`
+	DisableRateLimitGuard bool              `json:"disableRateLimitGuard,omitempty"`
+	DisabledCaches        DisabledCaches    `json:"disabledCaches,omitzero"`
+	RateLimitExtraMS      int64             `json:"rateLimitExtraMs,omitempty"`
 }
 
 func (p Leagues) LimitExtra() time.Duration {

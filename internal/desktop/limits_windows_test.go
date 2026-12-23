@@ -41,6 +41,26 @@ func TestRateColors(t *testing.T) {
 	}
 }
 
+func TestRateLimitGuardPreference(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "leagues.json")
+	a := application{configDir: filepath.Dir(path), leagues: config.LoadLeagues(path, nil), offerClient: market.New()}
+	a.exchange.client = market.New()
+	if a.leagues.DisableRateLimitGuard {
+		t.Fatal("guard disabled by default")
+	}
+	a.activateSetting(settingGuard)
+	a.setLimitMode(true)
+	a.marketResult(marketResult{leagues: []string{"Next"}})
+	a.leagues = config.LoadLeagues(path, nil)
+	if !a.leagues.DisableRateLimitGuard || !a.leagues.ShowRateLimit {
+		t.Fatal(a.leagues)
+	}
+	a.activateSetting(settingGuard)
+	if saved := config.LoadLeagues(path, nil); saved.DisableRateLimitGuard || !saved.ShowRateLimit {
+		t.Fatal(saved)
+	}
+}
+
 func TestRateExtraMenu(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()

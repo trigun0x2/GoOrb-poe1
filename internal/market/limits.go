@@ -69,7 +69,7 @@ func (c *Client) requestLimit(endpoint RateEndpoint) SearchLimit {
 	if endpoint == RateSearch && c.limits[RateFetch].StartupUntil.After(startup) {
 		startup = c.limits[RateFetch].StartupUntil
 	}
-	if startup.After(until) {
+	if !c.guardDisabled && startup.After(until) {
 		gate.Until = startup
 		gate.Startup = c.retry.IsZero()
 		gate.Safety = false
@@ -193,6 +193,15 @@ func (c *Client) SetLimitExtra(extra time.Duration) {
 	c.updateRetry(time.Now())
 }
 
+// SetRateLimitGuard controls local pauses. Keep tracking usage and honoring
+// server cooldowns even while the user has turned off the guard.
+func (c *Client) SetRateLimitGuard(enabled bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.guardDisabled = !enabled
+	c.updateRetry(time.Now())
+}
+
 // Keep server penalties separate from the adjustable local windows.
 // The extra time affects slot expiry only, never the normal request pace.
 func (c *Client) updateRetry(now time.Time) {
@@ -207,13 +216,16 @@ func (c *Client) updateRetry(now time.Time) {
 		}
 		state.retryUntil = state.Penalty
 		state.guardUntil = time.Time{}
-		if endpoint == RateSearch && now.Before(c.searchPause) {
+		if !c.guardDisabled && endpoint == RateSearch && now.Before(c.searchPause) {
 			state.guardUntil = c.searchPause
 		}
 		extra := c.extra(endpoint)
 		for i := range state.Budgets {
 			b := &state.Budgets[i]
 			b.expire(now, extra)
+			if c.guardDisabled && endpoint != scout {
+				continue
+			}
 			if until := b.reserveUntil(extra); endpoint != scout && until.After(state.guardUntil) {
 				state.guardUntil = until
 			}
@@ -241,8 +253,13 @@ func (c *Client) reserveLimits(endpoint RateEndpoint, now time.Time) {
 		return
 	}
 	for i := range state.Budgets {
-		state.Budgets[i].expire(now, c.extra(endpoint))
-		state.Budgets[i].add(now, 1)
+		b := &state.Budgets[i]
+		b.expire(now, c.extra(endpoint))
+		// With the guard off, retain the newest full window for history.
+		if b.Used == b.Limit {
+			b.releaseOldest(1)
+		}
+		b.add(now, 1)
 	}
 	if endpoint == RateSearch {
 		c.protectSearch(now)
@@ -304,7 +321,7 @@ type rateLogWindow struct {
 	Blocked uint32 `json:"blocked_s"`
 }
 
-// A full window blocks the next call even if this response succeeded.
+// With the guard enabled a full window blocks even after a successful call.
 // The third number in the definition is a potential penalty. Only the
 // state reports how many seconds of a penalty are currently in effect.
 func (c *Client) recordLimits(endpoint RateEndpoint, resp *http.Response, now time.Time) {
@@ -385,7 +402,7 @@ func (c *Client) recordLimits(endpoint RateEndpoint, resp *http.Response, now ti
 	gate := c.requestLimit(endpoint)
 	name := [...]string{"search", "fetch", "exchange", "stats"}[endpoint]
 	log := slog.With("endpoint", name, "status", resp.StatusCode, "windows", logged,
-		"window_count", len(rules), "applied", applied, "extra_ms", c.limitExtra.Milliseconds(),
+		"window_count", len(rules), "applied", applied, "guard_enabled", !c.guardDisabled, "extra_ms", c.limitExtra.Milliseconds(),
 		"retry_after_s", math.Ceil(retryAfter.Seconds()), "blocked_s", blockedFor.Seconds(),
 		"pause_seconds", max(0, math.Ceil(gate.Until.Sub(now).Seconds())), "safety", gate.Safety)
 	if endpoint == RateSearch || endpoint == RateFetch {

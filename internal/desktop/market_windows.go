@@ -66,7 +66,7 @@ func (a *application) startMarket() func() {
 		a.offerClient = market.New()
 		a.offerClient.DisableFetchCache(a.leagues.DisabledCaches.Fetch)
 	}
-	a.applyLimitExtra()
+	a.applyLimitSettings()
 	if a.configDir != "" && !a.demo {
 		if a.offerClient != nil {
 			a.offerClient.EnableLimitHistory(a.configDir, a.cfg.ListingsURL)

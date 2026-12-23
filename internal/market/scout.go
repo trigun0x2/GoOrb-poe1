@@ -40,6 +40,7 @@ type Client struct {
 	nextRequest, retry, searchPause time.Time
 	limits                          [rateEndpoints]rateState
 	limitExtra                      time.Duration
+	guardDisabled                   bool
 }
 
 func New() *Client {

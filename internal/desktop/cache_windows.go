@@ -29,12 +29,8 @@ func (a *application) drawCacheSettings() {
 		u.text(34, y+8, 430, 26, 0, white, c.label, false)
 		entry := cacheSettings[i]
 		u.text(34, y+34, settingsWidth-72, 27, 2, dim, tr(entry.detail, entry.detailRU), false)
-		u.rounded(settingsWidth-59, y+11, 20, 20, lineColor)
-		u.rounded(settingsWidth-58, y+12, 18, 18, dark)
-		if c.selected {
-			u.text(settingsWidth-60, y+10, 22, 22, symbolFont, mint, "✓", true)
-		}
+		u.settingsCheckbox(settingsWidth-59, y+11, c.selected)
 	}
 	u.text(margin, 438, settingsWidth-2*margin, 28, 3, gold, tr("More requests can trigger rate limits sooner.", "Чем больше запросов, тем быстрее расходуется лимит."), false)
-	u.text(margin, 468, settingsWidth-2*margin, 28, 2, dim, tr("Rate limit protection stays on. Changes are saved automatically.", "Защита от лимитов активна. Изменения сохраняются автоматически."), false)
+	u.text(margin, 468, settingsWidth-2*margin, 28, 2, dim, tr("Changes are saved automatically.", "Изменения сохраняются автоматически."), false)
 }
