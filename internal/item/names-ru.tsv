@@ -1,24 +1,6 @@
-GEM	Accelerated Growth	Accelerated Growth	Support Skill Gem
-GEM	Blazing Glare	Blazing Glare	Active Skill Gem
-GEM	Blood Nova	Blood Nova	Active Skill Gem
 GEM	Bolstered Bulwark	Bolstered Bulwark	Active Skill Gem
-GEM	Bone Shrapnel	Bone Shrapnel	Support Skill Gem
-GEM	Buried Blade	Buried Blade	Active Skill Gem
-GEM	Crater	Crater	Support Skill Gem
-GEM	Elemental Discharge	Elemental Discharge	Support Skill Gem
 GEM	Fervent Cry	Fervent Cry	Active Skill Gem
-GEM	Flesh Chunks	Flesh Chunks	Active Skill Gem
-GEM	Graven Stakes	Graven Stakes	Active Skill Gem
-GEM	Greatwolf's Bane	Greatwolf's Bane	Support Skill Gem
-GEM	Honourbound Blade	Honourbound Blade	Active Skill Gem
-GEM	Ice Fragments	Ice Fragments	Active Skill Gem
-GEM	Impaling Blade	Impaling Blade	Active Skill Gem
-GEM	Lightless Stalker	Lightless Stalker	Active Skill Gem
-GEM	Moonbeams	Moonbeams	Active Skill Gem
-GEM	Parry	Parry	Active Skill Gem
 GEM	Rapid Reposition	Rapid Reposition	Active Skill Gem
-GEM	Skittering Stone	Skittering Stone	Active Skill Gem
-GEM	Toxic Pustules	Toxic Pustules	Active Skill Gem
 GEM	Авангард I	Vanguard I	Support Skill Gem
 GEM	Авангард II	Vanguard II	Support Skill Gem
 GEM	Автоматическая перезарядка	Auto Reload	Support Skill Gem
@@ -54,6 +36,7 @@ GEM	Берсерк	Berserk	Active Skill Gem
 GEM	Бесплотные ножи	Ethereal Knives	Active Skill Gem
 GEM	Беспощадность	Ruthless	Support Skill Gem
 GEM	Беспрестанное оглушение	Relentless Stun	Support Skill Gem
+GEM	Бессветный охотник	Lightless Stalker	Active Skill Gem
 GEM	Бесславие Зерфи	Zerphi's Infamy	Support Skill Gem
 GEM	Бесстрашие	Dauntless	Support Skill Gem
 GEM	Благословение Варашты	Varashta's Blessing	Support Skill Gem
@@ -103,7 +86,6 @@ GEM	Вестник пепла	Herald of Ash	Active Skill Gem
 GEM	Вестник чумы	Herald of Plague	Active Skill Gem
 GEM	Ветвящиеся расселины I	Branching Fissures I	Support Skill Gem
 GEM	Ветвящиеся расселины II	Branching Fissures II	Support Skill Gem
-GEM	Вечная буря маны	Mana Battery	Active Skill Gem
 GEM	Вечная метка	Eternal Mark	Support Skill Gem
 GEM	Вечная ярость	Eternal Rage	Active Skill Gem
 GEM	Вечное пламя I	Eternal Flame I	Support Skill Gem
@@ -134,6 +116,7 @@ GEM	Вихревой удар	Whirling Slash	Active Skill Gem
 GEM	Вихрь	Cyclone	Active Skill Gem
 GEM	Вихрь клинков	Blade Vortex	Active Skill Gem
 GEM	Вихрь стрел	Tornado Shot	Active Skill Gem
+GEM	Вкопанный клинок	Buried Blade	Active Skill Gem
 GEM	Власть молний	Lightning Attunement	Support Skill Gem
 GEM	Власть огня	Fire Attunement	Support Skill Gem
 GEM	Власть хаоса	Chaos Attunement	Support Skill Gem
@@ -355,7 +338,7 @@ GEM	Знамя непокорности	Defiance Banner	Active Skill Gem
 GEM	Знамя страха	Dread Banner	Active Skill Gem
 GEM	Зов предков I	Ancestral Call I	Support Skill Gem
 GEM	Зов предков II	Ancestral Call II	Support Skill Gem
-GEM	Идеальный натяг	Perfect Draw	Active Skill Gem
+GEM	Идеальный взмах	Perfect Draw	Active Skill Gem
 GEM	Идеальный шквал	Perfect Squall	Active Skill Gem
 GEM	Из холода в жар	Frostfire	Support Skill Gem
 GEM	Избыток зарядов I	Charge Profusion I	Support Skill Gem
@@ -417,6 +400,7 @@ GEM	Кластерная граната	Cluster Grenade	Active Skill Gem
 GEM	Клинки Чёрной стражи	Blades of the Blackguard	Active Skill Gem
 GEM	Клинки ветра	Wind Blades	Support Skill Gem
 GEM	Клинок ночи	Blade of Night	Active Skill Gem
+GEM	Клинок чести	Honourbound Blade	Active Skill Gem
 GEM	Клич восприимчивости	Exposing Cry	Support Skill Gem
 GEM	Клич предков	Ancestral Cry	Active Skill Gem
 GEM	Клич преисподней	Infernal Cry	Active Skill Gem
@@ -469,6 +453,7 @@ GEM	Кровавая жатва	Reap	Active Skill Gem
 GEM	Кровавая луна Арохонгуи	Arohongui's Bloodmoon	Active Skill Gem
 GEM	Кровавая охота	Blood Hunt	Active Skill Gem
 GEM	Кровавое жертвоприношение	Blood Sacrifice	Active Skill Gem
+GEM	Кровавое кольцо	Blood Nova	Active Skill Gem
 GEM	Кровавое опустошение	Blood Reave	Support Skill Gem
 GEM	Кровавый охотник	Bloodstalker	Active Skill Gem
 GEM	Кровавый угар	Blood Rage	Active Skill Gem
@@ -501,6 +486,7 @@ GEM	Купель свирепости	Font of Rage	Support Skill Gem
 GEM	Кусачий мороз I	Biting Frost I	Support Skill Gem
 GEM	Кусачий мороз II	Biting Frost II	Support Skill Gem
 GEM	Куски льда	Ice Fragments	Active Skill Gem
+GEM	Куски плоти	Flesh Chunks	Active Skill Gem
 GEM	Лавина Тул	Tul's Avalanche	Support Skill Gem
 GEM	Леденящее копьё	Glacial Lance	Active Skill Gem
 GEM	Леденящий болт	Glacial Bolt	Active Skill Gem
@@ -524,6 +510,7 @@ GEM	Лужа крови	Blood Pool	Active Skill Gem
 GEM	Лунная бомбардировка	Lunar Bombardment	Support Skill Gem
 GEM	Лунное благословение	Lunar Blessing	Active Skill Gem
 GEM	Лунное нападение	Lunar Assault	Active Skill Gem
+GEM	Лунные лучи	Moonbeams	Active Skill Gem
 GEM	Льдистые стрелы	Ice-Tipped Arrows	Active Skill Gem
 GEM	Магматический барьер	Magma Barrier	Active Skill Gem
 GEM	Магмовый взрыв	Molten Blast	Active Skill Gem
@@ -583,6 +570,7 @@ GEM	Навира, Последний мираж	Navira, the Last Mirage	Active S
 GEM	Надвигающаяся буря	Advancing Storm	Support Skill Gem
 GEM	Надвигающийся рок	Imminent Doom	Support Skill Gem
 GEM	Надир	Nadir	Support Skill Gem
+GEM	Накопитель маны	Mana Battery	Active Skill Gem
 GEM	Накопитель энергии	Energy Capacitor	Support Skill Gem
 GEM	Нападение Раты	Ratha's Assault	Support Skill Gem
 GEM	Нападение из тени	Shadow Assault	Active Skill Gem
@@ -864,6 +852,7 @@ GEM	Приручение зверя	Tame Beast	Active Skill Gem
 GEM	Приспешник скелет-воин	Skeletal Warrior	Active Skill Gem
 GEM	Прицельный выстрел	Snipe	Active Skill Gem
 GEM	Причастие Атзири	Atziri's Communion	Support Skill Gem
+GEM	Пробивающие колья	Graven Stakes	Active Skill Gem
 GEM	Пробуждение горы	Mountain's Wake	Active Skill Gem
 GEM	Проводимость	Conductivity	Active Skill Gem
 GEM	Проводник	Conduit	Active Skill Gem
@@ -877,10 +866,12 @@ GEM	Продление I	Prolonged Duration I	Support Skill Gem
 GEM	Продление II	Prolonged Duration II	Support Skill Gem
 GEM	Продление III	Prolonged Duration III	Support Skill Gem
 GEM	Прожорливый рой	Ravenous Swarm	Active Skill Gem
+GEM	Прокалывающий клинок	Impaling Blade	Active Skill Gem
 GEM	Прокалывающий клинок I	Impaling Blade I	Support Skill Gem
 GEM	Прокалывающий клинок II	Impaling Blade II	Support Skill Gem
 GEM	Прокалывающий клинок III	Impaling Blade III	Support Skill Gem
 GEM	Проклятая земля	Cursed Ground	Support Skill Gem
+GEM	Проклятие Великого волка	Greatwolf's Bane	Support Skill Gem
 GEM	Проклятие при блоке	Curse on Block	MetaSkillGem
 GEM	Прокол	Impale	Support Skill Gem
 GEM	Прокол земли	Blade Plunge	Active Skill Gem
@@ -945,7 +936,6 @@ GEM	Разрушительный финал	Rending Apex	Support Skill Gem
 GEM	Разрыв	Tear	Support Skill Gem
 GEM	Разрыв души	Soulrend	Active Skill Gem
 GEM	Разрыв повелителя Разлома	Breachlord's Rift	Support Skill Gem
-GEM	Разрывание	Compound Fracture	Support Skill Gem
 GEM	Разрывание Шибаквы	Xibaqua's Rending	Support Skill Gem
 GEM	Разрывающий рывок	Rending Dash	Active Skill Gem
 GEM	Разряд	Volt	Support Skill Gem
@@ -965,6 +955,7 @@ GEM	Расплата Ружана	Ruzhan's Reckoning	Active Skill Gem
 GEM	Расправа	Execrate	Support Skill Gem
 GEM	Рассекающая стойка	Cleaving Stance	Support Skill Gem
 GEM	Рассечение	Excise	Support Skill Gem
+GEM	Рассеянные фрагменты	Scattered Fragments	Support Skill Gem
 GEM	Рассчитанные ловушки	Calculated Traps	Support Skill Gem
 GEM	Растущая буря	Growing Storm	Support Skill Gem
 GEM	Растущие тотемы	Escalating Totems	Support Skill Gem
@@ -1046,8 +1037,10 @@ GEM	Скелет-снайпер	Skeletal Sniper	Active Skill Gem
 GEM	Скованность	Hinder	Support Skill Gem
 GEM	Слабость	Enfeeble	Active Skill Gem
 GEM	Славная резня	Glorious Carnage	Support Skill Gem
+GEM	Слепящий свет	Blazing Glare	Active Skill Gem
 GEM	Слияние Повелителя Разлома	Breachlord's Amalgam	Support Skill Gem
 GEM	Слияние стихий	Elemental Confluence	Support Skill Gem
+GEM	Сложный перелом	Compound Fracture	Support Skill Gem
 GEM	Сменный магазин	Fresh Clip	Support Skill Gem
 GEM	Смертельная длань	Killing Palm	Active Skill Gem
 GEM	Смертельный яд I	Deadly Poison I	Support Skill Gem
@@ -1118,6 +1111,7 @@ GEM	Стихийная буря	Elemental Storm	Active Skill Gem
 GEM	Стихийное войско	Elemental Army	Support Skill Gem
 GEM	Стихийное оружие I	Elemental Armament I	Support Skill Gem
 GEM	Стихийное оружие II	Elemental Armament II	Support Skill Gem
+GEM	Стихийный разряд	Elemental Discharge	Support Skill Gem
 GEM	Стихийный раскол	Elemental Sundering	Active Skill Gem
 GEM	Стоицизм I	Stoicism I	Support Skill Gem
 GEM	Стоицизм II	Stoicism II	Support Skill Gem
@@ -1152,6 +1146,7 @@ GEM	Теплокровность	Warm Blooded	Support Skill Gem
 GEM	Теплота	Warmth	Active Skill Gem
 GEM	Терновник	Brambleslam	Support Skill Gem
 GEM	Тлен	Decay	Support Skill Gem
+GEM	Токсичный осадок	Toxic Residue	Support Skill Gem
 GEM	Топотун	Stomping Ground	Support Skill Gem
 GEM	Торнадо	Tornado	Active Skill Gem
 GEM	Тотем-воин предков	Ancestral Warrior Totem	MetaSkillGem
@@ -1234,6 +1229,7 @@ GEM	Хватка Чаюлы	Chayula's Grasp	Active Skill Gem
 GEM	Хворь	Malady	Support Skill Gem
 GEM	Хладнокровие	Cool Headed	Support Skill Gem
 GEM	Ходячее бедствие	Walking Calamity	Active Skill Gem
+GEM	Ходячий камень	Skittering Stone	Active Skill Gem
 GEM	Ходячий камень I	Skittering Stone I	Support Skill Gem
 GEM	Ходячий камень II	Skittering Stone II	Support Skill Gem
 GEM	Хохочущие спутники	Cackling Companions	Active Skill Gem
@@ -1296,6 +1292,7 @@ GEM	Эффективность II	Efficiency II	Support Skill Gem
 GEM	Эхо магии	Spell Echo	Support Skill Gem
 GEM	Ядовитая взрывная стрела	Poisonburst Arrow	Active Skill Gem
 GEM	Ядовитое цветение	Toxic Growth	Active Skill Gem
+GEM	Ядовитые пустулы	Toxic Pustules	Active Skill Gem
 GEM	Ядовитые споры	Poison Spores	Support Skill Gem
 GEM	Янтарный шквал	Ember Fusillade	Active Skill Gem
 GEM	Яростное парирование	Frenzied Riposte	Support Skill Gem
@@ -1322,11 +1319,8 @@ ITEM	Адский самострел	Infernal Crossbow	Crossbow
 ITEM	Активный алхимический резонатор	Potent Alchemical Resonator	DelveSocketableCurrency
 ITEM	Активный хаотический резонатор	Potent Chaotic Resonator	DelveSocketableCurrency
 ITEM	Акулий плавник	Shark Fin	QuestItem
-ITEM	Алая кожа	Sanguar Thread	Currency
-ITEM	Алая медь	Sanguar Resin	Currency
 ITEM	Алмаз	Diamond	Jewel
 ITEM	Алое железо	Crimson Iron	Currency
-ITEM	Алое серебро	Sanguar Oil	Currency
 ITEM	Алтарное одеяние	Altar Robe	Body Armour
 ITEM	Алтарный меч	Sanctuary Sword	One Hand Sword
 ITEM	Алхимические припасы	Alchemical Supplies	QuestItem
@@ -1998,6 +1992,7 @@ ITEM	Идол змеи	Snake Idol	SoulCore
 ITEM	Идол кабана	Boar Idol	SoulCore
 ITEM	Идол кошки	Cat Idol	SoulCore
 ITEM	Идол кролика	Rabbit Idol	SoulCore
+ITEM	Идол летучей мыши	Bat Idol	SoulCore
 ITEM	Идол лисы	Fox Idol	SoulCore
 ITEM	Идол медведя	Bear Idol	SoulCore
 ITEM	Идол оленя	Stag Idol	SoulCore
@@ -2144,6 +2139,7 @@ ITEM	Ключ от Сверкающего Реликвария	Shiny Reliquary K
 ITEM	Ключ от Сумеречного Реликвария	Twilight Reliquary Key	VaultKey
 ITEM	Ключ от хранилища	Vault Key	QuestItem
 ITEM	Клятвенная дубина	Solemn Maul	Two Hand Mace
+ITEM	Клятвокровная Сущность	Bloodbound Essence	Currency
 ITEM	Клёпаные рукавицы	Riveted Mitts	Gloves
 ITEM	Клёпаные сандалии	Studded Sandals	Boots
 ITEM	Клёпаные сапоги	Studded Boots	Boots
@@ -2515,7 +2511,6 @@ ITEM	Накидка ястребятника	Hawker's Jacket	Body Armour
 ITEM	Наполненный кровью сосуд	Blood-filled Vessel	MapFragment
 ITEM	Наручи быстроты	Swift Bracers	Gloves
 ITEM	Наручи погони	Stalking Bracers	Gloves
-ITEM	Наряд аскета	Ascetic Garb	Body Armour
 ITEM	Наряд из перьев	Feathered Robe	Body Armour
 ITEM	Наряд мистика	Mystic Raiment	Body Armour
 ITEM	Наряд оккультиста	Occultist Mantle	Body Armour
@@ -2576,7 +2571,7 @@ ITEM	Наследие Свалинна	Legacy of Svalinn	SoulCore
 ITEM	Наследие Свечеделов	Legacy of Candlemaker	SoulCore
 ITEM	Наследие Северных лап	Legacy of Northpaw	SoulCore
 ITEM	Наследие Серого мрака	Legacy of Greymake	SoulCore
-ITEM	Наследие Синего языка	Legacy of Bluetongue	SoulCore
+ITEM	Наследие Синего жала	Legacy of Bluetongue	SoulCore
 ITEM	Наследие Смертельного удара	Legacy of Deathblow	SoulCore
 ITEM	Наследие Старого дуба	Legacy of Oaksworn	SoulCore
 ITEM	Наследие Столпа Чернобога	Legacy of Chernobog's Pillar	SoulCore
@@ -2709,6 +2704,8 @@ ITEM	Обмотки ваал	Vaal Wraps	Gloves
 ITEM	Обмотки из бинтов	Bandage Wraps	Gloves
 ITEM	Обмотки из муслина	Gauze Wraps	Gloves
 ITEM	Обмотки с пряжками	Buckled Wraps	Gloves
+ITEM	Обогащённый алый амулет	Enriched Crimson Amulet	Amulet
+ITEM	Обогащённый амулет с кровавым камнем	Enriched Bloodstone Amulet	Amulet
 ITEM	Обогащённый камень Разлома Иш	Esh's Enriched Breachstone	Breachstone
 ITEM	Обогащённый камень Разлома Ксофа	Xoph's Enriched Breachstone	Breachstone
 ITEM	Обогащённый камень Разлома Тул	Tul's Enriched Breachstone	Breachstone
@@ -2769,6 +2766,7 @@ ITEM	Оперённый тарджет	Avian Targe	Targe
 ITEM	Опечатанный дар утробы	Signet Wombgift	BrequelFruit
 ITEM	Оплавленный короткий меч	Molten Shortsword	One Hand Sword
 ITEM	Опустевшая руна маны	Depleted Mana Rune	QuestItem
+ITEM	Опустевшая сгущённая сущность	Depleted Coalesced Essence	Currency
 ITEM	Опутанный торс	Tangled Torso	QuestItem
 ITEM	Оребрённый шестопёр	Flanged Mace	One Hand Mace
 ITEM	Осадный самострел	Siege Crossbow	Crossbow
@@ -3368,6 +3366,7 @@ ITEM	Руннокованое монастырское одеяние	Runeforged
 ITEM	Руннокованое нечестивое облачение	Runeforged Vile Robe	Body Armour
 ITEM	Руннокованое обетное одеяние	Runeforged Votive Raiment	Body Armour
 ITEM	Руннокованое облачение пилигрима	Runeforged Pilgrim Vestments	Body Armour
+ITEM	Руннокованое облачение теней	Runeforged Umbral Garb	Body Armour
 ITEM	Руннокованое облачение убийцы	Runeforged Assassin Garb	Body Armour
 ITEM	Руннокованое одеяние	Runeforged Garment	Body Armour
 ITEM	Руннокованое одеяние анахорета	Runeforged Anchorite Garb	Body Armour
@@ -3377,7 +3376,6 @@ ITEM	Руннокованое одеяние зенита	Runeforged Zenith Vest
 ITEM	Руннокованое одеяние истока	Runeforged River Raiment	Body Armour
 ITEM	Руннокованое одеяние клирика	Runeforged Cleric Vestments	Body Armour
 ITEM	Руннокованое одеяние отшельника	Runeforged Austere Garb	Body Armour
-ITEM	Руннокованое одеяние праведника	Runeforged Umbral Garb	Body Armour
 ITEM	Руннокованое одеяние приверженца	Runeforged Adherent's Raiment	Body Armour
 ITEM	Руннокованое одеяние причастия	Runeforged Sacramental Robe	Body Armour
 ITEM	Руннокованое одеяние учёного	Runeforged Scholar's Raiment	Body Armour
@@ -3548,6 +3546,7 @@ ITEM	Руннокованые шипастые наручи	Runeforged Spiked Br
 ITEM	Руннокованые шёлковые тапочки	Runeforged Silk Slippers	Boots
 ITEM	Руннокованые щетинистые наручи	Runeforged Spined Bracers	Gloves
 ITEM	Руннокованые элегантные поножи	Runeforged Elegant Greaves	Boots
+ITEM	Руннокованый алтарный меч	Runeforged Sanctuary Sword	One Hand Sword
 ITEM	Руннокованый баклер пустыни	Runeforged Desert Buckler	Buckler
 ITEM	Руннокованый баклер с заострённым шипом	Runeforged Gutspike Buckler	Buckler
 ITEM	Руннокованый баклер с кольцами	Runeforged Ringed Buckler	Buckler
@@ -3648,6 +3647,7 @@ ITEM	Руннокованый капюшон ловчего	Runeforged Trapper H
 ITEM	Руннокованый капюшон охотника	Runeforged Hunter Hood	Helmet
 ITEM	Руннокованый капюшон пустынника	Runeforged Desert Cap	Helmet
 ITEM	Руннокованый капюшон с куфией	Runeforged Swathed Cap	Helmet
+ITEM	Руннокованый кинжал кровопускателя	Runeforged Bloodletting Dagger	Dagger
 ITEM	Руннокованый клевец	Runeforged Warpick	One Hand Mace
 ITEM	Руннокованый клёпаный нагрудник	Runeforged Studded Vest	Body Armour
 ITEM	Руннокованый кожаный баклер	Runeforged Leather Buckler	Buckler
@@ -3655,6 +3655,7 @@ ITEM	Руннокованый кожаный жилет	Runeforged Leather Vest	
 ITEM	Руннокованый кожаный капюшон	Runeforged Leatherbound Hood	Helmet
 ITEM	Руннокованый колющий баклер	Runeforged Array Buckler	Buckler
 ITEM	Руннокованый короткий лук	Runeforged Shortbow	Bow
+ITEM	Руннокованый короткий меч	Runeforged Shortsword	One Hand Sword
 ITEM	Руннокованый костюм марабута	Runeforged Marabout Garb	Body Armour
 ITEM	Руннокованый крепостной ростовой щит	Runeforged Fortress Tower Shield	Shield
 ITEM	Руннокованый кристальный фокус	Runeforged Crystal Focus	Focus
@@ -3696,6 +3697,7 @@ ITEM	Руннокованый окованный ростовой щит	Runefor
 ITEM	Руннокованый оперённый тарджет	Runeforged Avian Targe	Targe
 ITEM	Руннокованый освинцованный молот	Runeforged Leaden Greathammer	Two Hand Mace
 ITEM	Руннокованый освящённый фокус	Runeforged Hallowed Focus	Focus
+ITEM	Руннокованый осколок стекла	Runeforged Glass Shank	Dagger
 ITEM	Руннокованый остроконечный большой шлем	Runeforged Spired Greathelm	Helmet
 ITEM	Руннокованый отделанный мехом тарджет	Runeforged Pelage Targe	Targe
 ITEM	Руннокованый павлиний капюшон	Runeforged Plumed Cap	Helmet
@@ -3705,10 +3707,10 @@ ITEM	Руннокованый парящий тарджет	Runeforged Soaring T
 ITEM	Руннокованый первобытный узор	Runeforged Primal Markings	Body Armour
 ITEM	Руннокованый перламутровый баклер	Runeforged Pearl Buckler	Buckler
 ITEM	Руннокованый плащ корсара	Runeforged Corsair Coat	Body Armour
-ITEM	Руннокованый плащ мучителя	Runeforged Reckoner Jacket	Body Armour
 ITEM	Руннокованый плащ подпольщика	Runeforged Clandestine Jacket	Body Armour
 ITEM	Руннокованый плащ пройдохи	Runeforged Scoundrel Jacket	Body Armour
 ITEM	Руннокованый плащ путника	Runeforged Wayfarer Jacket	Body Armour
+ITEM	Руннокованый плащ сводящего счёты	Runeforged Reckoner Jacket	Body Armour
 ITEM	Руннокованый плащ скитальца	Runeforged Rambler Jacket	Body Armour
 ITEM	Руннокованый плащ странника	Runeforged Itinerant Jacket	Body Armour
 ITEM	Руннокованый плетёный фокус	Runeforged Woven Focus	Focus
@@ -3718,6 +3720,7 @@ ITEM	Руннокованый покров с кольцами	Runeforged Shroud
 ITEM	Руннокованый покрытый золотом ростовой щит	Runeforged Goldworked Tower Shield	Shield
 ITEM	Руннокованый полированный тарджет	Runeforged Polished Targe	Targe
 ITEM	Руннокованый потрёпанный капюшон	Runeforged Shabby Hood	Helmet
+ITEM	Руннокованый пронзающий самострел	Runeforged Piercing Crossbow	Crossbow
 ITEM	Руннокованый прочный самострел	Runeforged Sturdy Crossbow	Crossbow
 ITEM	Руннокованый расписной ростовой щит	Runeforged Painted Tower Shield	Shield
 ITEM	Руннокованый расчетверённый гербовый щит	Runeforged Quartered Crest Shield	CrestShield
@@ -3743,6 +3746,7 @@ ITEM	Руннокованый скрытый шлем	Runeforged Cryptic Helm	He
 ITEM	Руннокованый составной лук	Runeforged Composite Bow	Bow
 ITEM	Руннокованый спаренный лук	Runeforged Dualstring Bow	Bow
 ITEM	Руннокованый стальной доспех	Runeforged Steel Plate	Body Armour
+ITEM	Руннокованый старый нож	Runeforged Crone Knife	Dagger
 ITEM	Руннокованый стёганый жилет	Runeforged Quilted Vest	Body Armour
 ITEM	Руннокованый талисман из крапивы	Runeforged Nettle Talisman	Talisman
 ITEM	Руннокованый талисман-перевёртыш	Runeforged Changeling Talisman	Talisman
@@ -3786,6 +3790,8 @@ ITEM	Руннокованый элегантный большой шлем	Runef
 ITEM	Руннокованый элегантный доспех	Runeforged Elegant Plate	Body Armour
 ITEM	Рунномастерская бархатная шляпа	Runemastered Velvet Cap	Helmet
 ITEM	Рунномастерская безрукавка разведчика	Runemastered Scout's Vest	Body Armour
+ITEM	Рунномастерская богатая корона	Runemastered Lavish Crown	Helmet
+ITEM	Рунномастерская броня гладиатора	Runemastered Gladiator Armour	Body Armour
 ITEM	Рунномастерская броня исследователя	Runemastered Explorer Armour	Body Armour
 ITEM	Рунномастерская булава мучений	Runemastered Torment Club	One Hand Mace
 ITEM	Рунномастерская войлочная шляпа	Runemastered Felt Cap	Helmet
@@ -3810,6 +3816,7 @@ ITEM	Рунномастерская маракетская кираса	Runemast
 ITEM	Рунномастерская маска с вуалью	Runemastered Veiled Mask	Helmet
 ITEM	Рунномастерская маска с капюшоном	Runemastered Hooded Mask	Helmet
 ITEM	Рунномастерская маска смерти	Runemastered Death Mask	Helmet
+ITEM	Рунномастерская маска тени	Runemastered Shaded Mask	Helmet
 ITEM	Рунномастерская накидка спекулянта	Runemastered Scalper's Jacket	Body Armour
 ITEM	Рунномастерская нефритовая тиара	Runemastered Jade Tiara	Helmet
 ITEM	Рунномастерская обтёсанная маска	Runemastered Hewn Mask	Helmet
@@ -3856,9 +3863,11 @@ ITEM	Рунномастерские латные перчатки	Runemastered P
 ITEM	Рунномастерские литые рукавицы	Runemastered Moulded Mitts	Gloves
 ITEM	Рунномастерские льняные обмотки	Runemastered Linen Wraps	Gloves
 ITEM	Рунномастерские меховые сапоги	Runemastered Secured Leggings	Boots
+ITEM	Рунномастерские монументальные поножи	Runemastered Monument Greaves	Boots
 ITEM	Рунномастерские обмотки из муслина	Runemastered Gauze Wraps	Gloves
 ITEM	Рунномастерские обмотки с пряжками	Runemastered Buckled Wraps	Gloves
 ITEM	Рунномастерские одежды хаоса	Runemastered Havoc Raiment	Body Armour
+ITEM	Рунномастерские окрылённые сапоги	Runemastered Featherweight Boots	Boots
 ITEM	Рунномастерские охотничьи ботинки	Runemastered Hunting Shoes	Boots
 ITEM	Рунномастерские пернатые сандалии	Runemastered Feathered Sandals	Boots
 ITEM	Рунномастерские перчатки с перламутром	Runemastered Pauascale Gloves	Gloves
@@ -3869,10 +3878,12 @@ ITEM	Рунномастерские плотные наручи	Runemastered Fir
 ITEM	Рунномастерские подогнанные поножи	Runemastered Trimmed Greaves	Boots
 ITEM	Рунномастерские полированные перчатки	Runemastered Burnished Gauntlets	Gloves
 ITEM	Рунномастерские полные латы	Runemastered Full Plate	Body Armour
+ITEM	Рунномастерские потёртые ботинки	Runemastered Frayed Shoes	Boots
 ITEM	Рунномастерские практичные обмотки	Runemastered Utility Wraps	Gloves
 ITEM	Рунномастерские прошитые ботинки	Runemastered Threaded Shoes	Boots
 ITEM	Рунномастерские расшитые перчатки	Runemastered Embroidered Gloves	Gloves
 ITEM	Рунномастерские рваные перчатки	Runemastered Torn Gloves	Gloves
+ITEM	Рунномастерские рукавицы разрушителя	Runemastered Destroyer Mitts	Gloves
 ITEM	Рунномастерские рукавицы титана	Runemastered Titan Mitts	Gloves
 ITEM	Рунномастерские сабатоны с ремнями	Runemastered Braced Sabatons	Boots
 ITEM	Рунномастерские сапоги из кожи ящера	Runemastered Lizardscale Boots	Boots
@@ -3883,10 +3894,12 @@ ITEM	Рунномастерские сетчатые сандалии	Runemaster
 ITEM	Рунномастерские скрытые обмотки	Runemastered Furtive Wraps	Gloves
 ITEM	Рунномастерские соломенные сандалии	Runemastered Straw Sandals	Boots
 ITEM	Рунномастерские сплошные сабатоны	Runemastered Covered Sabatons	Boots
+ITEM	Рунномастерские стальные рифлёные поножи	Runemastered Reefsteel Greaves	Boots
 ITEM	Рунномастерские старинные манжеты	Runemastered Aged Cuffs	Gloves
 ITEM	Рунномастерские сшитые перчатки	Runemastered Stitched Gloves	Gloves
 ITEM	Рунномастерские тиснёные сапоги	Runemastered Embossed Boots	Boots
 ITEM	Рунномастерские толстые рукавицы	Runemastered Stocky Mitts	Gloves
+ITEM	Рунномастерские тяжёлые сабатоны	Runemastered Bold Sabatons	Boots
 ITEM	Рунномастерские тёмные перчатки	Runemastered Sombre Gloves	Gloves
 ITEM	Рунномастерские укреплённые рукавицы	Runemastered Bolstered Mitts	Gloves
 ITEM	Рунномастерские шёлковые тапочки	Runemastered Silk Slippers	Boots
@@ -3896,6 +3909,7 @@ ITEM	Рунномастерский баррикадный ростовой щи
 ITEM	Рунномастерский барьерный боевой посох	Runemastered Warding Quarterstaff	Warstaff
 ITEM	Рунномастерский бастионный ростовой щит	Runemastered Rampart Tower Shield	Shield
 ITEM	Рунномастерский большой шлем воина	Runemastered Warrior Greathelm	Helmet
+ITEM	Рунномастерский большой шлем голиафа	Runemastered Goliath Greathelm	Helmet
 ITEM	Рунномастерский большой шлем солдата	Runemastered Soldier Greathelm	Helmet
 ITEM	Рунномастерский большой шлем элиты	Runemastered Elite Greathelm	Helmet
 ITEM	Рунномастерский великолепный лик	Runemastered Grand Visage	Helmet
@@ -3903,10 +3917,12 @@ ITEM	Рунномастерский венец из золота	Runemastered Go
 ITEM	Рунномастерский венок из ветвей	Runemastered Twig Circlet	Helmet
 ITEM	Рунномастерский веризиевые манжеты	Runemastered Verisium Cuffs	Gloves
 ITEM	Рунномастерский вермелевый обруч	Runemastered Vermeil Circlet	Helmet
+ITEM	Рунномастерский витой баклер	Runemastered Laminate Buckler	Buckler
 ITEM	Рунномастерский вощёный плащ	Runemastered Waxed Jacket	Body Armour
 ITEM	Рунномастерский вышитый капюшон	Runemastered Lace Hood	Helmet
 ITEM	Рунномастерский геральдический ростовой щит	Runemastered Heraldric Tower Shield	Shield
 ITEM	Рунномастерский гербовый щит	Runemastered Blazon Crest Shield	CrestShield
+ITEM	Рунномастерский гербовый щит божества	Runemastered Deified Crest Shield	CrestShield
 ITEM	Рунномастерский гербовый щит знамения	Runemastered Omen Crest Shield	CrestShield
 ITEM	Рунномастерский гербовый щит с символикой	Runemastered Sigil Crest Shield	CrestShield
 ITEM	Рунномастерский гербовый щит с эмблемой	Runemastered Emblem Crest Shield	CrestShield
@@ -3915,6 +3931,7 @@ ITEM	Рунномастерский деревянный баклер	Runemaster
 ITEM	Рунномастерский длинный боевой посох	Runemastered Long Quarterstaff	Warstaff
 ITEM	Рунномастерский длинный меч-кровопийца	Runemastered Vampiric Longsword	Two Hand Sword
 ITEM	Рунномастерский доспех бродяги	Runemastered Vagabond Armour	Body Armour
+ITEM	Рунномастерский доспех вождя	Runemastered Chieftain Cuirass	Body Armour
 ITEM	Рунномастерский доспех героя	Runemastered Heroic Armour	Body Armour
 ITEM	Рунномастерский доспех из змеиной чешуи	Runemastered Serpentscale Coat	Body Armour
 ITEM	Рунномастерский доспех из шкур роа	Runemastered Rhoahide Coat	Body Armour
@@ -3924,6 +3941,7 @@ ITEM	Рунномастерский древний забранный шлем	R
 ITEM	Рунномастерский железный баклер	Runemastered Iron Buckler	Buckler
 ITEM	Рунномастерский жилет наездника	Runemastered Strider Vest	Body Armour
 ITEM	Рунномастерский закалённый ростовой щит	Runemastered Crucible Tower Shield	Shield
+ITEM	Рунномастерский закрытый шлем	Runemastered Closed Helm	Helmet
 ITEM	Рунномастерский затейливый гербовый щит	Runemastered Intricate Crest Shield	CrestShield
 ITEM	Рунномастерский звенящий гербовый щит	Runemastered Jingling Crest Shield	CrestShield
 ITEM	Рунномастерский изысканный нагрудник	Runemastered Exquisite Vest	Body Armour
@@ -3938,6 +3956,8 @@ ITEM	Рунномастерский кожаный капюшон	Runemastered L
 ITEM	Рунномастерский колющий баклер	Runemastered Array Buckler	Buckler
 ITEM	Рунномастерский костюм марабута	Runemastered Marabout Garb	Body Armour
 ITEM	Рунномастерский кристальный фокус	Runemastered Crystal Focus	Focus
+ITEM	Рунномастерский ламеллярный доспех	Runemastered Lamellar Mail	Body Armour
+ITEM	Рунномастерский латный доспех Маджи	Runemastered Maji Platemail	Body Armour
 ITEM	Рунномастерский мелодичный фокус	Runemastered Tonal Focus	Focus
 ITEM	Рунномастерский нагрудник ваал	Runemastered Vaal Cuirass	Body Armour
 ITEM	Рунномастерский наряд из перьев	Runemastered Feathered Robe	Body Armour
@@ -3956,8 +3976,8 @@ ITEM	Рунномастерский павлиний фокус	Runemastered Plu
 ITEM	Рунномастерский парадный кольчатый доспех	Runemastered Ornate Ringmail	Body Armour
 ITEM	Рунномастерский парный самострел	Runemastered Dyad Crossbow	Crossbow
 ITEM	Рунномастерский первобытный узор	Runemastered Primal Markings	Body Armour
-ITEM	Рунномастерский плащ мучителя	Runemastered Torment Jacket	Body Armour
 ITEM	Рунномастерский плащ путника	Runemastered Wayfarer Jacket	Body Armour
+ITEM	Рунномастерский плащ сводящего счёты	Runemastered Reckoner Jacket	Body Armour
 ITEM	Рунномастерский плетёный фокус	Runemastered Woven Focus	Focus
 ITEM	Рунномастерский потрёпанный капюшон	Runemastered Shabby Hood	Helmet
 ITEM	Рунномастерский почётный защитник	Runemastered Venerable Defender	Targe
@@ -4005,6 +4025,7 @@ ITEM	Рунномастерское облачение пилигрима	Runema
 ITEM	Рунномастерское облачение убийцы	Runemastered Assassin Garb	Body Armour
 ITEM	Рунномастерское одеяние	Runemastered Garment	Body Armour
 ITEM	Рунномастерское одеяние анахорета	Runemastered Anchorite Garb	Body Armour
+ITEM	Рунномастерское одеяние аскета	Runemastered Ascetic Garb	Body Armour
 ITEM	Рунномастерское одеяние досточтимого	Runemastered Revered Vestments	Body Armour
 ITEM	Рунномастерское одеяние клирика	Runemastered Cleric Vestments	Body Armour
 ITEM	Рунномастерское одеяние учёного	Runemastered Scholar's Raiment	Body Armour
@@ -4036,6 +4057,9 @@ ITEM	Самострел канонира	Cannonade Crossbow	Crossbow
 ITEM	Самострел конструкта	Construct Crossbow	Crossbow
 ITEM	Самострел опустошения	Desolate Crossbow	Crossbow
 ITEM	Самострел чёрного пламени	Blackfire Crossbow	Crossbow
+ITEM	Сангуарская нить	Sanguar Thread	Currency
+ITEM	Сангуарская смола	Sanguar Resin	Currency
+ITEM	Сангуарское масло	Sanguar Oil	Currency
 ITEM	Сандалии Сехемы	Sekhema Sandals	Boots
 ITEM	Сандалии гонца дюн	Dunerunner Sandals	Boots
 ITEM	Сандалии на шнуровке	Laced Sandals	Boots
@@ -4123,6 +4147,7 @@ ITEM	Смертное невежество	Mortal Ignorance	MapFragment
 ITEM	Смертное уныние	Mortal Grief	MapFragment
 ITEM	Смертный гнев	Mortal Rage	MapFragment
 ITEM	Сновидческое кольцо	Oneiric Ring	Ring
+ITEM	Совершенная сгущённая сущность	Perfect Coalesced Essence	Currency
 ITEM	Совершенная сущность бесконечности	Perfect Essence of the Infinite	Currency
 ITEM	Совершенная сущность битвы	Perfect Essence of Battle	Currency
 ITEM	Совершенная сущность гибели	Perfect Essence of Ruin	Currency
@@ -4218,6 +4243,7 @@ ITEM	Сущность пламени	Essence of Flames	Currency
 ITEM	Сущность повеления	Essence of Command	Currency
 ITEM	Сущность разрушения	Essence of Abrasion	Currency
 ITEM	Сущность разума	Essence of the Mind	Currency
+ITEM	Сущность сангуарцев	Essence of the Sanguar	Currency
 ITEM	Сущность спешки	Essence of Haste	Currency
 ITEM	Сущность таяния	Essence of Thawing	Currency
 ITEM	Сущность тела	Essence of the Body	Currency
@@ -4578,12 +4604,26 @@ ITEM	Ядро пламени	The Flame Core	QuestItem
 ITEM	Яманра, легендарный воин	Jamanra, the Legendary Warrior	QuestItem
 ITEM	Янтарное золото	Auric Gold	Currency
 ITEM	Яростный рассекатель	Fury Cleaver	One Hand Axe
+UNIQUE	Adrienne, of the Blood Pact	Adrienne, of the Blood Pact
+UNIQUE	Anoint in Blood	Anoint in Blood
+UNIQUE	Bronnach, of the Blood Pact	Bronnach, of the Blood Pact
 UNIQUE	Caer Blaidd, логово стаи	Caer Blaidd, Wolfpack's Den
 UNIQUE	Caged Mammoth	Caged Mammoth
-UNIQUE	Pale Sovereign's Demand	Pale Sovereign's Demand
+UNIQUE	Ciara, of the Blood Pact	Ciara, of the Blood Pact
+UNIQUE	Doran, of the Blood Pact	Doran, of the Blood Pact
+UNIQUE	Drusian, of the Blood Pact	Drusian, of the Blood Pact
+UNIQUE	Hesperia, of the Blood Pact	Hesperia, of the Blood Pact
+UNIQUE	Izel, of the Blood Pact	Izel, of the Blood Pact
+UNIQUE	Nisha, of the Blood Pact	Nisha, of the Blood Pact
+UNIQUE	Nyassa, of the Blood Pact	Nyassa, of the Blood Pact
 UNIQUE	Pulpit Pulper	Pulpit Pulper
+UNIQUE	Raok, of the Blood Pact	Raok, of the Blood Pact
+UNIQUE	Sondar, of the Blood Pact	Sondar, of the Blood Pact
 UNIQUE	Spiritskin	Spiritskin
+UNIQUE	Taua, of the Blood Pact	Taua, of the Blood Pact
+UNIQUE	Ulfred, of the Blood Pact	Ulfred, of the Blood Pact
 UNIQUE	Unearth Threshold	Unearth Threshold
+UNIQUE	Vasa, of the Blood Pact	Vasa, of the Blood Pact
 UNIQUE	Авангард	The Front Line
 UNIQUE	Агнар	Agnar
 UNIQUE	Агнерод	Agnerod
@@ -5525,6 +5565,7 @@ UNIQUE	Набросок Виктарио	Victario's Study
 UNIQUE	Наваждение Дориани	Doryani's Delusion
 UNIQUE	Навыки выживания	Survival Skills
 UNIQUE	Надвигающаяся буря	The Tempest Rising
+UNIQUE	Наказ Бледного владыки	Pale Sovereign's Demand
 UNIQUE	Наказание	Penance
 UNIQUE	Накидка Томора Айли	Cloak of Tawm'r Isley
 UNIQUE	Накидка непокорности	Cloak of Defiance

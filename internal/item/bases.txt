@@ -177,6 +177,7 @@ Barrier Quarterstaff
 Basket Trap
 Bastard Sword
 Bastion Sabatons
+Bat Idol
 Battle Axe
 Battle Pick
 Beaded Circlet
@@ -220,6 +221,7 @@ Blighted Incubator
 Blighted Scouting Report
 Blood Crucible
 Blood-filled Vessel
+Bloodbound Essence
 Bloodletting Dagger
 Bloodstained Fossil
 Bloodstone Amulet
@@ -504,6 +506,7 @@ Dekharan Crest Shield
 Delirious Scouting Report
 Delirium Tablet
 Dense Fossil
+Depleted Coalesced Essence
 Depleted Mana Rune
 Deranging Book of Knowledge I
 Deranging Book of Knowledge II
@@ -607,6 +610,8 @@ Engraved Knife
 Enkindling Orb
 Enlightened Robe
 Enoch's Tags
+Enriched Bloodstone Amulet
+Enriched Crimson Amulet
 Esh's Breachstone
 Esh's Catalyst
 Esh's Charged Breachstone
@@ -639,6 +644,7 @@ Essence of the Body
 Essence of the Breach
 Essence of the Infinite
 Essence of the Mind
+Essence of the Sanguar
 Estazunti's Soul Core of Convalescence
 Eternal Gold
 Eternal Orb
@@ -1534,6 +1540,7 @@ Perfect Adept Rune
 Perfect Body Rune
 Perfect Chaos Orb
 Perfect Charging Rune
+Perfect Coalesced Essence
 Perfect Desert Rune
 Perfect Essence of Abrasion
 Perfect Essence of Alacrity
@@ -1829,6 +1836,7 @@ Runeforged Blacksteel Tower Shield
 Runeforged Bladed Shoes
 Runeforged Bladeguard Buckler
 Runeforged Blazon Crest Shield
+Runeforged Bloodletting Dagger
 Runeforged Bold Sabatons
 Runeforged Bolstered Mitts
 Runeforged Bombard Crossbow
@@ -1878,6 +1886,7 @@ Runeforged Covert Hood
 Runeforged Cowled Helm
 Runeforged Crescent Quarterstaff
 Runeforged Crescent Targe
+Runeforged Crone Knife
 Runeforged Crucible Tower Shield
 Runeforged Crude Bow
 Runeforged Crumbling Maul
@@ -1970,6 +1979,7 @@ Runeforged Gilded Vestments
 Runeforged Gilt Leggings
 Runeforged Gladiator Armour
 Runeforged Gladiatorial Helm
+Runeforged Glass Shank
 Runeforged Gleaming Cuffs
 Runeforged Glorious Plate
 Runeforged Glowering Crest Shield
@@ -2104,6 +2114,7 @@ Runeforged Pelage Targe
 Runeforged Pelt Leggings
 Runeforged Pelt Mantle
 Runeforged Phalanx Tower Shield
+Runeforged Piercing Crossbow
 Runeforged Pilgrim Vestments
 Runeforged Pious Leggings
 Runeforged Plate Gauntlets
@@ -2147,6 +2158,7 @@ Runeforged Sacred Focus
 Runeforged Sacrificial Mantle
 Runeforged Sacrificial Regalia
 Runeforged Saintly Crown
+Runeforged Sanctuary Sword
 Runeforged Sandsworn Sandals
 Runeforged Sandsworn Tiara
 Runeforged Scale Mail
@@ -2171,6 +2183,7 @@ Runeforged Shaman Mantle
 Runeforged Shamanistic Leggings
 Runeforged Shielded Helm
 Runeforged Shortbow
+Runeforged Shortsword
 Runeforged Shrouded Mail
 Runeforged Shrouded Vest
 Runeforged Sigil Crest Shield
@@ -2312,11 +2325,13 @@ Runemastered Ancient Visor
 Runemastered Antler Focus
 Runemastered Arcane Raiment
 Runemastered Array Buckler
+Runemastered Ascetic Garb
 Runemastered Assassin Garb
 Runemastered Barricade Tower Shield
 Runemastered Beaded Circlet
 Runemastered Blacksteel Tower Shield
 Runemastered Blazon Crest Shield
+Runemastered Bold Sabatons
 Runemastered Bolstered Mitts
 Runemastered Bone Raiment
 Runemastered Braced Sabatons
@@ -2327,9 +2342,11 @@ Runemastered Buckled Wraps
 Runemastered Burnished Gauntlets
 Runemastered Chain Mail
 Runemastered Chain Tiara
+Runemastered Chieftain Cuirass
 Runemastered Cinched Boots
 Runemastered Cleric Vestments
 Runemastered Cloaked Mail
+Runemastered Closed Helm
 Runemastered Corsair Cap
 Runemastered Corvus Mantle
 Runemastered Covered Sabatons
@@ -2341,6 +2358,8 @@ Runemastered Crystal Focus
 Runemastered Cultist Crown
 Runemastered Death Mask
 Runemastered Decorated Helm
+Runemastered Deified Crest Shield
+Runemastered Destroyer Mitts
 Runemastered Doubled Gauntlets
 Runemastered Dyad Crossbow
 Runemastered Effigial Tower Shield
@@ -2357,19 +2376,23 @@ Runemastered Familial Talisman
 Runemastered Feathered Robe
 Runemastered Feathered Sandals
 Runemastered Feathered Tiara
+Runemastered Featherweight Boots
 Runemastered Felled Greatclub
 Runemastered Felt Cap
 Runemastered Fierce Greathelm
 Runemastered Fine Bracers
 Runemastered Firm Bracers
+Runemastered Frayed Shoes
 Runemastered Full Plate
 Runemastered Furtive Wraps
 Runemastered Garment
 Runemastered Gauze Wraps
 Runemastered Gilded Vestments
 Runemastered Glacial Fortress
+Runemastered Gladiator Armour
 Runemastered Gold Circlet
 Runemastered Goldcast Cuffs
+Runemastered Goliath Greathelm
 Runemastered Gothic Quarterstaff
 Runemastered Grand Cuisses
 Runemastered Grand Manchettes
@@ -2405,7 +2428,10 @@ Runemastered Keth Raiment
 Runemastered Knight Armour
 Runemastered Lace Hood
 Runemastered Laced Boots
+Runemastered Lamellar Mail
+Runemastered Laminate Buckler
 Runemastered Lattice Sandals
+Runemastered Lavish Crown
 Runemastered Layered Gauntlets
 Runemastered Leather Buckler
 Runemastered Leather Vest
@@ -2416,9 +2442,11 @@ Runemastered Long Quarterstaff
 Runemastered Magus Tiara
 Runemastered Mail Sabatons
 Runemastered Mail Vestments
+Runemastered Maji Platemail
 Runemastered Marabout Garb
 Runemastered Maraketh Cuirass
 Runemastered Martyr Crown
+Runemastered Monument Greaves
 Runemastered Moulded Mitts
 Runemastered Nettle Talisman
 Runemastered Oak Greathammer
@@ -2437,6 +2465,8 @@ Runemastered Primal Markings
 Runemastered Quilted Vest
 Runemastered Raider Plate
 Runemastered Rampart Tower Shield
+Runemastered Reckoner Jacket
+Runemastered Reefsteel Greaves
 Runemastered Revered Vestments
 Runemastered Rhoahide Coat
 Runemastered Ridged Buckler
@@ -2458,6 +2488,7 @@ Runemastered Sectioned Bracers
 Runemastered Secured Leggings
 Runemastered Serpentscale Coat
 Runemastered Shabby Hood
+Runemastered Shaded Mask
 Runemastered Shaman Mantle
 Runemastered Shielded Helm
 Runemastered Shrouded Vest
@@ -2494,7 +2525,6 @@ Runemastered Tideseer Mantle
 Runemastered Titan Mitts
 Runemastered Tonal Focus
 Runemastered Torment Club
-Runemastered Torment Jacket
 Runemastered Torn Gloves
 Runemastered Tribal Mask
 Runemastered Trimmed Greaves
