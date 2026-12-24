@@ -1,0 +1,43 @@
+Item Class: Body Armours
+Rarity: Rare
+Doom Shell
+Astral Plate
+--------
+Quality: +20% (augmented)
+Armour: 1,254 (augmented)
+Energy Shield: 98 (augmented)
+--------
+Requirements:
+Level: 62
+Str: 180
+--------
+Sockets: R-R-R-R-R B 
+--------
+Item Level: 86
+--------
+Quality does not increase Defences (enchant)
+Grants +1% to all Elemental Resistances per 2% Quality (enchant)
+--------
+{ Searing Exarch Implicit Modifier (Lesser) }
+12(12-14)% increased effect of Non-Curse Auras from your Skills
+(Unique bosses are not
+affected twice)
+{ Implicit Modifier — Elemental, Resistance }
++11(8-12)% to all Elemental Resistances
+--------
+{ Fractured Prefix Modifier "Runebinder's" (Tier: 1) — Life }
++118(115-129) to maximum Life (fractured)
+{ Prefix Modifier "Hunter's" (Tier: 1) — Life }
+10(8-10)% increased maximum Life
+{ Suffix Modifier "of the Volcano" (Tier: 3) — Elemental, Fire, Resistance }
++38(36-41)% to Fire Resistance
+{ Suffix Modifier "of the Crusade" (Tier: 1) — Attribute }
+9(9-12)% increased Strength
+{ Master Crafted Suffix Modifier "of Craft" (Rank: 3) — Elemental, Cold, Resistance }
++33(29-35)% to Cold Resistance (crafted)
+--------
+Hunter Item
+Warlord Item
+Fractured Item
+--------
+Corrupted

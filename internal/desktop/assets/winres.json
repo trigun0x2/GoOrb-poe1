@@ -8,12 +8,12 @@
         "info": {
           "0409": {
             "CompanyName": "ward-sentry and GoOrb contributors",
-            "FileDescription": "GoOrb - Price checker for Path of Exile 2",
+            "FileDescription": "GoOrb - Price checker for Path of Exile 1",
             "InternalName": "GoOrb",
             "OriginalFilename": "GoOrb.exe",
             "ProductName": "GoOrb",
             "LegalCopyright": "Copyright (c) 2026 ward-sentry and GoOrb contributors",
-            "Comments": "https://github.com/ward-sentry/GoOrb"
+            "Comments": "https://github.com/trigun0x2/GoOrb-poe1"
           }
         }
       }

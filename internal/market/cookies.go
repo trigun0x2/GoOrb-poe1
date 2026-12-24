@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-const TradeURL = "https://www.pathofexile.com/api/trade2"
+const TradeURL = "https://www.pathofexile.com/api/trade"
 
 // Each client starts empty. Only trade responses populate this in-memory jar.
 // Even a domain-wide cookie must stay on the original trade routes.
@@ -19,7 +19,7 @@ func listingURL(u *url.URL) bool {
 		return false
 	}
 	s := u.String()
-	return strings.HasPrefix(s, TradeURL+"/search/poe2/") || strings.HasPrefix(s, TradeURL+"/fetch/")
+	return strings.HasPrefix(s, TradeURL+"/search/") || strings.HasPrefix(s, TradeURL+"/fetch/")
 }
 
 func (c listingCookies) Cookies(u *url.URL) []*http.Cookie {

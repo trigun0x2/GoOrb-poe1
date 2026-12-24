@@ -28,7 +28,7 @@ func (p propertyMods) bounds(value, quality, factor float64) statSpan {
 // suppress a modifier just because its ID also occurs on other equipment.
 func equipmentSpans(it item.Item, factor float64) (map[string]statSpan, []HideReason) {
 	covered := make([]HideReason, len(it.Mods))
-	var phys, ele, speed, armour, evasion, shield, crit, block, ward, spirit propertyMods
+	var phys, ele, speed, armour, evasion, shield, crit, block, ward propertyMods
 	for i, m := range it.Mods {
 		id := statID(m)
 		if id == "" {
@@ -89,14 +89,12 @@ func equipmentSpans(it item.Item, factor float64) (map[string]statSpan, []HideRe
 			apply(&shield, it.Shield > 0, false)
 		case "2375316951":
 			apply(&crit, it.CritChance > 0, false)
-		case "518292764":
-			apply(&crit, it.CritChance > 0, true)
+		case "4253454700":
+			apply(&block, it.Block > 0, true)
 		case "2481353198":
 			apply(&block, it.Block > 0, false)
-		case "3336230913", "774059442":
+		case "774059442":
 			apply(&ward, it.Ward > 0, true)
-		case "1416406066", "3984865854":
-			apply(&spirit, it.Spirit > 0, false)
 		case "830161081":
 			apply(&ward, it.Ward > 0, false)
 		}
@@ -114,10 +112,10 @@ func equipmentSpans(it item.Item, factor float64) (map[string]statSpan, []HideRe
 	pdps, edps := dps(phys, it.PhysicalDPS, quality, factor), dps(ele, it.ElementalDPS, 1, 1)
 	return map[string]statSpan{
 		"pdps": pdps, "edps": edps, "dps": pdps.plus(edps),
-		"ar":     armour.bounds(float64(it.Armour), quality, factor),
-		"ev":     evasion.bounds(float64(it.Evasion), quality, factor),
-		"es":     shield.bounds(float64(it.Shield), quality, factor),
-		"spirit": spirit.bounds(float64(it.Spirit), 1, 1), "aps": attack, "crit": crit.bounds(it.CritChance, 1, 1),
+		"ar":  armour.bounds(float64(it.Armour), quality, factor),
+		"ev":  evasion.bounds(float64(it.Evasion), quality, factor),
+		"es":  shield.bounds(float64(it.Shield), quality, factor),
+		"aps": attack, "crit": crit.bounds(it.CritChance, 1, 1),
 		"block": block.bounds(float64(it.Block), 1, 1), "ward": ward.bounds(float64(it.Ward), quality, factor),
 	}, covered
 }

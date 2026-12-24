@@ -18,11 +18,11 @@ func TestPinRate(t *testing.T) {
 		rates       [3]float64
 		price, unit string
 	}{
-		{"Divine Orb", [3]float64{310.7, 100, 1}, "≈ 311", "Exalted Orb"},
-		{"Exalted Orb", [3]float64{1, 0.25, 0.00003}, "≈ 4 for 1", "Chaos Orb"},
-		{"Vaal Orb", [3]float64{0.12, 3.2, 0.00003}, "≈ 3", "Chaos Orb"},
-		{"Mirror of Kalandra", [3]float64{0, 0, 210}, "≈ 210", "Divine Orb"},
-		{"Chaos Orb", [3]float64{0, 1, 0}, "", ""},
+		{"Divine Orb", [3]float64{310.7, 1, 100}, "≈ 311", "Chaos Orb"},
+		{"Chaos Orb", [3]float64{1, 0.00003, 0.25}, "≈ 4 for 1", "Exalted Orb"},
+		{"Vaal Orb", [3]float64{0.12, 0.00003, 3.2}, "≈ 3", "Exalted Orb"},
+		{"Mirror of Kalandra", [3]float64{0, 210, 0}, "≈ 210", "Divine Orb"},
+		{"Exalted Orb", [3]float64{0, 0, 1}, "", ""},
 		{"Vaal Orb", [3]float64{}, "", ""},
 	} {
 		var rates [3]market.Rate
@@ -43,7 +43,7 @@ func TestPinRate(t *testing.T) {
 			t.Fatal(err)
 		}
 		got, unit, manual := pinRate(p.ui.exchange, p.exchangeRates(i == 1, now), item.English)
-		if got != want || unit != "Exalted Orb" || !manual {
+		if got != want || unit != "Chaos Orb" || !manual {
 			t.Fatal("wrong trade direction", got, unit)
 		}
 	}
@@ -70,7 +70,7 @@ func TestExchangeCells(t *testing.T) {
 func TestExchangeOverlay(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	a := application{leagues: config.Leagues{Selected: "Conquerors of Wraeclast"}}
+	a := application{leagues: config.Leagues{Selected: "Season"}}
 	dir := t.TempDir()
 	e, u := &a.exchange, &a.ui
 	e.init(dir)
@@ -107,8 +107,8 @@ func TestExchangeOverlay(t *testing.T) {
 	if got := a.exchangeRates(true, time.Now())[0]; got.Price != 321 || got.Equivalent != 321 {
 		t.Fatal(got)
 	}
-	u.exchange = "Exalted Orb"
-	if got := a.exchangeRates(false, time.Now())[2]; got.Price != 1.0/321 {
+	u.exchange = "Chaos Orb"
+	if got := a.exchangeRates(false, time.Now())[1]; got.Price != 1.0/321 {
 		t.Fatal(got)
 	}
 	u.exchange = "Divine Orb"
@@ -117,11 +117,11 @@ func TestExchangeOverlay(t *testing.T) {
 	}
 	var saved exchangePanel
 	saved.init(dir)
-	row := saved.history.Compare(saved.book, a.leagues.Name(), u.exchange, 1, true, time.Now())[0]
+	row := saved.history.Compare(saved.book, a.leagues.Name(), u.exchange, 0, true, time.Now())[0]
 	if row.ManualAt.IsZero() || row.Price != 321 {
 		t.Fatal(row)
 	}
-	if row = saved.history.Compare(saved.book, "Standard", u.exchange, 1, true, time.Now())[0]; row.Price != 0 {
+	if row = saved.history.Compare(saved.book, "Standard", u.exchange, 0, true, time.Now())[0]; row.Price != 0 {
 		t.Fatal("wrong league")
 	}
 }

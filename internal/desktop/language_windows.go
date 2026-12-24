@@ -68,6 +68,6 @@ func (a *application) rememberLanguage(lang item.Language) {
 
 var ruSource = strings.NewReplacer(
 	" / Prefix", " пр.", " / Suffix", " суф.",
-	"explicit", "Явное", "implicit", "Собственное", "crafted", "Рем.", "fractured", "Раск.", "desecrated", "Очер.", "rune", "Руна", "enchant", "Чары",
+	"explicit", "Явное", "implicit", "Собственное", "crafted", "Рем.", "fractured", "Раск.", "enchant", "Чары",
 	"Prefix", "Префикс", "Suffix", "Суффикс",
 )

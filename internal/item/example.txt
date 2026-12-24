@@ -3,13 +3,15 @@ Rarity: Rare
 Ember Loop
 Ruby Ring
 --------
-Quality: +20% (augmented)
+Quality (Life and Mana Modifiers): +20% (augmented)
 --------
-Requires: Level 55
+Requirements:
+Level: 55
 --------
 Item Level: 82
 --------
-+28% to Fire Resistance (implicit)
+{ Implicit Modifier — Elemental, Fire, Resistance }
++28(20-30)% to Fire Resistance
 --------
 { Prefix Modifier "Vigorous" (Tier: 3) — Life }
 +94(90-99) to maximum Life

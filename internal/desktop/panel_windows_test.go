@@ -11,18 +11,18 @@ import (
 	"github.com/ward-sentry/GoOrb/internal/trade"
 )
 
-const heartOfTheWell = `Item Class: Jewels
+const watchersEye = `Item Class: Jewels
 Rarity: Unique
-Heart of the Well
-Diamond
+Watcher's Eye
+Prismatic Jewel
 --------
-Gain 12(7-13)% of Damage as Extra Chaos Damage
-Gain 9(7-13)% of Damage as Extra Cold Damage
-Gain 1 Rage on Melee Hit
-+1% to Maximum Cold Resistance`
+Damage Penetrates 14(10-15)% Cold Resistance while affected by Hatred
+55(40-60)% increased Cold Damage while affected by Hatred
+12(10-15)% increased Attack Speed while affected by Precision
++28(20-30)% to Critical Strike Multiplier while affected by Precision`
 
-func TestWaystoneSection(t *testing.T) {
-	it, err := item.Parse("Item Class: Waystones\nRarity: Rare\nBlood Progression\nWaystone (Tier 15)\n--------\nMonster Level: 79\nRevives Available: 0\nPack Size: +6%\n--------\n{ Prefix Modifier }\n23(20-25)% more Monster Life")
+func TestMapSection(t *testing.T) {
+	it, err := item.Parse("Item Class: Maps\nRarity: Rare\nBlood Progression\nMap (Tier 15)\n--------\nMap Tier: 15\nMonster Pack Size: +6% (augmented)\n--------\n{ Prefix Modifier }\n23(20-25)% more Monster Life")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -30,12 +30,12 @@ func TestWaystoneSection(t *testing.T) {
 	u := &a.ui
 	u.arrangeFilters()
 	y := header + rowHeight + 16
-	if len(u.lines) != 2 || u.lines[0].index != 0 || u.lineAt(y).index != waystoneHeader {
+	if len(u.lines) != 2 || u.lines[0].index != 0 || u.lineAt(y).index != mapHeader {
 		t.Fatal(u.lines)
 	}
 	top := u.tradeTop()
 	a.click(100, y)
-	if !u.showWaystone || u.tradeTop() != top+rowHeight || u.lines[2].index != 1 {
+	if !u.showMap || u.tradeTop() != top+rowHeight || u.lines[2].index != 1 {
 		t.Fatal(u.lines)
 	}
 	u.search.Rows[1].Enabled = true
@@ -62,7 +62,7 @@ func TestOffersUnderStationaryCursor(t *testing.T) {
 	u := &a.ui
 	u.visible, u.dpi = true, 96
 	u.box = rect{Bottom: 960, Right: width}
-	u.search = trade.New(item.Item{Base: "Infernal Crossbow"})
+	u.search = trade.New(item.Item{Base: "Spine Bow"})
 	u.arrangeFilters()
 	y := u.tradeTop() + barHeight + 37
 	a.prices.moved = true
@@ -101,7 +101,7 @@ func TestUnmappedFilterIsVisibleAndReadOnly(t *testing.T) {
 	if b := sourceBadge(item.Item{}, &trade.Row{}); b.label != "No Trade ID" || b.fg != dim {
 		t.Fatal(b)
 	}
-	it, err := item.Parse(heartOfTheWell + "\n{ Unique Modifier }\n7(7-9)% increased Strength and Dexterity")
+	it, err := item.Parse(watchersEye + "\n{ Unique Modifier }\n7(7-9)% increased Strength and Dexterity")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -116,7 +116,7 @@ func TestUnmappedFilterIsVisibleAndReadOnly(t *testing.T) {
 	}
 	l := u.lines[4]
 	r := &u.search.Rows[l.index]
-	if r.Available() || r.Enabled || l.slider || l.fields || l.tag.fg != dim || l.tag.label != "unconfirmed" || r.Label != "7% increased Strength and Dexterity" {
+	if r.Available() || r.Enabled || l.slider || l.fields || l.tag.fg != dim || l.tag.label != "No Trade ID" || r.Label != "7% increased Strength and Dexterity" {
 		t.Fatal(l, r)
 	}
 	a.prices.link = "cached"
@@ -128,13 +128,13 @@ func TestUnmappedFilterIsVisibleAndReadOnly(t *testing.T) {
 	u.search.Rows[0].Enabled = true
 	u.search.SetBounds(trade.BoundExact)
 	body, err := u.search.Payload()
-	if err != nil || !strings.Contains(string(body), "explicit.stat_3398787959") || strings.Contains(string(body), "Dexterity") {
+	if err != nil || !strings.Contains(string(body), "explicit.stat_1222888897") || strings.Contains(string(body), "Dexterity") {
 		t.Fatal(string(body), err)
 	}
 }
 
 func TestTradeButtonAndFilters(t *testing.T) {
-	it, err := item.Parse(heartOfTheWell)
+	it, err := item.Parse(watchersEye)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -146,12 +146,12 @@ func TestTradeButtonAndFilters(t *testing.T) {
 	}
 	first := &u.search.Rows[0]
 	scale := scaleFor(*first)
-	if !first.Variant || first.Min != "11" || first.Max != "" || scale.low != 7 || scale.high != 13 || scale.pixel(12) <= sliderCenter {
+	if !first.Variant || first.Min != "13" || first.Max != "" || scale.low != 10 || scale.high != 15 || scale.pixel(14) <= sliderCenter {
 		t.Fatal(first, scale)
 	}
-	drag := newDrag(first, scale.pixel(11), header)
-	drag.move(scale.pixel(12) + 4)
-	if first.Min != "12" || first.Max != "" {
+	drag := newDrag(first, scale.pixel(13), header)
+	drag.move(scale.pixel(14) + 4)
+	if first.Min != "14" || first.Max != "" {
 		t.Fatal("slider did not snap to actual roll", first)
 	}
 	u.collapsed = true
@@ -169,13 +169,13 @@ func TestTradeButtonAndFilters(t *testing.T) {
 		}
 	}
 	u.search.SetBounds(trade.BoundExact)
-	for i, id := range []string{"3398787959", "2505884597", "2709367754", "3676141501"} {
+	for i, id := range []string{"1222888897", "1413864591", "3375743050", "1817023621"} {
 		r := &u.search.Rows[i]
 		if !r.Numeric() || r.Enabled {
 			t.Fatal(i, r)
 		}
 		r.Enabled = true
-		link, err := u.search.URL("Conquerors of Wraeclast")
+		link, err := u.search.URL("Standard")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -184,7 +184,7 @@ func TestTradeButtonAndFilters(t *testing.T) {
 			t.Fatal(err)
 		}
 		q := parsed.Query().Get("q")
-		if !strings.Contains(q, `"id":"explicit.stat_`+id+`"`) || !strings.Contains(q, `"name":"Heart of the Well"`) || strings.Count(q, `"id":`) != 1 || !strings.Contains(q, `"min":`+r.Min) || !strings.Contains(q, `"max":`+r.Max) {
+		if !strings.Contains(q, `"id":"explicit.stat_`+id+`"`) || !strings.Contains(q, `"name":"Watcher's Eye"`) || strings.Count(q, `"id":`) != 1 || !strings.Contains(q, `"min":`+r.Min) || !strings.Contains(q, `"max":`+r.Max) {
 			t.Fatal(i, q)
 		}
 		r.Enabled = false
@@ -216,11 +216,8 @@ func TestCompactFilterControls(t *testing.T) {
 		}
 		u.box = rect{Bottom: int32(u.px(1100)), Right: int32(u.px(width))}
 		u.arrangeFilters()
-		if len(u.lines) != 6 || !u.extra || !u.lines[0].slider || u.lines[3].fields || !u.lines[4].slider || !u.lines[4].fields || u.lines[4].index != 5 {
+		if len(u.lines) != 3 || !u.extra || !u.lines[0].slider || !u.lines[2].slider || !u.lines[2].fields || u.lines[2].index != 2 {
 			t.Fatalf("bad default layout %+v", u.lines)
-		}
-		if u.search.Rows[3].Min != "100" || u.search.Rows[3].Max != "100" {
-			t.Fatal("fixed modifier was widened")
 		}
 		for _, l := range u.lines {
 			if u.lineAt(l.top).index != l.index || u.lineAt(l.top+l.height-1).index != l.index {
@@ -234,7 +231,7 @@ func TestCompactFilterControls(t *testing.T) {
 			t.Fatal("hidden toggle changed search")
 		}
 		toggle(modsLeft + 20)
-		if !u.showMods || !u.lines[0].slider || u.lines[3].slider || u.lines[4].tier.label != "Ур 3" || !strings.Contains(u.search.Rows[4].SourceText, "28(21-32)") {
+		if !u.showMods || !u.lines[0].slider || !u.lines[3].slider || u.lines[3].tier.label != "Ур 3" || !strings.Contains(u.search.Rows[3].SourceText, "28(21-32)") {
 			t.Fatal(u.lines)
 		}
 		toggle(margin + 10)
@@ -242,16 +239,16 @@ func TestCompactFilterControls(t *testing.T) {
 			t.Fatal("collapse changed filters")
 		}
 		toggle(margin + 10)
-		a.click(u.px(margin+6), u.px(u.lines[4].top+14))
-		if !u.search.Rows[4].Enabled || a.prices.link != "" {
+		a.click(u.px(margin+6), u.px(u.lines[3].top+14))
+		if !u.search.Rows[3].Enabled || a.prices.link != "" {
 			t.Fatal("incorrect row toggled")
 		}
 		toggle(collapseEnd + 20)
-		if u.lines[4].index != 4 {
+		if u.lines[3].index != 3 {
 			t.Fatal("active secondary filter became invisible")
 		}
 		u.search.SetBounds(trade.BoundExact)
-		l := u.lines[4]
+		l := u.lines[3]
 		a.prices.link = "cached"
 		a.click(u.px(thresholdLeft+3), u.px(l.top+14))
 		if !l.slider || l.height != rowHeight || a.prices.link != "cached" {
@@ -270,7 +267,7 @@ func TestCompactFilterControls(t *testing.T) {
 		for n := 0; n < 10 && u.more; n++ {
 			a.scroll(-120)
 		}
-		if u.more || u.lines[len(u.lines)-1].index != 6 {
+		if u.more || u.lines[len(u.lines)-1].index != 3 {
 			t.Fatal("last page unreachable", u.lines)
 		}
 		for u.offset > 0 {
@@ -348,7 +345,7 @@ func TestScopeControls(t *testing.T) {
 		}
 		click(corruptionLeft)
 		q, err := u.search.Payload()
-		if err != nil || !strings.Contains(string(q), `"type":"Holy Longsword"`) || !strings.Contains(string(q), `"ilvl":{"min":79}`) || strings.Contains(string(q), "corrupted") || strings.Contains(string(q), "category") {
+		if err != nil || !strings.Contains(string(q), `"type":"Lion Sword"`) || !strings.Contains(string(q), `"ilvl":{"min":79}`) || strings.Contains(string(q), "corrupted") || strings.Contains(string(q), "category") {
 			t.Fatal(string(q), err)
 		}
 		click(corruptionLeft)
@@ -438,41 +435,41 @@ func TestQuickCheck(t *testing.T) {
 	}
 }
 
-const redemptionSample = `Item Class: Crossbows
+const maulSample = `Item Class: Two Hand Maces
 Rarity: Unique
-Redemption
-Trarthan Cannon
+Marohi Erqi
+Karui Maul
 --------
+Two Handed Mace
 Quality: +20% (augmented)
 Physical Damage: 309-717 (augmented)
-Critical Hit Chance: 5.00%
-Attacks per Second: 1.40
+Critical Strike Chance: 5.00%
+Attacks per Second: 1.10
 --------
-Requires: Level 65, 100 (augmented) Str, 50 (augmented) Dex
+Requirements:
+Level: 65
+Str: 188
 --------
-Sockets: S S
+Sockets: R-R 
 --------
 Item Level: 82
 --------
-+30 to Spirit (rune)
---------
 { Implicit Modifier }
-Cannot load or fire Ammunition
+45% increased Stun Duration on Enemies
 { Implicit Modifier }
-28(25-35)% increased Cooldown Recovery Rate for Grenade Skills
+18(15-20)% increased Strength
 --------
 { Unique Modifier — Damage, Physical, Attack }
 386(300-400)% increased Physical Damage
 { Unique Modifier — Damage, Critical }
-Hits with this Weapon have no Critical Damage Bonus — Unscalable Value
+Never deal Critical Strikes — Unscalable Value
 { Unique Modifier }
-20(40-20)% reduced Cooldown Recovery Rate
+20(40-20)% reduced Movement Speed
 { Unique Modifier }
-Gain 1 Explosive Rhythm every 1(1-2) time you use a Grenade Skill
-Remove all Explosive Rhythm on reaching 10 to gain Explosive Fervour for 10 Seconds`
+18(15-20)% increased Area of Effect`
 
 func TestClipboardGroups(t *testing.T) {
-	it, err := item.Parse(redemptionSample)
+	it, err := item.Parse(maulSample)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -496,9 +493,9 @@ func TestClipboardGroups(t *testing.T) {
 			t.Fatalf("rendered %d mods, expected %v", n, want)
 		}
 	}
-	check(2, 5, 6)
+	check(1, 4, 5)
 	u.showHidden = true
-	check(0, 1, 2, 3, 4, 5, 6)
+	check(0, 1, 2, 3, 4, 5)
 }
 
 func choosePriceOption(t *testing.T, a *application, m priceMenu, i int) {
@@ -552,7 +549,7 @@ func TestPriceCurrencyMenu(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				id := []string{"", "exalted", "chaos", "divine"}[i]
+				id := []string{"", "chaos", "divine", "exalted"}[i]
 				if id == "" && strings.Contains(string(raw), "trade_filters") || id != "" && !strings.Contains(string(raw), `"trade_filters":{"filters":{"price":{"option":"`+id+`"}}}`) {
 					t.Fatal(string(raw))
 				}

@@ -36,13 +36,13 @@ func TestModifierTooltip(t *testing.T) {
 		}
 		line := filterLine{top: header, fields: true}
 		if _, tail := u.splitLabel(bleeding, thresholdLeft-4-labelLeft); tail == "" {
-			t.Fatal("expected the waystone modifier to wrap", dpi)
+			t.Fatal("expected the map modifier to wrap", dpi)
 		}
 		for _, tc := range []struct {
 			label, source string
 			mods, tooltip bool
 		}{
-			{"Waystone tier 15", "", false, false},
+			{"Map tier 15", "", false, false},
 			{bleeding, bleeding, false, false},
 			{"Монстры наносят 19% урона в виде дополнительного урона молнией", "", false, false},
 			{strings.Repeat(bleeding+" ", 4), "", false, true},

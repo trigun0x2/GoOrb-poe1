@@ -34,11 +34,11 @@ func (c clientCheck) label(lang item.Language) string {
 	var status string
 	switch c.state {
 	case clientUnconfirmed:
-		status = tr("Cannot confirm PoE 2 window", "Не удалось подтвердить окно PoE 2")
+		status = tr("Cannot confirm PoE window", "Не удалось подтвердить окно PoE")
 	case clientDenied:
 		status = tr("Cannot access game process", "Нет доступа к процессу игры")
 	case clientElevated:
-		status = tr("PoE 2 is running as administrator", "PoE 2 запущена от имени администратора")
+		status = tr("PoE is running as administrator", "PoE запущена от имени администратора")
 	case clientHookFailed:
 		status = tr("Hotkeys unavailable", "Не удалось подключить клавиши")
 	case clientReady:
@@ -48,7 +48,7 @@ func (c clientCheck) label(lang item.Language) string {
 	case clientBlocked:
 		status = tr("Input blocked by Windows", "Windows заблокировала ввод")
 	default:
-		return tr("Waiting for PoE 2 focus", "Ожидание активного окна PoE 2")
+		return tr("Waiting for PoE focus", "Ожидание активного окна PoE")
 	}
 	if c.exe != "" {
 		return c.exe + " · " + status
@@ -59,8 +59,8 @@ func (c clientCheck) label(lang item.Language) string {
 func (a *application) adminWarning() (title, body string) {
 	tr := a.language().Text
 	return tr("GoOrb · Hotkeys unavailable", "GoOrb · Горячие клавиши недоступны"),
-		tr("PoE 2 is running as administrator. Restart the game without administrator privileges or exit GoOrb from the tray and run GoOrb.exe as administrator.",
-			"PoE 2 запущена от имени администратора. Перезапустите игру без прав администратора или закройте GoOrb через трей и запустите GoOrb.exe от имени администратора.")
+		tr("PoE is running as administrator. Restart the game without administrator privileges or exit GoOrb from the tray and run GoOrb.exe as administrator.",
+			"PoE запущена от имени администратора. Перезапустите игру без прав администратора или закройте GoOrb через трей и запустите GoOrb.exe от имени администратора.")
 }
 
 func (a *application) showAdminHelp() {
@@ -79,7 +79,7 @@ func (a *application) recordClient(c clientCheck) bool {
 	a.lastClient = c
 	a.settings.redraw()
 	// No paths, window titles, clipboard contents or individual keys.
-	slog.Info("PoE 2 input", "status", c.label(item.English))
+	slog.Info("PoE input", "status", c.label(item.English))
 	return true
 }
 
@@ -89,9 +89,13 @@ func nativeGameWindow(h uintptr) bool {
 	return windows.UTF16ToString(class[:n]) == "POEWindowClass"
 }
 
+// The sequel uses the same prefix, so only a delimiter can follow the name.
 func gameTitle(title string) bool {
 	title = strings.ToLower(strings.Join(strings.Fields(title), " "))
-	for _, name := range []string{"path of exile 2", "path of exile ii", "poe 2", "poe2", "패스 오브 엑자일 2", "流放之路2", "流亡黯道2"} {
+	if sequelTitle(title) {
+		return false
+	}
+	for _, name := range []string{"path of exile", "poe 1", "poe1", "poe", "패스 오브 엑자일", "流放之路", "流亡黯道"} {
 		if rest, ok := strings.CutPrefix(title, name); ok && (rest == "" || strings.IndexByte(" -([:", rest[0]) >= 0) {
 			return true
 		}
@@ -99,8 +103,18 @@ func gameTitle(title string) bool {
 	return false
 }
 
-// PoE 1 shares both the executable name and the native window class.
-// Without a PoE 2 title, require a version-specific executable or install folder.
+func sequelTitle(title string) bool {
+	title = strings.ToLower(strings.Join(strings.Fields(title), " "))
+	for _, name := range []string{"path of exile 2", "path of exile ii", "poe 2", "poe2", "패스 오브 엑자일 2", "流放之路2", "流放之路 2", "流亡黯道2", "流亡黯道 2"} {
+		if strings.HasPrefix(title, name) {
+			return true
+		}
+	}
+	return false
+}
+
+// Path of Exile 2 shares both the executable name and the native window class.
+// Without a known title, require a version-specific install folder.
 func identifyClient(path string, native, titleOK bool) clientCheck {
 	exe := filepath.Base(path)
 	name, ok := strings.CutSuffix(strings.ToLower(exe), ".exe")
@@ -111,7 +125,9 @@ func identifyClient(path string, native, titleOK bool) clientCheck {
 	if !ok {
 		return clientCheck{}
 	}
-	suffix, second := strings.CutPrefix(suffix, "2")
+	if strings.HasPrefix(suffix, "2") {
+		return clientCheck{}
+	}
 	suffix = strings.TrimPrefix(suffix, "_x64")
 	suffix = strings.TrimSuffix(suffix, "_x64")
 	suffix = strings.TrimPrefix(suffix, "_")
@@ -120,20 +136,20 @@ func identifyClient(path string, native, titleOK bool) clientCheck {
 	default:
 		return clientCheck{}
 	}
-	if titleOK {
+	first := false
+	for _, part := range strings.Split(strings.ToLower(filepath.Dir(path)), "\\") {
+		switch strings.ReplaceAll(part, " ", "") {
+		case "pathofexile2", "poe2":
+			return clientCheck{}
+		case "pathofexile", "pathofexile1", "poe", "poe1":
+			first = true
+		}
+	}
+	if titleOK || native && first {
 		return clientCheck{exe, clientRecognized}
 	}
 	if !native {
 		return clientCheck{}
-	}
-	for _, part := range strings.Split(strings.ToLower(filepath.Dir(path)), "\\") {
-		switch strings.ReplaceAll(part, " ", "") {
-		case "pathofexile2", "poe2":
-			second = true
-		}
-	}
-	if second {
-		return clientCheck{exe, clientRecognized}
 	}
 	return clientCheck{exe, clientUnconfirmed}
 }
@@ -148,7 +164,7 @@ func inspectClient(h uintptr, checkRights bool) clientCheck {
 	native := nativeGameWindow(h)
 	// Older clients were recognized by the exact English title alone.
 	// Accept additional captions only on the game's own window class.
-	if !native && !strings.EqualFold(strings.TrimSpace(caption), "Path of Exile 2") {
+	if !native && !strings.EqualFold(strings.TrimSpace(caption), "Path of Exile") || sequelTitle(caption) {
 		return clientCheck{}
 	}
 	process, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid(h))

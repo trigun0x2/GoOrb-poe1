@@ -90,7 +90,7 @@ func (u *overlay) finishEdit(commit bool) {
 // Keep unfinished input attached to its row. Scrolling it out of view cancels the draft.
 func (u *overlay) alignBoundEditor() {
 	for _, line := range u.lines {
-		if line.index == waystoneHeader {
+		if line.index == mapHeader {
 			continue
 		}
 		r := &u.search.Rows[line.index]

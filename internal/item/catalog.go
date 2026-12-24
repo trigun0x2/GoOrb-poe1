@@ -19,13 +19,10 @@ var basesEN string
 //go:embed stats.tsv
 var statTemplates string
 
-// Trade skill IDs use a separate namespace. Homonyms share a count filter.
+// Transfigured gems are listed under the ordinary skill with a discriminator.
 //
-//go:embed skills.tsv
-var skillTemplates string
-
-//go:embed jewel-options.tsv
-var jewelOptions string
+//go:embed gems.tsv
+var gemRows string
 
 //go:embed variants.tsv
 var variantRows string
@@ -44,7 +41,7 @@ var stats = make(map[string]mapping)
 var sourcesByStat = make(map[string][]string)
 
 func (m Mod) TradeSources() []string {
-	if m.Kind == "explicit" || len(m.IDs) != 1 || m.CandidateID != "" || len(m.Parts) != 0 {
+	if m.Kind == "explicit" || len(m.IDs) != 1 || m.CandidateID != "" {
 		return nil
 	}
 	stat, ok := strings.CutPrefix(m.IDs[0], m.Kind+".")
@@ -73,10 +70,40 @@ type literalTemplate struct {
 var templateNumber = regexp.MustCompile(`[+-]?(?:#|[0-9]+(?:\.[0-9]+)?)`)
 var literals = make(map[string][]literalTemplate)
 var variantIDs = make(map[[3]string]bool)
+var transfigured = make(map[string][2]string)
+
+// TradeType returns the searchable base and its optional discriminator.
+func (it Item) TradeType() (name, discriminator string) {
+	if gem, ok := transfigured[it.Base]; ok {
+		return gem[0], gem[1]
+	}
+	if gem, ok := transfigured[it.VaalOf]; ok {
+		return it.Base, gem[1]
+	}
+	switch it.Base {
+	case "Map", "Blighted Map", "Blight-ravaged Map":
+		return "Map", "map"
+	}
+	return it.Base, ""
+}
+
+// These uniques draw every other explicit modifier from a pool.
+var pooledUniques = map[string]bool{
+	"Watcher's Eye": true, "Sublime Vision": true, "Megalomaniac": true, "Precursor's Emblem": true, "The Balance of Terror": true,
+	"That Which Was Taken": true, "Impossible Escape": true, "Forbidden Flame": true, "Forbidden Flesh": true,
+}
 
 func (it Item) Variant(m Mod) bool {
-	if it.Rarity != "Unique" || (m.Kind != "explicit" && m.Kind != "desecrated") || len(m.IDs) == 0 {
+	if it.Rarity != "Unique" || m.Kind != "explicit" || len(m.IDs) == 0 {
 		return false
+	}
+	if pooledUniques[it.Name] {
+		switch m.IDs[0] {
+		// Watcher's Eye always has increased maximum Energy Shield, Life and Mana.
+		case "explicit.stat_2482852589", "explicit.stat_983749596", "explicit.stat_2748665614":
+			return false
+		}
+		return true
 	}
 	if it.Category() == "Jewel" && strings.Contains(m.IDs[0], "|") {
 		return true
@@ -96,7 +123,7 @@ func init() {
 	}
 	loadStats(statTemplates)
 	for _, match := range stats {
-		if len(match.ids) != 1 || strings.Contains(match.flags, ":") {
+		if len(match.ids) != 1 {
 			continue
 		}
 		id := match.ids[0]
@@ -109,9 +136,11 @@ func init() {
 		slices.Sort(ids)
 		sourcesByStat[stat] = slices.Compact(ids)
 	}
-	loadStats(jewelOptions)
-	loadStats(skillTemplates)
 	indexLiterals()
+	for line := range strings.Lines(gemRows) {
+		f := strings.Split(strings.TrimSpace(line), "\t")
+		transfigured[f[0]] = [2]string{f[1], f[2]}
+	}
 	for line := range strings.Lines(variantRows) {
 		f := strings.Split(strings.TrimSpace(line), "\t")
 		if len(f) == 3 {
@@ -220,33 +249,15 @@ func (m *Mod) resolve(it *Item) {
 		pattern = strings.Join(strings.Fields(pattern), " ")
 	}
 	lookup := func(kind string) (mapping, bool) {
-		// Keystone names can also occur on equipment with a different trade ID.
-		if it.Rarity == "Unique" && it.Category() == "Jewel" && m.Kind == "explicit" {
-			// Advanced descriptions can include the names of the roll endpoints.
-			label := m.Text
-			if strings.Contains(label, "(") {
-				label = strings.TrimSpace(namedRange.ReplaceAllString(label, ""))
-			}
-			if exact, ok := stats[number.ReplaceAllString(label, "#")+"\tjewel.explicit"]; ok {
-				m.Text = label
-				return exact, true
-			}
-		}
-		if it.weapon() {
-			if exact, ok := m.lookup(pattern, "weapon."+kind); ok {
+		if scope := it.localScope(); scope != "" {
+			if exact, ok := m.lookup(pattern, scope+kind); ok {
 				return exact, true
 			}
 		}
 		return m.lookup(pattern, kind)
 	}
 	match, ok := lookup(m.Kind)
-	if !ok && m.Kind == "explicit" {
-		if match, ok = stats[pattern+"\tskill"]; ok {
-			m.Kind = "skill"
-		}
-	}
-	// Plain copies may omit the Enhancement header. Only an amulet can
-	// infer this domain here, since jewels have separate allocation IDs.
+	// Listings may omit the source of an anointment.
 	if !ok && m.Kind == "explicit" && (it.Class == "Amulets" || it.Category() == "Amulet") &&
 		(strings.HasPrefix(pattern, "Allocates ") || strings.HasPrefix(pattern, "Активирует ")) {
 		if match, ok = lookup("enchant"); ok {
@@ -260,13 +271,6 @@ func (m *Mod) resolve(it *Item) {
 		return
 	}
 	m.IDs = match.ids
-	if _, parts, ok := strings.Cut(match.flags, ":"); ok {
-		m.Parts = strings.Split(parts, ",")
-		if len(m.IDs) != 1 || len(m.Parts) != len(m.Rolls) {
-			m.IDs, m.Parts = nil, nil
-		}
-		return
-	}
 	m.Better = 1
 	if strings.HasPrefix(match.flags, "-1") {
 		m.Better = -1
@@ -276,8 +280,6 @@ func (m *Mod) resolve(it *Item) {
 	}
 	m.Invert = strings.Contains(match.flags, "i")
 	m.Decimal = strings.Contains(match.flags, "d")
-	m.AutoSelect = strings.Contains(match.flags, "a")
-	m.CharmSlot = strings.Contains(match.flags, "c")
 	for _, roll := range m.Rolls {
 		if roll.Value != float64(int64(roll.Value)) {
 			m.Decimal = true
@@ -300,7 +302,6 @@ func (m *Mod) resolve(it *Item) {
 			m.Better = -m.Better
 		}
 		m.Value = &v
-	case len(m.Rolls) > 0:
-		m.IDs = nil
 	}
+	// Several independent rolls have no single number. Search for the modifier itself.
 }

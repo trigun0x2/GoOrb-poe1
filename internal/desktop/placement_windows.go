@@ -34,7 +34,7 @@ func gameArea(hwnd uintptr, monitor rect, origin point) rect {
 	return area
 }
 
-// PoE 2's side panel is about 986 pixels wide at 1600 pixels of client height.
+// The side panel of the game is about 986 pixels wide at 1600 pixels of client height.
 // Choose the side once, from the item position before the clipboard round trip.
 func panelX(area rect, origin point, panelWidth int32) int32 {
 	inset := min(((area.Bottom-area.Top)*986+800)/1600, area.Right-area.Left-panelWidth)

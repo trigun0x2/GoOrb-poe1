@@ -114,7 +114,7 @@ func TestLogin(t *testing.T) {
 					body = `{"name":"Тест#1234"}`
 					if tc.name == "redirect" {
 						resp.StatusCode = 307
-						resp.Header.Set("Location", "https://www.pathofexile.com/api/trade2")
+						resp.Header.Set("Location", "https://www.pathofexile.com/api/trade")
 					}
 					if tc.name == "invalid profile" {
 						body = `{"name":"bad\u0000profile"}`

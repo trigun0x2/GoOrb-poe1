@@ -19,7 +19,6 @@ type Row struct {
 	ids                       []string
 	sources                   []string
 	anySource                 bool
-	part                      string
 	Range                     *[2]float64
 	AllowZeroMin              bool
 	Better                    int
@@ -40,15 +39,11 @@ func (r Row) Default(upper bool) string {
 
 func (r Row) Available() bool { return r.group != "" || len(r.ids) > 0 }
 func (r Row) Numeric() bool   { return r.Available() && r.value != nil }
-func (r Row) Local() bool     { return r.part != "" }
 
 // ColumnKey deliberately excludes the translated label, roll and search bounds.
 func (r Row) ColumnKey() string {
 	if !r.Numeric() {
 		return ""
-	}
-	if r.Local() {
-		return r.ids[0] + ":" + r.part
 	}
 	if r.key != "" {
 		return r.key
@@ -59,7 +54,7 @@ func (r Row) ColumnKey() string {
 func (r Row) RollText(v float64) string {
 	s := format(v)
 	switch r.ColumnKey() {
-	case "quality", "crit", "block", totalFire, totalCold, totalLightning, totalAllRes, increasedES, totalElemental, totalChaos, totalSpeed, "map_iir", "map_packsize", "map_rare_monsters", "map_magic_monsters", "map_bonus":
+	case "quality", "crit", "block", totalFire, totalCold, totalLightning, totalAllRes, increasedES, totalElemental, totalChaos, totalSpeed, "map_iiq", "map_iir", "map_packsize", "map_bonus", moreMaps, moreScarabs, moreCurrency, moreCards:
 		return s + "%"
 	}
 	// Equipment rows can mention estimated DPS at (20%) quality.

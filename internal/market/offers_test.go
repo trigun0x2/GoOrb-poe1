@@ -78,7 +78,7 @@ func TestOffersLimits(t *testing.T) {
 }
 
 func TestOffersRetryFetch(t *testing.T) {
-	const base = "https://www.pathofexile.com/api/trade2"
+	const base = "https://www.pathofexile.com/api/trade"
 	c := New()
 	calls := 0
 	c.http.Transport = roundTrip(func(req *http.Request) (*http.Response, error) {
@@ -88,7 +88,7 @@ func TestOffersRetryFetch(t *testing.T) {
 		calls++
 		code, raw := 200, `{"id":"a","result":["x","y"]}`
 		if calls > 1 {
-			if req.Method != "GET" || req.URL.Path != "/api/trade2/fetch/x,y" {
+			if req.Method != "GET" || req.URL.Path != "/api/trade/fetch/x,y" {
 				t.Errorf("repeated search: %s", req.URL)
 			}
 			if calls == 2 {

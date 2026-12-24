@@ -125,7 +125,7 @@ func (a *application) start(opts Options) error {
 	if err != nil {
 		return err
 	}
-	dir = filepath.Join(dir, "GoOrb")
+	dir = filepath.Join(dir, "GoOrb-PoE1") // GoOrb for Path of Exile 2 uses its own folder.
 	a.cfg, err = config.Load(filepath.Join(dir, "config.json"))
 	if err != nil {
 		return err

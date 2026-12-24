@@ -1,6 +1,8 @@
 package trade
 
 import (
+	"strings"
+
 	"github.com/ward-sentry/GoOrb/internal/item"
 )
 
@@ -15,9 +17,7 @@ const (
 	IncludedInDefence   HideReason = "included in defence"
 	IncludedInEquipment HideReason = "included in equipment"
 	IncludedInTotal     HideReason = "included in total"
-	LowSkillLevel       HideReason = "low skill level"
 	CommonAnointment    HideReason = "common anointment"
-	UniqueRune          HideReason = "unique rune"
 	MapModifier         HideReason = "map modifier"
 	BaseModifier        HideReason = "crafting base modifier"
 	SecondaryProperty   HideReason = "secondary property"
@@ -37,31 +37,18 @@ func (s Search) modifierVisibility(m item.Mod, r Row, used HideReason) HideReaso
 		return Visible
 	}
 	if it.Rarity == "Unique" {
-		switch m.Kind {
-		case "rune":
-			if it.Name == "Morior Invictus" || it.Name == "Darkness Enthroned" || m.IDs[0] == "rune.stat_1933674044" {
-				return Visible
-			}
-			return UniqueRune
-		case "implicit":
-			if category == "jewel" || category == "map.tablet" {
-				return Visible
-			}
+		if m.Kind == "implicit" && strings.HasPrefix(category, "jewel") {
+			return Visible
 		}
 	}
 	if used != Visible {
 		return used
 	}
-	if s.CraftBase && (m.Kind == "rune" || m.Kind == "implicit" && it.Fractured) {
+	if s.CraftBase && m.Kind == "implicit" && it.Fractured {
 		return BaseModifier
 	}
-	if !s.exactSearch() {
-		if m.Kind == "skill" && r.Numeric() && r.Original() < skillThreshold {
-			return LowSkillLevel
-		}
-		if ordinaryAnoint(it, m) {
-			return CommonAnointment
-		}
+	if !s.exactSearch() && ordinaryAnoint(it, m) {
+		return CommonAnointment
 	}
 	if it.Rarity == "Unique" && (m.Kind == "implicit" || m.Kind == "explicit") && r.Range == nil {
 		return FixedUnique

@@ -207,11 +207,11 @@ func threshold(r *trade.Row, fallback string) string {
 	}
 }
 
-func (u *overlay) drawWaystoneHeader(y int) {
+func (u *overlay) drawMapHeader(y int) {
 	active, total := 0, 0
 	for i := range u.search.Rows {
 		r := &u.search.Rows[i]
-		if r.Kind == "waystone" && r.Available() {
+		if r.Kind == "map" && r.Available() {
 			total++
 			if r.Enabled {
 				active++
@@ -219,21 +219,21 @@ func (u *overlay) drawWaystoneHeader(y int) {
 		}
 	}
 	arrow, tint := chevronDown, uintptr(dim)
-	if u.showWaystone {
+	if u.showMap {
 		arrow = chevronUp
 	}
 	if active > 0 {
 		tint = mint
 	}
 	u.rounded(margin, y+2, width-2*margin, 28, panel)
-	u.text(margin+12, y+2, 300, 28, 3, white, u.search.Item.Language.Text("Waystone properties", "Свойства путевого камня"), false)
+	u.text(margin+12, y+2, 300, 28, 3, white, u.search.Item.Language.Text("Map properties", "Свойства карты"), false)
 	u.text(width-margin-90, y+2, 54, 28, 5, tint, fmt.Sprintf("%d / %d", active, total), true)
 	u.text(width-margin-32, y+2, 24, 28, navigationFont, tint, arrow, true)
 }
 
 func (u *overlay) drawRow(l *filterLine) {
-	if l.index == waystoneHeader {
-		u.drawWaystoneHeader(l.top)
+	if l.index == mapHeader {
+		u.drawMapHeader(l.top)
 		return
 	}
 	r := &u.search.Rows[l.index]
@@ -304,7 +304,7 @@ func (u *overlay) drawRow(l *filterLine) {
 		l.tooltip = firstClipped || tailClipped
 	}
 	// Mods can add the original roll ranges or an affix name.
-	if r.Local() || u.showMods && r.SourceText != "" && (r.SourceText != r.Label || r.Source != "" && !r.Variant) {
+	if u.showMods && r.SourceText != "" && (r.SourceText != r.Label || r.Source != "" && !r.Variant) {
 		l.tooltip = true
 	}
 	u.fill(margin-4, y+l.height-1, width-2*margin+8, 1, lineColor)
@@ -341,7 +341,7 @@ func (u *overlay) drawFullLabel(l filterLine) {
 	}
 	box := u.area(labelLeft, l.top+5, end-labelLeft, 20)
 	selectObject.Call(u.dc, u.fonts[5])
-	source := (r.Local() || u.showMods) && r.SourceText != ""
+	source := u.showMods && r.SourceText != ""
 	label := r.Label
 	if source {
 		label = r.SourceText

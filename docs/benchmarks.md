@@ -2,6 +2,8 @@
 
 # Как измеряли производительность
 
+> Замеры сделаны на исходной версии GoOrb для Path of Exile 2. Для версии PoE 1 они не повторялись.
+
 19 декабря 2026 года · Windows 10 x64, сборка 19044 · AMD Ryzen 7 7800X3D · Go 1.27.5, CGO отключён · Node.js 24.14.1, Vitest 4.1.11. Во время проверки был запущен клиент PoE 2.
 
 ## Локальный разбор предмета
@@ -141,13 +143,12 @@ try {
 ### Дополнительные проверки
 
 - Для `go test -race ./...` включите `CGO_ENABLED=1` и укажите в `CC` совместимый MinGW-w64 или LLVM-MinGW.
-- Для проверки сети установите `GOORB_MARKET_TEST=1` на время `go test ./internal/market -run TestLiveScout -count=1 -v`. Тест обращается к PoE2Scout.
+- Для проверки сети установите `GOORB_MARKET_TEST=1` на время `go test ./internal/market -run TestLiveNinja -count=1 -v`. Тест обращается к серверам GGG и poe.ninja.
 - Для профиля CPU используйте `go test ./internal/item -run '^$' -bench BenchmarkParse -cpuprofile parse.prof -o item.test.exe`, затем `go tool pprof -top item.test.exe parse.prof`.
 
 ### Обновление встроенных ресурсов
 
-- **Уникальные самоцветы.** Сохраните ответы [EN](https://www.pathofexile.com/api/trade2/data/stats) и [RU](https://ru.pathofexile.com/api/trade2/data/stats) в `en.json` и `ru.json`. Обновите [варианты свойств](../internal/item/jewel-options.tsv) командой `go run ./tools jewels en.json ru.json` и проверьте их через `go test ./internal/item ./internal/trade -run 'Jewel|PaleSovereign'`.
 - **Значок.** [Скрипт PowerShell](../tools/build-icon.ps1) создаёт ICO и `internal/desktop/icon_windows_amd64.syso` из [исходного PNG](../internal/desktop/assets/goorb.png). Выполните `.\tools\build-icon.ps1` после смены картинки. Для обновления метаданных без пересоздания ICO запустите `.\tools\build-resources.ps1`.
 - **Справочники EN и RU.** Сборка использует готовые таблицы в [internal/item](../internal/item). После обновления таблиц проверьте изменения через `git diff` и запустите [локальный аудит](development.md#offline-catalog-audit).
-- **Валюты.** [Справочник](../internal/market/exchange.tsv) использует английские названия и идентификаторы из Filters и Currencies/ByCategory [PoE2Scout](https://api.poe2scout.com/swagger). Для категории `currency` поле `IconUrl` указывает на PNG с `web.poecdn.com`. [Таблица иконок](../internal/desktop/currency_windows.go) сопоставляет торговые ID и английские названия с файлами в [assets/currency](../internal/desktop/assets/currency). У некоторых сфер один рисунок для нескольких рангов.
+- **Валюты.** [Справочник](../internal/market/exchange.tsv) и словари создаёт [генератор](development.md#updating-the-dictionaries). [Таблица иконок](../internal/desktop/currency_windows.go) сопоставляет торговые ID и английские названия с файлами в [assets/currency](../internal/desktop/assets/currency). У некоторых сфер один рисунок для нескольких рангов.
 - **Шрифты.** [Montserrat Regular и SemiBold](https://github.com/JulietaUla/Montserrat/tree/555facfb2a18c72c3c0380f0d9c0f060453a9058/fonts/ttf) загружаются в память процесса. Сохраните [SIL OFL 1.1](../internal/desktop/assets/montserrat/OFL.txt) вместе с файлами шрифтов. Команда `.\GoOrb.exe -licenses` показывает лицензии GoOrb, Go и Montserrat.

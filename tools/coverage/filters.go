@@ -11,7 +11,7 @@ import (
 )
 
 func (a *audit) lost(it item.Item, source, key, context, kind, text, reason string) bool {
-	kind = strings.TrimPrefix(strings.TrimPrefix(kind, "weapon."), "jewel.")
+	kind = strings.TrimPrefix(kind, "weapon.")
 	mod := it.ParseMod(text, item.Mod{Kind: kind})
 	if len(mod.IDs) == 0 {
 		return false
@@ -26,11 +26,8 @@ func probe(context, text, lang string) (item.Item, string) {
 	if !ok {
 		kind = context
 	}
-	switch group {
-	case "weapon":
-		header = "Item Class: Two Hand Swords\nRarity: Rare\nAudit\nHoly Longsword"
-	case "jewel":
-		header = "Item Class: Jewels\nRarity: Unique\nPale Sovereign's Demand\nDiamond"
+	if group == "weapon" {
+		header = "Item Class: Two Hand Swords\nRarity: Rare\nAudit\nLion Sword"
 	}
 	if lang == "ru" {
 		header = strings.NewReplacer("Item Class:", "Класс предмета:", "Rarity: Rare", "Редкость: Редкий", "Rarity: Unique", "Редкость: Уникальный").Replace(header)
@@ -54,21 +51,9 @@ func checkFilter(it item.Item, expected []string) string {
 	s := trade.New(it)
 	s.SetBounds(trade.BoundExact)
 	m := it.Mods[0]
-	seen := map[string]bool{}
 	for i := range s.Rows {
 		r := &s.Rows[i]
 		r.Enabled = r.Kind == m.Kind && r.SourceText == m.Raw
-		if r.Enabled && len(m.Parts) > 0 {
-			key := r.ColumnKey()
-			if !r.Local() || key == "" || seen[key] || len(seen) >= len(m.Rolls) ||
-				r.Original() != m.Rolls[len(seen)].Value || r.Min == "" || r.Min != r.Max {
-				return "invalid local component: " + key
-			}
-			seen[key] = true
-		}
-	}
-	if len(seen) != len(m.Parts) {
-		return "missing local component"
 	}
 	data, err := s.Payload()
 	if err != nil {
@@ -91,9 +76,6 @@ func checkFilter(it item.Item, expected []string) string {
 	for _, g := range payload.Query.Stats {
 		for _, f := range g.Filters {
 			ids = append(ids, f.ID)
-			if len(m.Parts) > 0 && (f.Value.Min != nil || f.Value.Max != nil) {
-				return "component bounds sent to Trade"
-			}
 			if m.Value != nil {
 				v := *m.Value
 				if m.Invert {
@@ -113,7 +95,7 @@ func checkFilter(it item.Item, expected []string) string {
 
 func (a *audit) builtins() error {
 	seen := map[string]bool{}
-	for _, name := range []string{"stats.tsv", "jewel-options.tsv"} {
+	for _, name := range []string{"stats.tsv"} {
 		rows, err := read("internal/item/" + name)
 		if err != nil {
 			return err

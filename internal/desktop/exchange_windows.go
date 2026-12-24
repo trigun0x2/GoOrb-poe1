@@ -25,7 +25,7 @@ const (
 	exchangeHeight     = exchangeFoot + 52
 )
 
-var symbols = [3]string{"Ex", "Chaos", "Div"}
+var symbols = [3]string{"Chaos", "Div", "Ex"}
 
 type exchangePanel struct {
 	client         *market.Client
@@ -141,10 +141,10 @@ func (a *application) finishEdit(commit bool) {
 // Use a stable reference for the best-rate highlight, regardless of which
 // currency the player checked previously.
 func (a *application) exchangeRates(buy bool, now time.Time) [3]market.Rate {
-	base := 0 // Exalted
+	base := 0 // Chaos
 	if a.ui.exchange == market.Units[0] {
 		base = 1
-	} // Chaos
+	} // Divine
 	e := &a.root().exchange
 	return e.history.Compare(e.book, a.leagues.Name(), a.ui.exchange, base, buy, now)
 }
@@ -318,7 +318,7 @@ func (a *application) drawExchange() {
 		if unit == u.exchange {
 			fg = dim
 		}
-		label := tr(unit, [3]string{"Сфера возвышения", "Сфера хаоса", "Божественная сфера"}[i])
+		label := tr(unit, [3]string{"Сфера хаоса", "Божественная сфера", "Сфера возвышения"}[i])
 		left := margin + 7
 		left += u.drawCurrencyIcon(currencyFor(unit), left, y, exchangeRow, 23)
 		font := 3

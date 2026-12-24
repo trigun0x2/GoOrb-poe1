@@ -1,0 +1,25 @@
+Item Class: Skill Gems
+Rarity: Gem
+Arc
+--------
+Vaal, Spell, Chaining, Lightning
+Level: 20 (Max)
+Cost: 25 Mana
+Quality: +20% (augmented)
+--------
+Requirements:
+Level: 70
+Int: 155
+--------
+An arc of lightning reaches from the caster to a targeted enemy.
+--------
+Deals 100 to 200 Lightning Damage
+--------
+Vaal Arc
+--------
+Souls Per Use: 25
+Can Store 1 Use
+--------
+A shocking arc of lightning.
+--------
+Corrupted

@@ -21,5 +21,5 @@ async function update(url, id, pattern) {
     // The local snapshot stays visible offline.
   }
 }
-update('https://raw.githubusercontent.com/ward-sentry/GoOrb/master/docs/downloads.svg', 'downloads', />(\d+)<\/tspan>/)
-update('https://api.github.com/repos/ward-sentry/GoOrb/releases/latest', 'version', /"tag_name"\s*:\s*"(v\d+\.\d+\.\d+)"/)
+update('https://raw.githubusercontent.com/trigun0x2/GoOrb-poe1/master/docs/downloads.svg', 'downloads', />(\d+)<\/tspan>/)
+update('https://api.github.com/repos/trigun0x2/GoOrb-poe1/releases/latest', 'version', /"tag_name"\s*:\s*"(v\d+\.\d+\.\d+)"/)

@@ -150,11 +150,11 @@ func (a *application) applyStash(e stashEntry) {
 	}
 	tr := a.language().Text
 	if root.chat != chatClosed {
-		p.err = tr("Close the panel, press Esc in PoE 2 and retry", "Закрой панель, нажми Esc в PoE 2 и повтори")
+		p.err = tr("Close the panel, press Esc in PoE and retry", "Закрой панель, нажми Esc в PoE и повтори")
 		return
 	}
 	if p.game == 0 || p.game != root.game || !isGame(p.game) || foreground() != p.game {
-		p.err = tr("Focus PoE 2 first", "Вернись в PoE 2")
+		p.err = tr("Focus PoE first", "Вернись в PoE")
 		return
 	}
 	keys := stashInput(e.Regex)

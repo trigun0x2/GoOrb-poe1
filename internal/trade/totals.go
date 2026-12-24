@@ -37,7 +37,6 @@ var totalSources = map[string][]string{
 	"538848803": {totalStrength, totalDexterity}, "1535626285": {totalStrength, totalIntelligence},
 	"2300185227": {totalDexterity, totalIntelligence},
 	"1379411836": {totalAllAttrs, totalStrength, totalDexterity, totalIntelligence},
-	"2897413282": {totalAllAttrs, totalStrength, totalDexterity, totalIntelligence},
 	"3489782002": {totalES}, "4052037485": {totalES}, "2482852589": {increasedES},
 	"3372524247": {totalFire}, "4220027924": {totalCold}, "1671376347": {totalLightning},
 	"2915988346": {totalFire, totalCold}, "3441501978": {totalFire, totalLightning},
@@ -48,8 +47,8 @@ var totalSources = map[string][]string{
 }
 
 type statTotals struct {
-	raw                         map[string]statSpan
-	speedExplicit, chaosNonRune bool
+	raw           map[string]statSpan
+	speedExplicit bool
 }
 
 func (t *statTotals) add(m item.Mod) []string {
@@ -63,10 +62,7 @@ func (t *statTotals) add(m item.Mod) []string {
 	v := signedSpan(m)
 	for _, id := range ids {
 		t.raw[id] = t.raw[id].plus(v)
-		switch id {
-		case totalChaos:
-			t.chaosNonRune = t.chaosNonRune || m.Kind != "rune"
-		case totalSpeed:
+		if id == totalSpeed {
 			t.speedExplicit = t.speedExplicit || m.Kind != "implicit"
 		}
 	}
@@ -79,9 +75,9 @@ func (t *statTotals) add(m item.Mod) []string {
 func (t statTotals) value(id string) statSpan {
 	switch id {
 	case totalLife:
-		return t.raw[totalLife].plus(t.raw[totalStrength].times(2))
+		return t.raw[totalLife].plus(t.raw[totalStrength].times(0.5))
 	case totalMana:
-		return t.raw[totalMana].plus(t.raw[totalIntelligence].times(2))
+		return t.raw[totalMana].plus(t.raw[totalIntelligence].times(0.5))
 	case totalElemental:
 		return t.raw[totalFire].plus(t.raw[totalCold]).plus(t.raw[totalLightning])
 	case totalAllRes:
@@ -129,11 +125,7 @@ func (s *Search) addTotals(t statTotals, sources []contribution) {
 	for _, id := range []string{totalFire, totalCold, totalLightning} {
 		present[id] = present[totalElemental]
 	}
-	chaosReason := SecondaryProperty
-	if t.chaosNonRune {
-		chaosReason = Visible
-	}
-	add(totalChaos, tr("Total chaos resistance", "Сопротивление хаосу"), t.chaosNonRune, chaosReason)
+	add(totalChaos, tr("Total chaos resistance", "Сопротивление хаосу"), true, Visible)
 	str, dex, intel := t.raw[totalStrength].value, t.raw[totalDexterity].value, t.raw[totalIntelligence].value
 	if t.raw[totalAllAttrs].value > 0 && str == dex && dex == intel {
 		add(totalAllAttrs, tr("All attributes", "Все характеристики"), false, Visible)

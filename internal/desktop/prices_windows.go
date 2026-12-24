@@ -22,7 +22,7 @@ func (a *application) sortedListings(rows []trade.Listing) []trade.Listing {
 	rates := map[currencySymbol]float64{}
 	if useRates {
 		for _, name := range market.Units {
-			rates[currencyFor(name)] = h.ExaltedValue(a.leagues.Name(), name)
+			rates[currencyFor(name)] = h.ChaosValue(a.leagues.Name(), name)
 		}
 	}
 	groups := make(map[currencySymbol][]int)
@@ -191,18 +191,18 @@ func (a *application) drawEstimate(compact bool) {
 	if p.quote.Price == 0 {
 		note := p.note
 		if p.loading {
-			note = "GET /ByCategory · " + market.ScoutHost + " · " + elapsedLabel(lang, time.Since(p.quoteStarted))
+			note = "GET /overviews · " + market.NinjaHost + " · " + elapsedLabel(lang, time.Since(p.quoteStarted))
 		} else if !p.quote.Fetched.IsZero() {
 			note = lang.Text("No price estimate", "Нет оценки цены")
 		}
 		if note == "" {
-			note = lang.Text("Hover listings for PoE2Scout estimate", "Оценка PoE2Scout при наведении на лоты")
+			note = lang.Text("Hover listings for poe.ninja estimate", "Оценка poe.ninja при наведении на лоты")
 		}
 		u.text(x, 62, w, 18, 6, dim, note, false)
 		return
 	}
-	u.drawPrice(x, 62, 108, 18, fmt.Sprintf("%.5g", p.quote.Price), "exalted", 0xffdf80)
-	u.text(x+108, 62, 80, 18, 2, dim, "PoE2Scout", false)
+	u.drawPrice(x, 62, 108, 18, fmt.Sprintf("%.5g", p.quote.Price), "chaos", 0xffdf80)
+	u.text(x+108, 62, 80, 18, 2, dim, "poe.ninja", false)
 	if !compact && len(p.quote.History) > 0 {
 		prev := p.quote.History[0]
 		change := (p.quote.Price/prev.Price - 1) * 100

@@ -35,7 +35,7 @@ func TestCacheSettings(t *testing.T) {
 		t.Fatal("unexpected reuse or missing visible quote")
 	}
 	a.settingsKey(vkSpace, false)
-	if a.leagues.DisabledCaches.Exchange || !a.leagues.DisabledCaches.Scout {
+	if a.leagues.DisabledCaches.Exchange || !a.leagues.DisabledCaches.Ninja {
 		t.Fatal(a.leagues.DisabledCaches)
 	}
 	a.settingsKey(vkEscape, false)
@@ -46,13 +46,13 @@ func TestCacheSettings(t *testing.T) {
 
 func TestPriceOrder(t *testing.T) {
 	a := application{leagues: config.Leagues{Selected: "Standard"}}
-	rows := []trade.Listing{{Amount: 425, Currency: "divine"}, {Amount: 439, Currency: "divine", Seller: "own"}, {Amount: 10, Currency: "exalted"}, {Amount: 435, Currency: "divine", Seller: "friend"}, {Amount: 435, Currency: "divine", Seller: "other"}}
+	rows := []trade.Listing{{Amount: 425, Currency: "divine"}, {Amount: 439, Currency: "divine", Seller: "own"}, {Amount: 10, Currency: "chaos"}, {Amount: 435, Currency: "divine", Seller: "friend"}, {Amount: 435, Currency: "divine", Seller: "other"}}
 	a.setHits(rows)
 	hits := a.prices.hits
 	if hits[1].Seller != "friend" || hits[2].Amount != 10 || hits[3].Seller != "other" || hits[4].Seller != "own" || rows[1].Amount != 439 {
 		t.Fatal(hits, rows)
 	}
-	a.exchange.history = market.History{Hour: time.Now().UTC().Truncate(time.Hour).Add(-time.Hour), Rates: map[string]map[string][3]float64{"Standard": {"Metadata/Items/Currency/CurrencyModValues": {300}}}}
+	a.exchange.history = market.History{Hour: time.Now().UTC().Truncate(time.Hour).Add(-time.Hour), Rates: map[string]map[string][3]float64{"Standard": {"Divine Orb": {300}}}}
 	a.setHits(rows)
 	if a.prices.hits[0].Amount != 10 {
 		t.Fatal("expected current exchange rate")
@@ -85,7 +85,7 @@ func TestDisableExchangeReusesOnlyManualRates(t *testing.T) {
 }
 
 func TestZeroPackSizeSlider(t *testing.T) {
-	s := trade.New(item.Item{Class: "Waystones", MapTier: 15, Waystone: []item.WaystoneProperty{{Name: "Pack Size", Value: 0}}})
+	s := trade.New(item.Item{Class: "Maps", MapTier: 15, Map: []item.MapProperty{{Name: "Monster Pack Size", Value: 0}}})
 	scale := scaleFor(s.Rows[1])
 	if scale.low != 0 || scale.high <= 0 || scale.pixel(0) != sliderLeft {
 		t.Fatal(scale)

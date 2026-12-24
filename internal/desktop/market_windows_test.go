@@ -50,7 +50,7 @@ func TestLeagueSelection(t *testing.T) {
 	}
 	a.ui.search.Item = item.Item{Rarity: "Currency", Base: "Divine Orb"}
 	if a.priceQuery() != (market.Query{}) {
-		t.Fatal("custom league sent to Scout")
+		t.Fatal("custom league sent to poe.ninja")
 	}
 	a.marketResult(marketResult{err: context.DeadlineExceeded})
 	if !a.leagueOffline || a.leagues.Name() != "Custom" || !a.retryLeagues.After(time.Now()) {
@@ -161,7 +161,7 @@ func TestHover(t *testing.T) {
 	a.priceHover(110, y)
 	a.startPrice()
 	if !strings.Contains(a.prices.link, "/HC%20Season?q=") || a.prices.loading {
-		t.Fatal("wrong league or rare sent to Scout")
+		t.Fatal("wrong league or rare sent to poe.ninja")
 	}
 	a.priceHover(margin+10, u.tradeTop()+12)
 	choosePriceOption(t, &a, listingMenu, 1)

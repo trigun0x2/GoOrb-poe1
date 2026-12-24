@@ -13,10 +13,23 @@ import (
 )
 
 func TestExchangeCatalogue(t *testing.T) {
-	for _, name := range []string{"Divine Orb", "Chaos Orb", "Exalted Orb", "Essence of Ice", "Lesser Adept Rune", "Uncut Skill Gem (Level 19)"} {
-		it, e := item.Parse("Item Class: Stackable Currency\nRarity: Currency\n" + name + "\n--------\nStack Size: 7/10")
-		if e != nil || ExchangeItem(it) != name {
-			t.Fatal(name, it, e)
+	for _, raw := range []string{
+		"Item Class: Stackable Currency\nRarity: Currency\nDivine Orb\n--------\nStack Size: 7/10",
+		"Item Class: Stackable Currency\nRarity: Currency\nDeafening Essence of Woe",
+		"Item Class: Map Fragments\nRarity: Normal\nSimulacrum",
+		"Item Class: Divination Cards\nRarity: Divination Card\nThe Doctor",
+		"Класс предмета: Валюта\nРедкость: Валюта\nСфера хаоса",
+	} {
+		it, err := item.Parse(raw)
+		if name := ExchangeItem(it); err != nil || name == "" || !HasHistoryID(name) {
+			t.Error(raw, name, err)
+		}
+	}
+	for name, id := range map[string]string{
+		"Chaos Orb": "Metadata/Items/Currency/CurrencyRerollRare", "Divine Orb": "Metadata/Items/Currency/CurrencyModValues", "Exalted Orb": "Metadata/Items/Currency/CurrencyAddModToRare",
+	} {
+		if exchangeNames[id] != name {
+			t.Error(name, exchangeNames[id])
 		}
 	}
 	if ExchangeItem(item.Item{Base: "Ruby Ring", Rarity: "Rare"}) != "" {
@@ -24,71 +37,19 @@ func TestExchangeCatalogue(t *testing.T) {
 	}
 }
 
-func TestConquerorsExchange(t *testing.T) {
-	const clipboard = `Item Class: Stackable Currency
-Rarity: Currency
-Bloodvial of Eldra
---------
-Stack Size: 4/20
-Minimum Modifier Level: 65
---------
-Applies a Bloodmark in place of a suffix modifier of your choice
-on an Armour Item
---------
-Right click this item then left click an armour or belt to apply it.
-Shift click to unstack.`
-	const body = `{"next_change_id":1797771600,"markets":[
-		{"league":"Season","market_pair":["Metadata/Items/Currency/ConquerorsReforgeEzomyte","Metadata/Items/Currency/CurrencyAddModToRare"],"volume_traded":{"Metadata/Items/Currency/ConquerorsReforgeEzomyte":427,"Metadata/Items/Currency/CurrencyAddModToRare":41362}},
-		{"league":"Season","market_pair":["Metadata/Items/Currency/CurrencyRerollRare","Metadata/Items/Currency/ConquerorsReforgeEzomyte"],"volume_traded":{"Metadata/Items/Currency/CurrencyRerollRare":18471,"Metadata/Items/Currency/ConquerorsReforgeEzomyte":2341}},
-		{"league":"Season","market_pair":["Metadata/Items/Currency/CurrencyModValues","Metadata/Items/Currency/ConquerorsReforgeEzomyte"],"volume_traded":{"Metadata/Items/Currency/CurrencyModValues":107,"Metadata/Items/Currency/ConquerorsReforgeEzomyte":269}}
-	]}`
-	hour := time.Unix(1797768000, 0)
-	h, err := stub(body, nil).Exchange(t.Context(), hour)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, raw := range []string{clipboard, "Класс предмета: Валюта\nРедкость: Валюта\nСосуд крови Эльдры"} {
-		it, err := item.Parse(raw)
-		name := ExchangeItem(it)
-		if err != nil || name != "Bloodvial of Eldra" || !h.HasRates("Season", name) || h.HasRates("HC Season", name) {
-			t.Fatal(name, err)
-		}
-		for _, buy := range []bool{false, true} {
-			rates := h.Compare(nil, "Season", name, 0, buy, hour)
-			for i, want := range []float64{41362.0 / 427, 18471.0 / 2341, 107.0 / 269} {
-				if rates[i].Price != want || rates[i].Via != "" {
-					t.Errorf("buy=%v, %s: got %+v, want %g per item", buy, Units[i], rates[i], want)
-				}
-			}
-		}
-	}
-	if h.HasRates("Season", "Bloodvial of Komaki") {
-		t.Fatal("unexpected quote for another bloodvial")
-	}
-}
-
-func TestExchangeMetadata(t *testing.T) {
-	for name, id := range map[string]string{
-		"Bloodvial of Komaki": "ConquerorsReforgeKarui",
-		"Bloodvial of Rithva": "ConquerorsReforgeMaraketh",
-		"Bloodvial of Sevira": "ConquerorsReforgeVampireJewellery",
-		"Камень крови Севиры": "ConquerorsReforgeVampireJewel",
-		"Метка Сайласа":       "ConquerorsBloodmoon",
-		"Sanguar Resin":       "ConquerorsReforgeWeaponModTier",
-		"Чародейский расплав (Уровень 5)": "CurrencySetKalguuranSkillGemLevel5",
-	} {
-		it, err := item.Parse("Класс предмета: Валюта\nРедкость: Валюта\n" + name)
-		if got := exchangeIDs[ExchangeItem(it)]; err != nil || got != "Metadata/Items/Currency/"+id {
-			t.Errorf("%s: got %q, %v", name, got, err)
-		}
+func TestExchangeTradeTags(t *testing.T) {
+	const body = `{"next_change_id":1797710400,"markets":[{"league":"Season","market_pair":["chaos","divine"],"volume_traded":{"chaos":1800,"divine":10}}]}`
+	h, err := stub(body, nil).Exchange(t.Context(), time.Unix(1797706800, 0))
+	if err != nil || h.ChaosValue("Season", "Divine Orb") != 180 || h.ChaosValue("Season", "Chaos Orb") != 1 || h.HasRates("Hardcore Season", "Divine Orb") {
+		t.Fatal(h, err)
 	}
 }
 
 func TestExchangeHistory(t *testing.T) {
 	hour := time.Unix(1797706800, 0)
-	const body = `{"next_change_id":1797710400,"markets":[{"league":"Season","market_pair":["Metadata/Items/Currency/CurrencyModValues","Metadata/Items/Currency/CurrencyAddModToRare"],"volume_traded":{"Metadata/Items/Currency/CurrencyModValues":10,"Metadata/Items/Currency/CurrencyAddModToRare":3090},"highest_ratio":{"unused":1}},{"league":"Season","market_pair":["Metadata/Items/Currency/CurrencyModValues","Metadata/Items/Currency/CurrencyRerollRare"],"volume_traded":{}}]}`
+	const body = `{"next_change_id":1797710400,"markets":[{"league":"Season","market_pair":["Metadata/Items/Currency/CurrencyAddModToRare","Metadata/Items/Currency/CurrencyRerollRare"],"volume_traded":{"Metadata/Items/Currency/CurrencyAddModToRare":10,"Metadata/Items/Currency/CurrencyRerollRare":3090},"highest_ratio":{"unused":1}},{"league":"Season","market_pair":["Metadata/Items/Currency/CurrencyAddModToRare","Metadata/Items/Currency/CurrencyModValues"],"volume_traded":{}}]}`
 	h, e := stub(body, func(r *http.Request) {
-		if r.URL.String() != "https://web.poecdn.com/api/currency-exchange/poe2/1797706800" || len(r.Cookies()) != 0 || r.Method != "GET" {
+		if r.URL.String() != "https://web.poecdn.com/api/currency-exchange/1797706800" || len(r.Cookies()) != 0 || r.Method != "GET" {
 			t.Fatal(r.URL)
 		}
 	}).Exchange(t.Context(), hour)
@@ -99,7 +60,7 @@ func TestExchangeHistory(t *testing.T) {
 	if r[0].Price != 309 || !r[0].Estimated || r[0].Best || r[1].Price != 0 || r[2].Price != 1 || r[2].Best {
 		t.Fatal(r)
 	}
-	if h.Compare(nil, "Season", Units[0], 1, true, hour)[2].Price != 1.0/309 || h.Compare(nil, "HC Season", Units[2], 0, false, hour)[0].Price != 0 {
+	if h.Compare(nil, "Season", Units[0], 1, true, hour)[2].Price != 1.0/309 || h.Compare(nil, "Hardcore Season", Units[2], 0, false, hour)[0].Price != 0 {
 		t.Fatal("inverse or league")
 	}
 	if _, err := stub(strings.Replace(body, "1797710400", "1797706800", 1), nil).Exchange(t.Context(), hour); err == nil {
@@ -143,7 +104,7 @@ func TestExchangeBook(t *testing.T) {
 	}
 	set(2, 0, true, "")
 	converted := h.Compare(b, "Soft", Units[2], 0, true, now)
-	if row := converted[0]; !row.ManualAt.IsZero() || row.Via != "Chaos Orb" || math.Abs(row.Price-317.75) > 1e-8 || row.Best || converted[1].Best {
+	if row := converted[0]; !row.ManualAt.IsZero() || row.Via != "Divine Orb" || math.Abs(row.Price-317.75) > 1e-8 || row.Best || converted[1].Best {
 		t.Fatal("deleted quote should fall back to a conversion, without double-counting", converted)
 	}
 	b.Prune(now.Add(ManualTTL))
@@ -162,15 +123,15 @@ func TestLiveExchange(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	r := h.Compare(nil, "Conquerors of Wraeclast", Units[2], 0, true, time.Now())
+	r := h.Compare(nil, "Standard", Units[2], 0, true, time.Now())
 	if r[0].Price <= 0 || r[1].Price <= 0 {
 		t.Fatal(r)
 	}
 	t.Log(h.Hour, len(h.Rates), r)
 	// Flag newly traded assets when checking the catalogue against a live digest.
 	known := make(map[string]bool)
-	for _, id := range exchangeIDs {
-		known[id] = true
+	for name := range exchangeItems {
+		known[name] = true
 	}
 	for _, rates := range h.Rates {
 		for id := range rates {

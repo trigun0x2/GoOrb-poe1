@@ -37,7 +37,7 @@ func (a *application) clearOffers() {
 func (a *application) setHits(rows []trade.Listing) {
 	a.setComparison(nil)
 	p := &a.prices
-	rows = a.sortedListings(a.ui.search.Refine(rows))
+	rows = a.sortedListings(rows)
 	p.scroll = min(p.scroll, max(0, len(rows)-1))
 	p.hits = rows
 	if a.parent != nil && a.ui.visible && a.ui.exchange == "" {

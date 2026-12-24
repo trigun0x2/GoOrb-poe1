@@ -55,7 +55,7 @@ type overlay struct {
 	limitHover                      bool
 	limitSide                       rect
 	collapsed, showHidden, showMods bool
-	showWaystone                    bool
+	showMap                         bool
 	alternate                       *trade.Search
 	lines                           []filterLine
 	extra, more                     bool
@@ -161,7 +161,7 @@ func (a *application) present(text string) {
 	start := time.Now()
 	it, err := item.Parse(text)
 	if err != nil {
-		a.showError(a.clientLanguage.Text(err.Error(), "В буфере нет предмета PoE 2 (RU / EN)"))
+		a.showError(a.clientLanguage.Text(err.Error(), "В буфере нет предмета PoE (RU / EN)"))
 		return
 	}
 	search := trade.New(it)
@@ -203,7 +203,7 @@ func (a *application) display(s trade.Search, status string) {
 	u.status = status
 	u.offset = 0
 	u.collapsed, u.showHidden, u.showMods = false, false, false
-	u.showWaystone = true
+	u.showMap = true
 	u.alternate = nil
 	p := cursor()
 	if a.game != 0 && s.Item.Base != "" {

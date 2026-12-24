@@ -33,9 +33,9 @@ var rarityOptions = [...]struct {
 }
 var priceCurrencies = [...]struct{ id, en, ru string }{
 	{"", "Any", "Любая"},
-	{"exalted", "Exalted", "Экзальт"},
 	{"chaos", "Chaos", "Хаос"},
 	{"divine", "Divine", "Дивайн"},
+	{"exalted", "Exalted", "Экзальт"},
 }
 
 func (u *overlay) menuButton(m priceMenu) (x, y, w int) {

@@ -1,0 +1,21 @@
+Item Class: Maps
+Rarity: Rare
+Lunar Precinct
+Map (Tier 16)
+--------
+Item Quantity: +92% (augmented)
+Item Rarity: +51% (augmented)
+Monster Pack Size: +34% (augmented)
+More Scarabs: +60% (augmented)
+Quality: +20% (augmented)
+--------
+Item Level: 84
+--------
+Monster Level: 83
+--------
+{ Prefix Modifier "Chilling" (Tier: 1) }
+Monsters deal 110(90-110)% extra Physical Damage as Cold
+{ Suffix Modifier "of Smothering" (Tier: 1) }
+Players have 60% less Recovery Rate of Life and Energy Shield
+--------
+Travel to a Map by using this in a personal Map Device. Maps can only be used once.

@@ -81,18 +81,15 @@ func (u *overlay) prepareComparison() {
 	}
 	tr := u.search.Item.Language.Text
 	labels := map[string]string{
-		"property":   tr("Properties", "Параметры"),
-		"implicit":   tr("Implicit", "Собственные свойства"),
-		"explicit":   tr("Explicit", "Явные свойства"),
-		"fractured":  tr("Fractured", "Расколотые свойства"),
-		"desecrated": tr("Desecrated", "Очернённые свойства"),
-		"enchant":    tr("Enchants", "Чары"),
-		"rune":       tr("Runes", "Руны"),
-		"crafted":    tr("Crafted", "Ремесленные свойства"),
-		"mutated":    tr("Mutated", "Мутации"),
-		"veiled":     tr("Veiled", "Завуалированные свойства"),
+		"property":  tr("Properties", "Параметры"),
+		"implicit":  tr("Implicit", "Собственные свойства"),
+		"explicit":  tr("Explicit", "Явные свойства"),
+		"fractured": tr("Fractured", "Расколотые свойства"),
+		"enchant":   tr("Enchants", "Чары"),
+		"crafted":   tr("Crafted", "Ремесленные свойства"),
+		"mutated":   tr("Foulborn", "Нечестивые свойства"),
+		"veiled":    tr("Veiled", "Завуалированные свойства"),
 	}
-	labels["skill"] = tr("Skills", "Умения")
 	if dps, ok := u.compared.PhysicalDPS(); ok {
 		u.compareLines = append(u.compareLines, comparisonLine{ListingLine: trade.ListingLine{
 			Kind: "dps", Text: tr("Physical DPS", "Физический DPS"), Value: fmt.Sprintf("%.1f", dps),
@@ -136,7 +133,7 @@ func comparisonAccent(kind string) uintptr {
 		return listingGreen
 	case "explicit", "fractured":
 		return gold
-	case "desecrated", "mutated":
+	case "mutated":
 		return 0xd2acf8
 	case "crafted", "enchant":
 		return listingBlue

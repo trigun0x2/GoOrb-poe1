@@ -70,7 +70,7 @@ func (s Search) URL(league string) (string, error) {
 		return "", err
 	}
 	query := strings.ReplaceAll(url.QueryEscape(string(data)), "+", "%20")
-	link := "https://www.pathofexile.com/trade2/search/poe2/" + url.PathEscape(league) + "?q=" + query
+	link := "https://www.pathofexile.com/trade/search/" + url.PathEscape(league) + "?q=" + query
 	if len(link) > 8000 {
 		return "", errors.New(s.Item.Language.Text("URL too long — select fewer filters", "Слишком длинная ссылка. Убери часть фильтров"))
 	}
@@ -97,10 +97,18 @@ func (s Search) Payload() ([]byte, error) {
 	if category := s.Category(); category != "" && !s.SameBase {
 		set("type_filters", "category", object{"option": category})
 	} else {
-		q["type"] = it.Base
+		name, discriminator := it.TradeType()
+		q["type"] = typeQuery(name, discriminator)
 	}
 	if name := s.UniqueName(); name != "" {
 		q["name"] = name
+	}
+	if discriminator := mapDiscriminator(it); discriminator != "" {
+		if name := s.UniqueName(); name != "" {
+			q["name"] = typeQuery(name, discriminator)
+		}
+		set("map_filters", "map_blighted", object{"option": strconv.FormatBool(it.Base == "Blighted Map")})
+		set("map_filters", "map_uberblighted", object{"option": strconv.FormatBool(it.Base == "Blight-ravaged Map")})
 	}
 	if s.CanFilterRarity() && s.Rarity != AnyRarity {
 		set("type_filters", "rarity", object{"option": s.Rarity})
@@ -113,18 +121,24 @@ func (s Search) Payload() ([]byte, error) {
 	if s.excludeMirrored() {
 		set("misc_filters", "mirrored", object{"option": "false"})
 	}
-	if s.excludeSanctified() {
-		set("misc_filters", "sanctified", object{"option": "false"})
+	misc := func(key string, value bool) { set("misc_filters", key, object{"option": strconv.FormatBool(value)}) }
+	if s.originSelected() {
+		misc("fractured_item", it.Fractured)
+		misc("synthesised_item", it.Synthesised)
 	}
-	if s.excludeFractured() {
-		set("misc_filters", "fractured_item", object{"option": "false"})
+	if it.Rarity == "Unique" && s.Rarity == Unique {
+		if it.Unidentified {
+			misc("identified", false)
+		}
+		if it.Foulborn {
+			misc("foulborn_item", true)
+		}
+		if it.Vestigial {
+			misc("vestigial", true)
+		}
 	}
 	and := []object{}
 	stats := []object{}
-	if s.excludeCannon() {
-		stats = append(stats, object{"type": "not", "filters": []object{{"id": cannonID}}})
-	}
-	var presence map[string]bool
 	for _, r := range s.Rows {
 		if !r.Enabled || !r.Available() {
 			continue
@@ -132,29 +146,6 @@ func (s Search) Payload() ([]byte, error) {
 		b, err := r.bounds(it.Language)
 		if err != nil {
 			return nil, fmt.Errorf("%w — %s", err, r.Label)
-		}
-		// Trade has one pair of bounds per ID. Validate each local range
-		// above, then ask for the shared stat once without numeric bounds.
-		if r.Local() {
-			id := r.ids[0]
-			if presence == nil {
-				presence = make(map[string]bool)
-			}
-			if !presence[id] {
-				and = append(and, object{"id": id, "value": object{}})
-				presence[id] = true
-			}
-			continue
-		}
-		if r.key == duplicatesKey {
-			group, err := s.duplicateFilter(b)
-			if err != nil {
-				return nil, err
-			}
-			if group != nil {
-				stats = append(stats, group)
-			}
-			continue
 		}
 		if r.group != "" {
 			if len(b) > 0 {
@@ -174,4 +165,24 @@ func (s Search) Payload() ([]byte, error) {
 	}
 	q["stats"] = append([]object{{"type": "and", "filters": and}}, stats...)
 	return json.Marshal(object{"query": q, "sort": object{"price": "asc"}})
+}
+
+func typeQuery(name, discriminator string) any {
+	if discriminator == "" {
+		return name
+	}
+	return object{"option": name, "discriminator": discriminator}
+}
+
+func mapDiscriminator(it item.Item) string {
+	if name, discriminator := it.TradeType(); name == "Map" {
+		return discriminator
+	}
+	return ""
+}
+
+func within(v float64, b object) bool {
+	lo, hasMin := b["min"].(float64)
+	hi, hasMax := b["max"].(float64)
+	return (!hasMin || v >= lo) && (!hasMax || v <= hi)
 }

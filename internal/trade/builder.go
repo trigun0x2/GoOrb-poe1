@@ -2,7 +2,6 @@ package trade
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/ward-sentry/GoOrb/internal/item"
 )
@@ -31,40 +30,28 @@ func (s *Search) addModifiers(used []HideReason) {
 	var contributions []contribution
 	var candidates []int
 	for i, m := range it.Mods {
-		if it.Name == "Mageblood" && len(m.IDs) == 1 && strings.HasPrefix(m.IDs[0], legacyPrefix) {
+		source := modifierSource(m)
+		j := len(s.Rows)
+		r := modifierRow(it, m, source)
+		r.HiddenBy = s.modifierVisibility(m, r, used[i])
+		r.Enabled = s.selectModifier(m, r)
+		s.Rows = append(s.Rows, r)
+		if !r.Available() || s.exactSearch() {
 			continue
 		}
-		source := modifierSource(m)
-		first := len(s.Rows)
-		if len(m.Parts) > 0 {
-			s.addParts(m, source)
-		} else {
-			s.Rows = append(s.Rows, modifierRow(it, m, source))
-		}
-		for j := first; j < len(s.Rows); j++ {
-			r := &s.Rows[j]
-			r.HiddenBy = s.modifierVisibility(m, *r, used[i])
-			r.Enabled = s.selectModifier(m, *r)
-			if r.Local() || !r.Available() || s.exactSearch() {
-				continue
+		if it.Rarity == "Unique" {
+			if r.Variant || used[i] == Visible && !ordinaryAnoint(it, m) {
+				candidates = append(candidates, j)
 			}
-			if it.Rarity == "Unique" {
-				if r.Variant || used[i] == Visible && !ordinaryAnoint(it, m) && m.Kind != "skill" {
-					candidates = append(candidates, j)
-				}
-			} else if (it.Rarity == "Rare" || it.Rarity == "Magic") && used[i] == Visible {
-				if ids := totals.add(m); len(ids) > 0 {
-					contributions = append(contributions, contribution{j, ids})
-				}
+		} else if (it.Rarity == "Rare" || it.Rarity == "Magic") && used[i] == Visible {
+			if ids := totals.add(m); len(ids) > 0 {
+				contributions = append(contributions, contribution{j, ids})
 			}
 		}
 	}
-	switch {
-	case it.Name == "Mageblood":
-		s.addLegacies()
-	case it.Rarity == "Unique":
+	if it.Rarity == "Unique" {
 		s.selectUniqueRolls(candidates)
-	default:
+	} else {
 		s.addTotals(totals, contributions)
 	}
 }
@@ -99,7 +86,6 @@ func modifierRow(it item.Item, m item.Mod, source string) Row {
 	if r.Variant {
 		r.Source = "Variant"
 	}
-	r.noTolerance = m.CharmSlot
 	if r.Numeric() && len(m.Rolls) > 0 {
 		span := spanOf(m)
 		r.perfectOnly = span.fracturedT1
@@ -115,7 +101,7 @@ func modifierRow(it item.Item, m item.Mod, source string) Row {
 func (s *Search) addProperties() []HideReason {
 	it := s.Item
 	qualityFactor := 1.0
-	if !it.Corrupted && !it.Mirrored && !it.Sanctified && it.Quality < 20 {
+	if !it.Corrupted && !it.Mirrored && it.Quality < 20 {
 		qualityFactor = 120 / (100 + float64(it.Quality))
 	}
 	gear := !s.exactSearch()
@@ -138,10 +124,7 @@ func (s *Search) addProperties() []HideReason {
 		if key == "crit" || key == "block" {
 			row.Label += "%"
 		}
-		row.Decimal = key == "aps" || key == "crit" || key == "reload_time"
-		if key == "reload_time" {
-			row.Better = -1
-		}
+		row.Decimal = key == "aps" || key == "crit"
 		if span, ok := spans[key]; ok {
 			row.Range = &[2]float64{min(v, span.low), max(v, span.high)}
 			row.perfectOnly = span.fracturedT1
@@ -151,42 +134,46 @@ func (s *Search) addProperties() []HideReason {
 		s.Rows = append(s.Rows, row)
 	}
 	add("Gem level", "misc_filters", "gem_level", float64(it.GemLevel), true)
-	add("Waystone tier", "map_filters", "map_tier", float64(it.MapTier), true)
-	for _, prop := range it.Waystone {
-		f, ok := waystoneFields[prop.Name]
+	add("Map tier", "map_filters", "map_tier", float64(it.MapTier), true)
+	for _, prop := range it.Map {
+		f, ok := mapFields[prop.Name]
 		if !ok {
 			continue
 		}
 		label := it.Language.Text(prop.Name, f.ru)
-		r := Row{Kind: "waystone", key: f.key, group: "map_filters", value: new(float64(prop.Value)), Better: 1, AllowZeroMin: true}
+		r := Row{Kind: "map", value: new(float64(prop.Value)), Better: 1, AllowZeroMin: true}
+		if f.key != "" {
+			r.key, r.group = f.key, "map_filters"
+		} else {
+			r.ids = []string{f.id}
+		}
 		r.Label = label + "  " + r.RollText(float64(prop.Value))
 		s.Rows = append(s.Rows, r)
 	}
 	if gear {
 		pdps := it.PhysicalDPS * qualityFactor
 		damage := pdps + it.ElementalDPS
-		equip := func(label, key string, v float64, on bool) { add(label, "equipment_filters", key, v, on) }
+		weapon := func(label, key string, v float64, on bool) { add(label, "weapon_filters", key, v, on) }
+		armour := func(label, key string, v float64, on bool) { add(label, "armour_filters", key, v, on) }
 		showPhysical, showElemental := pdps >= damage*0.67, it.ElementalDPS >= damage*0.15
-		equip("Physical DPS", "pdps", pdps, physicalWeapon(it) && showPhysical)
+		weapon("Physical DPS", "pdps", pdps, physicalWeapon(it) && showPhysical)
 		if it.ElementalDPS > 0 {
-			equip("Total DPS", "dps", damage, true)
+			weapon("Total DPS", "dps", damage, true)
 		}
-		equip("Elemental DPS", "edps", it.ElementalDPS, showElemental)
+		weapon("Elemental DPS", "edps", it.ElementalDPS, showElemental)
 		for i := range s.Rows {
 			r := &s.Rows[i]
 			if r.key == "pdps" && !showPhysical || r.key == "edps" && !showElemental {
 				r.HiddenBy = MinorContribution
 			}
 		}
-		equip("Armour", "ar", float64(it.Armour)*qualityFactor, true)
-		equip("Evasion", "ev", float64(it.Evasion)*qualityFactor, true)
-		equip("Energy Shield", "es", float64(it.Shield)*qualityFactor, true)
-		equip("Block Chance", "block", float64(it.Block), false)
-		equip("Runic Ward", "ward", float64(it.Ward)*qualityFactor, false)
-		equip("Attacks per Second", "aps", it.AttacksPerSecond, false)
-		equip("Critical Hit Chance", "crit", it.CritChance, false)
-		equip("Reload Time", "reload_time", it.ReloadTime, false)
-		equip("Spirit", "spirit", float64(it.Spirit), true)
+		armour("Armour", "ar", float64(it.Armour)*qualityFactor, true)
+		armour("Evasion", "ev", float64(it.Evasion)*qualityFactor, true)
+		armour("Energy Shield", "es", float64(it.Shield)*qualityFactor, true)
+		armour("Ward", "ward", float64(it.Ward)*qualityFactor, true)
+		armour("Chance to Block", "block", float64(it.Block), false)
+		weapon("Attacks per Second", "aps", it.AttacksPerSecond, false)
+		weapon("Critical Strike Chance", "crit", it.CritChance, false)
 	}
 	return used
 }
@@ -212,19 +199,33 @@ func (s *Search) addBaseFields() {
 		r.HiddenBy = SecondaryProperty
 		s.Rows = append(s.Rows, r)
 	}
-	add("Item level", "type_filters", "ilvl", float64(it.Level), s.exactSearch() && it.Rarity != "Unique" && levelCap(category) > 1 && category != "flask" && category != "flask.charm")
-	add("Quality", "type_filters", "quality", float64(it.Quality), qualitySelected(it))
-	if it.Rarity == "Gem" {
-		add("Sockets", "misc_filters", "gem_sockets", float64(it.Sockets), false)
-	} else {
-		add("Sockets", "equipment_filters", "rune_sockets", float64(it.Sockets), socketsSelected(it))
+	add("Item level", "misc_filters", "ilvl", float64(it.Level), s.exactSearch() && it.Rarity != "Unique" && levelCap(category) > 1)
+	add("Quality", "misc_filters", "quality", float64(it.Quality), qualitySelected(it))
+	// Six links decide the price of an item. Fewer can be added for a few fusings.
+	if it.Links >= 5 {
+		add("Links", "socket_filters", "links", float64(it.Links), it.Links == 6)
+	} else if it.Sockets == 6 {
+		add("Sockets", "socket_filters", "sockets", float64(it.Sockets), false)
+	}
+	for _, influence := range it.Influences {
+		if name, ok := influenceNames[influence]; ok {
+			s.Rows = append(s.Rows, Row{Label: it.Language.Text(name[0], name[1]), Kind: "pseudo", ids: []string{influenceID(influence)}, Better: 1, Enabled: s.exactSearch()})
+		}
 	}
 }
 
+func influenceID(name string) string { return "pseudo.pseudo_has_" + name + "_influence" }
+
+var influenceNames = map[string][2]string{
+	"shaper": {"Shaper Influence", "Влияние Создателя"}, "elder": {"Elder Influence", "Влияние Древнего"},
+	"crusader": {"Crusader Influence", "Влияние Крестоносца"}, "hunter": {"Hunter Influence", "Влияние Охотника"},
+	"redeemer": {"Redeemer Influence", "Влияние Избавительницы"}, "warlord": {"Warlord Influence", "Влияние Вождя"},
+}
+
 var russianLabel = map[string]string{
-	"aps": "Атак в секунду", "crit": "Шанс критического удара", "reload_time": "Время перезарядки", "spirit": "Дух", "block": "Шанс блока", "ward": "Рунический оберег",
-	"gem_level": "Уровень камня", "map_tier": "Уровень путевого камня",
+	"aps": "Атак в секунду", "crit": "Шанс критического удара", "block": "Шанс блока", "ward": "Барьер",
+	"gem_level": "Уровень камня", "map_tier": "Уровень карты",
 	"dps": "Общий DPS", "pdps": "Физический DPS", "edps": "Стихийный DPS",
 	"ar": "Броня", "ev": "Уклонение", "es": "Энергетический щит",
-	"ilvl": "Уровень предмета", "quality": "Качество", "gem_sockets": "Гнёзда", "rune_sockets": "Гнёзда",
+	"ilvl": "Уровень предмета", "quality": "Качество", "sockets": "Гнёзда", "links": "Связи",
 }

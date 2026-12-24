@@ -21,15 +21,15 @@ func comparableTier(it item.Item, r *trade.Row) bool {
 		return false
 	}
 	switch it.Class {
-	case "Jewels", "Cluster Jewels", "Memory Lines", "Memory Line":
+	case "Jewels", "Abyss Jewels", "Memory Lines":
 		return false
 	}
 	switch it.Category() {
-	case "Jewel", "ClusterJewel", "MemoryLine":
+	case "Jewel", "AbyssJewel", "ClusterJewel":
 		return false
 	}
 	switch r.Kind {
-	case "explicit", "desecrated", "fractured", "crafted", "pseudo", "property":
+	case "explicit", "fractured", "crafted", "pseudo", "property":
 		return true
 	}
 	return false
@@ -40,11 +40,11 @@ func tierBadge(it item.Item, r *trade.Row) badge {
 		return badge{}
 	}
 	switch it.Class {
-	case "Waystones", "Maps", "Map", "Tablets", "Tablet", "Precursor Tablets", "Precursor Tablet":
+	case "Maps", "Contracts", "Blueprints":
 		return badge{}
 	}
 	switch it.Category() {
-	case "Map", "Tablet", "TowerAugment":
+	case "Map", "HeistContract", "HeistBlueprint":
 		return badge{}
 	}
 	label := fmt.Sprintf(it.Language.Text("Tier %d", "Ур %d"), r.Tier)
@@ -66,9 +66,6 @@ func tierBadge(it item.Item, r *trade.Row) badge {
 
 func sourceBadge(it item.Item, r *trade.Row) badge {
 	tr := it.Language.Text
-	if r.Local() {
-		return badge{tr("Local", "Локально"), dark, mint, dark}
-	}
 	if r.Pending {
 		return badge{tr("unconfirmed", "не подтверждено"), dark, dim, dark}
 	}
@@ -85,12 +82,8 @@ func sourceBadge(it item.Item, r *trade.Row) badge {
 	switch r.Kind {
 	case "implicit":
 		return badge{tr("implicit", "собственное"), dark, 0x718096, dark}
-	case "desecrated":
-		return badge{tr("Desecrated", "Очерн."), 0x22543d, 0xf0fff4, 0x22543d}
 	case "crafted":
 		return badge{tr("crafted", "мастер"), 0x3182ce, 0xebf8ff, 0x3182ce}
-	case "rune":
-		return badge{tr("Augment", "усилителей"), 0x3182ce, 0xebf8ff, 0x3182ce}
 	case "fractured":
 		return badge{tr("fractured", "расколотый"), 0xf6e05e, 0, 0xf6e05e}
 	case "enchant":

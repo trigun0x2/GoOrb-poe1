@@ -25,13 +25,13 @@ func TestListingColumn(t *testing.T) {
 	}
 	a := application{configDir: t.TempDir()}
 	u := &a.ui
-	*u = overlay{canvas: canvas{dpi: 96}, box: rect{Right: width, Bottom: 960}, search: parse(string(raw))}
+	*u = overlay{canvas: canvas{dpi: 96}, box: rect{Right: width, Bottom: 960}, showHidden: true, search: parse(string(raw))}
 	u.arrangeFilters()
 	pin := &application{parent: &a}
 	pin.ui.search = parse(string(raw))
 	a.pins = map[uintptr]*application{1: pin}
-	const effect = "explicit.stat_3874491706"
-	const charms = "implicit.stat_1416292992"
+	const effect = "explicit.stat_3261801346"
+	const strength = "implicit.stat_4080418644"
 	click := func(key string, x int, right bool) *trade.Row {
 		t.Helper()
 		for _, l := range u.lines {
@@ -48,8 +48,8 @@ func TestListingColumn(t *testing.T) {
 	offer.Price.Currency, offer.Price.Amount, offer.Account.Name = "divine", 450, "Example"
 	for _, value := range []int{25, 32, 46, 0} {
 		lot, ok := offer.OnlineOffer([]byte(fmt.Sprintf(`{"explicitMods":[{
-			"description":"All [MagesLegacy|Mage's Legacies] have %d%% increased effect per duplicate [MagesLegacy|Mage's Legacy] you have",
-			"domain":"explicit","hash":"stat.explicit.stat_3874491706","mods":[{"magnitudes":[{"min":"25","max":"50"}]}]
+			"description":"+%d to Dexterity",
+			"domain":"explicit","hash":"stat.explicit.stat_3261801346","mods":[{"magnitudes":[{"min":"30","max":"50"}]}]
 		}]}`, value)), "")
 		if !ok {
 			t.Fatal("missing listing")
@@ -71,7 +71,7 @@ func TestListingColumn(t *testing.T) {
 	if u.column != r || pin.ui.column == nil || pin.ui.column.ColumnKey() != effect {
 		t.Fatal("missing selection on panel or pin")
 	}
-	for i, want := range []string{"25%", "32%", "46%", "0%"} {
+	for i, want := range []string{"25", "32", "46", "0"} {
 		v, ok := a.prices.hits[i].Roll(*r)
 		if !ok || r.RollText(v) != want {
 			t.Fatalf("listing %d: %v, %v, want %s", i, v, ok, want)
@@ -85,10 +85,10 @@ func TestListingColumn(t *testing.T) {
 	restart.ui.search = parse(`Класс предмета: Пояса
 Редкость: Уникальный
 Волшебная кровь
-Пояс для флаконов
+Широкий ремень
 --------
 { Уникальное свойство }
-32(25-50)% усиление эффекта всех Наследий волшебника за каждый имеющийся у вас дубликат Наследий волшебника`)
++32(30-50) к ловкости`)
 	restart.restoreColumn()
 	if c := restart.ui.column; c == nil || c.ColumnKey() != effect || c.Original() != 32 {
 		t.Fatalf("restore across languages: %+v", restart.ui.search)
@@ -99,20 +99,20 @@ func TestListingColumn(t *testing.T) {
 	if restart.ui.column != nil {
 		t.Fatal("applied Mageblood preference to another unique")
 	}
-	second := click(charms, boxX, true)
+	second := click(strength, boxX, true)
 	if u.column != second || second.Enabled || len(a.columns) != 1 || second.RollText(2) != "2" {
-		t.Fatal("failed to switch to unchecked charm slots")
+		t.Fatal("failed to switch to unchecked Strength")
 	}
 	after, err := u.search.Payload()
 	if err != nil || !bytes.Equal(before, after) || len(a.prices.hits) != 4 || u.compared != &a.prices.hits[1] || a.offerSeq != 0 {
 		t.Fatal("changing the column affected the search or comparison", err)
 	}
 	a.cancelOffers = nil
-	click(charms, boxX, false)
+	click(strength, boxX, false)
 	if !second.Enabled || u.column != second {
 		t.Fatal("left click must only change filtering")
 	}
-	click(charms, boxX, true)
+	click(strength, boxX, true)
 	restart.loadColumns()
 	if u.column != nil || pin.ui.column != nil || len(restart.columns) != 0 || !second.Enabled {
 		t.Fatal("selection not cleared independently of filter")
