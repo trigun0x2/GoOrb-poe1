@@ -155,6 +155,19 @@ func TestBackoffAndCancel(t *testing.T) {
 	}
 }
 
+func TestMagebloodVariant(t *testing.T) {
+	lines := []ninjaLine{{Variant: "2 Flasks, Heavy Belt", Chaos: 20}, {Variant: "4 Flasks, Heavy Belt", Chaos: 40}}
+	for _, n := range []string{"2", "4"} {
+		it, err := item.Parse("Item Class: Belts\nRarity: Unique\nMageblood\nHeavy Belt\n--------\nLeftmost " + n + " Magic Utility Flasks constantly apply their Flask Effects to you")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if line, ok := Lookup("Season", it).match(lines); !ok || line.Variant != n+" Flasks, Heavy Belt" {
+			t.Fatal(n, line, ok)
+		}
+	}
+}
+
 func TestLivePrices(t *testing.T) {
 	if os.Getenv("GOORB_MARKET_TEST") != "1" {
 		t.Skip("requires poe.ninja network access")
@@ -165,7 +178,14 @@ func TestLivePrices(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Log(names)
-	q := Lookup(names[0], item.Item{Rarity: "Unique", Class: "Belts", Name: "Mageblood", Base: "Heavy Belt"})
+	belt, err := item.Parse("Item Class: Belts\nRarity: Unique\nMageblood\nHeavy Belt\n--------\nLeftmost 3(2-4) Magic Utility Flasks constantly apply their Flask Effects to you")
+	if err != nil {
+		t.Fatal(err)
+	}
+	q := Lookup(names[0], belt)
+	if q.Variant != "3 Flasks" {
+		t.Fatal(q)
+	}
 	quote, err := c.Price(t.Context(), q)
 	if err != nil || quote.Price <= 0 {
 		t.Fatal(err, quote)

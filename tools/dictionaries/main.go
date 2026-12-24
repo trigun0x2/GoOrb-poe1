@@ -391,7 +391,10 @@ func main() {
 		for _, id := range slices.Sorted(maps.Keys(data)) {
 			name := data[id].Name
 			// The tradeable stack replaced a socketable or fragment item with the same name.
-			better := strings.Contains(id, "/DelveStackable") || strings.Contains(id, "/CurrencyShaperFragment") || strings.Contains(id, "/CurrencyFragment")
+			better := strings.Contains(id, "/DelveStackable") || strings.Contains(id, "/MapFragments/") && strings.Contains(id, "/Currency")
+			if strings.Contains(id, "/Tencent") {
+				continue
+			}
 			if metadata[name] == "" || better {
 				metadata[name] = id
 			}

@@ -11,26 +11,26 @@ A Stone Perfected	Metadata/Items/DivinationCards/DivinationCardAStonePerfected
 Abandoned Wealth	Metadata/Items/DivinationCards/DivinationCardAbandonedWealth	
 Aberrant Fossil	Metadata/Items/Currency/CurrencyDelveCraftingChaos	aberrant-fossil
 Abrasive Catalyst	Metadata/Items/Currency/CurrencyJewelleryQualityAttack	abrasive-catalyst
-Abyss Thread		abyss-thread
+Abyss Thread	Metadata/Items/Threads/ThreadAbyss	abyss-thread
 Abyssal Delirium Orb	Metadata/Items/Currency/CurrencyAfflictionOrbAbyss	abyssal-delirium-orb
 Accelerating Catalyst	Metadata/Items/Currency/CurrencyJewelleryQualitySpeed	accelerating-catalyst
 Acclimatisation	Metadata/Items/DivinationCards/DivinationCardAcclimatisation	
 Aetheric Fossil	Metadata/Items/Currency/CurrencyDelveCraftingCasterMods	aetheric-fossil
-Afarud Enshrouding Crystal		afarud-enshrouding-crystal
+Afarud Enshrouding Crystal	Metadata/Items/Currency/LegionCocoonQuiver	afarud-enshrouding-crystal
 Akil's Prophecy	Metadata/Items/DivinationCards/DivinationCardAkilsProphecy	
 Al-Hezmin's Crest	Metadata/Items/MapFragments/CurrencySirusFragment1	al-hezmins-crest
 Alivia's Grace	Metadata/Items/DivinationCards/DivinationCardAliviasGrace	
-Allflame Ember of Flesh		allflame-ember-of-flesh
-Allflame Ember of Kulemak		allflame-ember-of-kulemak
-Allflame Ember of Propagation		allflame-ember-of-propagation
-Allflame Ember of Resplendence		allflame-ember-of-resplendence
-Allflame Ember of Toads		allflame-ember-of-toads
-Allflame Ember of the Cloister		allflame-ember-of-the-cloister
-Allflame Ember of the Divine		allflame-ember-of-the-divine
-Allflame Ember of the Ethereal		allflame-ember-of-the-ethereal
-Allflame Ember of the Gilded		allflame-ember-of-the-gilded
-Allflame Ember of the Multitude		allflame-ember-of-the-multitude
-Allflame Ember of the Wildwood		allflame-ember-of-the-wildwood
+Allflame Ember of Flesh	Metadata/Items/MapFragments/MeatSackAllflamePack	allflame-ember-of-flesh
+Allflame Ember of Kulemak	Metadata/Items/MapFragments/BetrayalAllflamePack	allflame-ember-of-kulemak
+Allflame Ember of Propagation	Metadata/Items/MapFragments/PropagationAllflamePack	allflame-ember-of-propagation
+Allflame Ember of Resplendence	Metadata/Items/MapFragments/ResplendenceAllflamePack	allflame-ember-of-resplendence
+Allflame Ember of Toads	Metadata/Items/MapFragments/ToadAllflamePack	allflame-ember-of-toads
+Allflame Ember of the Cloister	Metadata/Items/MapFragments/CloisterAllflamePack	allflame-ember-of-the-cloister
+Allflame Ember of the Divine	Metadata/Items/MapFragments/PantheonAllflamePack	allflame-ember-of-the-divine
+Allflame Ember of the Ethereal	Metadata/Items/MapFragments/CleansedAllflamePack	allflame-ember-of-the-ethereal
+Allflame Ember of the Gilded	Metadata/Items/MapFragments/GoldAllflamePack	allflame-ember-of-the-gilded
+Allflame Ember of the Multitude	Metadata/Items/MapFragments/AtlasAllflamePack	allflame-ember-of-the-multitude
+Allflame Ember of the Wildwood	Metadata/Items/MapFragments/WildwoodAllflamePack	allflame-ember-of-the-wildwood
 Alluring Bounty	Metadata/Items/DivinationCards/DivinationCardAlluringBounty	
 Alone in the Darkness	Metadata/Items/DivinationCards/DivinationCardAloneInTheDarkness	
 Altered Perception	Metadata/Items/DivinationCards/DivinationCardAlteredPerception	
@@ -41,7 +41,7 @@ Anarchy's Price	Metadata/Items/DivinationCards/DivinationCardAnarchysPrice
 Ancestral Tattoo of Bloodlines	Metadata/Items/Currency/AncestralTattooSpecialUnique1	ancestral-tattoo-of-bloodlines
 Ancient Orb	Metadata/Items/Currency/CurrencyRerollUnique	ancient-orb
 Annulment Shard	Metadata/Items/Currency/CurrencyRemoveModShard	annulment-shard
-Apocalypse		
+Apocalypse	Metadata/Items/DivinationCards/DivinationCardApocalypse	
 Armourer's Scrap	Metadata/Items/Currency/CurrencyArmourQuality	scrap
 Armoursmith's Delirium Orb	Metadata/Items/Currency/CurrencyAfflictionOrbArmour	armoursmiths-delirium-orb
 Arrogance of the Vaal	Metadata/Items/DivinationCards/DivinationCardArroganceOfTheVaal	
@@ -61,25 +61,25 @@ Azyran's Reward	Metadata/Items/DivinationCards/DivinationCardAzyransReward
 Baited Expectations	Metadata/Items/DivinationCards/DivinationCardBaitedExpectations	
 Baran's Crest	Metadata/Items/MapFragments/CurrencySirusFragment2	barans-crest
 Beauty Through Death	Metadata/Items/DivinationCards/DivinationCardBeautyThroughDeath	
-Bestiary Thread		bestiary-thread
-Betrayal Thread		betrayal-thread
+Bestiary Thread	Metadata/Items/Threads/ThreadBestiary	bestiary-thread
+Betrayal Thread	Metadata/Items/Threads/ThreadBetrayal	betrayal-thread
 Bijoux	Metadata/Items/DivinationCards/DivinationCardBijoux	
 Black Oil	Metadata/Items/Currency/Mushrune9	black-oil
 Blacksmith's Delirium Orb	Metadata/Items/Currency/CurrencyAfflictionOrbWeapons	blacksmiths-delirium-orb
 Blacksmith's Whetstone	Metadata/Items/Currency/CurrencyWeaponQuality	whetstone
 Blazing Fragment	Metadata/Items/MapFragments/CurrencyUberBossKeyExarch	blazing-fragment
 Blessed Orb	Metadata/Items/Currency/CurrencyRerollImplicit	blessed
-Blight Thread		blight-thread
+Blight Thread	Metadata/Items/Threads/ThreadBlight	blight-thread
 Blighted Delirium Orb	Metadata/Items/Currency/CurrencyAfflictionOrbBlight	blighted-delirium-orb
 Blind Venture	Metadata/Items/DivinationCards/DivinationCardBlindVenture	
 Bloodstained Fossil	Metadata/Items/Currency/CurrencyDelveCraftingVaal	bloodstained-fossil
 Boon of Justice	Metadata/Items/DivinationCards/DivinationCardBoonOfJustice	
 Boon of the First Ones	Metadata/Items/DivinationCards/DivinationCardBoonOfTheFirstOnes	
 Bound Fossil	Metadata/Items/Currency/CurrencyDelveCraftingMinionsAuras	bound-fossil
-Bound by Flame		
+Bound by Flame	Metadata/Items/DivinationCards/DivinationCardBoundByFlame	
 Boundless Realms	Metadata/Items/DivinationCards/DivinationCardBoundlessRealms	
 Bowyer's Dream	Metadata/Items/DivinationCards/DivinationCardBowyersDream	
-Breach Thread		breach-thread
+Breach Thread	Metadata/Items/Threads/ThreadBreach	breach-thread
 Broken Promises	Metadata/Items/DivinationCards/DivinationCardBrokenPromises	
 Broken Truce	Metadata/Items/DivinationCards/DivinationCardBrokenTruce	
 Brother's Gift	Metadata/Items/DivinationCards/DivinationCardBrothersGift	
@@ -96,7 +96,7 @@ Cartographer's Delirium Orb	Metadata/Items/Currency/CurrencyAfflictionOrbMaps	ca
 Challenging Delirium Orb	Metadata/Items/Currency/CurrencyAfflictionOrbMetamorphosis	challenging-delirium-orb
 Chaos Orb	Metadata/Items/Currency/CurrencyRerollRare	chaos
 Chaos Shard	Metadata/Items/Currency/CurrencyRerollRareShard	chaos-shard
-Chaotic Astrolabe		chaotic-astrolabe
+Chaotic Astrolabe	Metadata/Items/Currency/AstrolabeUltimatum	chaotic-astrolabe
 Chaotic Disposition	Metadata/Items/DivinationCards/DivinationCardChaoticDisposition	
 Chasing Risk	Metadata/Items/DivinationCards/DivinationCardChasingRisk	
 Checkmate	Metadata/Items/DivinationCards/DivinationCardCheckmate	
@@ -111,11 +111,11 @@ Coveted Possession	Metadata/Items/DivinationCards/DivinationCardCovetedPossessio
 Crescent Splinter	Metadata/Items/MapFragments/CurrencyMavenKeyFragment	crescent-splinter
 Crimson Oil	Metadata/Items/Currency/Mushrune8	crimson-oil
 Crusader's Exalted Orb	Metadata/Items/AtlasExiles/AddModToRareCrusader	crusaders-exalted-orb
-Cryptic Astrolabe		cryptic-astrolabe
-Crystallised Rancour		sandswept-lifeforce
-Cursed Poppet		cursed-poppet
+Cryptic Astrolabe	Metadata/Items/Currency/StackedAstrolabe	cryptic-astrolabe
+Crystallised Rancour	Metadata/Items/Currency/HarvestSeedFaridun	sandswept-lifeforce
+Cursed Poppet	Metadata/Items/MapFragments/CurrencyAuguryBossKey	cursed-poppet
 Cursed Words	Metadata/Items/DivinationCards/DivinationCardCursedWords	
-Damnation		
+Damnation	Metadata/Items/DivinationCards/DivinationCardDamnation	
 Dark Dreams	Metadata/Items/DivinationCards/DivinationCardDarkDreams	
 Dark Temptation	Metadata/Items/DivinationCards/DivinationCardDarkTemptation	
 Darker Half	Metadata/Items/DivinationCards/DivinationCardDarkerHalf	
@@ -153,13 +153,13 @@ Desecrated Virtue	Metadata/Items/DivinationCards/DivinationCardDesecratedVirtue
 Desperate Crusade	Metadata/Items/DivinationCards/DivinationCardDesperateCrusade	
 Destined to Crumble	Metadata/Items/DivinationCards/DivinationCardDestinedToCrumble	
 Devouring Fragment	Metadata/Items/MapFragments/CurrencyUberBossKeyEater	devouring-fragment
-Dextral Catalyst		dextral-catalyst
+Dextral Catalyst	Metadata/Items/Currency/CurrencyJewelleryQualitySuffix	dextral-catalyst
 Dialla's Subjugation	Metadata/Items/DivinationCards/DivinationCardDiallasSubjugation	
 Disdain	Metadata/Items/DivinationCards/DivinationCardDisdain	
 Divine Beauty	Metadata/Items/DivinationCards/DivinationCardDivineBeauty	
 Divine Justice	Metadata/Items/DivinationCards/DivinationCardDivineJustice	
 Divine Orb	Metadata/Items/Currency/CurrencyModValues	divine
-Divine Shard		
+Divine Shard	Metadata/Items/DivinationCards/DivinationCardDivineShard	
 Divine Vessel	Metadata/Items/MapFragments/CurrencyFragmentPantheonFlask	divine-vessel
 Diviner's Delirium Orb	Metadata/Items/Currency/CurrencyAfflictionOrbDivinationCards	diviners-delirium-orb
 Doedre's Madness	Metadata/Items/DivinationCards/DivinationCardDoedresMadness	
@@ -170,11 +170,11 @@ Duality	Metadata/Items/DivinationCards/DivinationCardDuality
 Dying Anguish	Metadata/Items/DivinationCards/DivinationCardDyingAnguish	
 Dying Light	Metadata/Items/DivinationCards/DivinationCardDyingLight	
 Earth Drinker	Metadata/Items/DivinationCards/DivinationCardEarthDrinker	
-Echo of Loneliness		echo-of-loneliness
-Echo of Reverence		echo-of-reverence
-Echo of Trauma		echo-of-trauma
+Echo of Loneliness	Metadata/Items/MapFragments/AtlasMemory/CurrencyIgnoranceKey	echo-of-loneliness
+Echo of Reverence	Metadata/Items/MapFragments/AtlasMemory/CurrencyBenevolenceKey	echo-of-reverence
+Echo of Trauma	Metadata/Items/MapFragments/AtlasMemory/CurrencyFearKey	echo-of-trauma
 Echoes of Love	Metadata/Items/DivinationCards/DivinationCardEchoesOfLove	
-Elder's Exalted Orb		elders-exalted-orb
+Elder's Exalted Orb	Metadata/Items/Currency/CurrencyAddModToRareElder	elders-exalted-orb
 Eldritch Chaos Orb	Metadata/Items/Currency/CurrencyEldritchRerollRare	eldritch-chaos-orb
 Eldritch Exalted Orb	Metadata/Items/Currency/CurrencyEldritchAddModToRare	eldritch-exalted-orb
 Eldritch Orb of Annulment	Metadata/Items/Currency/CurrencyEldritchRemoveMod	eldritch-orb-of-annulment
@@ -182,14 +182,14 @@ Eldritch Perfection	Metadata/Items/DivinationCards/DivinationCardEldritchPerfect
 Emperor of Purity	Metadata/Items/DivinationCards/DivinationCardEmperorOfPurity	
 Emperor's Luck	Metadata/Items/DivinationCards/DivinationCardEmperorsLuck	
 Endless Night	Metadata/Items/DivinationCards/DivinationCardEndlessNight	
-Energy Sword		
+Energy Sword	Metadata/Items/DivinationCards/DivinationCardEnergySword	
 Enkindling Orb	Metadata/Items/Currency/CurrencyEnkindlingOrb	enkindling-orb
 Essence of Delirium	Metadata/Items/Currency/CurrencyEssenceDelirium1	essence-of-delirium
-Essence of Desolation		essence-of-desolation
+Essence of Desolation	Metadata/Items/Currency/CurrencyEssenceFaridun1	essence-of-desolation
 Essence of Horror	Metadata/Items/Currency/CurrencyEssenceHorror1	essence-of-horror
 Essence of Hysteria	Metadata/Items/Currency/CurrencyEssenceHysteria1	essence-of-hysteria
 Essence of Insanity	Metadata/Items/Currency/CurrencyEssenceInsanity1	essence-of-insanity
-Essence of Trickery		essence-of-trickery
+Essence of Trickery	Metadata/Items/Currency/CurrencyEssenceUber1	essence-of-trickery
 Etched in Blood	Metadata/Items/DivinationCards/DivinationCardEtchedInBlood	
 Eternal Bonds	Metadata/Items/DivinationCards/DivinationCardEternalBonds	
 Eternal Orb	Metadata/Items/Currency/CurrencyImprintOrb	eternal
@@ -199,27 +199,27 @@ Exalted Shard	Metadata/Items/Currency/CurrencyAddModToRareShard	exalted-shard
 Exceptional Eldritch Ember	Metadata/Items/Currency/CurrencyEldritchEmber4	exceptional-eldritch-ember
 Exceptional Eldritch Ichor	Metadata/Items/Currency/CurrencyEldritchIchor4	exceptional-eldritch-ichor
 Exotic Coinage	Metadata/Items/Currency/CurrencyRefreshBarter	exotic-coinage
-Expedition Thread		expedition-thread
+Expedition Thread	Metadata/Items/Threads/ThreadExpedition	expedition-thread
 Faceted Fossil	Metadata/Items/Currency/CurrencyDelveCraftingGemLevel	faceted-fossil
 Fateful Meeting	Metadata/Items/DivinationCards/DivinationCardFatefulMeeting	
 Father's Love	Metadata/Items/DivinationCards/DivinationCardFathersLove	
-Feral Astrolabe		feral-astrolabe
+Feral Astrolabe	Metadata/Items/Currency/AstrolabeBestiary	feral-astrolabe
 Fertile Catalyst	Metadata/Items/Currency/CurrencyJewelleryQualityResource	fertile-catalyst
 Fine Delirium Orb	Metadata/Items/Currency/CurrencyAfflictionOrbCurrency	fine-delirium-orb
 Fire Of Unknown Origin	Metadata/Items/DivinationCards/DivinationCardFireOfUnknownOrigin	
-Flesh of Xesht		flesh-of-xesht
+Flesh of Xesht	Metadata/Items/Currency/CurrencyBreachUpgradeUniqueGeneral	flesh-of-xesht
 Forbidden Power	Metadata/Items/DivinationCards/DivinationCardForbiddenPower	
-Forbidden Tattoo of the Duelist		forbidden-tattoo-of-the-duelist
-Forbidden Tattoo of the Marauder		forbidden-tattoo-of-the-marauder
-Forbidden Tattoo of the Ranger		forbidden-tattoo-of-the-ranger
-Forbidden Tattoo of the Scion		forbidden-tattoo-of-the-scion
-Forbidden Tattoo of the Shadow		forbidden-tattoo-of-the-shadow
-Forbidden Tattoo of the Templar		forbidden-tattoo-of-the-templar
-Forbidden Tattoo of the Witch		forbidden-tattoo-of-the-witch
+Forbidden Tattoo of the Duelist	Metadata/Items/Currency/AncestralTattooSpecialUnique7Duelist	forbidden-tattoo-of-the-duelist
+Forbidden Tattoo of the Marauder	Metadata/Items/Currency/AncestralTattooSpecialUnique7Marauder	forbidden-tattoo-of-the-marauder
+Forbidden Tattoo of the Ranger	Metadata/Items/Currency/AncestralTattooSpecialUnique7Ranger	forbidden-tattoo-of-the-ranger
+Forbidden Tattoo of the Scion	Metadata/Items/Currency/AncestralTattooSpecialUnique7Scion	forbidden-tattoo-of-the-scion
+Forbidden Tattoo of the Shadow	Metadata/Items/Currency/AncestralTattooSpecialUnique7Shadow	forbidden-tattoo-of-the-shadow
+Forbidden Tattoo of the Templar	Metadata/Items/Currency/AncestralTattooSpecialUnique7Templar	forbidden-tattoo-of-the-templar
+Forbidden Tattoo of the Witch	Metadata/Items/Currency/AncestralTattooSpecialUnique7Witch	forbidden-tattoo-of-the-witch
 Fossilised Delirium Orb	Metadata/Items/Currency/CurrencyAfflictionOrbFossils	fossilised-delirium-orb
-Foulborn Exalted Orb		foulborn-exalted-orb
-Foulborn Orb of Augmentation		foulborn-orb-of-augmentation
-Foulborn Regal Orb		foulborn-regal-orb
+Foulborn Exalted Orb	Metadata/Items/Currency/CurrencyMutatedAddModToRare	foulborn-exalted-orb
+Foulborn Orb of Augmentation	Metadata/Items/Currency/CurrencyMutatedAddModToMagic	foulborn-orb-of-augmentation
+Foulborn Regal Orb	Metadata/Items/Currency/CurrencyMutatedUpgradeMagicToRare	foulborn-regal-orb
 Fractured Fossil	Metadata/Items/Currency/CurrencyDelveCraftingMirror	fractured-fossil
 Fracturing Orb	Metadata/Items/Currency/CurrencyFractureRare	fracturing-orb
 Fracturing Shard	Metadata/Items/Currency/CurrencyFractureRareShard	fracturing-shard
@@ -239,7 +239,7 @@ Friendship	Metadata/Items/DivinationCards/DivinationCardFriendship
 Frigid Fossil	Metadata/Items/Currency/CurrencyDelveCraftingCold	frigid-fossil
 From Bone to Ashes	Metadata/Items/DivinationCards/DivinationCardFromBoneToAshes	
 Fundamental Fossil	Metadata/Items/Currency/CurrencyDelveCraftingSockets	fundamental-fossil
-Fungal Astrolabe		fungal-astrolabe
+Fungal Astrolabe	Metadata/Items/Currency/AstrolabeBlight	fungal-astrolabe
 Further Invention	Metadata/Items/DivinationCards/DivinationCardFurtherInvention	
 Gemcutter's Mercy	Metadata/Items/DivinationCards/DivinationCardGemcuttersMercy	
 Gemcutter's Prism	Metadata/Items/Currency/CurrencyGemQuality	gcp
@@ -254,7 +254,7 @@ Glyphic Fossil	Metadata/Items/Currency/CurrencyDelveCraftingCorruptEssence	glyph
 Golden Oil	Metadata/Items/Currency/Mushrune12	golden-oil
 Grand Eldritch Ember	Metadata/Items/Currency/CurrencyEldritchEmber3	grand-eldritch-ember
 Grand Eldritch Ichor	Metadata/Items/Currency/CurrencyEldritchIchor3	grand-eldritch-ichor
-Grasping Astrolabe		grasping-astrolabe
+Grasping Astrolabe	Metadata/Items/Currency/AstrolabeBreach	grasping-astrolabe
 Grave Knowledge	Metadata/Items/DivinationCards/DivinationCardGraveKnowledge	
 Greater Eldritch Ember	Metadata/Items/Currency/CurrencyEldritchEmber2	greater-eldritch-ember
 Greater Eldritch Ichor	Metadata/Items/Currency/CurrencyEldritchIchor2	greater-eldritch-ichor
@@ -264,8 +264,8 @@ Haunting Shadows	Metadata/Items/DivinationCards/DivinationCardHauntingShadows
 Her Mask	Metadata/Items/DivinationCards/DivinationCardHerMask	
 Heterochromia	Metadata/Items/DivinationCards/DivinationCardHeterochromia	
 Hinekora's Lock	Metadata/Items/Currency/CurrencyHinekorasLock	hinekoras-lock
-History		
-Hivebrain Gland		hivebrain-gland
+History	Metadata/Items/DivinationCards/DivinationCardHistory	
+Hivebrain Gland	Metadata/Items/MapFragments/CurrencyBrequelBossKey	hivebrain-gland
 Hollow Fossil	Metadata/Items/Currency/CurrencyDelveCraftingAbyss	hollow-fossil
 Home	Metadata/Items/DivinationCards/DivinationCardHome	
 Honoured Tattoo of the Barbarian	Metadata/Items/Currency/AncestralTattooSpecialNotableDex2	honoured-tattoo-of-the-barbarian
@@ -295,13 +295,13 @@ Hunter's Resolve	Metadata/Items/DivinationCards/DivinationCardHuntersResolve
 Hunter's Reward	Metadata/Items/DivinationCards/DivinationCardHuntersReward	
 I See Brothers	Metadata/Items/DivinationCards/DivinationCardISeeBrothers	
 Imbued Catalyst	Metadata/Items/Currency/CurrencyJewelleryQualityCaster	imbued-catalyst
-Immortal Astrolabe		immortal-astrolabe
+Immortal Astrolabe	Metadata/Items/Currency/AstrolabeBetrayal	immortal-astrolabe
 Immortal Resolve	Metadata/Items/DivinationCards/DivinationCardImmortalResolve	
 Imperfect Memories	Metadata/Items/DivinationCards/DivinationCardImperfectMemories	
 Imperial Delirium Orb	Metadata/Items/Currency/CurrencyAfflictionOrbLabyrinth	imperial-delirium-orb
-Imperial Enshrouding Crystal		imperial-enshrouding-crystal
+Imperial Enshrouding Crystal	Metadata/Items/Currency/LegionCocoonBoots	imperial-enshrouding-crystal
 Imperial Legacy	Metadata/Items/DivinationCards/DivinationCardImperialLegacy	
-Incursion Thread		incursion-thread
+Incursion Thread	Metadata/Items/Threads/ThreadIncursion	incursion-thread
 Indigo Oil	Metadata/Items/Currency/Mushrune6b	indigo-oil
 Instilling Orb	Metadata/Items/Currency/CurrencyInstillingOrb	instilling-orb
 Intrinsic Catalyst	Metadata/Items/Currency/CurrencyJewelleryQualityAttribute	intrinsic-catalyst
@@ -316,21 +316,21 @@ Journey Tattoo of the Soul	Metadata/Items/Currency/AncestralTattooSpecialUnique5
 Judging Voices	Metadata/Items/DivinationCards/DivinationCardJudgingVoices	
 Justified Ambition	Metadata/Items/DivinationCards/DivinationCardJustifiedAmbition	
 Kalguuran Delirium Orb	Metadata/Items/Currency/CurrencyAfflictionOrbPerandus	kalguuran-delirium-orb
-Karui Enshrouding Crystal		karui-enshrouding-crystal
+Karui Enshrouding Crystal	Metadata/Items/Currency/LegionCocoonGloves	karui-enshrouding-crystal
 Keeper's Corruption	Metadata/Items/DivinationCards/DivinationCardKeepersCorruption	
 Lachrymal Necrosis	Metadata/Items/DivinationCards/DivinationCardLachrymalNecrosis	
 Lantador's Lost Love	Metadata/Items/DivinationCards/DivinationCardLantadorsLostLove	
 Last Hope	Metadata/Items/DivinationCards/DivinationCardLastHope	
-Last Stand		
+Last Stand	Metadata/Items/DivinationCards/DivinationCardLastStand	
 Left to Fate	Metadata/Items/DivinationCards/DivinationCardLeftToFate	
-Legion Thread		legion-thread
+Legion Thread	Metadata/Items/Threads/ThreadLegion	legion-thread
 Lesser Eldritch Ember	Metadata/Items/Currency/CurrencyEldritchEmber1	lesser-eldritch-ember
 Lesser Eldritch Ichor	Metadata/Items/Currency/CurrencyEldritchIchor1	lesser-eldritch-ichor
 Lethean Temptation	Metadata/Items/DivinationCards/DivinationCardLetheanTemptation	
 Light and Truth	Metadata/Items/DivinationCards/DivinationCardLightAndTruth	
-Lightless Astrolabe		lightless-astrolabe
+Lightless Astrolabe	Metadata/Items/Currency/AstrolabeAbyss	lightless-astrolabe
 Lingering Remnants	Metadata/Items/DivinationCards/DivinationCardLingeringRemnants	
-Lonely Fragment		lonely-fragment
+Lonely Fragment	Metadata/Items/MapFragments/CurrencyUberBossKeyIgnorance	lonely-fragment
 Lonely Warrior	Metadata/Items/DivinationCards/DivinationCardLonelyWarrior	
 Lost Worlds	Metadata/Items/DivinationCards/DivinationCardLostWorlds	
 Love Through Ice	Metadata/Items/DivinationCards/DivinationCardLoveThroughIce	
@@ -346,26 +346,26 @@ Loyalty Tattoo of Rakiata	Metadata/Items/Currency/AncestralTattooTasalio6	loyalt
 Loyalty Tattoo of Tawhanuku	Metadata/Items/Currency/AncestralTattooHinekora6	loyalty-tattoo-of-tawhanuku
 Loyalty Tattoo of Utula	Metadata/Items/Currency/AncestralTattooKitava6	loyalty-tattoo-of-utula
 Lucent Fossil	Metadata/Items/Currency/CurrencyDelveCraftingMana	lucent-fossil
-Lucky Bastion		
+Lucky Bastion	Metadata/Items/DivinationCards/DivinationCardLuckyBastion	
 Lucky Connections	Metadata/Items/DivinationCards/DivinationCardLuckyConnections	
 Lucky Deck	Metadata/Items/DivinationCards/DivinationCardLuckyDeck	
 Luminous Trove	Metadata/Items/DivinationCards/DivinationCardLuminousTrove	
 Lysah's Respite	Metadata/Items/DivinationCards/DivinationCardLysahsRespite	
 Magnum Opus	Metadata/Items/DivinationCards/DivinationCardMagnumOpus	
 Man With Bear	Metadata/Items/DivinationCards/DivinationCardManWithBear	
-Maraketh Enshrouding Crystal		maraketh-enshrouding-crystal
+Maraketh Enshrouding Crystal	Metadata/Items/Currency/LegionCocoonBodyArmour	maraketh-enshrouding-crystal
 Matryoshka	Metadata/Items/DivinationCards/DivinationCardMatryoshka	
 Maven's Chisel of Avarice	Metadata/Items/Currency/CurrencyMapQualityCurrency	mavens-chisel-of-avarice
 Maven's Chisel of Divination	Metadata/Items/Currency/CurrencyMapQualityDivinationCards	mavens-chisel-of-divination
 Maven's Chisel of Procurement	Metadata/Items/Currency/CurrencyMapQualityRarity	mavens-chisel-of-procurement
 Maven's Chisel of Proliferation	Metadata/Items/Currency/CurrencyMapQualityPackSize	mavens-chisel-of-proliferation
-Maven's Chisel of Threads		mavens-chisel-of-threads
+Maven's Chisel of Threads	Metadata/Items/Currency/CurrencyMapQualityScarabs	mavens-chisel-of-threads
 Mawr Blaidd	Metadata/Items/DivinationCards/DivinationCardMawrBlaidd	
-Memory of Loneliness		memory-of-loneliness
-Memory of Reverence		memory-of-reverence
-Memory of Trauma		memory-of-trauma
+Memory of Loneliness	Metadata/Items/Currency/IgnoranceMemoryThread	memory-of-loneliness
+Memory of Reverence	Metadata/Items/Currency/BenevolenceMemoryThread	memory-of-reverence
+Memory of Trauma	Metadata/Items/Currency/FearMemoryThread	memory-of-trauma
 Merciless Armament	Metadata/Items/DivinationCards/DivinationCardMercilessArmament	
-Merrick's Ducat		
+Merrick's Ducat	Metadata/Items/Deepwater/DeepwaterAbyssCurrency	
 Metallic Fossil	Metadata/Items/Currency/CurrencyDelveCraftingLightning	metallic-fossil
 Might is Right	Metadata/Items/DivinationCards/DivinationCardMightIsRight	
 Mirror Shard	Metadata/Items/Currency/CurrencyDuplicateShard	mirror-shard
@@ -382,7 +382,7 @@ Muttering Essence of Hatred	Metadata/Items/Currency/CurrencyEssenceHatred2	mutte
 Muttering Essence of Sorrow	Metadata/Items/Currency/CurrencyEssenceSorrow1	muttering-essence-of-sorrow
 Muttering Essence of Torment	Metadata/Items/Currency/CurrencyEssenceTorment1	muttering-essence-of-torment
 Muttering Essence of Woe	Metadata/Items/Currency/CurrencyEssenceWoe2	muttering-essence-of-woe
-Nameless Astrolabe		nameless-astrolabe
+Nameless Astrolabe	Metadata/Items/Currency/AstrolabeRitual	nameless-astrolabe
 No Traces	Metadata/Items/DivinationCards/DivinationCardNoTraces	
 Nook's Crown	Metadata/Items/DivinationCards/DivinationCardNooksCrown	
 Noxious Catalyst	Metadata/Items/Currency/CurrencyJewelleryQualityPhysicalChaos	noxious-catalyst
@@ -397,10 +397,10 @@ Omen of Death-dancing	Metadata/Items/Currency/AncestralOmenOnCriticalLifeAvoidDa
 Omen of Fortune	Metadata/Items/Currency/AncestralOmenOnChanceMakeUnique	omen-of-fortune
 Omen of Refreshment	Metadata/Items/Currency/AncestralOmenOnCriticalLifeRecoverFlaskCharges	omen-of-refreshment
 Omen of Return	Metadata/Items/Currency/AncestralOmenOnDeathCreatePortal	omen-of-return
-Omen of Trichromatism		omen-of-trichromatism
+Omen of Trichromatism	Metadata/Items/Currency/AncestralOmenOnChromaticAddWhiteSockets	omen-of-trichromatism
 Omen of the Jeweller	Metadata/Items/Currency/AncestralOmenOnJewellersMakeFullSockets	omen-of-the-jeweller
 Omen of the Soul Devourer	Metadata/Items/Currency/AncestralOmenOnLevelingUpGainSoulEater	omen-of-the-soul-devourer
-One Last Score		
+One Last Score	Metadata/Items/DivinationCards/DivinationCardOneLastScore	
 Opalescent Oil	Metadata/Items/Currency/Mushrune10	opalescent-oil
 Opulent Fossil	Metadata/Items/Currency/CurrencyDelveCraftingQuality	opulent-fossil
 Orb of Alchemy	Metadata/Items/Currency/CurrencyUpgradeToRare	alch
@@ -412,18 +412,18 @@ Orb of Chance	Metadata/Items/Currency/CurrencyUpgradeRandomly	chance
 Orb of Conflict	Metadata/Items/Currency/CurrencyConflictOrb	orb-of-conflict
 Orb of Dominance	Metadata/Items/Currency/CurrencyUpgradeInfluenceMod	mavens-orb
 Orb of Fusing	Metadata/Items/Currency/CurrencyRerollSocketLinks	fusing
-Orb of Intention		orb-of-intention
+Orb of Intention	Metadata/Items/Currency/CurrencyMoreZanaInfluencedItems	orb-of-intention
 Orb of Regret	Metadata/Items/Currency/CurrencyPassiveRefund	regret
-Orb of Remembrance		orb-of-remembrance
+Orb of Remembrance	Metadata/Items/Currency/CurrencyAddZanaInfluence	orb-of-remembrance
 Orb of Scouring	Metadata/Items/Currency/CurrencyConvertToNormal	scour
 Orb of Transmutation	Metadata/Items/Currency/CurrencyUpgradeToMagic	transmute
 Orb of Unmaking	Metadata/Items/Currency/CurrencyAtlasPassiveRefund	orb-of-unmaking
-Orb of Unravelling		orb-of-unravelling
-Originator's Exalted Orb		originators-exalted-orb
-Outfoxed		
+Orb of Unravelling	Metadata/Items/Currency/CurrencyRemoveZanaInfluence	orb-of-unravelling
+Originator's Exalted Orb	Metadata/Items/Currency/CurrencyAddModToRareOriginator	originators-exalted-orb
+Outfoxed	Metadata/Items/DivinationCards/DivinationCardOutfoxed	
 Parasitic Passengers	Metadata/Items/DivinationCards/DivinationCardParasiticPassengers	
 Peaceful Moments	Metadata/Items/DivinationCards/DivinationCardPeacefulMoments	
-Pearls Before Swine		
+Pearls Before Swine	Metadata/Items/DivinationCards/DivinationCardPearlsBeforeSwine	
 Perfection	Metadata/Items/DivinationCards/DivinationCardPerfection	
 Poisoned Faith	Metadata/Items/DivinationCards/DivinationCardPoisonedFaith	
 Portal Scroll	Metadata/Items/Currency/CurrencyPortal	portal
@@ -440,7 +440,7 @@ Prime Alchemical Resonator	Metadata/Items/Delve/DelveStackableSocketableCurrency
 Prime Chaotic Resonator	Metadata/Items/Delve/DelveStackableSocketableCurrencyReroll4	prime-chaotic-resonator
 Primitive Alchemical Resonator	Metadata/Items/Delve/DelveStackableSocketableCurrencyUpgrade1	
 Primitive Chaotic Resonator	Metadata/Items/Delve/DelveStackableSocketableCurrencyReroll1	primitive-chaotic-resonator
-Primordial Exalted Orb		primordial-exalted-orb
+Primordial Exalted Orb	Metadata/Items/Currency/CurrencyStackedExalt	primordial-exalted-orb
 Prismatic Catalyst	Metadata/Items/Currency/CurrencyJewelleryQualityResistance	prismatic-catalyst
 Prismatic Fossil	Metadata/Items/Currency/CurrencyDelveCraftingElemental	prismatic-fossil
 Prismatic Oil	Metadata/Items/Currency/MushruneUber	prismatic-oil
@@ -456,52 +456,52 @@ Rebirth and Renewal	Metadata/Items/DivinationCards/DivinationCardRebirthAndRenew
 Reckless Ambition	Metadata/Items/DivinationCards/DivinationCardRecklessAmbition	
 Redeemer's Exalted Orb	Metadata/Items/AtlasExiles/AddModToRareRedeemer	redeemers-exalted-orb
 Reflecting Mist	Metadata/Items/Currency/ReflectiveMist	reflecting-mist
-Reflection of the Heart		
+Reflection of the Heart	Metadata/Items/DivinationCards/DivinationCardTheReflectionoftheHeart	
 Reflective Oil	Metadata/Items/Currency/MushruneMirror	reflective-oil
-Refracting Fog		cluster-fog
+Refracting Fog	Metadata/Items/Currency/CurrencyAfflictionRerollClusterEnchant	cluster-fog
 Regal Orb	Metadata/Items/Currency/CurrencyUpgradeMagicToRare	regal
 Regal Shard	Metadata/Items/Currency/CurrencyUpgradeMagicToRareShard	regal-shard
 Remembrance	Metadata/Items/DivinationCards/DivinationCardRemembrance	
-Reverent Fragment		reverent-fragment
+Reverent Fragment	Metadata/Items/MapFragments/CurrencyUberBossKeyBenevolence	reverent-fragment
 Ritual Splinter	Metadata/Items/Currency/CurrencyRitualSplinter	ritual-splinter
-Ritual Thread		ritual-thread
+Ritual Thread	Metadata/Items/Threads/ThreadRitual	ritual-thread
 Ritual Vessel	Metadata/Items/Currency/CurrencyRitualStone	ritual-vessel
 Rogue's Marker	Metadata/Items/Heist/HeistCoin	rogues-marker
-Royal Astrolabe		royal-astrolabe
-Royal Visage		royal-visage
-Runegraft of Bellows		runegraft-of-bellows
-Runegraft of Blasphemy		runegraft-of-blasphemy
-Runegraft of Connection		runegraft-of-connection
-Runegraft of Consecration		runegraft-of-consecration
-Runegraft of Fury		runegraft-of-fury
-Runegraft of Gemcraft		runegraft-of-gemcraft
-Runegraft of Loyalty		runegraft-of-loyalty
-Runegraft of Quaffing		runegraft-of-quaffing
-Runegraft of Rallying		runegraft-of-rallying
-Runegraft of Refraction		runegraft-of-refraction
-Runegraft of Restitching		runegraft-of-restitching
-Runegraft of Resurgence		runegraft-of-resurgence
-Runegraft of Rotblood		runegraft-of-rotblood
-Runegraft of Stability		runegraft-of-stability
-Runegraft of Suffering		runegraft-of-suffering
-Runegraft of Time		runegraft-of-time
-Runegraft of Treachery		runegraft-of-treachery
-Runegraft of the Agile		runegraft-of-the-agile
-Runegraft of the Angler		runegraft-of-the-angler
-Runegraft of the Bound		runegraft-of-the-bound
-Runegraft of the Combatant		runegraft-of-the-combatant
-Runegraft of the Fortress		runegraft-of-the-fortress
-Runegraft of the Imbued		runegraft-of-the-imbued
-Runegraft of the Jeweller		runegraft-of-the-jeweller
-Runegraft of the Novamark		runegraft-of-the-novamark
-Runegraft of the River		runegraft-of-the-river
-Runegraft of the Sinistral		runegraft-of-the-sinistral
-Runegraft of the Soulwick		runegraft-of-the-soulwick
-Runegraft of the Spellbound		runegraft-of-the-spellbound
-Runegraft of the Warp		runegraft-of-the-warp
-Runegraft of the Witchmark		runegraft-of-the-witchmark
-Runic Astrolabe		runic-astrolabe
-Runic Luck		
+Royal Astrolabe	Metadata/Items/Currency/AstrolabeIncursion	royal-astrolabe
+Royal Visage	Metadata/Items/MapFragments/CurrencyIncursionUberFragment	royal-visage
+Runegraft of Bellows	Metadata/Items/Currency/RunegraftWarcrySpeed	runegraft-of-bellows
+Runegraft of Blasphemy	Metadata/Items/Currency/RunegraftRandomCurse	runegraft-of-blasphemy
+Runegraft of Connection	Metadata/Items/Currency/RunegraftConnection	runegraft-of-connection
+Runegraft of Consecration	Metadata/Items/Currency/RunegraftConsecratedGround	runegraft-of-consecration
+Runegraft of Fury	Metadata/Items/Currency/RunegraftLifeFlaskRage	runegraft-of-fury
+Runegraft of Gemcraft	Metadata/Items/Currency/RunegraftSupportLevels	runegraft-of-gemcraft
+Runegraft of Loyalty	Metadata/Items/Currency/RunegraftAilmentRedirect	runegraft-of-loyalty
+Runegraft of Quaffing	Metadata/Items/Currency/RunegraftLifeFromManaFlasks	runegraft-of-quaffing
+Runegraft of Rallying	Metadata/Items/Currency/RunegraftFortificationBanner	runegraft-of-rallying
+Runegraft of Refraction	Metadata/Items/Currency/RunegraftChainMana	runegraft-of-refraction
+Runegraft of Restitching	Metadata/Items/Currency/RunegraftCritRecoup	runegraft-of-restitching
+Runegraft of Resurgence	Metadata/Items/Currency/RunegraftResurgence	runegraft-of-resurgence
+Runegraft of Rotblood	Metadata/Items/Currency/RunegraftPoisonConversion	runegraft-of-rotblood
+Runegraft of Stability	Metadata/Items/Currency/RunegraftUnexciting	runegraft-of-stability
+Runegraft of Suffering	Metadata/Items/Currency/RunegraftSuffering	runegraft-of-suffering
+Runegraft of Time	Metadata/Items/Currency/RunegraftCooldownRefresh	runegraft-of-time
+Runegraft of Treachery	Metadata/Items/Currency/RunegraftTreacherousAuras	runegraft-of-treachery
+Runegraft of the Agile	Metadata/Items/Currency/RunegraftElusive	runegraft-of-the-agile
+Runegraft of the Angler	Metadata/Items/Currency/RunegraftFishing	runegraft-of-the-angler
+Runegraft of the Bound	Metadata/Items/Currency/RunegraftBootsGloves	runegraft-of-the-bound
+Runegraft of the Combatant	Metadata/Items/Currency/RunegraftMatchedAttackDamage	runegraft-of-the-combatant
+Runegraft of the Fortress	Metadata/Items/Currency/RunegraftAttributeGlobalDefences	runegraft-of-the-fortress
+Runegraft of the Imbued	Metadata/Items/Currency/RunegraftTinctures	runegraft-of-the-imbued
+Runegraft of the Jeweller	Metadata/Items/Currency/RunegraftDamagePerSocket	runegraft-of-the-jeweller
+Runegraft of the Novamark	Metadata/Items/Currency/RunegraftNovaMarkedTarget	runegraft-of-the-novamark
+Runegraft of the River	Metadata/Items/Currency/RunegraftLowLifeRestore	runegraft-of-the-river
+Runegraft of the Sinistral	Metadata/Items/Currency/RunegraftFlatOffhandAttackTime	runegraft-of-the-sinistral
+Runegraft of the Soulwick	Metadata/Items/Currency/RunegraftSouls	runegraft-of-the-soulwick
+Runegraft of the Spellbound	Metadata/Items/Currency/RunegraftSpellbound	runegraft-of-the-spellbound
+Runegraft of the Warp	Metadata/Items/Currency/RunegraftBuffScaling	runegraft-of-the-warp
+Runegraft of the Witchmark	Metadata/Items/Currency/RunegraftSpellLifeCost	runegraft-of-the-witchmark
+Runic Astrolabe	Metadata/Items/Currency/AstrolabeExpedition	runic-astrolabe
+Runic Luck	Metadata/Items/DivinationCards/DivinationCardRunicLuck	
 Sacred Blossom	Metadata/Items/MapFragments/CurrencyHarvestBossKey	sacred-blossom
 Sacred Crystallised Lifeforce	Metadata/Items/Currency/HarvestSeedBoss	sacred-lifeforce
 Sacred Orb	Metadata/Items/Currency/CurrencyRerollDefences	sacred-orb
@@ -535,7 +535,7 @@ Scroll of Wisdom	Metadata/Items/Currency/CurrencyIdentification	wisdom
 Sepia Oil	Metadata/Items/Currency/Mushrune2	sepia-oil
 Serrated Fossil	Metadata/Items/Currency/CurrencyDelveCraftingAttackMods	serrated-fossil
 Seven Years Bad Luck	Metadata/Items/DivinationCards/DivinationCardSevenYearsBadLuck	
-Shaper's Exalted Orb		shapers-exalted-orb
+Shaper's Exalted Orb	Metadata/Items/Currency/CurrencyAddModToRareShaper	shapers-exalted-orb
 Shard of Fate	Metadata/Items/DivinationCards/DivinationCardShardOfFate	
 Shrieking Essence of Anger	Metadata/Items/Currency/CurrencyEssenceAnger5	shrieking-essence-of-anger
 Shrieking Essence of Anguish	Metadata/Items/Currency/CurrencyEssenceAnguish3	shrieking-essence-of-anguish
@@ -564,18 +564,18 @@ Silver Oil	Metadata/Items/Currency/Mushrune11	silver-oil
 Simulacrum	Metadata/Items/MapFragments/CurrencyAfflictionFragment	simulacrum
 Simulacrum Splinter	Metadata/Items/Currency/CurrencyAfflictionShard	simulacrum-splinter
 Singular Delirium Orb	Metadata/Items/Currency/CurrencyAfflictionOrbUniques	singular-delirium-orb
-Sinistral Catalyst		sinistral-catalyst
+Sinistral Catalyst	Metadata/Items/Currency/CurrencyJewelleryQualityPrefix	sinistral-catalyst
 Society's Remorse	Metadata/Items/DivinationCards/DivinationCardSocietysRemorse	
 Something Dark	Metadata/Items/DivinationCards/DivinationCardSomethingDark	
-Soul Core of Finesse		soul-core-of-finesse
-Soul Core of Instability		soul-core-of-instability
-Soul Core of Intellect		soul-core-of-intellect
-Soul Core of Might		soul-core-of-might
+Soul Core of Finesse	Metadata/Items/Currency/CurrencyWishSupportGemGreen	soul-core-of-finesse
+Soul Core of Instability	Metadata/Items/Currency/CurrencyWishSupportGem	soul-core-of-instability
+Soul Core of Intellect	Metadata/Items/Currency/CurrencyWishSupportGemBlue	soul-core-of-intellect
+Soul Core of Might	Metadata/Items/Currency/CurrencyWishSupportGemRed	soul-core-of-might
 Squandered Prosperity	Metadata/Items/DivinationCards/DivinationCardSquanderedProsperity	
 Stacked Deck	Metadata/Items/DivinationCards/DivinationCardDeck	stacked-deck
 Struck by Lightning	Metadata/Items/DivinationCards/DivinationCardStruckByLightning	
 Succor of the Sinless	Metadata/Items/DivinationCards/DivinationCardSuccorOfTheSinless	
-Syndicate Medallion		syndicate-medallion
+Syndicate Medallion	Metadata/Items/MapFragments/CurrencyMastermindsLair	syndicate-medallion
 Synthesising Fragment	Metadata/Items/MapFragments/CurrencyUberBossKeyCortex	synthesising-fragment
 Tailoring Orb	Metadata/Items/Currency/CurrencyHeistArmourEnchant	tailoring-orb
 Tainted Armourer's Scrap	Metadata/Items/Currency/CurrencyHellscapeArmourQuality	tainted-armourers-scrap
@@ -654,7 +654,7 @@ Teal Oil	Metadata/Items/Currency/Mushrune5	teal-oil
 Temperance	Metadata/Items/DivinationCards/DivinationCardTemperance	
 Tempering Catalyst	Metadata/Items/Currency/CurrencyJewelleryQualityDefense	tempering-catalyst
 Tempering Orb	Metadata/Items/Currency/CurrencyHeistWeaponEnchant	tempering-orb
-Templar Enshrouding Crystal		templar-enshrouding-crystal
+Templar Enshrouding Crystal	Metadata/Items/Currency/LegionCocoonShield	templar-enshrouding-crystal
 Terrible Secret of Space	Metadata/Items/DivinationCards/DivinationCardTerribleSecretOfSpace	
 Thaumaturge's Delirium Orb	Metadata/Items/Currency/CurrencyAfflictionOrbGems	thaumaturges-delirium-orb
 The Academic	Metadata/Items/DivinationCards/DivinationCardTheAcademic	
@@ -675,7 +675,7 @@ The Bear Woman	Metadata/Items/DivinationCards/DivinationCardTheBearWoman
 The Beast	Metadata/Items/DivinationCards/DivinationCardTheBeast	
 The Betrayal	Metadata/Items/DivinationCards/DivinationCardTheBetrayal	
 The Bitter Blossom	Metadata/Items/DivinationCards/DivinationCardTheBitterBlossom	
-The Black Barya		the-black-barya
+The Black Barya	Metadata/Items/MapFragments/CurrencyFaridunBossKey	the-black-barya
 The Blazing Fire	Metadata/Items/DivinationCards/DivinationCardTheBlazingFire	
 The Blessing of Moosh	Metadata/Items/DivinationCards/DivinationCardTheBlessingOfMoosh	
 The Body	Metadata/Items/DivinationCards/DivinationCardTheBody	
@@ -729,7 +729,7 @@ The Enthusiasts	Metadata/Items/DivinationCards/DivinationCardTheEnthusiasts
 The Escape	Metadata/Items/DivinationCards/DivinationCardTheEscape	
 The Eternal War	Metadata/Items/DivinationCards/DivinationCardTheEternalWar	
 The Ethereal	Metadata/Items/DivinationCards/DivinationCardTheEthereal	
-The Everlasting		
+The Everlasting	Metadata/Items/DivinationCards/DivinationCardTheEverlasting	
 The Explorer	Metadata/Items/DivinationCards/DivinationCardTheExplorer	
 The Eye of Terror	Metadata/Items/DivinationCards/DivinationCardTheEyeOfTerror	
 The Eye of the Dragon	Metadata/Items/DivinationCards/DivinationCardTheEyeOfTheDragon	
@@ -741,7 +741,7 @@ The Fishmonger	Metadata/Items/DivinationCards/DivinationCardTheFishmonger
 The Fletcher	Metadata/Items/DivinationCards/DivinationCardTheFletcher	
 The Flora's Gift	Metadata/Items/DivinationCards/DivinationCardTheFlorasGift	
 The Fool	Metadata/Items/DivinationCards/DivinationCardTheFool	
-The Forbidden Fruit		
+The Forbidden Fruit	Metadata/Items/DivinationCards/DivinationCardTheForbiddenFruit	
 The Forgotten Treasure	Metadata/Items/DivinationCards/DivinationCardTheForgottenTreasure	
 The Formless Sea	Metadata/Items/DivinationCards/DivinationCardTheFormlessSea	
 The Forsaken	Metadata/Items/DivinationCards/DivinationCardTheForsaken	
@@ -778,8 +778,8 @@ The Journalist	Metadata/Items/DivinationCards/DivinationCardTheJournalist
 The Journey	Metadata/Items/DivinationCards/DivinationCardTheJourney	
 The King's Blade	Metadata/Items/DivinationCards/DivinationCardTheKingsBlade	
 The King's Heart	Metadata/Items/DivinationCards/DivinationCardTheKingsHeart	
-The Lake		
-The Last Laugh		
+The Lake	Metadata/Items/DivinationCards/DivinationCardTheLake	
+The Last Laugh	Metadata/Items/DivinationCards/DivinationCardTheLastLaugh	
 The Last One Standing	Metadata/Items/DivinationCards/DivinationCardTheLastOneStanding	
 The Last Supper	Metadata/Items/DivinationCards/DivinationCardTheLastSupper	
 The Leviathan	Metadata/Items/DivinationCards/DivinationCardTheLeviathan	
@@ -801,7 +801,7 @@ The Mercenary	Metadata/Items/DivinationCards/DivinationCardTheMercenary
 The Messenger	Metadata/Items/DivinationCards/DivinationCardTheMessenger	
 The Metalsmith's Gift	Metadata/Items/DivinationCards/DivinationCardTheMetalsmithsGift	
 The Mind's Eyes	Metadata/Items/DivinationCards/DivinationCardTheMindsEyes	
-The Miracle		
+The Miracle	Metadata/Items/DivinationCards/DivinationCardTheMiracle	
 The Mountain	Metadata/Items/DivinationCards/DivinationCardTheMountain	
 The Nurse	Metadata/Items/DivinationCards/DivinationCardTheNurse	
 The Oath	Metadata/Items/DivinationCards/DivinationCardTheOath	
@@ -850,10 +850,10 @@ The Shieldbearer	Metadata/Items/DivinationCards/DivinationCardTheShieldbearer
 The Shortcut	Metadata/Items/DivinationCards/DivinationCardTheShortcut	
 The Side Quest	Metadata/Items/DivinationCards/DivinationCardTheSideQuest	
 The Sigil	Metadata/Items/DivinationCards/DivinationCardTheSigil	
-The Silly Boy		
+The Silly Boy	Metadata/Items/DivinationCards/DivinationCardTheSillyBoy	
 The Siren	Metadata/Items/DivinationCards/DivinationCardTheSiren	
 The Skeleton	Metadata/Items/DivinationCards/DivinationCardTheSkeleton	
-The Slumbering Beast		
+The Slumbering Beast	Metadata/Items/DivinationCards/DivinationCardTheSlumberingBeast	
 The Soul	Metadata/Items/DivinationCards/DivinationCardTheSoul	
 The Spark and the Flame	Metadata/Items/DivinationCards/DivinationCardTheSparkAndTheFlame	
 The Spoiled Prince	Metadata/Items/DivinationCards/DivinationCardTheSpoiledPrince	
@@ -905,12 +905,12 @@ The World Eater	Metadata/Items/DivinationCards/DivinationCardTheWorldEater
 The Wrath	Metadata/Items/DivinationCards/DivinationCardTheWrath	
 The Wretched	Metadata/Items/DivinationCards/DivinationCardTheWretched	
 Thirst for Knowledge	Metadata/Items/DivinationCards/DivinationCardThirstForKnowledge	
-Threaded Delirium Orb		threaded-delirium-orb
+Threaded Delirium Orb	Metadata/Items/Currency/CurrencyAfflictionOrbScarabs	threaded-delirium-orb
 Three Faces in the Dark	Metadata/Items/DivinationCards/DivinationCardThreeFacesInTheDark	
 Three Voices	Metadata/Items/DivinationCards/DivinationCardThreeVoices	
 Thunderous Skies	Metadata/Items/DivinationCards/DivinationCardThunderousSkies	
 Time-Lost Relic	Metadata/Items/DivinationCards/DivinationCardTimeLostRelic	
-Timeless Astrolabe		timeless-astrolabe
+Timeless Astrolabe	Metadata/Items/Currency/AstrolabeLegion	timeless-astrolabe
 Timeless Delirium Orb	Metadata/Items/Currency/CurrencyAfflictionOrbIncubators	timeless-delirium-orb
 Timeless Eternal Emblem	Metadata/Items/MapFragments/CurrencyLegionFragmentEternal	timeless-eternal-emblem
 Timeless Eternal Empire Splinter	Metadata/Items/Currency/CurrencyLegionEternalEmpireShard	timeless-eternal-empire-splinter
@@ -924,23 +924,23 @@ Timeless Vaal Emblem	Metadata/Items/MapFragments/CurrencyLegionFragmentVaal	time
 Timeless Vaal Splinter	Metadata/Items/Currency/CurrencyLegionVaalShard	timeless-vaal-splinter
 Toxic Tidings	Metadata/Items/DivinationCards/DivinationCardToxicTidings	
 Tranquillity	Metadata/Items/DivinationCards/DivinationCardTranquillity	
-Traumatic Fragment		traumatic-fragment
+Traumatic Fragment	Metadata/Items/MapFragments/CurrencyUberBossKeyAnger	traumatic-fragment
 Treasure Hunter	Metadata/Items/DivinationCards/DivinationCardTreasureHunter	
 Tribute to the Goddess	Metadata/Items/MapFragments/CurrencyOfferingToTheGoddessTribute	offer-tribute
 Triskaidekaphobia	Metadata/Items/DivinationCards/DivinationCardTriskaidekaphobia	
 Turbulent Catalyst	Metadata/Items/Currency/CurrencyJewelleryQualityElemental	turbulent-catalyst
 Turn the Other Cheek	Metadata/Items/DivinationCards/DivinationCardTurnTheOtherCheek	
-Ultimatum Thread		ultimatum-thread
+Ultimatum Thread	Metadata/Items/Threads/ThreadUltimatum	ultimatum-thread
 Unchained	Metadata/Items/DivinationCards/DivinationCardUnchained	
 Underground Forest	Metadata/Items/DivinationCards/DivinationCardUndergroundForest	
 Unrequited Love	Metadata/Items/DivinationCards/DivinationCardUnrequitedLove	
 Unstable Catalyst	Metadata/Items/Currency/CurrencyJewelleryQualityCritical	unstable-catalyst
-Vaal Enshrouding Crystal		vaal-enshrouding-crystal
+Vaal Enshrouding Crystal	Metadata/Items/Currency/LegionCocoonHelmet	vaal-enshrouding-crystal
 Vaal Orb	Metadata/Items/Currency/CurrencyCorrupt	vaal
 Valdo's Puzzle Box	Metadata/Items/Currency/CurrencyValdoPuzzleBox	valdos-puzzle-box
 Vanity	Metadata/Items/DivinationCards/DivinationCardVanity	
-Veiled Chaos Orb	Metadata/Items/Currency/CurrencyRerollRareVeiled	veiled-chaos-orb
-Veiled Exalted Orb		veiled-exalted-orb
+Veiled Chaos Orb	Metadata/Items/Currency/CurrencyRerollRareVeiledChaos	veiled-chaos-orb
+Veiled Exalted Orb	Metadata/Items/Currency/CurrencyRerollRareVeiled	veiled-exalted-orb
 Verdant Oil	Metadata/Items/Currency/Mushrune4	verdant-oil
 Veritania's Crest	Metadata/Items/MapFragments/CurrencySirusFragment4	veritanias-crest
 Vile Power	Metadata/Items/DivinationCards/DivinationCardVilePower	
@@ -948,9 +948,9 @@ Vinia's Token	Metadata/Items/DivinationCards/DivinationCardViniasToken
 Violet Oil	Metadata/Items/Currency/Mushrune7	violet-oil
 Vivid Crystallised Lifeforce	Metadata/Items/Currency/HarvestSeedGreen	vivid-lifeforce
 Void of the Elements	Metadata/Items/DivinationCards/DivinationCardVoidOfTheElements	
-Voidborn Reliquary Key	Metadata/Items/MapFragments/TencentVoidbornVaultKey	voidborn-reliquary-key
+Voidborn Reliquary Key	Metadata/Items/MapFragments/VoidbornVaultKey	voidborn-reliquary-key
 Volatile Power	Metadata/Items/DivinationCards/DivinationCardVolatilePower	
-Volatile Vaal Orb		tainted-divine-orb
+Volatile Vaal Orb	Metadata/Items/Currency/CurrencyHellscapeModValues	tainted-divine-orb
 Wailing Essence of Anger	Metadata/Items/Currency/CurrencyEssenceAnger3	wailing-essence-of-anger
 Wailing Essence of Anguish	Metadata/Items/Currency/CurrencyEssenceAnguish1	wailing-essence-of-anguish
 Wailing Essence of Contempt	Metadata/Items/Currency/CurrencyEssenceContempt4	wailing-essence-of-contempt
@@ -981,7 +981,7 @@ Weeping Essence of Suffering	Metadata/Items/Currency/CurrencyEssenceSuffering1	w
 Weeping Essence of Torment	Metadata/Items/Currency/CurrencyEssenceTorment2	weeping-essence-of-torment
 Weeping Essence of Woe	Metadata/Items/Currency/CurrencyEssenceWoe3	weeping-essence-of-woe
 Weeping Essence of Wrath	Metadata/Items/Currency/CurrencyEssenceWrath1	weeping-essence-of-wrath
-When Currents Blaze		
+When Currents Blaze	Metadata/Items/DivinationCards/DivinationCardWhenCurrentsBlaze	
 Whispering Delirium Orb	Metadata/Items/Currency/CurrencyAfflictionOrbEssences	whispering-delirium-orb
 Whispering Essence of Contempt	Metadata/Items/Currency/CurrencyEssenceContempt1	whispering-essence-of-contempt
 Whispering Essence of Greed	Metadata/Items/Currency/CurrencyEssenceGreed1	whispering-essence-of-greed
@@ -990,7 +990,7 @@ Whispering Essence of Woe	Metadata/Items/Currency/CurrencyEssenceWoe1	whispering
 Who Asked	Metadata/Items/DivinationCards/DivinationCardWhoAsked	
 Wild Crystallised Lifeforce	Metadata/Items/Currency/HarvestSeedRed	wild-lifeforce
 Winter's Embrace	Metadata/Items/DivinationCards/DivinationCardWintersEmbrace	
-Zorath's Eye of Authority		zoraths-eye-of-authority
-Zorath's Eye of Malevolence		zoraths-eye-of-malevolence
-Zorath's Eye of the Endless		zoraths-eye-of-the-endless
-Zorath's Eye of the Inevitable		zoraths-eye-of-the-inevitable
+Zorath's Eye of Authority	Metadata/Items/MapFragments/AbyssPinnacleKeySearching	zoraths-eye-of-authority
+Zorath's Eye of Malevolence	Metadata/Items/MapFragments/AbyssPinnacleKeyMurderous	zoraths-eye-of-malevolence
+Zorath's Eye of the Endless	Metadata/Items/MapFragments/AbyssPinnacleKeyGhastly	zoraths-eye-of-the-endless
+Zorath's Eye of the Inevitable	Metadata/Items/MapFragments/AbyssPinnacleKeyHypnotic	zoraths-eye-of-the-inevitable

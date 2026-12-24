@@ -39,7 +39,7 @@ func (p Leagues) LimitExtra() time.Duration {
 }
 
 func LoadLeagues(path string, extra []string) Leagues {
-	fallback := Leagues{Current: []string{"Standard", "Hardcore"}, Mode: trade.Online}
+	fallback := Leagues{Current: []string{"Covens", "Hardcore Covens"}, Mode: trade.Online}
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return fallback

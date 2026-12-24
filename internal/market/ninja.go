@@ -71,6 +71,9 @@ func Lookup(league string, it item.Item) Query {
 		if it.Links >= 5 {
 			q.Links = it.Links
 		}
+		if it.Name == "Mageblood" {
+			q.Variant = flaskVariant(it)
+		}
 	case "Gem":
 		q.Kind, q.Variant = kindGem, gemVariant(it)
 	case "Divination Card":
@@ -84,6 +87,18 @@ func Lookup(league string, it item.Item) Query {
 		return Query{}
 	}
 	return q
+}
+
+const magebloodFlasks = "explicit.stat_2388347909"
+
+// Mageblood is priced by the number of flasks it applies.
+func flaskVariant(it item.Item) string {
+	for _, m := range it.Mods {
+		if slices.Contains(m.IDs, magebloodFlasks) && m.Value != nil {
+			return strconv.Itoa(int(*m.Value)) + " Flasks"
+		}
+	}
+	return ""
 }
 
 // The levels of these supports set the price, while quality does not.
@@ -225,7 +240,8 @@ func (q Query) match(lines []ninjaLine) (ninjaLine, bool) {
 				tokens = append(tokens, token)
 			}
 		}
-		if links == q.Links && (q.Base == "" || len(tokens) == 0 || slices.Contains(tokens, q.Base)) {
+		if links == q.Links && (q.Base == "" || len(tokens) == 0 || slices.Contains(tokens, q.Base)) &&
+			(q.Variant == "" || slices.Contains(tokens, q.Variant)) {
 			found = append(found, line)
 		}
 	}
