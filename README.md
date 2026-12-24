@@ -27,8 +27,6 @@
 </p>
 
 > This is a Path of Exile 1 fork of [GoOrb by ward-sentry](https://github.com/ward-sentry/GoOrb), which supports Path of Exile 2. Both can run side by side: this version keeps its settings in `%APPDATA%\GoOrb-PoE1`.
->
-> Until this fork publishes a release, the download links are empty. Build the app with `.\dev.ps1 build`. It needs Go 1.27.
 
 ## Your first price check
 

@@ -2,7 +2,7 @@
 package version
 
 const (
-	Number        = "1.8.2"
+	Number        = "1.9.0"
 	HTTPEngine    = "Go net/http"
 	UserAgent     = "GoOrb-PoE1/" + Number
 	Repository    = "https://github.com/trigun0x2/GoOrb-poe1"

@@ -16,7 +16,7 @@ Close pinned panels and finish editing before restarting. The previous binary is
 
 The [maintainer](https://github.com/trigun0x2) manages the repository and initiates releases. Review proposed code, dependency changes and workflow changes before including them in a release. The [privacy policy](../PRIVACY.md) describes the desktop app’s network access and local storage.
 
-1. **Prepare the source.** On `master`, review the diff and run `.\dev.ps1 check`. The release command below updates [the version](../internal/version/version.go) and regenerates the Windows resource before committing and pushing the branch and annotated tag together.
+1. **Prepare the source.** Work on `dev` and merge it into `master` once CI passes. On `master`, review the diff and run `.\dev.ps1 check`. The release command below updates [the version](../internal/version/version.go) and regenerates the Windows resource before committing and pushing the branch and annotated tag together.
 2. **Verify the build.** [Windows CI](../.github/workflows/ci.yml) runs lint, checks modules, regenerates the resource and compares it with the tracked copy, tests the packages and builds the application. The release job also requires successful govulncheck and CodeQL jobs. Review CodeQL alerts separately in GitHub Security. A completed analysis can still report findings.
 3. **Package the tag.** The tag job runs `.\dev.ps1 package` on a fresh checkout. The build targets Windows amd64 with CGO disabled, read-only module resolution, trimmed paths and no VCS stamping. Packaging checks the EXE product name, filename and versions, verifies dependency notices and creates the ZIP and SHA-256 manifest.
 4. **Attest and publish.** The [publisher](../tools/publish-release.ps1) verifies the tag and its ancestry on `master` before packaging. The tag job creates GitHub build provenance for the EXE, ZIP and SHA-256 manifest before uploading those files to a draft. It verifies remote hashes before publishing. Only the release job can write repository contents or attestations. VirusTotal links use the EXE hash without uploading files.
@@ -164,10 +164,10 @@ If an upload is interrupted, rerun the failed job for the same tag. A mismatched
 
 ## Continuous integration
 
-The Windows security jobs run on pushes to `master`, release tags, pull requests into `master`, manual CI runs and every Tuesday at 05:27 UTC. To reproduce the dependency scan on Windows, run `go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...` from the repository root. CodeQL builds the Windows packages and uploads its analysis to GitHub code scanning.
+The Windows security jobs run on pushes to `dev` and `master`, release tags, pull requests into `dev` or `master`, manual CI runs and every Tuesday at 05:27 UTC. To reproduce the dependency scan on Windows, run `go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...` from the repository root. CodeQL builds the Windows packages and uploads its analysis to GitHub code scanning.
 
 [Dependabot](../.github/dependabot.yml) checks Go modules and GitHub Actions weekly on Mondays. Review proposed updates before merging. Check tool versions pinned in shell commands separately.
 
-[CI](../.github/workflows/ci.yml) runs separate lint and test/build jobs on Windows for pull requests into `master` and pushes to `master`. A Windows runner includes the files ending in `_windows.go` and tests the actual resource linkage.
+[CI](../.github/workflows/ci.yml) runs separate lint and test/build jobs on Windows for pull requests into and pushes to `dev` and `master`. A Windows runner includes the files ending in `_windows.go` and tests the actual resource linkage.
 
 Use `golangci-lint fmt main.go internal tools` to apply the formatters. The [lint configuration](../.golangci.yml) excludes one Win32 call from `errcheck`. The last-error value from `LazyProc.Call` can be non-nil on success. Check the primary return value according to the called Win32 function.
