@@ -70,7 +70,7 @@ func TestReleaseIdle(t *testing.T) {
 	}
 	var loaded bool
 	for time.Since(start) < 3*time.Second {
-		data, err := os.ReadFile(filepath.Join(dir, "GoOrb", "goorb.log"))
+		data, err := os.ReadFile(filepath.Join(dir, "GoOrb-PoE1", "goorb.log"))
 		if err == nil {
 			for line := range bytes.Lines(data) {
 				if json.Unmarshal(line, &log) != nil {

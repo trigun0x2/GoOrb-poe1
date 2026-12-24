@@ -11,19 +11,20 @@ type Item struct {
 	Class, Rarity, Name, Base                          string
 	Language                                           Language
 	DisplayName, DisplayBase, DisplayClass             string
-	Level, Quality, Sockets, GemLevel, MapTier         int
-	Armour, Evasion, Shield                            int
-	Corrupted, Fractured                               bool
-	TwiceCorrupted, Unidentified, Mirrored, Sanctified bool
+	Level, Quality, Sockets, Links, GemLevel, MapTier  int
+	Armour, Evasion, Shield, Ward, Block               int
+	Corrupted, TwiceCorrupted, Fractured, Synthesised  bool
+	Unidentified, Mirrored, Split, Foulborn, Vestigial bool
+	Influences                                         []string // Trade names, e.g. "shaper".
 	PhysicalDPS, ElementalDPS, DPS                     float64
-	AttacksPerSecond, CritChance, ReloadTime           float64
-	Block, Ward, Spirit                                int
+	AttacksPerSecond, CritChance                       float64
 	Prefixes, Suffixes                                 int
+	VaalOf                                             string // The ordinary skill on a Vaal gem.
 	Mods                                               []Mod
-	Waystone                                           []WaystoneProperty
+	Map                                                []MapProperty
 }
 
-type WaystoneProperty struct {
+type MapProperty struct {
 	Name  string
 	Value int
 }
@@ -34,28 +35,25 @@ type Roll struct {
 type Mod struct {
 	Text, Raw, Kind, Affix string
 	CandidateID            string
+	AffixName              string
 	Better                 int
 	Invert, Decimal        bool
-	AutoSelect, CharmSlot  bool
-	CorruptionEnhancement  bool
 	Tier, Rank             int
 	Section                int // One-based clipboard section, shared by all modifiers between separators.
 	Rolls                  []Roll
-	// Parts names independent rolls in clipboard order. They share one Trade ID.
-	Parts []string
-	IDs   []string
-	Value *float64
+	IDs                    []string
+	Value                  *float64
 }
 
 var (
-	errInvalid   = errors.New("expected PoE 2 item text (EN / RU)")
+	errInvalid   = errors.New("expected PoE 1 item text (EN / RU)")
 	number       = regexp.MustCompile(`[+-]?[0-9]+(?:\.[0-9]+)?`)
 	damage       = regexp.MustCompile(`(\d+)\s*[-–]\s*(\d+)`)
 	roll         = regexp.MustCompile(`([+-]?\d+(?:\.\d+)?)(?:\(([+-]?\d+(?:\.\d+)?)-([+-]?\d+(?:\.\d+)?)\))?`)
-	namedRange   = regexp.MustCompile(`\([^()0-9]+-[^()0-9]+\)`)
-	tier         = regexp.MustCompile(`Tier:? (\d+)`)
-	rank         = regexp.MustCompile(`Rank:? (\d+)`)
-	gem          = regexp.MustCompile(` \((?:Level|[Уу]ровень) (\d+)\)$`)
+	tier         = regexp.MustCompile(`tier:? (\d+)`)
+	rank         = regexp.MustCompile(`rank:? (\d+)`)
+	quoted       = regexp.MustCompile(`"([^"]*)"`)
+	mapTier      = regexp.MustCompile(` \((?:Tier|Ур\.) (\d+)\)`)
 	commaDecimal = regexp.MustCompile(`(\d),(\d)`)
 	groupSpace   = regexp.MustCompile(`(\d)[ \x{00a0}\x{202f}](\d{3})\b`)
 )
@@ -120,6 +118,10 @@ func Parse(text string) (Item, error) {
 	}
 	it.Rarity = translate(raritiesRU, strings.TrimSpace(rarity))
 	it.Base = strings.TrimSpace(header[len(header)-1])
+	if m := mapTier.FindStringSubmatch(it.Base); m != nil {
+		it.MapTier = integer(m[1])
+		it.Base = strings.Replace(it.Base, m[0], "", 1)
+	}
 	if it.Base == "" || len(it.Base) > 180 || len(header[1]) > 180 {
 		return it, errInvalid
 	}
@@ -131,25 +133,24 @@ func Parse(text string) (Item, error) {
 	case "Magic":
 		it.Name = it.Base
 		it.Base = magicBase(it.Base)
-	case "Currency", "Normal", "Gem":
+	case "Currency", "Normal", "Gem", "Divination Card":
 	default:
 		return it, errInvalid
 	}
-	if it.Class == "" && it.Rarity != "Gem" && it.Rarity != "Currency" {
+	if it.Class == "" && it.Rarity != "Gem" && it.Rarity != "Currency" && it.Rarity != "Divination Card" {
 		return it, errInvalid
 	}
 	it.DisplayName, it.DisplayBase = it.Name, it.Base
 	if it.Rarity == "Unique" {
+		it.Name, it.Foulborn = cutPrefixes(it.Name, foulbornPrefixes)
+		it.Name, it.Vestigial = cutPrefixes(it.Name, vestigialPrefixes)
 		it.Name = canonicalName(it.Name, uniqueNames)
 	}
-	it.Base = canonicalBase(it.Base)
-	if m := gem.FindStringSubmatch(it.Base); m != nil {
-		it.GemLevel = integer(m[1])
-		it.Base = strings.TrimSuffix(it.Base, m[0])
-		it.Base = canonicalName(it.Base, translated)
-	}
-	if strings.HasPrefix(it.Base, "Waystone (Tier ") {
-		it.MapTier = integer(it.Base)
+	it.Base, it.Synthesised = cutPrefixes(it.Base, synthesisedPrefixes)
+	if it.Rarity == "Divination Card" {
+		it.Base = canonicalName(it.Base, cardNames)
+	} else {
+		it.Base = canonicalBase(it.Base)
 	}
 	var physical, elemental, split, chaos, aps float64
 	for index, section := range sections[1:] {
@@ -159,6 +160,17 @@ func Parse(text string) (Item, error) {
 		block := start
 		modSection := false
 		properties := false
+		reminder := false
+		if first, _, _ := strings.Cut(strings.TrimSpace(section), "\n"); first == "Requirements:" || first == "Требования:" {
+			continue // "Level: 70" here is not a gem level.
+		}
+		if it.Rarity == "Gem" && !strings.Contains(section, "\n") {
+			// The Vaal version follows the description of the ordinary skill.
+			if name := canonicalName(strings.TrimSpace(section), translated); strings.HasPrefix(name, "Vaal ") && bases[name] {
+				it.VaalOf, it.Base, it.DisplayBase = it.Base, name, strings.TrimSpace(section)
+				continue
+			}
+		}
 		for raw := range strings.SplitSeq(section, "\n") {
 			line := strings.TrimSpace(raw)
 			if line == "" || line == "--------" {
@@ -167,8 +179,13 @@ func Parse(text string) (Item, error) {
 			if len(line) > 1024 || len(it.Mods) > 128 {
 				return Item{}, errInvalid
 			}
+			// Reminder text can wrap over several lines.
+			if reminder || strings.HasPrefix(line, "(") {
+				reminder = !strings.HasSuffix(line, ")")
+				continue
+			}
 			if strings.HasPrefix(line, "{") {
-				meta = metadata(russianMetadata.Replace(line))
+				meta = metadata(line)
 				// One affix header may describe several stat lines.
 				switch meta.Affix {
 				case "Prefix":
@@ -189,28 +206,36 @@ func Parse(text string) (Item, error) {
 				key = translate(propertiesRU, key)
 				if it.Language == Russian {
 					value = groupSpace.ReplaceAllString(value, "$1$2")
-					if key == "Attacks per Second" || key == "Critical Hit Chance" || key == "Reload Time" {
+					if key == "Attacks per Second" || key == "Critical Strike Chance" {
 						value = strings.ReplaceAll(value, ",", ".")
 					}
 				}
 				value = strings.ReplaceAll(value, ",", "")
+				// Catalysts name the modifiers they affect: Quality (Life and Mana Modifiers).
+				if strings.HasPrefix(key, "Quality (") || strings.HasPrefix(key, "Качество (") {
+					key = "Quality"
+				}
 				handled := true
 				switch key {
-				case "Monster Level", "Revives Available", "Item Rarity", "Pack Size", "Monster Rarity", "Monster Effectiveness", "Waystone Drop Chance":
-					if (it.MapTier > 0 || it.Class == "Waystones") && number.MatchString(value) {
-						it.Waystone = append(it.Waystone, WaystoneProperty{key, integer(value)})
+				case "Item Quantity", "Item Rarity", "Monster Pack Size", "Atlas Drops", "More Maps", "More Scarabs", "More Currency", "More Divination Cards":
+					if number.MatchString(value) {
+						it.Map = append(it.Map, MapProperty{key, integer(value)})
 					}
 				case "Item Level":
 					it.Level = integer(value)
 				case "Quality":
 					it.Quality = integer(value)
 				case "Sockets":
-					it.Sockets = len(strings.Fields(strings.ReplaceAll(value, "-", " ")))
+					for group := range strings.FieldsSeq(value) {
+						n := strings.Count(group, "-") + 1
+						it.Sockets += n
+						it.Links = max(it.Links, n)
+					}
 				case "Level":
 					if it.Rarity == "Gem" {
 						it.GemLevel = integer(value)
 					}
-				case "Map Tier", "Waystone Tier":
+				case "Map Tier":
 					it.MapTier = integer(value)
 				case "Armour":
 					it.Armour = integer(value)
@@ -218,16 +243,12 @@ func Parse(text string) (Item, error) {
 					it.Evasion = integer(value)
 				case "Energy Shield":
 					it.Shield = integer(value)
-				case "Critical Hit Chance":
+				case "Critical Strike Chance":
 					it.CritChance = decimal(number.FindString(value))
-				case "Reload Time":
-					it.ReloadTime = decimal(number.FindString(value))
-				case "Block Chance", "Chance to Block", "Block":
+				case "Chance to Block":
 					it.Block = integer(value)
-				case "Runic Ward":
+				case "Ward":
 					it.Ward = integer(value)
-				case "Spirit":
-					it.Spirit = integer(value)
 				case "Attacks per Second":
 					aps = decimal(number.FindString(value))
 				case "Physical Damage":
@@ -251,7 +272,7 @@ func Parse(text string) (Item, error) {
 				it.Corrupted = true
 				it.TwiceCorrupted = line == "Twice Corrupted" || line == "Дважды осквернено"
 				continue
-			case "Fractured Item", "Fractured", "Расколотый предмет", "Расколото":
+			case "Fractured Item", "Расколотый предмет":
 				it.Fractured = true
 				continue
 			case "Unidentified", "Неопознано":
@@ -260,28 +281,49 @@ func Parse(text string) (Item, error) {
 			case "Mirrored", "Отражено":
 				it.Mirrored = true
 				continue
-			case "Sanctified", "Освящено":
-				it.Sanctified = true
+			case "Split", "Разделено":
+				it.Split = true
 				continue
-			case "Requirements:", unusableEN, "Требования:", unusableRU:
+			case "Synthesised Item", "Синтезированный предмет":
+				it.Synthesised = true
+				continue
+			case unusableEN, unusableRU, "Unmodifiable", "Неизменяемый", "Foil Unique", "Особый уникальный предмет",
+				"Searing Exarch Item", "Eater of Worlds Item", "Предмет Пламенного экзарха", "Предмет Пожирателя миров":
 				continue
 			}
-			if (properties && !hasColon) || it.Rarity == "Currency" || it.Rarity == "Gem" || strings.HasPrefix(line, "(") {
+			if influence := influences[line]; influence != "" {
+				it.Influences = append(it.Influences, influence)
+				continue
+			}
+			// Charges, duration and the buff of a flask precede its item level.
+			if !marked && it.Level == 0 && (it.Category() == "Flask" || it.Category() == "Tincture") {
+				continue
+			}
+			if (properties && !hasColon) || it.Rarity == "Currency" || it.Rarity == "Gem" || it.Rarity == "Divination Card" {
 				continue
 			}
 			if it.Language == Russian {
 				line = groupSpace.ReplaceAllString(line, "$1$2")
 			}
 			m := it.ParseMod(line, meta)
-			// A wrapped modifier can have a valid short form on the first
-			// line (From Nothing). Join only on a full dictionary match.
-			if len(m.IDs) == 0 && len(it.Mods) > block {
-				prev := &it.Mods[len(it.Mods)-1]
-				if full := it.ParseMod(prev.Raw+" "+line, meta); len(full.IDs) > 0 {
-					*prev = full
-					modSection = true
-					continue
+			switch line {
+			case "Veiled Prefix", "Veiled Suffix", "Завуалированный префикс", "Завуалированный суффикс":
+				// The affix name identifies the veiled modifier, not its text.
+				veiled := meta
+				veiled.Kind = "veiled"
+				name := meta.AffixName
+				if name == "" {
+					name = "Veiled"
 				}
+				m = it.ParseMod(name, veiled)
+				m.Text, m.Raw = line, line
+			}
+			// A wrapped modifier can also have a valid short form on its first
+			// line. Join only on a full dictionary match, longest first.
+			if joined, n := it.joinLines(it.Mods[block:], line, meta); n > 0 {
+				it.Mods = append(it.Mods[:len(it.Mods)-n], joined)
+				modSection = true
+				continue
 			}
 			// Advanced clipboard metadata identifies a modifier independently
 			// of its wording, rolls or availability on Trade.
@@ -292,12 +334,7 @@ func Parse(text string) (Item, error) {
 			} else if !hasColon && len(m.Rolls) > 0 {
 				modSection = true
 			} else if hasColon {
-				switch key {
-				case "Bonded", "Связаны", "Grants Skill", "Дарует умение":
-					modSection = true
-				default:
-					continue
-				}
+				continue
 			}
 			properties = false
 			if m.Kind == "fractured" {
@@ -325,37 +362,56 @@ func Parse(text string) (Item, error) {
 	return it, nil
 }
 
+const maxModLines = 4
+
+func (it *Item) joinLines(before []Mod, line string, meta Mod) (Mod, int) {
+	for n := min(len(before), maxModLines-1); n > 0; n-- {
+		var text strings.Builder
+		for _, m := range before[len(before)-n:] {
+			raw := m.Raw
+			// Every line of a plain copy repeats the source.
+			for _, kind := range kinds {
+				raw = strings.TrimSuffix(raw, " ("+kind+")")
+			}
+			text.WriteString(raw + " ")
+		}
+		if full := it.ParseMod(text.String()+line, meta); len(full.IDs) > 0 {
+			return full, n
+		}
+	}
+	return Mod{}, 0
+}
+
 func metadata(s string) Mod {
 	m := Mod{Kind: "explicit"}
 	header, _, _ := strings.Cut(strings.Trim(s, "{}"), " — ")
-	switch strings.TrimSpace(header) {
-	case "Corruption Enhancement":
-		m.Kind, m.CorruptionEnhancement = "enchant", true
-	case "Enhancement", "Улучшение", "Зачарование":
-		m.Kind = "enchant"
+	if name := quoted.FindStringSubmatch(header); name != nil {
+		m.AffixName = name[1]
+		header = strings.Replace(header, name[0], "", 1) // An affix name must not decide its source.
 	}
-	for _, a := range []string{"Prefix", "Suffix"} {
-		if strings.Contains(s, a) {
-			m.Affix = a
-		}
+	header = russianMetadata.Replace(strings.ToLower(header))
+	switch {
+	case strings.Contains(header, "prefix"):
+		m.Affix = "Prefix"
+	case strings.Contains(header, "suffix"):
+		m.Affix = "Suffix"
 	}
-	lower := strings.ToLower(s)
 	for _, kind := range kinds {
-		if strings.Contains(lower, kind) {
+		if strings.Contains(header, kind) {
 			m.Kind = kind
 			break
 		}
 	}
-	if sub := tier.FindStringSubmatch(s); sub != nil {
+	if sub := tier.FindStringSubmatch(header); sub != nil {
 		m.Tier = integer(sub[1])
 	}
-	if sub := rank.FindStringSubmatch(s); sub != nil {
+	if sub := rank.FindStringSubmatch(header); sub != nil {
 		m.Rank = integer(sub[1])
 	}
 	return m
 }
 
-var kinds = []string{"fractured", "desecrated", "crafted", "rune", "implicit", "enchant"}
+var kinds = []string{"fractured", "crafted", "implicit", "enchant", "veiled"}
 
 func ParseMod(s string, m Mod) Mod {
 	return (&Item{}).ParseMod(s, m)
@@ -366,13 +422,7 @@ func (it *Item) ParseMod(s string, m Mod) Mod {
 	m.Raw = s
 	s = strings.TrimSuffix(s, " — Unscalable Value")
 	s = strings.TrimSuffix(s, " — Неизменяемое значение")
-	s = strings.TrimSpace(strings.ReplaceAll(s, "(...)", ""))
-	if strings.HasPrefix(s, "Legacy of ") || strings.HasPrefix(s, "Наследие - ") {
-		// The client can append either (...) or the names of the roll endpoints.
-		if name, _, ok := strings.Cut(s, "("); ok && strings.HasSuffix(s, ")") {
-			s = strings.TrimSpace(name)
-		}
-	}
+	s = strings.TrimSpace(s)
 	if strings.Contains(s, ",") {
 		s = commaDecimal.ReplaceAllString(s, "$1.$2")
 	}
@@ -382,13 +432,10 @@ func (it *Item) ParseMod(s string, m Mod) Mod {
 			s = s[:pos]
 		}
 	}
-	s = strings.ReplaceAll(s, " (enhancement)", " (enchant)")
-	s = strings.ReplaceAll(s, " (added rune)", " (rune)")
+	s = strings.TrimSuffix(s, " (mutated)") // Foulborn modifiers share the explicit IDs.
 	for _, kind := range kinds {
-		suffix := " (" + kind + ")"
-		if strings.HasSuffix(s, suffix) {
-			m.Kind = kind
-			s = strings.TrimSuffix(s, suffix)
+		if text, ok := strings.CutSuffix(s, " ("+kind+")"); ok {
+			m.Kind, s = kind, text
 			break
 		}
 	}
@@ -400,15 +447,6 @@ func (it *Item) ParseMod(s string, m Mod) Mod {
 		m.Rolls = append(m.Rolls, r)
 	}
 	m.Text = roll.ReplaceAllString(s, "$1")
-	// Two RU descriptions can leak markup into both clipboard and Trade
-	// text. Keep Raw intact and retain the signed roll for the rune.
-	if strings.HasPrefix(m.Text, "Каждая единица свирепости") {
-		m.Text = strings.Replace(m.Text, "[Rage|]", "", 1)
-		m.Text = strings.Replace(m.Text, "свирепостиRage| ", "свирепости ", 1)
-	}
-	if m.Kind == "rune" && strings.HasPrefix(m.Text, "-") {
-		m.Text = strings.Replace(m.Text, "} к порогу оглушения за каждые 10 максимума рунического барьера", " к порогу оглушения за каждые 10 максимума рунического барьера", 1)
-	}
 	m.resolve(it)
 	return m
 }

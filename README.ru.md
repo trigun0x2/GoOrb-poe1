@@ -1,71 +1,39 @@
 <p align="center">
-  <a href="README.md">English</a> &nbsp;·&nbsp; <strong>Русский</strong> &nbsp;·&nbsp; <a href="https://ward-sentry.github.io/GoOrb/ru.html">Сайт GoOrb</a>
+  <a href="README.md">English</a> &nbsp;·&nbsp; <strong>Русский</strong> &nbsp;·&nbsp; <a href="https://trigun0x2.github.io/GoOrb-poe1/ru.html">Сайт GoOrb</a>
 </p>
 
 <p align="center">
-  <img src="docs/goorb.svg" width="100%" alt="GoOrb · Path of Exile 2 · Ctrl + D">
+  <img src="docs/goorb.svg" width="100%" alt="GoOrb · Path of Exile · Ctrl + D">
 </p>
 
-<h1 align="center">GoOrb — проверка цен в Path of Exile 2</h1>
+<h1 align="center">GoOrb — проверка цен в Path of Exile 1</h1>
 
 <p align="center">
-  GoOrb — бесплатный <strong>прайсчекер для PoE 2</strong> с открытым исходным кодом для Windows.<br>
+  GoOrb — бесплатный <strong>прайсчекер для Path of Exile 1</strong> с открытым исходным кодом для Windows.<br>
   Наведите курсор на предмет и нажмите <kbd>Ctrl</kbd> + <kbd>D</kbd>, чтобы сравнить цены, выбрать свойства или проверить курс валюты прямо в игре.
 </p>
 
 <p align="center">
-  <a href="https://github.com/ward-sentry/GoOrb/releases/latest/download/GoOrb.exe"><img src="docs/download-ru.svg" width="268" alt="Скачать GoOrb.exe для Windows"></a><br>
+  <a href="https://github.com/trigun0x2/GoOrb-poe1/releases/latest/download/GoOrb.exe"><img src="docs/download-ru.svg" width="268" alt="Скачать GoOrb.exe для Windows"></a><br>
   <sub>Windows 10 / 11 x64 &nbsp; · &nbsp; Без установки &nbsp; · &nbsp; EN / RU</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/ward-sentry/GoOrb/releases/latest">Что нового</a> &nbsp; · &nbsp; <a href="https://github.com/ward-sentry/GoOrb/releases/latest/download/GoOrb-windows-amd64.zip">ZIP</a> &nbsp; · &nbsp; <a href="https://github.com/ward-sentry/GoOrb/releases/latest">SHA-256</a> &nbsp; · &nbsp; <a href="#virustotal">VirusTotal</a> &nbsp; · &nbsp; <a href="PRIVACY.md#русский">Конфиденциальность</a> &nbsp; · &nbsp; <a href="https://t.me/GoOrbushka">Telegram</a>
+  <a href="https://github.com/trigun0x2/GoOrb-poe1/releases/latest">Что нового</a> &nbsp; · &nbsp; <a href="https://github.com/trigun0x2/GoOrb-poe1/releases/latest/download/GoOrb-windows-amd64.zip">ZIP</a> &nbsp; · &nbsp; <a href="https://github.com/trigun0x2/GoOrb-poe1/releases/latest">SHA-256</a> &nbsp; · &nbsp; <a href="#virustotal">VirusTotal</a> &nbsp; · &nbsp; <a href="PRIVACY.md#русский">Конфиденциальность</a> &nbsp; · &nbsp; <a href="https://t.me/GoOrbushka">Telegram</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/ward-sentry/GoOrb/releases"><img alt="Downloads Count" src="docs/downloads.svg"></a>
+  <a href="https://github.com/trigun0x2/GoOrb-poe1/releases"><img alt="Downloads Count" src="docs/downloads.svg"></a>
 </p>
 
-<br>
-
-<h2 align="center">Сравнение цен на похожие предметы</h2>
-
-<p align="center">
-  Выберите <strong>здоровье</strong> и <strong>сопротивления стихиям</strong>, чтобы найти похожие кольца.<br>
-  Нашлось семь лотов. Минимальная цена — <strong>14 Ex</strong>, медианная — <strong>20 Ex</strong>.
-</p>
-
-<table>
-  <tr>
-    <td width="50%" valign="top"><a href="docs/overlay.png"><img src="docs/overlay.png" width="100%" alt="Проверка кольца Ember Loop с семью лотами от 14 Ex и медианной ценой 20 Ex"></a></td>
-    <td width="50%" valign="top">
-      <a href="docs/exchange-en.png"><img src="docs/exchange-en.png" width="100%" alt="Обмен одной Divine Orb с разделами Sell и Buy в трёх валютах"></a>
-      <br><br>
-      <a href="docs/settings-en.png"><img src="docs/settings-en.png" width="100%" alt="Окно настроек GoOrb с выбором лиги, режима поиска, игроков, клавиш и лимитов"></a>
-    </td>
-  </tr>
-</table>
-
-<p align="center"><sub>Английский интерфейс GoOrb · Лоты, аккаунты и курсы приведены для примера · Нажмите на снимок, чтобы увеличить</sub></p>
-
-<br>
-
-<h2 align="center">Сравнение курсов валют</h2>
-
-<p align="center">
-  <strong>314 Exalted или 100 Chaos?</strong><br>
-  При курсе 3,1 Exalted за Chaos оплата хаосами сэкономит <strong>4 Exalted</strong>.<br>
-  GoOrb подсвечивает более выгодный курс зелёным.
-</p>
-
-<p align="center"><sub>Оценка основана на сделках за последний завершённый час. Текущие заявки можно ввести вручную. Комиссия в золоте не учитывается.</sub></p>
-
-<br>
+> Это версия [GoOrb от ward-sentry](https://github.com/ward-sentry/GoOrb) для Path of Exile 1. Исходная программа рассчитана на Path of Exile 2. Обе можно держать запущенными: эта версия хранит настройки в `%APPDATA%\GoOrb-PoE1`.
+>
+> Пока у этой версии нет релиза, ссылки на скачивание не работают. Соберите программу командой `.\dev.ps1 build`. Нужен Go 1.27.
 
 ## Первая проверка цены
 
 1. **Выберите лигу.** Запустите **GoOrb.exe** и нажмите левой кнопкой на значок в трее. В настройках выберите **Лига торговли**. Это можно сделать ещё до запуска игры.
-2. **Проверьте предмет.** Включите в PoE 2 **оконный режим без рамки**. Наведите курсор на вещь, нажмите **Ctrl+D** и отпустите обе клавиши. Отметьте нужные свойства.
+2. **Проверьте предмет.** Включите в PoE **оконный режим без рамки**. Наведите курсор на вещь, нажмите **Ctrl+D** и отпустите обе клавиши. Отметьте нужные свойства.
 3. **Сравните лоты.** Задержите курсор над таблицей цен на **0,4 секунды** для поиска. Нажмите на строку, чтобы увидеть предмет продавца рядом со своим. Повторный клик закроет сравнение.
 
 | Клавиши | Действие |
@@ -80,7 +48,7 @@
 <details>
 <summary><strong>Фильтры, ползунки и закреплённые цены</strong></summary>
 
-Собственные свойства предмета, например число гнёзд для оберегов на поясе, по умолчанию выключены. При необходимости отметьте их вручную.
+Собственные свойства предмета по умолчанию выключены. При необходимости отметьте их вручную.
 
 В настройках откройте **Режим поиска по умолчанию**. Выберите **Онлайн**, **Инста** (мгновенный выкуп) или **Онлайн + инста**. GoOrb запомнит выбор. Кнопка **⇄** над лотами меняет режим только для текущего предмета. **Оба** объединяет продавцов онлайн и лоты с мгновенным выкупом.
 
@@ -106,7 +74,7 @@
 <details>
 <summary><strong>Поиск в тайнике и регулярные выражения</strong></summary>
 
-Откройте тайник или торговца и закройте чат. Нажмите **Shift+Space → + Добавить**. Введите строку поиска как в PoE 2, включая кавычки. Название необязательно. Если оно задано, в списке видно только его, иначе показывается сам regex.
+Откройте тайник или торговца и закройте чат. Нажмите **Shift+Space → + Добавить**. Введите строку поиска как в PoE, включая кавычки. Название необязательно. Если оно задано, в списке видно только его, иначе показывается сам regex.
 
 Нажмите на строку, чтобы применить её в игре. Карандаш открывает редактор, где можно изменить или удалить запрос. Список сохраняется на компьютере и доступен после перезапуска.
 
@@ -154,18 +122,7 @@ GoOrb повторно использует результаты поиска и
 
 ## VirusTotal
 
-**Почему антивирус может предупредить о GoOrb?** Для горячих клавиш GoOrb отслеживает нажатия через `SetWindowsHookExW`, пока активно окно PoE 2. При нажатии **Ctrl+D** программа через `SendInput` отправляет игре **Ctrl+C**, чтобы скопировать описание предмета. Такие функции Windows используют и вредоносные программы, поэтому антивирусы могут считать их подозрительными.
-
-В одном из отчётов VirusTotal отмечены два предупреждения.
-
-| Антивирус | Предупреждение |
-| --- | --- |
-| Bkav Pro | `W32.Malware.3A07F8EA` |
-| Trapmine | `Malicious.moderate.ml.score` |
-
-По названиям предупреждений нельзя установить точную причину или подтвердить ложное срабатывание. Результаты могут меняться при повторной проверке.
-
-[Открыть VirusTotal для GoOrb.exe v1.6.0](https://www.virustotal.com/gui/file/388a3d827b8c5e0225fa729f6e290658b54d5c61380bd94488f39fc556c844c1/detection) · [Все версии и контрольные суммы](https://github.com/ward-sentry/GoOrb/releases)
+**Почему антивирус может предупредить о GoOrb?** Для горячих клавиш GoOrb отслеживает нажатия через `SetWindowsHookExW`, пока активно окно PoE. При нажатии **Ctrl+D** программа через `SendInput` отправляет игре **Ctrl+C**, чтобы скопировать описание предмета. Такие функции Windows используют и вредоносные программы, поэтому антивирусы могут считать их подозрительными.
 
 **Как проверить свой файл.** Откройте PowerShell в папке с GoOrb.exe и выполните команду
 
@@ -202,7 +159,7 @@ Get-FileHash .\GoOrb.exe -Algorithm SHA256
 
 Если окно не открывается, нажмите **Ctrl+D** в игре и откройте настройки GoOrb. Внизу рядом с языком клиента виден результат последней проверки. **Клавиши подключены** означает, что GoOrb распознал игру. **Нажатие получено** подтверждает, что сочетание дошло до программы.
 
-Если видите предупреждение **«PoE 2 запущена от имени администратора»**, перезапустите игру без прав администратора. Если игре нужны повышенные права, закройте GoOrb через трей и запустите **GoOrb.exe** от имени администратора. Нажмите на предупреждение в настройках, чтобы снова открыть инструкцию.
+Если видите предупреждение **«PoE запущена от имени администратора»**, перезапустите игру без прав администратора. Если игре нужны повышенные права, закройте GoOrb через трей и запустите **GoOrb.exe** от имени администратора. Нажмите на предупреждение в настройках, чтобы снова открыть инструкцию.
 
 Если таблица пуста, проверьте лигу, отключите часть фильтров или нажмите **Трейд ↗** для поиска в браузере.
 
@@ -211,15 +168,15 @@ Get-FileHash .\GoOrb.exe -Algorithm SHA256
 <details>
 <summary><strong>Какие данные читает и отправляет GoOrb?</strong></summary>
 
-При каждом нажатии **Ctrl+D** игра заменяет содержимое буфера обмена описанием предмета. GoOrb читает его один раз и выбирает язык интерфейса по тексту предмета. Список лиг и оценки для некоторых предметов поступают от PoE2Scout, а средние курсы за час — от GGG.
+При каждом нажатии **Ctrl+D** игра заменяет содержимое буфера обмена описанием предмета. GoOrb читает его один раз и выбирает язык интерфейса по тексту предмета. Список лиг и средние курсы за час поступают от GGG, а оценки для некоторых предметов — от poe.ninja.
 
 При запуске у GoOrb нет cookies. Приложение хранит в памяти только те cookies, которые торговый сайт выдал ему напрямую, до истечения срока или выхода из GoOrb. Они используются только для поиска и загрузки лотов на официальном сайте. GoOrb не читает cookies браузера.
 
-При наведении на таблицу, закреплении пустого списка или нажатии **↻** GoOrb может отправить лигу и фильтры на сайт торговли. Поиск лотов через `trade2` не входит в [публичный API GGG](https://www.pathofexile.com/developer/docs#gettingstarted). GGG не подтвердила разрешение на такое использование. См. [условия GGG](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy).
+При наведении на таблицу, закреплении пустого списка или нажатии **↻** GoOrb может отправить лигу и фильтры на сайт торговли. Поиск лотов через API сайта торговли не входит в [публичный API GGG](https://www.pathofexile.com/developer/docs#gettingstarted). GGG не подтвердила разрешение на такое использование. См. [условия GGG](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy).
 
 При стандартном источнике лотов GoOrb раз в шесть часов обновляет список фильтров трейда. В этом запросе нет данных предмета. Серую строку с пометкой **«не подтверждено»** можно будет выбрать, когда трейд добавит подходящий фильтр. Изменения применяются при следующем **Ctrl+D**.
 
-Чтобы отключить запросы лотов, закройте GoOrb через трей, задайте `"listingsURL": ""` в `%APPDATA%\GoOrb\config.json` и запустите программу снова. Кнопка **Трейд ↗** продолжит работать.
+Чтобы отключить запросы лотов, закройте GoOrb через трей, задайте `"listingsURL": ""` в `%APPDATA%\GoOrb-PoE1\config.json` и запустите программу снова. Кнопка **Трейд ↗** продолжит работать.
 
 </details>
 
@@ -227,6 +184,6 @@ Get-FileHash .\GoOrb.exe -Algorithm SHA256
 
 [Лицензия MIT](LICENSE) · [Сборка и публикация](docs/development.md#release-process)
 
-[Руководство](docs/guide.md) · [Для разработчиков](docs/development.md) · [Сообщить о проблеме](https://github.com/ward-sentry/GoOrb/issues) · [Montserrat](internal/desktop/assets/montserrat/OFL.txt) · Иконки валют © Grinding Gear Games
+[Руководство](docs/guide.md) · [Для разработчиков](docs/development.md) · [Сообщить о проблеме](https://github.com/trigun0x2/GoOrb-poe1/issues) · [Montserrat](internal/desktop/assets/montserrat/OFL.txt) · Иконки валют © Grinding Gear Games
 
 GoOrb — независимый проект без официальной поддержки или одобрения Grinding Gear Games.

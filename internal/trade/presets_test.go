@@ -1,8 +1,6 @@
 package trade
 
 import (
-	"encoding/json"
-	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -18,175 +16,6 @@ func TestFractionalBounds(t *testing.T) {
 	}
 	if RoundBound(4.75, 0.475, true, false) != 4.27 || RoundBound(4.75, 0.475, true, true) != 5.23 {
 		t.Fatal("fractional interval must round outwards")
-	}
-}
-
-func TestMageblood(t *testing.T) {
-	raw, err := os.ReadFile("../item/testdata/mageblood.txt")
-	if err != nil {
-		t.Fatal(err)
-	}
-	it, err := item.Parse(string(raw))
-	if err != nil || len(it.Mods) != 7 {
-		t.Fatal(it, err)
-	}
-	s := New(it)
-	data, err := s.Payload()
-	if err != nil {
-		t.Fatal(err)
-	}
-	q := string(data)
-	for _, part := range []string{`"name":"Mageblood"`, `"type":"Utility Belt"`, `"type":"count","value":{"min":1}`, `"explicit.stat_3874491706","value":{"min":25}`} {
-		if !strings.Contains(q, part) {
-			t.Fatalf("missing %s in %s", part, q)
-		}
-	}
-	for _, id := range []string{"13", "8", "11"} {
-		if strings.Count(q, legacyPrefix+id+`"`) != 2 || !strings.Contains(q, legacyPrefix+id+`","value":{"min":2}`) {
-			t.Fatal(q)
-		}
-	}
-	if strings.Contains(q, "implicit.") || strings.Contains(q, "ilvl") || strings.Contains(q, "450") || strings.Contains(q, "(...)") {
-		t.Fatal(q)
-	}
-	s.Rows[1].Enabled = true
-	manual, err := s.Payload()
-	if err != nil || !strings.Contains(string(manual), `"implicit.stat_1416292992","value":{"min":2}`) {
-		t.Fatal("manual charm filter", string(manual), err)
-	}
-	s.Rows[1].Enabled = false
-	var dup, silver *Row
-	for i := range s.Rows {
-		r := &s.Rows[i]
-		if r.key == duplicatesKey {
-			dup = r
-		}
-		if r.Label == "Legacy of Silver  ×2" {
-			silver = r
-		}
-	}
-	if dup == nil || dup.Min != "1" || silver == nil || !silver.Enabled || silver.Min != "" {
-		t.Fatal(s.Rows)
-	}
-	makeBelt := func(fourth string) Listing {
-		x := Listing{Online: true}
-		x.setItem(offerItem{Name: it.Name, BaseType: it.Base, Rarity: it.Rarity,
-			ImplicitMods: []modLine{{Description: "Has 2 Charm Slots"}},
-			ExplicitMods: []modLine{
-				{Description: "Legacy of Sulphur"}, {Description: "Legacy of Quicksilver"},
-				{Description: "Legacy of Silver", Hash: "explicit.stat_264262054"},
-				{Description: fourth}, {Description: "All Mage's Legacies have 25% increased effect per duplicate Mage's Legacy you have"},
-			}})
-		return x
-	}
-	lots := []Listing{makeBelt("Legacy of Silver"), makeBelt("Legacy of Sulphur"), makeBelt("Legacy of Ruby")}
-	if hits := s.Match(lots); len(hits) != 2 {
-		t.Fatal(hits)
-	}
-	s.SetBounds(BoundExact)
-	if hits := s.Match(lots); len(hits) != 1 || hits[0].values[legacyPrefix+"11"] == nil || *hits[0].values[legacyPrefix+"11"] != 2 {
-		t.Fatal(hits)
-	}
-	if data, err = s.Payload(); err != nil || !strings.Contains(string(data), legacyPrefix+`11","value":{"max":2,"min":2}`) {
-		t.Fatal(string(data), err)
-	}
-	s.SetBounds(BoundSuggested)
-	dup.Min = "2"
-	if _, err := s.Payload(); err == nil {
-		t.Fatal("three types and two duplicates exceed four slots")
-	}
-	dup.Enabled = false
-	if hits := s.Match(lots); len(hits) != 3 {
-		t.Fatal(hits)
-	}
-	for _, text := range []string{"Наследие - Серебро(...) — Неизменяемое значение", "Legacy of Silver(Amethyst-Topaz) — Unscalable Value"} {
-		m := item.ParseMod(text, item.Mod{Kind: "explicit"})
-		if len(m.IDs) != 1 || m.IDs[0] != legacyPrefix+"11" {
-			t.Fatal(m)
-		}
-	}
-}
-
-func TestExceptionalVest(t *testing.T) {
-	raw, err := os.ReadFile("../item/testdata/exceptional-vest.txt")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, text := range []string{
-		strings.Replace(string(raw), "Sockets: S S S", "Sockets: S S S ", 1),
-		"Класс предмета: Нательные доспехи\nРедкость: Обычный\nОбразцовый нагрудник ловкача\n--------\nГнёзда: S S S",
-	} {
-		it, err := item.Parse(text)
-		if err != nil || it.Sockets != 3 || it.Base != "Slipstrike Vest" || it.DisplayBase == it.Base {
-			t.Fatal(it, err)
-		}
-		s := New(it)
-		body, err := s.Payload()
-		if err != nil || !strings.Contains(string(body), `"type":"Slipstrike Vest"`) ||
-			!strings.Contains(string(body), `"equipment_filters":{"filters":{"rune_sockets":{"min":3}}}`) ||
-			strings.Contains(string(body), "Exceptional") {
-			t.Fatal(string(body), err)
-		}
-		var rows []Listing
-		for _, n := range []int{2, 3} {
-			lot := Listing{Online: true}
-			lot.setItem(offerItem{BaseType: it.Base, Rarity: it.Rarity, Ilvl: it.Level, Sockets: make([]json.RawMessage, n)})
-			rows = append(rows, lot)
-		}
-		if got := s.Match(rows); len(got) != 1 || *got[0].values["rune_sockets"] != 3 {
-			t.Fatal("failed to distinguish 2 and 3 sockets")
-		}
-		for i := range s.Rows {
-			if s.Rows[i].ColumnKey() == "rune_sockets" {
-				s.Rows[i].Enabled = false
-			}
-		}
-		if len(s.Match(rows)) != 2 {
-			t.Fatal("manual deselection ignored")
-		}
-	}
-}
-
-func TestNormalPreset(t *testing.T) {
-	for _, n := range []int{1, 2, 3} {
-		it := item.Item{Class: "Body Armours", Base: "Slipstrike Vest", Level: 81, Sockets: n, Rarity: "Normal"}
-		s := New(it)
-		body, err := s.Payload()
-		if err != nil || !strings.Contains(string(body), `"rarity":{"option":"normal"}`) ||
-			!strings.Contains(string(body), `"ilvl":{"min":81}`) ||
-			!strings.Contains(string(body), fmt.Sprintf(`"rune_sockets":{"min":%d}`, n)) {
-			t.Fatal(string(body), err)
-		}
-		s.LevelRow().Enabled = false
-		body, err = s.Payload()
-		if err != nil || strings.Contains(string(body), "ilvl") {
-			t.Fatal(string(body), err)
-		}
-	}
-	s := New(item.Item{Base: "Slipstrike Vest", Rarity: "Normal"})
-	if s.LevelRow() != nil || len(s.Rows) != 0 {
-		t.Fatal("missing values should not create filters", s.Rows)
-	}
-}
-
-func TestSocketPreset(t *testing.T) {
-	for _, tc := range []struct {
-		class string
-		count int
-		want  bool
-	}{
-		{"Body Armours", 2, false}, {"Body Armours", 3, true},
-		{"Bows", 2, false}, {"Bows", 3, true}, {"Two Hand Swords", 3, true},
-		{"Helmets", 1, false}, {"Helmets", 2, true}, {"Wands", 2, true},
-	} {
-		it := item.Item{Class: tc.class, Rarity: "Rare", Sockets: tc.count}
-		if socketsSelected(it) != tc.want {
-			t.Error(tc)
-		}
-		it.Corrupted = true
-		if !socketsSelected(it) {
-			t.Error("corrupted", tc)
-		}
 	}
 }
 
@@ -298,10 +127,10 @@ func TestImplicitSourceOptIn(t *testing.T) {
 		{Class: "Belts", Rarity: "Rare"},
 		{Class: "Belts", Rarity: "Unique", Name: "Example"},
 		{Class: "Relics", Rarity: "Magic"},
-		{Class: "Tablets", Rarity: "Rare"},
+		{Class: "Idols", Rarity: "Rare"},
 	} {
 		it.Base = "Test Base"
-		it.Mods = []item.Mod{item.ParseMod("Has 2(1-2) Charm Slots", item.Mod{Kind: "implicit"}), item.ParseMod("+25(20-28)% to Fire Resistance", item.Mod{Kind: "implicit"})}
+		it.Mods = []item.Mod{item.ParseMod("+30(25-35) to maximum Mana", item.Mod{Kind: "implicit"}), item.ParseMod("+25(20-28)% to Fire Resistance", item.Mod{Kind: "implicit"})}
 		s := New(it)
 		for _, mode := range []BoundMode{BoundMin, BoundSuggested, BoundMax, BoundExact} {
 			s.SetBounds(mode)
@@ -313,7 +142,7 @@ func TestImplicitSourceOptIn(t *testing.T) {
 		s.Rows[0].Enabled = true
 		s.SetBounds(BoundSuggested)
 		body, err := s.Payload()
-		if err != nil || !strings.Contains(string(body), "implicit.stat_1416292992") {
+		if err != nil || !strings.Contains(string(body), "implicit.stat_1050105434") {
 			t.Fatal("manual choice lost", string(body), err)
 		}
 	}
@@ -329,7 +158,7 @@ func TestInitialTotals(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, fragment := range []string{totalLife + `","value":{"min":140}`, totalElemental + `","value":{"min":50}`, totalChaos + `","value":{"min":30}`, `"rarity":{"option":"nonunique"}`} {
+	for _, fragment := range []string{totalLife + `","value":{"min":110}`, totalElemental + `","value":{"min":50}`, totalChaos + `","value":{"min":30}`, `"rarity":{"option":"nonunique"}`} {
 		if !strings.Contains(string(q), fragment) || strings.Contains(string(q), "explicit.stat") {
 			t.Fatal(string(q))
 		}
@@ -348,9 +177,9 @@ func TestTierTotals(t *testing.T) {
 	s := New(it)
 	s.SetBounds(BoundSuggested)
 	want := map[string][3]string{
-		totalLife:   {"158", "150", "167"}, // life + 2 * strength
+		totalLife:   {"110", "105", "116"}, // life + strength / 2
 		totalMana:   {"62", "60", "69"},
-		totalAllRes: {"28", "28", "28"}, totalLightning: {"39", "36", "40"}, totalElemental: {"102", "95", "103"}, // includes the 28% implicit
+		totalAllRes: {"28", "25", "30"}, totalLightning: {"39", "36", "40"}, totalElemental: {"102", "91", "105"}, // includes the 28% implicit
 		totalStrength: {"32", "30", "34"},
 	}
 	for _, r := range s.Rows {
@@ -381,8 +210,8 @@ func TestPresetTolerance(t *testing.T) {
 		{"Rings", "Rare", false, 100, "90"},
 		{"Rings", "Unique", false, 100, "96"},
 		{"Rings", "Unique", false, 120, "120"},
-		{"Flasks", "Magic", false, 100, "98"},
-		{"Tablets", "Magic", false, 100, "100"},
+		{"Utility Flasks", "Magic", false, 100, "98"},
+		{"Idols", "Magic", false, 100, "100"},
 		{"Relics", "Rare", false, 100, "100"},
 		{"Jewels", "Magic", false, 120, "120"},
 		{"Jewels", "Magic", false, 100, "90"},
@@ -421,10 +250,12 @@ func TestFracturedTotalAndDefenceLimits(t *testing.T) {
 		t.Fatal("perfect fractured T1 must be preserved in the total", s.Rows)
 	}
 	// 150 base + 50 flat, doubled by 100% increased armour, at 20% quality.
-	s = New(item.Item{Class: "Helmets", Rarity: "Rare", Armour: 400, Mods: []item.Mod{
-		item.ParseMod("+50(48-55) to Armour", item.Mod{Kind: "explicit"}),
-		item.ParseMod("100(98-110)% increased Armour", item.Mod{Kind: "explicit"}),
-	}})
+	helmet := item.Item{Class: "Helmets", Rarity: "Rare", Armour: 400}
+	helmet.Mods = []item.Mod{
+		helmet.ParseMod("+50(48-55) to Armour", item.Mod{Kind: "explicit"}),
+		helmet.ParseMod("100(98-110)% increased Armour", item.Mod{Kind: "explicit"}),
+	}
+	s = New(helmet)
 	s.SetBounds(BoundSuggested)
 	r := s.Rows[0]
 	if r.Original() != 480 || r.Min != "470" || r.Default(true) != "517" || !r.Enabled {

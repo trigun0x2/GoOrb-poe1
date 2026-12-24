@@ -137,7 +137,7 @@ function Send-Changes([string]$Current) {
 
     # This checkout uses an SSH origin but authenticates through Git Credential Manager.
     # The rewrite applies only to GoOrb and only for this invocation.
-    $remote = @('-c','url.https://github.com/ward-sentry/GoOrb.git.insteadOf=git@github.com:ward-sentry/GoOrb.git')
+    $remote = @('-c','url.https://github.com/trigun0x2/GoOrb-poe1.git.insteadOf=git@github.com:trigun0x2/GoOrb-poe1.git')
     if ($release) {
         $refs = @(Invoke-Tool git @remote ls-remote origin refs/heads/master "refs/tags/$tag")
         if ($refs -match 'refs/tags/') { throw "Remote tag $tag already exists." }
@@ -190,7 +190,7 @@ function Send-Changes([string]$Current) {
     } catch {
         throw "Push failed. Local release commit and $tag retained. Check origin before retrying git push --atomic origin $branch refs/tags/$tag"
     }
-    Write-Host "Pushed $tag. Follow the build at https://github.com/ward-sentry/GoOrb/actions/workflows/ci.yml"
+    Write-Host "Pushed $tag. Follow the build at https://github.com/trigun0x2/GoOrb-poe1/actions/workflows/ci.yml"
 }
 
 if ($Task -eq 'help') {

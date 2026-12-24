@@ -1,27 +1,28 @@
 Item Class: Belts
 Rarity: Unique
 Mageblood
-Utility Belt
+Heavy Belt
 --------
-Requires: Level 55
+Requirements:
+Level: 44
 --------
-Item Level: 80
+Item Level: 86
 --------
-{ Implicit Modifier }
-20% of Flask Recovery applied Instantly
-{ Implicit Modifier — Charm }
-Has 2(1-2) Charm Slots
+{ Implicit Modifier — Attribute }
++30(25-35) to Strength
 --------
+{ Unique Modifier — Attribute }
++45(30-50) to Dexterity
+{ Unique Modifier — Elemental, Fire, Resistance }
++20(15-25)% to Fire Resistance
+{ Unique Modifier — Elemental, Cold, Resistance }
++22(15-25)% to Cold Resistance
 { Unique Modifier }
-Legacy of Sulphur(...) — Unscalable Value
+Magic Utility Flasks cannot be Used
 { Unique Modifier }
-Legacy of Quicksilver(...) — Unscalable Value
+Leftmost 4 Magic Utility Flasks constantly apply their Flask Effects to you
 { Unique Modifier }
-Legacy of Silver(...) — Unscalable Value
-{ Unique Modifier }
-Legacy of Silver(...) — Unscalable Value
-{ Unique Modifier }
-All Mage's Legacies have 25(25-50)% increased effect per duplicate Mage's Legacy you have
+Magic Utility Flask Effects cannot be removed
 --------
 Rivers of power coursed through their veins.
 Now, that power is yours, for good or ill.

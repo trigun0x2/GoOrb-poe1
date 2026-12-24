@@ -19,7 +19,7 @@ func TestPingTradeSingleRequest(t *testing.T) {
 			w.Header()[k] = v
 		}
 		b, err := io.ReadAll(r.Body)
-		if err != nil || r.Method != "POST" || r.URL.Path != "/api/trade2/search/poe2/HC Season" || !strings.Contains(string(b), `"type":"Ruby Ring"`) {
+		if err != nil || r.Method != "POST" || r.URL.Path != "/api/trade/search/HC Season" || !strings.Contains(string(b), `"type":"Ruby Ring"`) {
 			t.Errorf("unexpected diagnostic request: %s %s %s %v", r.Method, r.URL, b, err)
 		}
 		switch calls.Add(1) {
@@ -37,7 +37,7 @@ func TestPingTradeSingleRequest(t *testing.T) {
 	defer server.Close()
 	c := New()
 	c.http.Transport = server.Client().Transport
-	base := server.URL + "/api/trade2"
+	base := server.URL + "/api/trade"
 	sample, err := c.PingTrade(t.Context(), base, "HC Season")
 	if err != nil || calls.Load() != 1 || !sample.OK || sample.Status != 200 || sample.Family == "" || sample.TLS <= 0 || sample.Protocol == "" || sample.Total <= 0 {
 		t.Fatal(sample, err, calls.Load())

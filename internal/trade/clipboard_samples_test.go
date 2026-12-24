@@ -3,7 +3,6 @@ package trade
 import (
 	"encoding/json"
 	"os"
-	"strings"
 	"testing"
 
 	"github.com/ward-sentry/GoOrb/internal/item"
@@ -11,7 +10,7 @@ import (
 
 func clipboardSample(t *testing.T, name string) Search {
 	t.Helper()
-	data, err := os.ReadFile("testdata/" + name + ".txt")
+	data, err := os.ReadFile("../item/testdata/" + name + ".txt")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -49,83 +48,7 @@ func sampleRoll(t *testing.T, s Search, key string, want float64) Row {
 	return Row{}
 }
 
-func TestNormalClipboardBases(t *testing.T) {
-	for _, tc := range []struct {
-		name           string
-		level, sockets float64
-		min, exact     string
-	}{
-		{"voltaic-staff", 86, 3, "81", "86"}, {"flanged-mace", 83, 2, "82", "83"}, {"runeforged-plate", 83, 4, "82", "83"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			s := clipboardSample(t, tc.name)
-			level := sampleRoll(t, s, "ilvl", tc.level)
-			if !level.Enabled || level.Min != tc.min || !sampleRoll(t, s, "rune_sockets", tc.sockets).Enabled {
-				t.Error(level)
-			}
-			s.SetBounds(BoundExact)
-			if r := s.LevelRow(); r.Min != tc.exact || r.Max != tc.exact {
-				t.Error(r)
-			}
-			switch tc.name {
-			case "runeforged-plate":
-				if !s.Item.TwiceCorrupted || s.Item.Ward != 283 || s.Item.Armour != 392 {
-					t.Error(s.Item)
-				}
-				if r := sampleRoll(t, s, "enchant.stat_3299347043", 35); r.Enabled {
-					t.Error(r)
-				}
-			case "voltaic-staff":
-				for _, r := range s.Rows {
-					if r.Kind == "skill" && r.Original() == 20 && r.Enabled {
-						return
-					}
-				}
-				t.Error("missing Lightning Bolt")
-			}
-		})
-	}
-}
-
-func TestRareClipboardAffixes(t *testing.T) {
-	s := clipboardSample(t, "vengeance-nail")
-	if s.Item.Prefixes != 3 || s.Item.Suffixes != 2 || !s.Item.Fractured || !s.CanCraftBase() {
-		t.Fatal(s.Item)
-	}
-	sampleRoll(t, s, totalElemental, 70)
-	sampleRoll(t, s, totalCold, 38)
-	sampleRoll(t, s, totalAllRes, 16)
-	if !sampleRoll(t, s.BaseSearch(), emptySuffix, 1).Enabled {
-		t.Error("empty suffix not selected")
-	}
-	s = clipboardSample(t, "chimeric-core")
-	if s.Item.Prefixes != 3 || s.Item.Suffixes != 3 || !s.Item.Fractured {
-		t.Fatal(s.Item)
-	}
-	sampleRoll(t, s, "dps", 606.83)
-	sampleRoll(t, s, "edps", 506.05)
-	if sampleRoll(t, s, "pdps", 100.78).HiddenBy != MinorContribution {
-		t.Error("physical contribution")
-	}
-	kinds := map[string]bool{}
-	fire := 0
-	for _, r := range s.Rows {
-		if r.Kind == "affix" {
-			t.Error("unexpected empty slot")
-		}
-		if strings.HasPrefix(r.Label, "Adds ") && r.HiddenBy == IncludedInDPS {
-			fire++
-		}
-		if r.FilterSource() == "any" {
-			kinds[r.Kind] = true
-		}
-	}
-	if fire != 2 || !kinds["desecrated"] || !kinds["fractured"] || !kinds["crafted"] {
-		t.Error(fire, kinds)
-	}
-}
-
-func TestTrade2AffixGroups(t *testing.T) {
+func TestAffixGroups(t *testing.T) {
 	var it offerItem
 	err := json.Unmarshal([]byte(`{"explicitMods":[
  {"hash":"explicit.stat_1","mods":[{"name":"of Kindling","tier":"S2"}]},
@@ -150,7 +73,7 @@ func TestTrade2AffixGroups(t *testing.T) {
 func TestMatchPriceCurrency(t *testing.T) {
 	s := New(item.Item{Class: "Rings", Base: "Gold Ring", Rarity: "Rare"})
 	s.PriceCurrency = "divine"
-	x := componentLot()
+	x := Listing{Online: true, base: "Gold Ring", rarity: "Rare"}
 	x.Currency = "divine"
 	y := x
 	y.Currency = "exalted"

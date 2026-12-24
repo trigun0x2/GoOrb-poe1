@@ -13,8 +13,8 @@ type currencySymbol struct {
 	image, label string
 }
 
-// Trade uses IDs, Exchange uses canonical English names. Some tiers share
-// artwork, so the short label stays visible even when the icon loads.
+// Trade uses IDs, Exchange uses canonical English names. Several currencies
+// have no artwork, so the short label always stays visible.
 var currencySymbols = func() map[string]currencySymbol {
 	symbols := make(map[string]currencySymbol)
 	for _, c := range []struct{ id, name, label string }{
@@ -30,35 +30,38 @@ var currencySymbols = func() map[string]currencySymbol {
 		{"transmute", "Orb of Transmutation", "Trans"},
 		{"aug", "Orb of Augmentation", "Aug"},
 		{"gcp", "Gemcutter's Prism", "GCP"},
-		{"artificers", "Artificer's Orb", "Artificer"},
+		{"fusing", "Orb of Fusing", "Fusing"},
+		{"alt", "Orb of Alteration", "Alt"},
+		{"jewellers", "Jeweller's Orb", "Jeweller"},
+		{"chrome", "Chromatic Orb", "Chrome"},
+		{"scour", "Orb of Scouring", "Scour"},
+		{"regret", "Orb of Regret", "Regret"},
+		{"blessed", "Blessed Orb", "Blessed"},
+		{"ancient-orb", "Ancient Orb", "Ancient"},
+		{"orb-of-unmaking", "Orb of Unmaking", "Unmaking"},
+		{"orb-of-binding", "Orb of Binding", "Binding"},
+		{"mavens-orb", "Orb of Dominance", "Dominance"},
+		{"sacred-orb", "Sacred Orb", "Sacred"},
+		{"stacked-deck", "Stacked Deck", "Deck"},
+		{"mirror-shard", "Mirror Shard", "Mirror Sh."},
+		{"exalted-shard", "Exalted Shard", "Ex Sh."},
+		{"chaos-shard", "Chaos Shard", "Chaos Sh."},
+		{"portal", "Portal Scroll", "Portal"},
 		{"bauble", "Glassblower's Bauble", "Bauble"},
 		{"scrap", "Armourer's Scrap", "Scrap"},
 		{"whetstone", "Blacksmith's Whetstone", "Whetstone"},
-		{"etcher", "Arcanist's Etcher", "Etcher"},
 		{"wisdom", "Scroll of Wisdom", "Wisdom"},
 		{"fracturing-orb", "Fracturing Orb", "Fracture"},
 		{"hinekoras-lock", "Hinekora's Lock", "Lock"},
-		{"cryptic-key", "Cryptic Key", "Key"},
-		{"lesser-jewellers-orb", "Lesser Jeweller's Orb", "L. Jeweller"},
-		{"greater-jewellers-orb", "Greater Jeweller's Orb", "G. Jeweller"},
-		{"perfect-jewellers-orb", "Perfect Jeweller's Orb", "P. Jeweller"},
 		{"regal-shard", "Regal Shard", "Regal Sh."},
-		{"transmutation-shard", "Transmutation Shard", "Trans Sh."},
-		{"chance-shard", "Chance Shard", "Chance Sh."},
-		{"artificers-shard", "Artificer's Shard", "Artif. Sh."},
 	} {
-		sym := currencySymbol{c.id, c.label}
+		sym := currencySymbol{label: c.label}
+		if f, err := currencyImages.Open("assets/currency/" + c.id + ".png"); err == nil {
+			sym.image = c.id
+			_ = f.Close()
+		}
 		symbols[c.id] = sym
 		symbols[strings.ToLower(c.name)] = sym
-		switch c.id {
-		case "exalted", "chaos", "regal", "transmute", "aug":
-			for _, tier := range []string{"Greater", "Perfect"} {
-				name := strings.ToLower(tier + " " + c.name)
-				variant := currencySymbol{c.id, tier[:1] + ". " + c.label}
-				symbols[name] = variant
-				symbols[strings.ReplaceAll(name, " ", "-")] = variant
-			}
-		}
 	}
 	symbols["ex"] = symbols["exalted"]
 	symbols["div"] = symbols["divine"]

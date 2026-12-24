@@ -3,8 +3,8 @@ import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
 const out = 'dist/site/'
-const root = 'https://ward-sentry.github.io/GoOrb/'
-const repo = 'https://github.com/ward-sentry/GoOrb'
+const root = 'https://trigun0x2.github.io/GoOrb-poe1/'
+const repo = 'https://github.com/trigun0x2/GoOrb-poe1'
 const latest = repo + '/releases/latest'
 const version = readFileSync('internal/version/version.go','utf8').match(/Number\s+= "([\d.]+)"/)[1]
 const count = readFileSync('docs/downloads.svg','utf8').match(/>(\d+)<\/tspan>/)[1]
@@ -23,9 +23,9 @@ save('robots.txt', 'User-agent: *\nAllow: /\nSitemap: '+root+'sitemap.xml\n')
 for (const lang of ['en','ru']) {
   const t = (en,ru) => lang === 'en' ? en : ru
   const url = root + t('','ru.html')
-  const title = t('GoOrb — Path of Exile 2 Price Checker for Windows','GoOrb — проверка цен в Path of Exile 2 для Windows')
-  const desc = t('Free, open-source PoE 2 trade overlay for Windows. Compare item prices, filter rolls and check currency exchange rates in Path of Exile 2 with Ctrl+D.',
-    'Бесплатный прайсчекер для PoE 2 на Windows. Нажмите Ctrl+D в Path of Exile 2, чтобы сравнить цены на предметы, выбрать свойства или проверить курс валюты.')
+  const title = t('GoOrb — Path of Exile 1 Price Checker for Windows','GoOrb — проверка цен в Path of Exile 1 для Windows')
+  const desc = t('Free, open-source PoE trade overlay for Windows. Compare item prices, filter rolls and check currency exchange rates in Path of Exile with Ctrl+D.',
+    'Бесплатный прайсчекер для PoE на Windows. Нажмите Ctrl+D в Path of Exile, чтобы сравнить цены на предметы, выбрать свойства или проверить курс валюты.')
   const guide = repo + '/blob/master/' + t('README.md','README.ru.md')
   const panels = [
     ['overlay.png', t('Price check','Оценка'), t('What’s your ring worth?','Сколько стоит кольцо?'),
@@ -40,7 +40,7 @@ for (const lang of ['en','ru']) {
   ]
   const steps = [
     [t('Run GoOrb.exe','Запустите GoOrb.exe'),t('Click the tray icon and choose your trade league in Settings.','Нажмите на значок в трее и выберите лигу торговли в настройках.')],
-    [t('Press Ctrl+D','Нажмите Ctrl+D'),t('Use Windowed Fullscreen in PoE 2. Hover over an item, press the shortcut and choose your filters.','Включите оконный режим без рамки в PoE 2. Наведите мышь на предмет, нажмите сочетание и выберите фильтры.')],
+    [t('Press Ctrl+D','Нажмите Ctrl+D'),t('Use Windowed Fullscreen in PoE. Hover over an item, press the shortcut and choose your filters.','Включите оконный режим без рамки в PoE. Наведите мышь на предмет, нажмите сочетание и выберите фильтры.')],
     [t('Compare offers','Сравните лоты'),t('Hover over the price table for 0.4 seconds to search. Click a row to inspect the seller’s item.','Задержите курсор над таблицей цен на 0,4 секунды для поиска. Нажмите на строку, чтобы увидеть предмет продавца.')]
   ]
   const schema = { '@context':'https://schema.org','@type':'SoftwareApplication',name:'GoOrb',url,description:desc,
@@ -79,7 +79,7 @@ for (const lang of ['en','ru']) {
 <main id="top">
 <section class="hero">
 <div class="copy">
-<div class="label">Path of Exile 2 · ${t('Price checker','Прайсчекер')}</div>
+<div class="label">Path of Exile · ${t('Price checker','Прайсчекер')}</div>
 <h1>${t('Know your<br><em>loot’s worth.</em>','Сколько стоит<br><em>ваш дроп?</em>')}</h1>
 <p>${t('Press <kbd>Ctrl</kbd> + <kbd>D</kbd> to compare item prices and currency rates right beside your inventory.','Нажмите <kbd>Ctrl</kbd> + <kbd>D</kbd>, чтобы сравнить цены на предметы и курсы валют прямо у инвентаря.')}</p>
 <a class="download" href="${latest}/download/GoOrb.exe"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M0 0h8v8H0zm10 0h8v8h-8zM0 10h8v8H0zm10 0h8v8h-8z"/></svg>${t('Download for Windows','Скачать для Windows')}</a>
@@ -107,7 +107,7 @@ ${panels.map(([img,name,heading,body],i)=>`<article id="panel${i}"><div><h3>${he
 <section id="start"><div class="label">${t('Quick start','Первый запуск')}</div>
 <h2>${t('Your first price check.','Первая проверка цены.')}</h2>
 <ol>${steps.map(([heading,body])=>`<li><strong>${heading}</strong><p>${body}</p></li>`).join('')}</ol>
-<p class="notice">${t('GoOrb is an independent, open-source Windows overlay. Listing searches use trade2, outside GGG’s public API. GGG has not confirmed permission for this use.','GoOrb — независимый оверлей для Windows с открытым кодом. Поиск лотов использует trade2 вне публичного API GGG. GGG не подтвердила разрешение на такое использование.')} <a href="${guide}">${t('User guide','Руководство')} ↗</a></p>
+<p class="notice">${t('GoOrb is an independent, open-source Windows overlay. Listing searches use the trade site API, outside GGG’s public API. GGG has not confirmed permission for this use.','GoOrb — независимый оверлей для Windows с открытым кодом. Поиск лотов использует API сайта торговли вне публичного API GGG. GGG не подтвердила разрешение на такое использование.')} <a href="${guide}">${t('User guide','Руководство')} ↗</a></p>
 </section>
 </main>
 <footer><a href="${repo}">GoOrb</a><a href="${repo}/blob/master/PRIVACY.md${t('','#русский')}">${t('Privacy','Конфиденциальность')}</a><a href="https://t.me/GoOrbushka">Telegram ↗</a><a href="${repo}/issues">${t('Report a bug','Сообщить об ошибке')} ↗</a>

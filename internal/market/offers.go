@@ -185,7 +185,7 @@ func (c *Client) searchOffers(ctx context.Context, base, league string, payload 
 	if err := trade.ValidateLeague(league); err != nil {
 		return Offers{}, err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(base, "/")+"/search/poe2/"+url.PathEscape(league), bytes.NewReader(payload))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(base, "/")+"/search/"+url.PathEscape(league), bytes.NewReader(payload))
 	if err != nil {
 		return Offers{}, err
 	}
@@ -329,7 +329,7 @@ func (c *Client) fetch(ctx context.Context, base, league string, o Offers, onReq
 }
 
 func (c *Client) fetchRows(ctx context.Context, base, league, token string, ids []string, onRequest func(OfferRequest)) (map[string]trade.Listing, error) {
-	target := base + "/fetch/" + strings.Join(ids, ",") + "?realm=poe2&query=" + url.QueryEscape(token)
+	target := base + "/fetch/" + strings.Join(ids, ",") + "?query=" + url.QueryEscape(token)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
 	if err != nil {
 		return nil, err

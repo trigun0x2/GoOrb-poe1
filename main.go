@@ -20,7 +20,7 @@ func main() {
 	licenses := flag.Bool("licenses", false, "Show GoOrb and third-party licenses and exit")
 	flag.BoolVar(&opts.Demo, "demo", false, "Open a sample without reading the clipboard")
 	flag.BoolVar(&opts.Updated, "updated", false, "Signal readiness after installing an update")
-	flag.BoolVar(&opts.TradeTest, "trade-test", false, "Use the default PoE 2 listing source for this session")
+	flag.BoolVar(&opts.TradeTest, "trade-test", false, "Use the default PoE listing source for this session")
 	flag.Parse()
 	if *licenses {
 		desktop.ShowLicenses(license)

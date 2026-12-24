@@ -45,8 +45,11 @@ func (a *application) applyLeagues(p config.Leagues) {
 		if next.Fetch != oldCache.Fetch && a.offerClient != nil {
 			a.offerClient.DisableFetchCache(next.Fetch)
 		}
-		if next.Scout {
+		if next.Ninja {
 			a.quotes = nil
+		}
+		if next.Ninja != oldCache.Ninja && a.marketClient != nil {
+			go a.marketClient.DisableNinjaCache(next.Ninja) // A download can hold the lock.
 		}
 	}
 	if guardChanged || previousExtra != p.LimitExtra() {

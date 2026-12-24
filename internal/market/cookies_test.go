@@ -97,13 +97,13 @@ func TestTradeSessionLifecycle(t *testing.T) {
 		}
 		var want, set string
 		switch r.URL.Path {
-		case "/api/trade2/search/poe2/Standard":
+		case "/api/trade/search/Standard":
 			set = "POESESSID=first; Path=/; Secure; HttpOnly"
-		case "/api/trade2/fetch/a":
+		case "/api/trade/fetch/a":
 			want, set = "POESESSID=first", "POESESSID=second; Path=/; Secure; HttpOnly"
-		case "/api/trade2/fetch/b":
+		case "/api/trade/fetch/b":
 			want, set = "POESESSID=second", "POESESSID=; Max-Age=0; Path=/; Secure"
-		case "/api/trade2/fetch/c":
+		case "/api/trade/fetch/c":
 			// The session was cleared by the previous response.
 		default:
 			t.Error("unexpected request")
@@ -129,7 +129,7 @@ func TestTradeSessionLifecycle(t *testing.T) {
 		r.URL.Host, r.Host = local.Host, local.Host
 		return server.Client().Transport.RoundTrip(r)
 	})
-	for i, path := range []string{"/search/poe2/Standard", "/fetch/a", "/fetch/b", "/fetch/c"} {
+	for i, path := range []string{"/search/Standard", "/fetch/a", "/fetch/b", "/fetch/c"} {
 		method := http.MethodGet
 		if i == 0 {
 			method = http.MethodPost
@@ -160,18 +160,18 @@ func TestListingCookieScope(t *testing.T) {
 		}
 		return u
 	}
-	search := parse(TradeURL + "/search/poe2/Standard")
-	fetch := parse(TradeURL + "/fetch/x?realm=poe2&query=test")
+	search := parse(TradeURL + "/search/Standard")
+	fetch := parse(TradeURL + "/fetch/x?query=test")
 	ck := &http.Cookie{Name: "test", Value: "v", Path: "/", Domain: ".pathofexile.com"}
 	jar.SetCookies(search, []*http.Cookie{ck})
 	for _, s := range []string{
-		"http://www.pathofexile.com/api/trade2/fetch/x",
-		"https://www.pathofexile.com:1234/api/trade2/fetch/x",
-		"https://api.pathofexile.com/api/trade2/fetch/x",
-		"https://www.pathofexile.com.example.org/api/trade2/fetch/x",
+		"http://www.pathofexile.com/api/trade/fetch/x",
+		"https://www.pathofexile.com:1234/api/trade/fetch/x",
+		"https://api.pathofexile.com/api/trade/fetch/x",
+		"https://www.pathofexile.com.example.org/api/trade/fetch/x",
 		"https://www.pathofexile.com/oauth/token",
-		TradeURL + "/fetch/%2e%2e/account", TradeURL + "/exchange/poe2/Standard",
-		endpoint,
+		TradeURL + "/fetch/%2e%2e/account", TradeURL + "/exchange/Standard",
+		leaguesURL,
 	} {
 		u := parse(s)
 		if len(jar.Cookies(u)) != 0 {

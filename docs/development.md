@@ -14,7 +14,7 @@ Close pinned panels and finish editing before restarting. The previous binary is
 
 ## Release process
 
-The [maintainer](https://github.com/ward-sentry) manages the repository and initiates releases. Review proposed code, dependency changes and workflow changes before including them in a release. The [privacy policy](../PRIVACY.md) describes the desktop app’s network access and local storage.
+The [maintainer](https://github.com/trigun0x2) manages the repository and initiates releases. Review proposed code, dependency changes and workflow changes before including them in a release. The [privacy policy](../PRIVACY.md) describes the desktop app’s network access and local storage.
 
 1. **Prepare the source.** On `master`, review the diff and run `.\dev.ps1 check`. The release command below updates [the version](../internal/version/version.go) and regenerates the Windows resource before committing and pushing the branch and annotated tag together.
 2. **Verify the build.** [Windows CI](../.github/workflows/ci.yml) runs lint, checks modules, regenerates the resource and compares it with the tracked copy, tests the packages and builds the application. The release job also requires successful govulncheck and CodeQL jobs. Review CodeQL alerts separately in GitHub Security. A completed analysis can still report findings.
@@ -26,7 +26,7 @@ The [maintainer](https://github.com/ward-sentry) manages the repository and init
 For releases that link to this section, download the file and run the following command using an authenticated, up-to-date [GitHub CLI](https://cli.github.com/). Substitute the actual release tag for `vX.Y.Z`. You can also replace the filename with `GoOrb-windows-amd64.zip` or `SHA256SUMS.txt`.
 
 ```powershell
-gh attestation verify .\GoOrb.exe --repo ward-sentry/GoOrb --signer-workflow ward-sentry/GoOrb/.github/workflows/ci.yml --source-ref refs/tags/vX.Y.Z
+gh attestation verify .\GoOrb.exe --repo trigun0x2/GoOrb-poe1 --signer-workflow trigun0x2/GoOrb-poe1/.github/workflows/ci.yml --source-ref refs/tags/vX.Y.Z
 ```
 
 Verification checks the file digest against the GitHub workflow and source tag. Earlier releases, including v1.6.1, have no such attestation. This check does not scan for malware or provide a Windows Authenticode signature.
@@ -54,9 +54,23 @@ data changes and run the offline audit below before replacing a release.
 | Component | Behavior |
 |---|---|
 | [Base names](../internal/item/bases.txt) and [translations](../internal/item/names-ru.tsv) | Ambiguous translations do not select an arbitrary English base. |
-| [Modifiers](../internal/item/stats.tsv) | Unsupported combinations remain visible without a search filter. Local bounds apply to loaded listings only. |
+| [Modifiers](../internal/item/stats.tsv) | Unsupported combinations remain visible without a search filter. |
 | [Unique variants](../internal/item/variants.tsv) | Choices use the item name, base and full Trade ID. Unknown properties do not become variants by default. |
-| [Jewel options](../internal/item/jewel-options.tsv) | A separate offline command reads two Trade snapshots. See [asset updates](benchmarks.md#обновление-встроенных-ресурсов). |
+| [Gems](../internal/item/gems.tsv) | Transfigured and Vaal gems use the base gem type and a Trade discriminator. |
+| [Exchange items](../internal/market/exchange.tsv) | English names, metadata IDs and Trade tags. Entries without a metadata ID match by Trade tag. |
+
+### Updating the dictionaries
+
+The [generator](../tools/dictionaries/main.go) reads local snapshots and never uses the network:
+
+- `-apt`: a directory with `en` and `ru` folders holding `items.ndjson`, `stats.ndjson` and `client_strings.js` from [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade) (`renderer/public/data`, MIT).
+- `-pob`: the unique item `.lua` files from [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding) (`src/Data/Uniques`, MIT).
+- `-repoe`: one or more comma-separated `base_items.json` files from RePoE, first match wins.
+
+```powershell
+go run ./tools/dictionaries -apt D:\data\apt -pob D:\data\pob -repoe D:\data\base_items.json
+go test ./internal/item ./internal/trade ./internal/market
+```
 
 GoOrb computes [preset intervals](../internal/trade/presets.go) from individual roll ranges
 and [equipment bounds](../internal/trade/properties.go) from changes to the displayed value.
@@ -104,8 +118,8 @@ as a nonempty modifier even without a filter. "CSD sample total" counts
 samples resolved to a local Trade ID. Sources are implicit mods linked from bases and
 ITEM prefixes, suffixes and unique mods. The audit handles plain values,
 negation and canonical lines. It reports unsupported cases separately. The
-embedded pass replaces each # with 12 in stats.tsv and jewel-options.tsv.
-Synthetic ring, sword and jewel headers exercise the relevant parser branches.
+embedded pass replaces each # with 12 in stats.tsv.
+Synthetic ring and sword headers exercise the relevant parser branches.
 The test enables the matching row in exact mode and checks the JSON from
 trade.Search.Payload against the embedded IDs or, for game samples, the
 IDs resolved by the parser. This checks local consistency. It cannot certify

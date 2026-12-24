@@ -8,7 +8,7 @@ var cacheSettings = [...]struct {
 }{
 	{"Trade · Search", "Trade · Поиск", "Request a new list of listing IDs.", "Заново получать список ID объявлений.", func(c *config.DisabledCaches) *bool { return &c.Search }},
 	{"Trade · Fetch", "Trade · Данные лотов", "Reload prices and item details for the IDs.", "Заново загружать цены и свойства найденных вещей.", func(c *config.DisabledCaches) *bool { return &c.Fetch }},
-	{"PoE2Scout", "PoE2Scout", "Request a fresh price estimate.", "Заново получать оценку цены предмета.", func(c *config.DisabledCaches) *bool { return &c.Scout }},
+	{"poe.ninja", "poe.ninja", "Request a fresh price estimate.", "Заново получать оценку цены предмета.", func(c *config.DisabledCaches) *bool { return &c.Ninja }},
 	{"Currency Exchange", "Обмен валют", "Reload the last completed hour. Manual rates stay saved.", "Обновлять данные за прошедший час. Ручные курсы сохраняются.", func(c *config.DisabledCaches) *bool { return &c.Exchange }},
 }
 

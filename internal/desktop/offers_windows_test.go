@@ -33,7 +33,7 @@ func TestLiveTradeAny(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	dir = filepath.Join(dir, "GoOrb")
+	dir = filepath.Join(dir, "GoOrb-PoE1")
 	cfg, err := config.Load(filepath.Join(dir, "config.json"))
 	if err != nil || cfg.ListingsURL != market.TradeURL {
 		t.Fatal("official trade source unavailable")
@@ -45,7 +45,7 @@ func TestLiveTradeAny(t *testing.T) {
 	if gate := client.SearchLimit(); !gate.Until.IsZero() {
 		t.Fatalf("trade paused until %v, no request sent", gate.Until)
 	}
-	it := item.Item{Class: "Crossbows", Base: "Infernal Crossbow", Rarity: "Rare"}
+	it := item.Item{Class: "Bows", Base: "Spine Bow", Rarity: "Rare"}
 	it.Mods = []item.Mod{it.ParseMod("+3 to Level of all Attack Skills", item.Mod{Kind: "crafted"})}
 	s := trade.New(it)
 	r := &s.Rows[0]
@@ -124,48 +124,8 @@ func TestPinsCannotRollBackCachedPages(t *testing.T) {
 	}
 }
 
-func TestLocalRangeReusesLoadedOffers(t *testing.T) {
-	it, err := item.Parse("Item Class: Rings\nRarity: Rare\nAudit\nGold Ring\n--------\n{ Prefix Modifier }\nGain Guard equal to 40% of Current Runic Ward for 5 seconds when Effect ends")
-	if err != nil {
-		t.Fatal(err)
-	}
-	a := application{offerClient: market.New(), leagues: config.Leagues{Selected: "Standard"}}
-	s := &a.ui.search
-	*s = trade.New(it)
-	s.SetBounds(trade.BoundExact)
-	var guard *trade.Row
-	for i := range s.Rows {
-		if r := &s.Rows[i]; r.Local() && r.Original() == 40 {
-			guard = r
-		}
-	}
-	if guard == nil {
-		t.Fatal("missing Guard percentage")
-	}
-	guard.Enabled = true
-	link, err := s.URL(a.leagues.Name())
-	if err != nil {
-		t.Fatal(err)
-	}
-	var details trade.OfferDetails
-	details.Account.Name, details.Price.Currency, details.Price.Amount = "seller", "divine", 1
-	lot, ok := details.OnlineOffer([]byte(`{"explicitMods":[{"hash":"stat.explicit.stat_3069759106","description":"Gain Guard equal to 30% of Current Runic Ward for 5 seconds when Effect ends"}]}`), "Standard")
-	if !ok {
-		t.Fatal("invalid offer")
-	}
-	a.offerCache = map[string]market.Offers{link: {Fetched: time.Now(), Rows: []trade.Listing{lot}}}
-	for i, minValue := range []string{"40", "30"} {
-		a.clearOffers()
-		guard.Min = minValue
-		a.showCachedOffers()
-		if !a.prices.cached || a.needsOffers() || len(a.prices.hits) != i {
-			t.Fatalf("min %s: cached=%v hits=%d", minValue, a.prices.cached, len(a.prices.hits))
-		}
-	}
-}
-
 func TestListingSourceOnStartup(t *testing.T) {
-	const official = "https://www.pathofexile.com/api/trade2"
+	const official = "https://www.pathofexile.com/api/trade"
 	for _, tc := range []struct{ name, data, want string }{
 		{"fresh", "", official},
 		{"upgrade", `{"hotkey":"Ctrl+G","leagues":["Standard","Hardcore"]}`, official},
@@ -208,7 +168,7 @@ func TestListingSourceOnStartup(t *testing.T) {
 func TestListingStatus(t *testing.T) {
 	a := application{clientLanguage: item.Russian}
 	a.prices.hover = true
-	a.prices.loading = true // PoE2Scout is independent of the listing source.
+	a.prices.loading = true // poe.ninja is independent of the listing source.
 	if s := a.listingStatus(); s.badge != "Поиск выключен" || s.color != listingAmber {
 		t.Fatal(s)
 	}
@@ -464,7 +424,7 @@ func testListingsStart(t *testing.T, instant bool) {
 		switch n := calls.Add(1); n {
 		case 1:
 			b, _ := io.ReadAll(r.Body)
-			if r.Method != "POST" || r.URL.Path != "/api/trade2/search/poe2/HC Season" || !strings.Contains(string(b), `"min":100`) || !strings.Contains(string(b), `"price":"asc"`) || strings.Contains(string(b), "Private Name") {
+			if r.Method != "POST" || r.URL.Path != "/api/trade/search/HC Season" || !strings.Contains(string(b), `"min":100`) || !strings.Contains(string(b), `"price":"asc"`) || strings.Contains(string(b), "Private Name") {
 				t.Errorf("%v %s", r.URL, b)
 			}
 			if _, err := io.WriteString(w, `{"id":"a+b/c=","result":["1","2","3","4","5","6","7","8","9","10","11"]}`); err != nil {
@@ -475,7 +435,7 @@ func testListingsStart(t *testing.T, instant bool) {
 			if n == 3 {
 				ids = "11"
 			}
-			if r.Method != "GET" || r.URL.Path != "/api/trade2/fetch/"+ids || r.URL.Query().Get("query") != "a+b/c=" || r.URL.Query().Get("realm") != "poe2" {
+			if r.Method != "GET" || r.URL.Path != "/api/trade/fetch/"+ids || r.URL.Query().Get("query") != "a+b/c=" || r.URL.Query().Has("realm") {
 				t.Errorf("fetch %s", r.URL)
 			}
 			rows := strings.Split(ids, ",")
@@ -503,7 +463,7 @@ func testListingsStart(t *testing.T, instant bool) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	a := application{hwnd: h, cfg: config.Config{ListingsURL: server.URL + "/api/trade2"}, offerClient: market.New(), marketContext: t.Context(), inbox: make(chan marketResult, 4), leagues: config.Leagues{Selected: "HC Season"}}
+	a := application{hwnd: h, cfg: config.Config{ListingsURL: server.URL + "/api/trade"}, offerClient: market.New(), marketContext: t.Context(), inbox: make(chan marketResult, 4), leagues: config.Leagues{Selected: "HC Season"}}
 	defer a.resetPrices()
 	a.ui = overlay{visible: true, canvas: canvas{dpi: 96}, box: rect{Right: width, Bottom: 850}, search: trade.New(it)}
 	a.ui.arrangeFilters()

@@ -22,7 +22,7 @@ const (
 	RateFetch
 	RateExchange
 	rateStats
-	scout
+	ninja
 	rateEndpoints
 )
 
@@ -180,7 +180,7 @@ func (b *rateBudget) reserveUntil(extra time.Duration) time.Time {
 }
 
 func (c *Client) extra(endpoint RateEndpoint) time.Duration {
-	if endpoint == scout {
+	if endpoint == ninja {
 		return 0
 	}
 	return c.limitExtra
@@ -223,10 +223,10 @@ func (c *Client) updateRetry(now time.Time) {
 		for i := range state.Budgets {
 			b := &state.Budgets[i]
 			b.expire(now, extra)
-			if c.guardDisabled && endpoint != scout {
+			if c.guardDisabled && endpoint != ninja {
 				continue
 			}
-			if until := b.reserveUntil(extra); endpoint != scout && until.After(state.guardUntil) {
+			if until := b.reserveUntil(extra); endpoint != ninja && until.After(state.guardUntil) {
 				state.guardUntil = until
 			}
 			if b.Used >= b.Limit {
@@ -245,7 +245,7 @@ func (c *Client) updateRetry(now time.Time) {
 // Called with the client lock held, after the retry check and before HTTP.
 func (c *Client) reserveLimits(endpoint RateEndpoint, now time.Time) {
 	state := &c.limits[endpoint]
-	if endpoint == scout {
+	if endpoint == ninja {
 		return
 	}
 	if len(state.Budgets) == 0 {
@@ -376,14 +376,14 @@ func (c *Client) recordLimits(endpoint RateEndpoint, resp *http.Response, now ti
 	if applied {
 		// Trade calls are serialized by offerSlot, exchange by its worker.
 		// Scout can have concurrent requests whose reservations are still pending.
-		allowDecrease := endpoint != scout && resp.StatusCode == http.StatusOK && blockedFor == 0
+		allowDecrease := endpoint != ninja && resp.StatusCode == http.StatusOK && blockedFor == 0
 		state.syncWindows(rules, now, c.extra(endpoint), allowDecrease)
 		state.Observed = now
 		if endpoint == RateSearch {
 			c.protectSearch(now)
 		}
 	}
-	if endpoint != scout && !now.Before(state.Observed) {
+	if endpoint != ninja && !now.Before(state.Observed) {
 		if len(rules) > 0 {
 			state.StartupUntil = time.Time{}
 		} else if next := now.Add(5 * time.Second); next.After(state.StartupUntil) {
@@ -391,7 +391,7 @@ func (c *Client) recordLimits(endpoint RateEndpoint, resp *http.Response, now ti
 		}
 	}
 	c.updateRetry(now)
-	if endpoint == scout {
+	if endpoint == ninja {
 		return
 	}
 	if applied {

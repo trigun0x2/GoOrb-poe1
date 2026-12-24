@@ -27,27 +27,10 @@ func TestVariantCatalogue(t *testing.T) {
 
 func TestUniqueChoices(t *testing.T) {
 	for _, tc := range []struct{ name, base, choice, ordinary string }{
-		{"Against the Darkness", "Time-Lost Diamond", "Small Passive Skills in Radius also grant 8 to maximum Life", "+8 to maximum Life"},
-		{"Cursecarver", "Acrid Wand", "+4 to Level of Despair Skills", "40% more Spell Damage"},
-		{"Darkness Enthroned", "Fine Belt", "This item gains bonuses from Socketed Items as though it was a Helmet", "75% increased effect of Socketed Augment Items"},
-		{"Flesh Crucible", "Diamond", "12% less maximum Mana", "Historic"},
-		{"From Nothing", "Diamond", "Passives in Radius of Oasis can be Allocated without being connected to your tree", "Historic"},
-		{"Grip of Kulemak", "Abyssal Signet", "15% faster Curse Activation", "20% reduced Light Radius"},
-		{"Heart of the Well", "Diamond", "Gain 1 Rage on Melee Hit", "Historic"},
-		{"Heroic Tragedy", "Timeless Jewel", "Remembrancing 500 songworthy deeds by the line of Medved", "Historic"},
-		{"Loreweave", "Ornate Ringmail", "Gain 12% of Damage as Extra Chaos Damage", "+25 to maximum Mana"},
-		{"Mastered Domain", "Irradiated Tablet", "Map also counts as a Water Map", "+10 to maximum Life"},
-		{"Megalomaniac", "Diamond", "Allocates Barbaric Strength", "Historic"},
-		{"Morior Invictus", "Grand Regalia", "+12 to maximum Mana per Socket filled", "+12 to maximum Mana"},
-		{"Pale Sovereign's Demand", "Diamond", "Grants Lesser Vitae Affinity", "Historic"},
-		{"Prism of Belief", "Diamond", "+2 to Level of all Arc Skills", "Historic"},
-		{"Rite of Passage", "Golden Charm", "Possessed by Spirit Of The Owl for 15 seconds on use", "+15 to maximum Mana"},
-		{"Runeseeker's Call", "Runic Fork", "", "100% increased effect of Socketed Runes"},
-		{"Runeseeker's Call", "Runemastered Runic Fork", "", "Only Runes can be Socketed in this item"},
-		{"Split Personality", "Ruby", "Can Allocate Passive Skills from the Warrior's starting point", "Historic"},
-		{"The Unborn Lich", "Ravenous Staff", "100% increased Chaos Damage (desecrated)", "65% increased Desecrated Modifier magnitudes"},
-		{"Undying Hate", "Timeless Jewel", "Glorifying the defilement of 100 souls in tribute to Kulemak", "Historic"},
-		{"Voices", "Sapphire", "Allocates 3 Sinister Jewel sockets", "Historic"},
+		{"Eyes of the Greatwolf", "Greatwolf Talisman", "", "+10 to Strength"},
+		{"Watcher's Eye", "Prismatic Jewel", "+30% to Critical Strike Multiplier while affected by Anger", "5% increased maximum Life"},
+		{"Megalomaniac", "Medium Cluster Jewel", "1 Added Passive Skill is Cremator", ""},
+		{"Mageblood", "Heavy Belt", "", "Magic Utility Flasks cannot be Used"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			it := Item{Rarity: "Unique", Name: tc.name, Base: tc.base}

@@ -26,7 +26,7 @@ func TestManualRefresh(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer destroyWindow.Call(h)
-	it, err := item.Parse(heartOfTheWell)
+	it, err := item.Parse(watchersEye)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,7 +44,7 @@ func TestManualRefresh(t *testing.T) {
 		w.Header().Set("X-Rate-Limit-Ip", "5:10:30")
 		w.Header().Set("X-Rate-Limit-Ip-State", "1:10:0")
 		b, _ := io.ReadAll(r.Body)
-		if r.URL.Path != "/search/poe2/Standard" || string(b) != string(body) {
+		if r.URL.Path != "/search/Standard" || string(b) != string(body) {
 			t.Errorf("filter drift %s %s", r.URL, b)
 		}
 		if _, err := fmt.Fprintf(w, `{"result":[{"id":"x","listing":{"price":{"amount":%d,"currency":"exalted"},"account":{"name":"Fixture"}}}]}`, calls.Add(1)); err != nil {
@@ -199,7 +199,7 @@ func checkPinnedWindows(t *testing.T) {
 	if p.listingRows() != 3 || p.ui.panelWidth() != 370 {
 		t.Fatal("refresh reset pin size")
 	}
-	app.present(heartOfTheWell)
+	app.present(watchersEye)
 	if !u.visible || !p.ui.visible || len(app.pins) != 1 || p.prices.link != want {
 		t.Fatal("new price check replaced pin")
 	}

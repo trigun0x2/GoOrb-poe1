@@ -20,7 +20,7 @@ import (
 const statsTTL = 6 * time.Hour
 const maxStatsAge = 24 * time.Hour
 
-var simpleStat = regexp.MustCompile(`^(explicit|implicit|fractured|crafted|enchant|desecrated|rune)\.stat_[0-9]{1,10}$`)
+var simpleStat = regexp.MustCompile(`^(explicit|implicit|fractured|crafted|enchant)\.stat_[0-9]{1,10}$`)
 
 type statSnapshot struct {
 	Updated time.Time

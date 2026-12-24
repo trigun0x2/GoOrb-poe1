@@ -66,12 +66,13 @@ func (a *application) startMarket() func() {
 		a.offerClient = market.New()
 		a.offerClient.DisableFetchCache(a.leagues.DisabledCaches.Fetch)
 	}
+	a.marketClient.DisableNinjaCache(a.leagues.DisabledCaches.Ninja)
 	a.applyLimitSettings()
 	if a.configDir != "" && !a.demo {
 		if a.offerClient != nil {
 			a.offerClient.EnableLimitHistory(a.configDir, a.cfg.ListingsURL)
 		}
-		a.exchange.client.EnableLimitHistory(a.configDir, "currency-exchange/poe2")
+		a.exchange.client.EnableLimitHistory(a.configDir, "currency-exchange/poe1")
 	}
 	a.inbox = make(chan marketResult, 4)
 	ctx, stop := context.WithCancel(context.Background())
@@ -156,7 +157,7 @@ func (a *application) marketResult(r marketResult) {
 	case errors.Is(r.err, market.ErrNoPrice):
 		a.cacheQuote(r.query, market.Quote{Fetched: time.Now()})
 	case r.err != nil:
-		p.note = a.language().Text("PoE2Scout unavailable · hover again to retry", "PoE2Scout недоступен · наведи курсор снова")
+		p.note = a.language().Text("poe.ninja unavailable · hover again to retry", "poe.ninja недоступен · наведи курсор снова")
 	default:
 		a.cacheQuote(r.query, r.quote)
 	}
@@ -167,7 +168,7 @@ func (a *application) marketResult(r marketResult) {
 func (a *application) cacheQuote(q market.Query, quote market.Quote) {
 	a.prices.quote = quote
 	a.prices.note = ""
-	if a.leagues.DisabledCaches.Scout {
+	if a.leagues.DisabledCaches.Ninja {
 		return
 	}
 	if a.quotes == nil || len(a.quotes) >= 100 {

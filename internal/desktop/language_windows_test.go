@@ -29,7 +29,7 @@ func TestBrowserTradeLink(t *testing.T) {
 		t.Fatal(err)
 	}
 	ru := browserTradeLink(link, item.Russian)
-	if !strings.HasPrefix(ru, "https://ru.pathofexile.com/trade2/search/poe2/HC%20Season?q=") ||
+	if !strings.HasPrefix(ru, "https://ru.pathofexile.com/trade/search/HC%20Season?q=") ||
 		strings.Replace(ru, "://ru.", "://www.", 1) != link || browserTradeLink(link, item.English) != link {
 		t.Fatal(ru, link)
 	}
@@ -37,7 +37,7 @@ func TestBrowserTradeLink(t *testing.T) {
 
 func TestRussianSword(t *testing.T) {
 	it, err := item.Parse(strings.ReplaceAll(swordRU(t), "\n", "\r\n"))
-	if err != nil || it.Language != item.Russian || it.Base != "Holy Longsword" || it.Name != "Скорбящий голод" || it.DisplayBase != "Святой длинный меч" || it.Class != "Two Hand Swords" || it.Rarity != "Rare" || it.Level != 79 || math.Abs(it.DPS-214.675) > 1e-8 || len(it.Mods) != 5 {
+	if err != nil || it.Language != item.Russian || it.Base != "Lion Sword" || it.Name != "Скорбящий голод" || it.DisplayBase != "Меч льва" || it.Class != "Two Hand Swords" || it.Rarity != "Rare" || it.Level != 79 || math.Abs(it.DPS-214.675) > 1e-8 || len(it.Mods) != 3 {
 		t.Fatal(it, err)
 	}
 	s := trade.New(it)
@@ -46,10 +46,8 @@ func TestRussianSword(t *testing.T) {
 		tier            int
 		value           float64
 	}{
-		{"implicit.stat_824444452", "implicit", "", 0, 100},
 		{"explicit.stat_1940865751", "explicit", "Prefix", 3, 33.5},
-		{"desecrated.stat_2879725899", "desecrated", "Prefix", 1, 96},
-		{"explicit.stat_821021828", "explicit", "Suffix", 3, 3},
+		{"explicit.stat_1509134228", "explicit", "Prefix", 1, 176},
 		{"crafted.stat_210067635", "crafted", "Suffix", 2, 24},
 	} {
 		m := it.Mods[i]
@@ -57,11 +55,11 @@ func TestRussianSword(t *testing.T) {
 			t.Errorf("%d: %+v", i, m)
 		}
 	}
-	if *it.Mods[1].Rolls[0].Range != [2]float64{21, 32} || *it.Mods[1].Rolls[1].Range != [2]float64{36, 54} {
-		t.Fatal(it.Mods[1])
+	if *it.Mods[0].Rolls[0].Range != [2]float64{21, 32} || *it.Mods[0].Rolls[1].Range != [2]float64{36, 54} {
+		t.Fatal(it.Mods[0])
 	}
 	initial, err := s.Payload()
-	if err != nil || !strings.Contains(string(initial), `"category":{"option":"weapon.twosword"}`) || !strings.Contains(string(initial), `"pdps":{"min":257.61}`) || strings.Contains(string(initial), "Holy Longsword") || strings.Contains(string(initial), "ilvl") {
+	if err != nil || !strings.Contains(string(initial), `"category":{"option":"weapon.twosword"}`) || !strings.Contains(string(initial), `"pdps":{"min":257.61}`) || strings.Contains(string(initial), "Lion Sword") || strings.Contains(string(initial), "ilvl") {
 		t.Fatal(string(initial), err)
 	}
 	s.SameBase = true
@@ -69,7 +67,7 @@ func TestRussianSword(t *testing.T) {
 		s.Rows[i].Enabled = true
 	}
 	data, err := s.Payload()
-	if err != nil || !strings.Contains(string(data), `"type":"Holy Longsword"`) || strings.Contains(string(data), "Скорбящий") || !strings.Contains(string(data), "crafted.stat_210067635") || !strings.Contains(string(data), "desecrated.stat_2879725899") {
+	if err != nil || !strings.Contains(string(data), `"type":"Lion Sword"`) || strings.Contains(string(data), "Скорбящий") || !strings.Contains(string(data), "crafted.stat_210067635") || !strings.Contains(string(data), "explicit.stat_1509134228") {
 		t.Fatal(string(data), err)
 	}
 	t.Logf("DPS %.3f, %d mods, %s", it.DPS, len(it.Mods), data)
@@ -77,19 +75,19 @@ func TestRussianSword(t *testing.T) {
 
 func TestMixedClient(t *testing.T) {
 	for _, tc := range []struct{ body, base, name string }{
-		{"Амулеты\nРедкость: Уникальный\nАстраментис\nЗвёздный амулет", "Stellar Amulet", "Astramentis"},
-		{"Амулеты\nРедкость: Уникальный\nAstramentis\nЗвездный амулет", "Stellar Amulet", "Astramentis"},
-		{"Амулеты\nРедкость: Уникальный\nАстраментис\nStellar Amulet", "Stellar Amulet", "Astramentis"},
+		{"Амулеты\nРедкость: Уникальный\nАстраментис\nАмулет с ониксом", "Onyx Amulet", "Astramentis"},
+		{"Амулеты\nРедкость: Уникальный\nAstramentis\nАмулет с ониксом", "Onyx Amulet", "Astramentis"},
+		{"Амулеты\nРедкость: Уникальный\nАстраментис\nOnyx Amulet", "Onyx Amulet", "Astramentis"},
 		{"Амулеты\nРедкость: Уникальный\nNew Untranslated\nNew Amulet", "New Amulet", "New Untranslated"},
 	} {
 		it, e := item.Parse("Класс предмета: " + tc.body)
 		q := market.Lookup("Season", it)
-		if e != nil || it.Language != item.Russian || q.Name != tc.name || q.Base != tc.base || q.Category != "accessory" {
+		if e != nil || it.Language != item.Russian || q.Name != tc.name || q.Base != tc.base || q.Kind != "unique" {
 			t.Fatal(it, q, e)
 		}
 	}
 	for _, tc := range []struct{ raw, want string }{
-		{"Божественная сфера", "Divine Orb"}, {"Divine Orb", "Divine Orb"}, {"Чародейский расплав (Уровень 19)", "Thaumaturgic Flux (Level 19)"}, {"Thaumaturgic Flux (Level 19)", "Thaumaturgic Flux (Level 19)"}, {"Неогранённый камень умения (уровень 19)", "Uncut Skill Gem (Level 19)"},
+		{"Божественная сфера", "Divine Orb"}, {"Divine Orb", "Divine Orb"}, {"Сфера соединения", "Orb of Fusing"},
 	} {
 		it, err := item.Parse("Класс предмета: Валюта\nРедкость: Валюта\n" + tc.raw)
 		if err != nil || market.ExchangeItem(it) != tc.want || it.Language != item.Russian {
@@ -126,7 +124,7 @@ func TestMixedClient(t *testing.T) {
 }
 
 func TestUnknownRussianName(t *testing.T) {
-	for _, header := range []string{"Новый амулет\nStellar Amulet", "Astramentis\nНеизвестная база"} {
+	for _, header := range []string{"Новый амулет\nOnyx Amulet", "Astramentis\nНеизвестная база"} {
 		it, err := item.Parse("Класс предмета: Амулеты\nРедкость: Уникальный\n" + header)
 		if err != nil || it.Language != item.Russian || market.Lookup("Standard", it) != (market.Query{}) {
 			t.Fatal(it, err)

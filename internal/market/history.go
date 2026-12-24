@@ -21,7 +21,7 @@ const maxHistorySize = 2 << 20
 type limitHistory struct {
 	Version                         int
 	Saved, SearchPause, NextRequest time.Time
-	States                          [scout]rateState
+	States                          [ninja]rateState
 }
 
 // EnableLimitHistory runs once at startup, before any requests. Do not mix
@@ -89,7 +89,7 @@ func (c *Client) saveLimitHistory() {
 	}
 	c.mu.Lock()
 	h := limitHistory{Version: 1, Saved: time.Now(), SearchPause: c.searchPause, NextRequest: c.nextRequest}
-	copy(h.States[:], c.limits[:scout])
+	copy(h.States[:], c.limits[:ninja])
 	data, err := json.Marshal(h)
 	c.mu.Unlock()
 	if err != nil || len(data) > maxHistorySize || localfile.Replace(c.historyPath, data) != nil {

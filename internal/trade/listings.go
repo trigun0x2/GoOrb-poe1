@@ -15,15 +15,14 @@ import (
 
 // Listing is a local snapshot. Keep only the fields needed for display and matching.
 type Listing struct {
-	Seller, Currency                                           string
-	Amount                                                     float64
-	Indexed                                                    time.Time
-	Instant, Online                                            bool
-	name, base, rarity                                         string
-	corrupted, twiceCorrupted, fractured, mirrored, sanctified bool
-	values                                                     map[string]*float64
-	parts                                                      map[string][]map[string]float64
-	Details                                                    []ListingLine
+	Seller, Currency                                            string
+	Amount                                                      float64
+	Indexed                                                     time.Time
+	Instant, Online                                             bool
+	name, base, rarity                                          string
+	corrupted, twiceCorrupted, fractured, synthesised, mirrored bool
+	values                                                      map[string]*float64
+	Details                                                     []ListingLine
 }
 
 // Keep display text even for mods without a searchable stat in the catalog.
@@ -51,15 +50,14 @@ type modLine struct {
 	Mods                      []affixInfo
 }
 
-// Trade2 mixes crafted, fractured and desecrated lines into explicitMods.
-// Older responses have only a qualified hash or a plain description.
+// Responses have either a plain description or an object with its source.
 func (m modLine) source(fallback string) string {
 	kind := m.Domain
 	if kind == "" {
 		kind, _, _ = strings.Cut(strings.TrimPrefix(m.Hash, "stat."), ".")
 	}
 	switch kind {
-	case "explicit", "implicit", "crafted", "fractured", "desecrated", "rune", "enchant", "mutated", "veiled":
+	case "explicit", "implicit", "crafted", "fractured", "enchant", "mutated", "veiled":
 		return kind
 	}
 	return fallback
@@ -85,23 +83,19 @@ type savedResult struct {
 	Listing OfferDetails
 }
 type offerItem struct {
-	Name, BaseType, TypeLine, League, Rarity                                                      string
-	FrameType                                                                                     *int
-	Corrupted, Fractured                                                                          bool
-	DoubleCorrupted, Duplicated, Mirrored, Sanctified                                             bool
-	Ilvl                                                                                          int
-	MapTier                                                                                       int
-	Sockets, GemSockets                                                                           []json.RawMessage
-	ExplicitMods, ImplicitMods, RuneMods, FracturedMods, DesecratedMods, EnchantMods, CraftedMods []modLine
-	MutatedMods, VeiledMods                                                                       []modLine
-	Properties                                                                                    []struct {
+	Name, BaseType, TypeLine, League, Rarity                            string
+	FrameType                                                           *int
+	Corrupted, Fractured, Synthesised                                   bool
+	Influences                                                          map[string]bool
+	DoubleCorrupted, Duplicated, Mirrored                               bool
+	Ilvl                                                                int
+	Sockets                                                             []struct{ Group int }
+	ExplicitMods, ImplicitMods, FracturedMods, EnchantMods, CraftedMods []modLine
+	MutatedMods, VeiledMods                                             []modLine
+	Properties                                                          []struct {
 		Name   string
 		Type   int
 		Values [][2]json.RawMessage
-	}
-	GrantedSkills []struct {
-		Name, Hash string
-		Values     [][2]json.RawMessage
 	}
 	Extended json.RawMessage
 }
@@ -201,12 +195,12 @@ type modBlock struct {
 }
 
 func (it *offerItem) modBlocks() []modBlock {
-	return append([]modBlock{{"enchant", it.EnchantMods}, {"rune", it.RuneMods}, {"implicit", it.ImplicitMods}}, it.affixBlocks()...)
+	return append([]modBlock{{"enchant", it.EnchantMods}, {"implicit", it.ImplicitMods}}, it.affixBlocks()...)
 }
 
 func (it *offerItem) affixBlocks() []modBlock {
 	return []modBlock{{"fractured", it.FracturedMods}, {"explicit", it.ExplicitMods}, {"crafted", it.CraftedMods},
-		{"desecrated", it.DesecratedMods}, {"mutated", it.MutatedMods}, {"veiled", it.VeiledMods},
+		{"mutated", it.MutatedMods}, {"veiled", it.VeiledMods},
 	}
 }
 
@@ -214,59 +208,45 @@ func (x *Listing) setItem(it offerItem) {
 	if it.BaseType == "" {
 		it.BaseType = it.TypeLine
 	}
-	if it.Rarity == "" && it.FrameType != nil && *it.FrameType >= 0 && *it.FrameType <= 5 {
-		it.Rarity = []string{"Normal", "Magic", "Rare", "Unique", "Gem", "Currency"}[*it.FrameType]
+	if it.Rarity == "" && it.FrameType != nil && *it.FrameType >= 0 && *it.FrameType <= 6 {
+		it.Rarity = []string{"Normal", "Magic", "Rare", "Unique", "Gem", "Currency", "Divination Card"}[*it.FrameType]
 	}
 	x.name, x.base, x.rarity = it.Name, it.BaseType, it.Rarity
 	x.corrupted, x.twiceCorrupted = it.Corrupted || it.DoubleCorrupted, it.DoubleCorrupted
-	x.fractured, x.mirrored, x.sanctified = it.Fractured || len(it.FracturedMods) > 0, it.Mirrored || it.Duplicated, it.Sanctified
+	x.fractured, x.synthesised, x.mirrored = it.Fractured || len(it.FracturedMods) > 0, it.Synthesised, it.Mirrored || it.Duplicated
 	x.values = map[string]*float64{}
-	x.parts = nil
 	// Some responses use [] for an empty extended block.
 	var e struct {
-		Dps, Pdps, Edps, Ar, Ev, Es, Ward, Block, Aps, Crit, Spirit float64
-		Mods                                                        map[string][]affixInfo
+		Dps, Pdps, Edps, Ar, Ev, Es, Ward, Block, Aps, Crit float64
+		Mods                                                map[string][]affixInfo
 	}
 	if len(it.Extended) > 0 && it.Extended[0] == '{' {
 		_ = json.Unmarshal(it.Extended, &e)
 	}
-	if it.MapTier == 0 && strings.HasPrefix(it.BaseType, "Waystone (Tier ") {
-		if _, err := fmt.Sscanf(it.BaseType, "Waystone (Tier %d)", &it.MapTier); err != nil {
-			it.MapTier = 0
+	if m := mapTier.FindStringSubmatch(x.base); m != nil {
+		x.base = strings.Replace(x.base, m[0], "", 1)
+		v, _ := strconv.ParseFloat(m[1], 64)
+		x.values["map_tier"] = &v
+	}
+	groups := map[int]int{}
+	links := 0
+	for _, socket := range it.Sockets {
+		groups[socket.Group]++
+		links = max(links, groups[socket.Group])
+	}
+	for name, present := range it.Influences {
+		if present {
+			x.values[influenceID(name)] = nil
 		}
 	}
-	if it.MapTier > 0 {
-		x.values["map_tier"] = new(float64(it.MapTier))
-	}
-	for k, v := range map[string]float64{"ilvl": float64(it.Ilvl), "rune_sockets": float64(len(it.Sockets)), "gem_sockets": float64(len(it.GemSockets)), "ar": e.Ar, "ev": e.Ev, "es": e.Es, "dps": e.Dps, "pdps": e.Pdps, "edps": e.Edps, "ward": e.Ward, "block": e.Block, "aps": e.Aps, "crit": e.Crit, "spirit": e.Spirit} {
+	for k, v := range map[string]float64{"ilvl": float64(it.Ilvl), "sockets": float64(len(it.Sockets)), "links": float64(links), "ar": e.Ar, "ev": e.Ev, "es": e.Es, "dps": e.Dps, "pdps": e.Pdps, "edps": e.Edps, "ward": e.Ward, "block": e.Block, "aps": e.Aps, "crit": e.Crit} {
 		if v > 0 {
 			x.values[k] = new(v)
 		}
 	}
 	x.addProperties(&it)
-	for _, skill := range it.GrantedSkills {
-		if len(skill.Values) == 0 {
-			continue
-		}
-		var value string
-		if json.Unmarshal(skill.Values[0][0], &value) != nil || len(value) > 512 {
-			continue
-		}
-		line := tradeText(skill.Name) + ": " + tradeText(value)
-		mod := item.ParseMod(line, item.Mod{Kind: "skill"})
-		if mod.Value == nil {
-			continue
-		}
-		for _, id := range mod.IDs {
-			if skill.Hash == "" || strings.TrimPrefix(skill.Hash, "stat.") == id {
-				x.values[id] = mod.Value
-			}
-		}
-		x.Details = append(x.Details, ListingLine{Kind: "skill", Text: line})
-	}
 	var totals statTotals
 	source := item.Item{Base: x.base, Rarity: x.rarity}
-	legacies, distinct := 0, 0
 	for _, block := range it.modBlocks() {
 		if len(block.lines) > 128 {
 			continue
@@ -280,7 +260,7 @@ func (x *Listing) setItem(it offerItem) {
 			x.fractured = x.fractured || kind == "fractured"
 			x.Details = append(x.Details, ListingLine{Kind: kind, Text: text})
 			m := source.ParseMod(text, item.Mod{Kind: kind})
-			// Trade2 prefixes mod hashes with "stat." (e.g. stat.explicit.stat_123).
+			// Some responses prefix mod hashes with "stat." (e.g. stat.explicit.stat_123).
 			// Keep the domain and any option suffix when matching catalog IDs.
 			line.Hash = strings.TrimPrefix(line.Hash, "stat.")
 			if strings.HasPrefix(line.Hash, "stat_") {
@@ -295,17 +275,7 @@ func (x *Listing) setItem(it offerItem) {
 				if line.Hash != "" && id != line.Hash && !strings.HasPrefix(id, line.Hash+"|") {
 					continue
 				}
-				if len(m.Parts) != 0 {
-					x.addParts(id, m)
-				}
 				v := m.Value
-				if strings.HasPrefix(id, legacyPrefix) {
-					legacies++
-					if x.values[id] == nil {
-						distinct++
-					}
-					v = new(1.0)
-				}
 				if v != nil && m.Invert {
 					v = new(-*v)
 				}
@@ -327,12 +297,9 @@ func (x *Listing) setItem(it offerItem) {
 			x.values[id] = new(v)
 		}
 	}
-	if legacies == 4 {
-		x.values[duplicatesKey] = new(float64(4 - distinct))
-	}
 }
 
-// Older responses have one record per affix. Trade2 repeats affix metadata
+// Older responses have one record per affix. Others repeat affix metadata
 // for each affected stat. A hybrid counts once, but two identical prefixes
 // contributing to the same stat still occupy two slots.
 func listingAffixes(raw *offerItem, legacy map[string][]affixInfo) []affixInfo {
@@ -361,7 +328,7 @@ func listingAffixes(raw *offerItem, legacy map[string][]affixInfo) []affixInfo {
 		}
 		for _, line := range block.lines {
 			domain := line.source(block.kind)
-			if domain == "implicit" || domain == "enchant" || domain == "rune" {
+			if domain == "implicit" || domain == "enchant" {
 				continue
 			}
 			if len(line.Mods) == 0 || len(line.Mods) > 12 {
@@ -399,7 +366,7 @@ func (x *Listing) addAffixCounts(it item.Item, raw *offerItem, mods map[string][
 		}
 	}
 	category := categoryFor(it)
-	if category == "" || category == "map" || it.Prefixes+it.Suffixes == 0 {
+	if !craftable(category) || it.Prefixes+it.Suffixes == 0 {
 		return
 	}
 	p, q := freeSlots(it, category)
@@ -411,17 +378,30 @@ func (x *Listing) addAffixCounts(it item.Item, raw *offerItem, mods map[string][
 	x.values[emptyAffix] = new(float64(p + q))
 }
 
-var waystoneFields = map[string]struct{ key, ru string }{
-	"Item Rarity":           {"map_iir", "Редкость предметов"},
-	"Pack Size":             {"map_packsize", "Размер групп"},
-	"Monster Rarity":        {"map_rare_monsters", "Редкость монстров"},
-	"Monster Effectiveness": {"map_magic_monsters", "Эффективность монстров"},
-	"Waystone Drop Chance":  {"map_bonus", "Шанс выпадения путевых камней"},
+const (
+	moreMaps     = "pseudo.pseudo_map_more_map_drops"
+	moreScarabs  = "pseudo.pseudo_map_more_scarab_drops"
+	moreCurrency = "pseudo.pseudo_map_more_currency_drops"
+	moreCards    = "pseudo.pseudo_map_more_card_drops"
+)
+
+var mapTier = regexp.MustCompile(` \((?:Tier|Ур\.) ([0-9]{1,2})\)`)
+
+// Some map bonuses are ordinary filters, others are pseudo stats.
+var mapFields = map[string]struct{ key, id, ru string }{
+	"Item Quantity":         {"map_iiq", "", "Количество предметов"},
+	"Item Rarity":           {"map_iir", "", "Редкость предметов"},
+	"Monster Pack Size":     {"map_packsize", "", "Размер групп монстров"},
+	"Atlas Drops":           {"map_bonus", "", "Награды в Атласе"},
+	"More Maps":             {"", moreMaps, "Больше карт"},
+	"More Scarabs":          {"", moreScarabs, "Больше скарабеев"},
+	"More Currency":         {"", moreCurrency, "Больше валюты"},
+	"More Divination Cards": {"", moreCards, "Больше гадальных карт"},
 }
 
 func (x *Listing) addProperties(it *offerItem) {
 	// The numeric property type is independent of the trade site language.
-	keys := map[int]string{1: "map_tier", 5: "gem_level", 6: "quality", 16: "ar", 17: "ev", 18: "es"}
+	keys := map[int]string{1: "map_tier", 2: "map_iiq", 3: "map_iir", 4: "map_packsize", 5: "gem_level", 6: "quality", 12: "crit", 13: "aps", 15: "block", 16: "ar", 17: "ev", 18: "es", 54: "ward"}
 	for _, prop := range it.Properties {
 		name := tradeText(prop.Name)
 		if name == "" || len(prop.Values) == 0 || len(prop.Values) > 16 {
@@ -442,21 +422,17 @@ func (x *Listing) addProperties(it *offerItem) {
 		}
 		x.Details = append(x.Details, ListingLine{Kind: "property", Text: name, Value: values})
 		key := keys[prop.Type]
-		if field, ok := waystoneFields[name]; ok {
-			key = field.key
+		if field, ok := mapFields[name]; ok {
+			key = field.key + field.id
 		}
 		switch name {
-		case "Critical Hit Chance", "Шанс критического удара", "Шанс крит. попадания":
+		case "Critical Strike Chance", "Шанс критического удара":
 			key = "crit"
 		case "Attacks per Second", "Атак в секунду":
 			key = "aps"
-		case "Reload Time", "Время перезарядки", "Время перезаряжания":
-			key = "reload_time"
-		case "Block Chance", "Chance to Block", "Block", "Шанс блока", "Шанс блокировать":
+		case "Chance to Block", "Шанс заблокировать удар":
 			key = "block"
-		case "Spirit", "Дух":
-			key = "spirit"
-		case "Runic Ward", "Рунический оберег":
+		case "Ward", "Барьер":
 			key = "ward"
 		}
 		if prop.Type == 0 {
@@ -469,7 +445,7 @@ func (x *Listing) addProperties(it *offerItem) {
 				key = "ar"
 			case "Evasion Rating", "Уклонение":
 				key = "ev"
-			case "Energy Shield", "Энергетический щит":
+			case "Energy Shield", "Энерг. щит":
 				key = "es"
 			}
 		}
@@ -503,19 +479,6 @@ func (x Listing) PhysicalDPS() (float64, bool) {
 func (x Listing) Roll(r Row) (float64, bool) {
 	if !r.Numeric() {
 		return 0, false
-	}
-	if r.Local() {
-		var value float64
-		found := false
-		for _, parts := range x.parts[r.ids[0]] {
-			if v, ok := parts[r.part]; ok {
-				if found && value != v {
-					return 0, false
-				}
-				value, found = v, true
-			}
-		}
-		return value, found
 	}
 	ids := r.filterIDs()
 	var lo, hi float64
@@ -562,30 +525,26 @@ func (s Search) Match(rows []Listing) []Listing {
 	category := s.Category()
 	it := s.Item
 	name := s.UniqueName()
-	excludeFractured := s.excludeFractured()
-	excludeCannon := s.excludeCannon()
+	origin := s.originSelected()
 	for _, x := range rows {
 		if s.PriceCurrency != "" && x.Currency != s.PriceCurrency {
 			continue
 		}
 		available := x.Online && mode != Instant || x.Instant && mode != Online
-		if _, cannon := x.values[cannonID]; excludeCannon && (x.base == "Trarthan Cannon" || cannon) {
-			continue
-		}
 		if x.base != it.Base && (s.SameBase || category == "" || categoryFor(item.Item{Base: x.base}) != category) {
 			continue
 		}
 		if !s.matchesRarity(x.rarity) || name != "" && name != x.name || !available ||
 			s.Corruption == Corrupted && !x.corrupted || s.Corruption == Uncorrupted && x.corrupted ||
 			s.Corruption == NotTwiceCorrupted && x.twiceCorrupted ||
-			s.excludeMirrored() && x.mirrored || s.excludeSanctified() && x.sanctified ||
-			excludeFractured && x.fractured {
+			s.excludeMirrored() && x.mirrored ||
+			origin && (x.fractured != it.Fractured || x.synthesised != it.Synthesised) {
 			continue
 		}
 		hits = append(hits, x)
 	}
 	for _, r := range s.Rows {
-		if !r.Enabled || !r.Available() || r.Local() || len(hits) == 0 {
+		if !r.Enabled || !r.Available() || len(hits) == 0 {
 			continue
 		}
 		b, err := r.bounds(s.Item.Language)
@@ -615,5 +574,5 @@ func (s Search) Match(rows []Listing) []Listing {
 		}
 		hits = keep
 	}
-	return s.Refine(hits)
+	return hits
 }

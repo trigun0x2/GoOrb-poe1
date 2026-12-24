@@ -21,7 +21,7 @@ import (
 const (
 	repository = version.Repository
 	LatestURL  = repository + "/releases/latest"
-	api        = "https://api.github.com/repos/ward-sentry/GoOrb/releases/latest"
+	api        = "https://api.github.com/repos/trigun0x2/GoOrb-poe1/releases/latest"
 	maxSize    = 64 << 20
 )
 

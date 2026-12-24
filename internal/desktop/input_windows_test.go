@@ -72,25 +72,27 @@ func TestGameClients(t *testing.T) {
 		native      bool
 		want        clientState
 	}{
-		{`D:\Games\PathOfExile.exe`, "Path of Exile 2", true, clientRecognized},
-		{`D:\Games\PathOfExile.exe`, "  Path of Exile 2 (Vulkan)  ", true, clientRecognized},
-		{`D:\Grinding Gear Games\Path of Exile 2\PathOfExile.exe`, "", true, clientRecognized},
-		{`D:\PoE2\bin\PathOfExile_x64.exe`, "Path of Exile", true, clientRecognized},
-		{"PathOfExileSteam.exe", "Path of Exile 2", false, clientRecognized},
-		{"PathOfExile_x64Steam.exe", "PATH OF EXILE 2 - DX12", true, clientRecognized},
-		{"PathOfExileEGS.exe", "Path of Exile 2", true, clientRecognized},
-		{"PathOfExile_x64EGS.exe", "Path of Exile 2", true, clientRecognized},
-		{"PathOfExile2.exe", "", true, clientRecognized},
-		{"PathOfExile2Steam.exe", "", true, clientRecognized},
-		{"PathOfExile_x64_KG.exe", "패스 오브 엑자일 2", true, clientRecognized},
-		{"PathOfExileTencent.exe", "流放之路2", true, clientRecognized},
-		{`D:\Games\Path of Exile\PathOfExile.exe`, "Path of Exile", true, clientUnconfirmed},
-		{"PathOfExile.exe", "Path of Exile 20", true, clientUnconfirmed},
+		{`D:\Games\PathOfExile.exe`, "Path of Exile", true, clientRecognized},
+		{`D:\Games\PathOfExile.exe`, "  Path of Exile (Vulkan)  ", true, clientRecognized},
+		{`D:\Grinding Gear Games\Path of Exile\PathOfExile.exe`, "", true, clientRecognized},
+		{`D:\PoE\bin\PathOfExile_x64.exe`, "Path of Exile", true, clientRecognized},
+		{"PathOfExileSteam.exe", "Path of Exile", false, clientRecognized},
+		{"PathOfExile_x64Steam.exe", "PATH OF EXILE - DX12", true, clientRecognized},
+		{"PathOfExileEGS.exe", "Path of Exile", true, clientRecognized},
+		{"PathOfExile_x64EGS.exe", "Path of Exile", true, clientRecognized},
+		{"PathOfExile2.exe", "", true, clientWaiting},
+		{"PathOfExile2Steam.exe", "", true, clientWaiting},
+		{"PathOfExile_x64_KG.exe", "패스 오브 엑자일", true, clientRecognized},
+		{"PathOfExileTencent.exe", "流放之路", true, clientRecognized},
+		{`D:\Games\Path of Exile 2\PathOfExile.exe`, "Path of Exile", true, clientWaiting},
+		{"PathOfExile.exe", "Path of Exile 2", true, clientUnconfirmed},
+		{`D:\PoE2\PathOfExileSteam.exe`, "Path of Exile 2", true, clientWaiting},
+		{"PathOfExile.exe", "Path of Exiled", true, clientUnconfirmed},
 		{"PathOfExile.exe", "", false, clientWaiting},
-		{"PathOfExileLauncher.exe", "Path of Exile 2", true, clientWaiting},
-		{"PathOfExile.exe.bak", "Path of Exile 2", true, clientWaiting},
-		{"chrome.exe", "Path of Exile 2", false, clientWaiting},
-		{"notepad.exe", "Path of Exile 2", true, clientWaiting},
+		{"PathOfExileLauncher.exe", "Path of Exile", true, clientWaiting},
+		{"PathOfExile.exe.bak", "Path of Exile", true, clientWaiting},
+		{"chrome.exe", "Path of Exile", false, clientWaiting},
+		{"notepad.exe", "Path of Exile", true, clientWaiting},
 	} {
 		c := identifyClient(tc.path, tc.native, gameTitle(tc.title))
 		if c.state != tc.want {
@@ -107,8 +109,8 @@ func TestAdminWarning(t *testing.T) {
 		lang                        item.Language
 		title, game, restart, goorb string
 	}{
-		{item.English, "Hotkeys", "PoE 2 is running as administrator", "without administrator privileges", "GoOrb.exe as administrator"},
-		{item.Russian, "Горячие клавиши", "PoE 2 запущена от имени администратора", "без прав администратора", "GoOrb.exe от имени администратора"},
+		{item.English, "Hotkeys", "PoE is running as administrator", "without administrator privileges", "GoOrb.exe as administrator"},
+		{item.Russian, "Горячие клавиши", "PoE запущена от имени администратора", "без прав администратора", "GoOrb.exe от имени администратора"},
 	} {
 		a := application{clientLanguage: tc.lang}
 		title, body := a.adminWarning()

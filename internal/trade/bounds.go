@@ -1,9 +1,6 @@
 package trade
 
-import (
-	"math"
-	"strings"
-)
+import "math"
 
 // RoundBound rounds outwards. Keep hundredths for small fractional stats
 // so that moving a handle cannot narrow the requested interval.
@@ -38,11 +35,11 @@ func (r Row) Limits() (low, high float64, ok bool) {
 // Tolerance is the base percentage for the automatic preset. Individual
 // filters can narrow it further when the item supplies roll bounds.
 func (s Search) Tolerance() int {
-	if s.Item.Rarity == "Magic" && (s.Item.Corrupted || s.Item.Mirrored || s.Item.Sanctified) {
+	if s.Item.Rarity == "Magic" && (s.Item.Corrupted || s.Item.Mirrored) {
 		return 0
 	}
 	switch categoryFor(s.Item) {
-	case "map.tablet", "sanctum.relic":
+	case "idol", "sanctum.relic":
 		if s.exactSearch() {
 			return 0
 		}
@@ -58,7 +55,7 @@ func (s Search) Tolerance() int {
 func (s *Search) SetBounds(mode BoundMode) {
 	s.Bounds = mode
 	percent := float64(s.Tolerance())
-	magicPerfect := s.Item.Rarity == "Magic" && (s.Category() == "jewel" || s.Category() == "map.tablet")
+	magicPerfect := s.Item.Rarity == "Magic" && (s.Category() == "jewel" || s.Category() == "idol")
 	for i := range s.Rows {
 		r := &s.Rows[i]
 		if !r.Numeric() {
@@ -71,10 +68,6 @@ func (s *Search) SetBounds(mode BoundMode) {
 			}
 		}
 		r.autoMin, r.autoMax = format(v), format(v)
-		if mode != BoundExact && r.Fixed && len(r.ids) == 1 && strings.HasPrefix(r.ids[0], legacyPrefix) {
-			r.Min, r.Max = "", ""
-			continue
-		}
 		switch {
 		case mode == BoundExact || r.Fixed:
 			r.Min, r.Max = r.autoMin, r.autoMax
@@ -89,7 +82,7 @@ func (s *Search) SetBounds(mode BoundMode) {
 			r.Min, r.Max = r.autoMin, r.autoMax
 			continue
 		}
-		if r.key == "" || r.group == "map_filters" || r.group == "equipment_filters" && r.key != "rune_sockets" {
+		if r.key == "" || r.group == "map_filters" || r.group == "weapon_filters" || r.group == "armour_filters" {
 			// Compare with the raw roll before precision rounding. Unique
 			// tolerance uses the spread of possible rolls, not the value.
 			v = *r.value

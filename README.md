@@ -1,71 +1,39 @@
 <p align="center">
-  <strong>English</strong> &nbsp;·&nbsp; <a href="README.ru.md">Русский</a> &nbsp;·&nbsp; <a href="https://ward-sentry.github.io/GoOrb/">GoOrb website</a>
+  <strong>English</strong> &nbsp;·&nbsp; <a href="README.ru.md">Русский</a> &nbsp;·&nbsp; <a href="https://trigun0x2.github.io/GoOrb-poe1/">GoOrb website</a>
 </p>
 
 <p align="center">
-  <img src="docs/goorb.svg" width="100%" alt="GoOrb · Path of Exile 2 · Ctrl + D">
+  <img src="docs/goorb.svg" width="100%" alt="GoOrb · Path of Exile · Ctrl + D">
 </p>
 
-<h1 align="center">GoOrb — Path of Exile 2 Price Checker</h1>
+<h1 align="center">GoOrb — Path of Exile 1 Price Checker</h1>
 
 <p align="center">
-  GoOrb is a free, open-source <strong>PoE 2 trade overlay for Windows</strong>.<br>
+  GoOrb is a free, open-source <strong>Path of Exile 1 trade overlay for Windows</strong>.<br>
   Hover over a drop and press <kbd>Ctrl</kbd> + <kbd>D</kbd> to compare listings, filter item rolls or check currency exchange rates.
 </p>
 
 <p align="center">
-  <a href="https://github.com/ward-sentry/GoOrb/releases/latest/download/GoOrb.exe"><img src="docs/download-en.svg" width="268" alt="Download GoOrb.exe for Windows"></a><br>
+  <a href="https://github.com/trigun0x2/GoOrb-poe1/releases/latest/download/GoOrb.exe"><img src="docs/download-en.svg" width="268" alt="Download GoOrb.exe for Windows"></a><br>
   <sub>Windows 10 / 11 x64 &nbsp; · &nbsp; No installation required &nbsp; · &nbsp; EN / RU</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/ward-sentry/GoOrb/releases/latest">Release notes</a> &nbsp; · &nbsp; <a href="https://github.com/ward-sentry/GoOrb/releases/latest/download/GoOrb-windows-amd64.zip">ZIP</a> &nbsp; · &nbsp; <a href="https://github.com/ward-sentry/GoOrb/releases/latest">SHA-256</a> &nbsp; · &nbsp; <a href="#virustotal">VirusTotal</a> &nbsp; · &nbsp; <a href="PRIVACY.md">Privacy</a> &nbsp; · &nbsp; <a href="https://t.me/GoOrbushka">Telegram</a>
+  <a href="https://github.com/trigun0x2/GoOrb-poe1/releases/latest">Release notes</a> &nbsp; · &nbsp; <a href="https://github.com/trigun0x2/GoOrb-poe1/releases/latest/download/GoOrb-windows-amd64.zip">ZIP</a> &nbsp; · &nbsp; <a href="https://github.com/trigun0x2/GoOrb-poe1/releases/latest">SHA-256</a> &nbsp; · &nbsp; <a href="#virustotal">VirusTotal</a> &nbsp; · &nbsp; <a href="PRIVACY.md">Privacy</a> &nbsp; · &nbsp; <a href="https://t.me/GoOrbushka">Telegram</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/ward-sentry/GoOrb/releases"><img alt="Downloads Count" src="docs/downloads.svg"></a>
+  <a href="https://github.com/trigun0x2/GoOrb-poe1/releases"><img alt="Downloads Count" src="docs/downloads.svg"></a>
 </p>
 
-<br>
-
-<h2 align="center">Compare similar items</h2>
-
-<p align="center">
-  Filter by <strong>Life</strong> and <strong>elemental resistances</strong> to find similar rings.<br>
-  Seven listings match. Prices start at <strong>14 Ex</strong>, with a median of <strong>20 Ex</strong>.
-</p>
-
-<table>
-  <tr>
-    <td width="50%" valign="top"><a href="docs/overlay.png"><img src="docs/overlay.png" width="100%" alt="Ember Loop price check with seven listings from 14 Ex and a median of 20 Ex"></a></td>
-    <td width="50%" valign="top">
-      <a href="docs/exchange-en.png"><img src="docs/exchange-en.png" width="100%" alt="Sell and Buy rates for one Divine Orb in Exalted, Chaos and Divine Orbs"></a>
-      <br><br>
-      <a href="docs/settings-en.png"><img src="docs/settings-en.png" width="100%" alt="GoOrb settings for league, trade mode, players, shortcuts and request limits"></a>
-    </td>
-  </tr>
-</table>
-
-<p align="center"><sub>GoOrb in English · Sample listings, accounts and rates · Click a screenshot to enlarge</sub></p>
-
-<br>
-
-<h2 align="center">Compare currency exchange rates</h2>
-
-<p align="center">
-  <strong>314 Exalted or 100 Chaos?</strong><br>
-  At 3.1 Exalted per Chaos, paying in Chaos saves <strong>4 Exalted</strong>.<br>
-  GoOrb highlights the better rate in green.
-</p>
-
-<p align="center"><sub>Estimates use completed trades from the last full hour. Enter current rates manually to compare offers. Gold fees are excluded.</sub></p>
-
-<br>
+> This is a Path of Exile 1 fork of [GoOrb by ward-sentry](https://github.com/ward-sentry/GoOrb), which supports Path of Exile 2. Both can run side by side: this version keeps its settings in `%APPDATA%\GoOrb-PoE1`.
+>
+> Until this fork publishes a release, the download links are empty. Build the app with `.\dev.ps1 build`. It needs Go 1.27.
 
 ## Your first price check
 
 1. **Pick your league.** Run **GoOrb.exe** and left-click the tray icon. In **Settings**, choose **Trade league**. You can do this before launching the game.
-2. **Check an item.** Set PoE 2 to **Windowed Fullscreen**. Hover over the item, press **Ctrl+D** and release both keys. Select the properties you care about.
+2. **Check an item.** Set PoE to **Windowed Fullscreen**. Hover over the item, press **Ctrl+D** and release both keys. Select the properties you care about.
 3. **Compare listings.** Hover over the price table for **0.4 seconds** to search. Click a row to compare the seller’s item with yours. Click it again to close the comparison.
 
 | Shortcut | What it does |
@@ -80,14 +48,14 @@
 <details>
 <summary><strong>Filters, sliders and pinned prices</strong></summary>
 
-Implicit modifiers such as belt charm slots start unchecked. Select them manually when they matter.
+Implicit modifiers start unchecked. Select them manually when they matter.
 
 In **Settings**, open **Default search mode**. Choose **Online**, **Instant buyout** or **Online + instant buyout**. GoOrb remembers your choice. Click **⇄** above the listings to switch modes for the current item only. **Both** includes online sellers and instant buyouts.
 
 | Goal | Action |
 | --- | --- |
 | Change shortcuts | In **Settings**, open **Price check** (Ctrl+D) or **Regex** (Shift+Space). Press the new shortcut and select **Save**. |
-| Check a Normal item | GoOrb selects **Normal** and uses the item's level and socket count as minimums when available. |
+| Check a Normal item | GoOrb selects **Normal** and uses the item's level, sockets and links as minimums when available. |
 | Narrow the search | Select **Same base** or **iLvl**. Click **Corrupted** to cycle through the options. |
 | Filter by rarity | Pick **Normal**, **Magic**, **Rare** or **Unique** below **iLvl**. **Non-unique** excludes uniques. **Any** clears the rarity filter. |
 | Find the item you checked | The gold ring marks where you pressed **Ctrl+D** until you close or pin the panel. |
@@ -106,7 +74,7 @@ In **Settings**, open **Default search mode**. Choose **Online**, **Instant buyo
 <details>
 <summary><strong>Saved stash searches and regex</strong></summary>
 
-Open your stash or a vendor with chat closed. Press **Shift+Space** and click **+ Add regex**. Enter the search exactly as you would in PoE 2, including any quotes. A title is optional. The list shows the title when provided, otherwise the search itself.
+Open your stash or a vendor with chat closed. Press **Shift+Space** and click **+ Add regex**. Enter the search exactly as you would in PoE, including any quotes. A title is optional. The list shows the title when provided, otherwise the search itself.
 
 Click a row to enter it in the game's search box. Use the pencil to edit or delete a search. GoOrb saves your list locally across restarts.
 
@@ -154,18 +122,7 @@ Open **Ping Trade** from **Settings** for one test search for a Ruby Ring in you
 
 ## VirusTotal
 
-**Why might an antivirus flag GoOrb?** GoOrb uses `SetWindowsHookExW` to detect shortcuts while PoE 2 is in focus. When you press **Ctrl+D**, it uses `SendInput` to send **Ctrl+C** to the game and copy the item description. Malware can use these Windows features too, so antivirus engines may treat them as suspicious.
-
-Two warnings were reported on VirusTotal.
-
-| Engine | Detection |
-| --- | --- |
-| Bkav Pro | `W32.Malware.3A07F8EA` |
-| Trapmine | `Malicious.moderate.ml.score` |
-
-The labels alone don’t establish what triggered the warnings or whether they’re false positives. Results can change after a rescan.
-
-[View GoOrb.exe v1.6.0 on VirusTotal](https://www.virustotal.com/gui/file/388a3d827b8c5e0225fa729f6e290658b54d5c61380bd94488f39fc556c844c1/detection) · [All releases and checksums](https://github.com/ward-sentry/GoOrb/releases)
+**Why might an antivirus flag GoOrb?** GoOrb uses `SetWindowsHookExW` to detect shortcuts while PoE is in focus. When you press **Ctrl+D**, it uses `SendInput` to send **Ctrl+C** to the game and copy the item description. Malware can use these Windows features too, so antivirus engines may treat them as suspicious.
 
 **Check your file.** Open PowerShell in the folder containing GoOrb.exe and run
 
@@ -202,7 +159,7 @@ Pin a currency to see one rate for **Sell** and one for **Buy**. The **≈** sym
 
 If nothing opens, press **Ctrl+D** in the game and open **Settings**. The latest status appears beside the client language at the bottom. **Hotkeys registered** means GoOrb recognized the game. **Shortcut received** confirms the key combination reached GoOrb.
 
-If **PoE 2 is running as administrator** appears, restart the game without administrator privileges. If you need to keep the game elevated, exit GoOrb from the tray and run **GoOrb.exe** as administrator. Click the warning in **Settings** to see these steps again.
+If **PoE is running as administrator** appears, restart the game without administrator privileges. If you need to keep the game elevated, exit GoOrb from the tray and run **GoOrb.exe** as administrator. Click the warning in **Settings** to see these steps again.
 
 If the table is empty, check your league, uncheck some properties, or click **Trade ↗** to search in your browser.
 
@@ -211,15 +168,15 @@ If the table is empty, check your league, uncheck some properties, or click **Tr
 <details>
 <summary><strong>What does GoOrb read and send?</strong></summary>
 
-When you press **Ctrl+D**, the game replaces your clipboard contents with the item description. GoOrb reads it once and switches to English or Russian to match the item text. It uses PoE2Scout for leagues and supported price estimates, and GGG for hourly exchange rates.
+When you press **Ctrl+D**, the game replaces your clipboard contents with the item description. GoOrb reads it once and switches to English or Russian to match the item text. It uses GGG for leagues and hourly exchange rates, and poe.ninja for supported price estimates.
 
 GoOrb starts with an empty cookie jar. It keeps cookies issued directly to it by the official trade site in memory until they expire or you exit. Only listing searches and listing details on that site use them. GoOrb never reads browser cookies.
 
-Hovering over the table, pinning an empty list or clicking **↻** can send your league and search filters to the trade site. Listing search uses `trade2`, which is outside GGG’s [public API](https://www.pathofexile.com/developer/docs#gettingstarted). GGG has not confirmed permission for this use. See the [terms of use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy).
+Hovering over the table, pinning an empty list or clicking **↻** can send your league and search filters to the trade site. Listing search uses the trade site’s own API, which is outside GGG’s [public API](https://www.pathofexile.com/developer/docs#gettingstarted). GGG has not confirmed permission for this use. See the [terms of use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy).
 
 With the default trade source enabled, GoOrb also refreshes the list of available filters every six hours. This request contains no item data. An **unconfirmed** modifier stays grey until its filter is available. Changes apply on your next **Ctrl+D**.
 
-To disable listing requests, exit GoOrb from the tray, set `"listingsURL": ""` in `%APPDATA%\GoOrb\config.json`, then restart GoOrb. **Trade ↗** still works.
+To disable listing requests, exit GoOrb from the tray, set `"listingsURL": ""` in `%APPDATA%\GoOrb-PoE1\config.json`, then restart GoOrb. **Trade ↗** still works.
 
 </details>
 
@@ -227,6 +184,6 @@ To disable listing requests, exit GoOrb from the tray, set `"listingsURL": ""` i
 
 [MIT License](LICENSE) · [Build and release process](docs/development.md#release-process)
 
-[Developer guide](docs/development.md) · [Report a problem](https://github.com/ward-sentry/GoOrb/issues) · [Montserrat](internal/desktop/assets/montserrat/OFL.txt) · Currency icons © Grinding Gear Games
+[Developer guide](docs/development.md) · [Report a problem](https://github.com/trigun0x2/GoOrb-poe1/issues) · [Montserrat](internal/desktop/assets/montserrat/OFL.txt) · Currency icons © Grinding Gear Games
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.

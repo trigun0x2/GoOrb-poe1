@@ -15,7 +15,7 @@ const LimitStep = 500 * time.Millisecond
 type DisabledCaches struct {
 	Search   bool `json:"search,omitempty"`
 	Fetch    bool `json:"fetch,omitempty"`
-	Scout    bool `json:"scout,omitempty"`
+	Ninja    bool `json:"ninja,omitempty"`
 	Exchange bool `json:"exchange,omitempty"`
 }
 
@@ -39,7 +39,7 @@ func (p Leagues) LimitExtra() time.Duration {
 }
 
 func LoadLeagues(path string, extra []string) Leagues {
-	fallback := Leagues{Current: []string{"Conquerors of Wraeclast", "HC Conquerors of Wraeclast"}, Mode: trade.Online}
+	fallback := Leagues{Current: []string{"Standard", "Hardcore"}, Mode: trade.Online}
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return fallback

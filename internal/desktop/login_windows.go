@@ -41,8 +41,8 @@ func (a *application) startLogin() {
 	id, uri := a.cfg.OAuthClientID, a.cfg.OAuthRedirectURI
 	if id == "" || uri == "" {
 		msg := a.language().Text(
-			"GoOrb needs its own registered public OAuth client. Set oauthClientId and oauthRedirectUri in %APPDATA%\\GoOrb\\config.json and restart.\n\nSign-in verifies the profile only. Trade search limits stay the same.",
-			"Для входа нужен зарегистрированный публичный OAuth-клиент GoOrb. Укажи oauthClientId и oauthRedirectUri в %APPDATA%\\GoOrb\\config.json и перезапусти GoOrb.\n\nВход проверяет только профиль. Лимиты поиска остаются прежними.")
+			"GoOrb needs its own registered public OAuth client. Set oauthClientId and oauthRedirectUri in %APPDATA%\\GoOrb-PoE1\\config.json and restart.\n\nSign-in verifies the profile only. Trade search limits stay the same.",
+			"Для входа нужен зарегистрированный публичный OAuth-клиент GoOrb. Укажи oauthClientId и oauthRedirectUri в %APPDATA%\\GoOrb-PoE1\\config.json и перезапусти GoOrb.\n\nВход проверяет только профиль. Лимиты поиска остаются прежними.")
 		showMessage("GoOrb · OAuth", msg, windows.MB_ICONINFORMATION)
 		return
 	}

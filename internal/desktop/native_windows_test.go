@@ -98,7 +98,7 @@ func TestNativeOverlay(t *testing.T) {
 			if c.state != clientRecognized && c.state != clientElevated {
 				t.Error("inconsistent game detection", c)
 			}
-			t.Log("Recognized a running PoE 2 client", c.exe, "native window", nativeGameWindow(h), "elevated above GoOrb", c.state == clientElevated)
+			t.Log("Recognized a running PoE client", c.exe, "native window", nativeGameWindow(h), "elevated above GoOrb", c.state == clientElevated)
 		}
 		// Completing the enumeration keeps a match distinct from API failure.
 		return 1

@@ -10,7 +10,7 @@ func categoryFor(it item.Item) string {
 		kind = it.Class
 	}
 	switch kind {
-	case "One Hand Sword", "One Hand Swords":
+	case "One Hand Sword", "One Hand Swords", "Thrusting One Hand Swords":
 		return "weapon.onesword"
 	case "Two Hand Sword", "Two Hand Swords":
 		return "weapon.twosword"
@@ -24,13 +24,9 @@ func categoryFor(it item.Item) string {
 		return "weapon.twoaxe"
 	case "Bow", "Bows":
 		return "weapon.bow"
-	case "Crossbow", "Crossbows":
-		return "weapon.crossbow"
-	case "Spear", "Spears":
-		return "weapon.spear"
 	case "Staff", "Staves":
 		return "weapon.staff"
-	case "Warstaff", "Quarterstaves":
+	case "Warstaff", "Warstaves":
 		return "weapon.warstaff"
 	case "Wand", "Wands":
 		return "weapon.wand"
@@ -38,12 +34,12 @@ func categoryFor(it item.Item) string {
 		return "weapon.sceptre"
 	case "Dagger", "Daggers":
 		return "weapon.dagger"
-	case "Flail", "Flails":
-		return "weapon.flail"
-	case "TrapTool", "Traps":
-		return "weapon.trap"
-	case "Talisman", "Talismans":
-		return "weapon.talisman"
+	case "RuneDagger", "Rune Daggers":
+		return "weapon.runedagger"
+	case "Claw", "Claws":
+		return "weapon.claw"
+	case "FishingRod", "Fishing Rods":
+		return "weapon.rod"
 	case "Helmet", "Helmets":
 		return "armour.helmet"
 	case "Body Armour", "Body Armours":
@@ -52,16 +48,8 @@ func categoryFor(it item.Item) string {
 		return "armour.boots"
 	case "Gloves":
 		return "armour.gloves"
-	case "Shield", "Tower Shields":
-		return "armour.towershield"
-	case "CrestShield", "Crest Shields":
-		return "armour.crestshield"
-	case "Targe", "Targes":
-		return "armour.targe"
-	case "Buckler", "Bucklers":
-		return "armour.buckler"
-	case "Focus", "Foci":
-		return "armour.focus"
+	case "Shield", "Shields":
+		return "armour.shield"
 	case "Quiver", "Quivers":
 		return "armour.quiver"
 	case "Ring", "Rings":
@@ -70,15 +58,33 @@ func categoryFor(it item.Item) string {
 		return "accessory.amulet"
 	case "Belt", "Belts":
 		return "accessory.belt"
-	case "Charm", "Charms":
-		return "flask.charm"
-	case "Flask", "Life Flasks", "Mana Flasks", "Flasks":
+	case "Trinket", "Trinkets":
+		return "accessory.trinket"
+	case "Flask", "Life Flasks", "Mana Flasks", "Hybrid Flasks", "Utility Flasks", "Flasks":
 		return "flask"
-	case "Map", "Waystones":
+	case "Tincture", "Tinctures":
+		return "tincture"
+	case "Map", "Maps":
 		return "map"
-	case "TowerAugment", "Tablets", "Precursor Tablets":
-		return "map.tablet"
-	case "Relic", "Relics":
+	case "Idol", "Idols":
+		return "idol"
+	case "HeistTool":
+		return "heistequipment.heisttool"
+	case "HeistGear":
+		return "heistequipment.heistweapon"
+	case "HeistBrooch":
+		return "heistequipment.heistreward"
+	case "HeistCloak":
+		return "heistequipment.heistutility"
+	case "HeistContract", "Contracts":
+		return "heistmission.contract"
+	case "HeistBlueprint", "Blueprints":
+		return "heistmission.blueprint"
+	case "ClusterJewel":
+		return "jewel.cluster"
+	case "AbyssJewel", "Abyss Jewels":
+		return "jewel.abyss"
+	case "Relic", "Relics", "Sanctum Relics":
 		return "sanctum.relic"
 	case "Jewel", "Jewels":
 		return "jewel"

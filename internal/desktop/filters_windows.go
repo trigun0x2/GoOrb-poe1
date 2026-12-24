@@ -17,7 +17,7 @@ const (
 	levelLeft      = margin + 102
 	corruptionLeft = levelLeft + 100
 	rarityLeft     = width - margin - 105
-	waystoneHeader = -1
+	mapHeader      = -1
 )
 
 // A filter's measured position is shared by drawing, hit testing and scrolling.
@@ -89,14 +89,14 @@ func (u *overlay) arrangeFilters() {
 	groupStarted := false
 	for i := range u.search.Rows {
 		r := &u.search.Rows[i]
-		if r.Kind == "waystone" {
+		if r.Kind == "map" {
 			if !groupStarted {
 				groupStarted = true
-				if !appendLine(filterLine{index: waystoneHeader, height: 34}) {
+				if !appendLine(filterLine{index: mapHeader, height: 34}) {
 					break
 				}
 			}
-			if !u.showWaystone {
+			if !u.showMap {
 				continue
 			}
 		}
@@ -162,9 +162,9 @@ func (a *application) clickFilter(x, y int, rightClick bool) {
 	if l == nil || x < margin-4 {
 		return
 	}
-	if l.index == waystoneHeader {
+	if l.index == mapHeader {
 		if !rightClick && x < width-margin {
-			u.showWaystone = !u.showWaystone
+			u.showMap = !u.showMap
 			u.arrangeFilters()
 			a.prices.scroll = min(a.prices.scroll, max(0, len(a.prices.hits)-a.listingRows()))
 		}
@@ -247,7 +247,7 @@ func (a *application) hoverFilter(x, y int) {
 	next := -1
 	var checkbox, slider, source *trade.Row
 	handle := noBound
-	if l := u.lineAt(y); l != nil && l.index != waystoneHeader {
+	if l := u.lineAt(y); l != nil && l.index != mapHeader {
 		if containsPoint(l.sourceBox, point{int32(x), int32(y)}) {
 			source = &u.search.Rows[l.index]
 		} else if handle = l.inputAt(x, y); handle != noBound {

@@ -1,0 +1,21 @@
+Item Class: Utility Flasks
+Rarity: Magic
+Chemist's Granite Flask of the Armadillo
+--------
+Quality: +20% (augmented)
+Lasts 7.20 (augmented) Seconds
+Consumes 23 (augmented) of 60 Charges on use
+Currently has 60 Charges
++1500 to Armour
+--------
+Requirements:
+Level: 27
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Chemist's" (Tier: 1) }
+25(24-28)% reduced Charges per use
+{ Suffix Modifier "of the Armadillo" (Tier: 1) }
+58(56-60)% increased Armour during Effect
+--------
+Right click to drink. Can only hold charges while in belt. Refills as you kill monsters.

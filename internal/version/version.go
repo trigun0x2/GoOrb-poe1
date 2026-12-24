@@ -4,7 +4,7 @@ package version
 const (
 	Number        = "1.8.2"
 	HTTPEngine    = "Go net/http"
-	UserAgent     = "GoOrb/" + Number
-	Repository    = "https://github.com/ward-sentry/GoOrb"
-	HTTPUserAgent = UserAgent + " (+" + Repository + ")"
+	UserAgent     = "GoOrb-PoE1/" + Number
+	Repository    = "https://github.com/trigun0x2/GoOrb-poe1"
+	HTTPUserAgent = UserAgent
 )

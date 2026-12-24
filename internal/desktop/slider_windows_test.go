@@ -189,7 +189,7 @@ func TestWheelRange(t *testing.T) {
 	u := &a.ui
 	u.dpi, u.visible = 96, true
 	u.box = rect{Bottom: 960, Right: width}
-	u.search = trade.New(item.Item{Class: "Crossbows", Base: "Infernal Crossbow", Rarity: "Rare", Level: 83})
+	u.search = trade.New(item.Item{Class: "Bows", Base: "Spine Bow", Rarity: "Rare", Level: 83})
 	u.search.SetBounds(trade.BoundExact)
 	u.arrangeFilters()
 	r := &u.search.Rows[0]

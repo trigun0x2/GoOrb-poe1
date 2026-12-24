@@ -260,8 +260,8 @@ func TestLimitExtraRespectsServerPause(t *testing.T) {
 	if s := c.Limits(RateExchange); s.RetryUntil.Sub(now) != 45*time.Second || s.Windows[0].Period != 10500*time.Millisecond {
 		t.Fatal(s)
 	}
-	c.recordLimits(scout, &http.Response{StatusCode: 200, Header: h}, now)
-	if s := c.Limits(scout); s.RetryUntil.Sub(now) != 10*time.Second {
+	c.recordLimits(ninja, &http.Response{StatusCode: 200, Header: h}, now)
+	if s := c.Limits(ninja); s.RetryUntil.Sub(now) != 10*time.Second {
 		t.Fatal(s)
 	}
 }

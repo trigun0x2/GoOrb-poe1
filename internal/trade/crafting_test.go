@@ -13,7 +13,7 @@ Rarity: Rare
 Ember Loop
 Ruby Ring
 --------
-Item Level: 85
+Item Level: 87
 --------
 { Prefix Modifier "Hybrid" (Tier: 4) }
 +30 to maximum Life
@@ -34,7 +34,7 @@ Item Level: 85
 	}
 	base := s.BaseSearch()
 	body, err := base.Payload()
-	if err != nil || !base.SameBase || !base.CraftBase || base.LevelRow().Min != "82" || !strings.Contains(string(body), emptyAffix+`","value":{"min":4}`) || strings.Contains(string(body), totalLife) {
+	if err != nil || !base.SameBase || !base.CraftBase || base.LevelRow().Min != "86" || !strings.Contains(string(body), emptyAffix+`","value":{"min":4}`) || strings.Contains(string(body), totalLife) {
 		t.Fatal(string(body), err)
 	}
 	for _, tc := range []struct {
@@ -65,11 +65,8 @@ func TestPropertyVisibility(t *testing.T) {
 		kind, text string
 		hidden     bool
 	}{
-		{"explicit", "Grants Skill: Level 18 Lightning Bolt", true},
-		{"explicit", "Grants Skill: Level 19 Lightning Bolt", false},
-		{"rune", "+30 to Spirit", true},
-		{"enchant", "Allocates Shatter Palm", true},
-		{"enchant", "Allocates Zarokh's Gift", false},
+		{"enchant", "Allocates Executioner", true},
+		{"enchant", "Allocates Charisma", false},
 		{"implicit", "+10 to Dexterity", true},
 		{"implicit", "+10(10-15) to Dexterity", false},
 	} {
@@ -79,12 +76,7 @@ func TestPropertyVisibility(t *testing.T) {
 			t.Fatal(tc, r)
 		}
 	}
-	it.Name = "Morior Invictus"
-	it.Mods = []item.Mod{it.ParseMod("+30 to Spirit", item.Mod{Kind: "rune"})}
-	if New(it).Rows[0].Secondary() {
-		t.Fatal("variable socketable hidden")
-	}
-	it.Class, it.Base = "Jewels", "Diamond"
+	it.Class, it.Base = "Jewels", "Cobalt Jewel"
 	it.Mods = []item.Mod{it.ParseMod("+10 to Dexterity", item.Mod{Kind: "implicit"})}
 	if New(it).Rows[0].Secondary() {
 		t.Fatal("jewel implicit hidden")
@@ -93,7 +85,7 @@ func TestPropertyVisibility(t *testing.T) {
 
 func TestEquipmentCoverage(t *testing.T) {
 	it := item.Item{Class: "Helmets", Base: "Test Helmet", Rarity: "Rare", Armour: 400, Evasion: 120}
-	it.Mods = []item.Mod{item.ParseMod("+50(48-55) to Armour", item.Mod{Kind: "explicit"})}
+	it.Mods = []item.Mod{it.ParseMod("+50(48-55) to Armour", item.Mod{Kind: "explicit"})}
 	s := New(it)
 	key := strings.Join(it.Mods[0].IDs, ",")
 	mod := sampleRoll(t, s, key, 50)
@@ -105,27 +97,10 @@ func TestEquipmentCoverage(t *testing.T) {
 		t.Fatal("hidden without a matching total")
 	}
 	it.Rarity = "Normal"
-	it.Level = 81
+	it.Level = 86
 	it.Mods = []item.Mod{item.ParseMod("+10 to Dexterity", item.Mod{Kind: "implicit"})}
 	s = New(it)
 	if !s.SameBase || !s.LevelRow().Enabled || !sampleRoll(t, s, strings.Join(it.Mods[0].IDs, ","), 10).Enabled {
 		t.Fatal(s)
-	}
-}
-
-func TestCrossbowExclusion(t *testing.T) {
-	s := New(item.Item{Class: "Crossbows", Base: "Infernal Crossbow", Rarity: "Rare"})
-	body, err := s.Payload()
-	if err != nil || !strings.Contains(string(body), cannonID) || !strings.Contains(string(body), `"type":"not"`) {
-		t.Fatal(string(body), err)
-	}
-	lots := []Listing{{base: "Trarthan Cannon", rarity: "Rare", Online: true}, {base: "Infernal Crossbow", rarity: "Rare", Online: true}}
-	if hits := s.Match(lots); len(hits) != 1 || hits[0].base != "Infernal Crossbow" {
-		t.Fatal(hits)
-	}
-	s = New(item.Item{Class: "Crossbows", Base: "Trarthan Cannon", Rarity: "Rare"})
-	body, err = s.Payload()
-	if err != nil || strings.Contains(string(body), cannonID) || !s.SameBase || len(s.Match(lots)) != 1 {
-		t.Fatal(string(body), err)
 	}
 }
