@@ -16,20 +16,20 @@ Close pinned panels and finish editing before restarting. The previous binary is
 
 The [maintainer](https://github.com/trigun0x2) manages the repository and initiates releases. Review proposed code, dependency changes and workflow changes before including them in a release. The [privacy policy](../PRIVACY.md) describes the desktop app’s network access and local storage.
 
-1. **Prepare the source.** Work on `dev` and merge it into `master` once CI passes. On `master`, review the diff and run `.\dev.ps1 check`. The release command below updates [the version](../internal/version/version.go) and regenerates the Windows resource before committing and pushing the branch and annotated tag together.
+1. **Prepare the source.** Work on `dev` and merge it into `master` once CI passes. To release, raise `Number` in [the version file](../internal/version/version.go), run `.\tools\build-resources.ps1` and describe the changes in `docs/releases/vX.Y.Z.md` before merging. Without that file the notes list the commits since the previous tag. **Merging a new version into `master` publishes it.** Merges that keep the version only run the checks.
 2. **Verify the build.** [Windows CI](../.github/workflows/ci.yml) runs lint, checks modules, regenerates the resource and compares it with the tracked copy, tests the packages and builds the application. The release job also requires successful govulncheck and CodeQL jobs. Review CodeQL alerts separately in GitHub Security. A completed analysis can still report findings.
-3. **Package the tag.** The tag job runs `.\dev.ps1 package` on a fresh checkout. The build targets Windows amd64 with CGO disabled, read-only module resolution, trimmed paths and no VCS stamping. Packaging checks the EXE product name, filename and versions, verifies dependency notices and creates the ZIP and SHA-256 manifest.
-4. **Attest and publish.** The [publisher](../tools/publish-release.ps1) verifies the tag and its ancestry on `master` before packaging. The tag job creates GitHub build provenance for the EXE, ZIP and SHA-256 manifest before uploading those files to a draft. It verifies remote hashes before publishing. Only the release job can write repository contents or attestations. VirusTotal links use the EXE hash without uploading files.
+3. **Tag and package.** The release job creates the annotated tag and runs `.\dev.ps1 package` on a fresh checkout. The build targets Windows amd64 with CGO disabled, read-only module resolution, trimmed paths and no VCS stamping. Packaging checks the EXE product name, filename and versions, verifies dependency notices and creates the ZIP and SHA-256 manifest.
+4. **Attest and publish.** The [publisher](../tools/publish-release.ps1) verifies the tag and its ancestry on `master` before packaging. The job creates GitHub build provenance for the EXE, ZIP and SHA-256 manifest, then pushes the tag and uploads those files to a draft. It verifies remote hashes before publishing. Only the release job can write repository contents or attestations. VirusTotal links use the EXE hash without uploading files.
 
 ### Verify build provenance
 
-For releases that link to this section, download the file and run the following command using an authenticated, up-to-date [GitHub CLI](https://cli.github.com/). Substitute the actual release tag for `vX.Y.Z`. You can also replace the filename with `GoOrb-windows-amd64.zip` or `SHA256SUMS.txt`.
+For releases that link to this section, download the file and run the following command using an authenticated, up-to-date [GitHub CLI](https://cli.github.com/). You can also replace the filename with `GoOrb-windows-amd64.zip` or `SHA256SUMS.txt`.
 
 ```powershell
-gh attestation verify .\GoOrb.exe --repo trigun0x2/GoOrb-poe1 --signer-workflow trigun0x2/GoOrb-poe1/.github/workflows/ci.yml --source-ref refs/tags/vX.Y.Z
+gh attestation verify .\GoOrb.exe --repo trigun0x2/GoOrb-poe1 --signer-workflow trigun0x2/GoOrb-poe1/.github/workflows/ci.yml --source-ref refs/heads/master
 ```
 
-Verification checks the file digest against the GitHub workflow and source tag. Earlier releases, including v1.6.1, have no such attestation. This check does not scan for malware or provide a Windows Authenticode signature.
+Verification checks the file digest against the GitHub workflow and source branch. Earlier releases, including v1.6.1, have no such attestation. This check does not scan for malware or provide a Windows Authenticode signature.
 
 ### Verify a build locally
 
@@ -137,9 +137,9 @@ Choose one command. Both operations run checks and build before pushing. Add `-D
 .\dev.ps1 release -All -Message "Fix item filters" # Commit, tag and push from master
 ```
 
-By default, `release` increments the patch number in `internal/version/version.go`. Use `-Version 1.4.0` to select a higher version. The commit message becomes the release notes unless you supply a UTF-8 Markdown file with `-NotesFile dist/notes.md`. The tag and branch are pushed together.
+By default, `release` increments the patch number in `internal/version/version.go`. Use `-Version 1.4.0` to select a higher version. The commit message becomes the release notes unless you supply a UTF-8 Markdown file with `-NotesFile dist/notes.md`. The tag and branch are pushed together, and CI publishes that tag.
 
-If an upload is interrupted, rerun the failed job for the same tag. A mismatched asset requires manual review.
+If an upload is interrupted, rerun the failed job. A mismatched asset requires manual review.
 
 ## Where to make changes
 
@@ -164,7 +164,7 @@ If an upload is interrupted, rerun the failed job for the same tag. A mismatched
 
 ## Continuous integration
 
-The Windows security jobs run on pushes to `dev` and `master`, release tags, pull requests into `dev` or `master`, manual CI runs and every Tuesday at 05:27 UTC. To reproduce the dependency scan on Windows, run `go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...` from the repository root. CodeQL builds the Windows packages and uploads its analysis to GitHub code scanning.
+The Windows security jobs run on pushes to `dev` and `master`, pull requests into `dev` or `master`, manual CI runs and every Tuesday at 05:27 UTC. To reproduce the dependency scan on Windows, run `go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...` from the repository root. CodeQL builds the Windows packages and uploads its analysis to GitHub code scanning.
 
 [Dependabot](../.github/dependabot.yml) checks Go modules and GitHub Actions weekly on Mondays. Review proposed updates before merging. Check tool versions pinned in shell commands separately.
 
