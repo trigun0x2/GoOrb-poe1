@@ -9,7 +9,6 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"time"
 	"unicode"
 	"unicode/utf16"
 	"unsafe"
@@ -142,6 +141,57 @@ func activeModifiers() uint8 {
 	return mods
 }
 
+// Left and right variants, so exactly the held keys can be restored. Alt comes
+// first because its release must be masked by a Ctrl tap.
+func heldModifiers() []uint16 {
+	var held []uint16
+	for _, vk := range []uint16{vkLAlt, vkRAlt, 0xa2, 0xa3, 0xa0, 0xa1} {
+		if pressed(uintptr(vk)) {
+			held = append(held, vk)
+		}
+	}
+	return held
+}
+
+// Lift the held modifiers, enter the keys and press the modifiers again, all in
+// one batch. Physical events wait for our hook, so none can be left stuck.
+func liftModifiers(held []uint16, keys []keyInput) []keyInput {
+	if len(held) == 0 {
+		return keys
+	}
+	const extended, keyUp = 1, 2
+	event := func(vk uint16, flags uint32) keyInput {
+		if vk == 0xa3 || vk == vkRAlt {
+			flags |= extended
+		}
+		return keyInput{kind: 1, vk: vk, flags: flags}
+	}
+	// Alt released on its own would activate the window menu.
+	out := []keyInput{event(0x11, 0)}
+	for _, vk := range held {
+		out = append(out, event(vk, keyUp))
+	}
+	out = append(append(out, event(0x11, keyUp)), keys...)
+	for i, vk := range held {
+		out = append(out, event(vk, 0))
+		alt := vk == vkLAlt || vk == vkRAlt
+		if alt && (i+1 == len(held) || held[i+1] != vkRAlt) {
+			out = append(out, event(0x11, 0), event(0x11, keyUp))
+		}
+	}
+	return out
+}
+
+// Send everything together. Returns false if Windows blocked the input.
+func sendKeys(keys []keyInput) bool {
+	n := uintptr(len(keys))
+	sent, _, err := sendInput.Call(n, uintptr(unsafe.Pointer(&keys[0])), unsafe.Sizeof(keys[0]))
+	if sent != n {
+		slog.Warn("keyboard input blocked", "sent", sent, "error", err)
+	}
+	return sent == n
+}
+
 func (c chord) String() string {
 	var label string
 	if c.Mods&modCtrl != 0 {
@@ -221,43 +271,25 @@ func (a *application) loadBindings() {
 }
 
 func (a *application) clearQueuedShortcut() {
-	if !a.shortcutDeadline.IsZero() {
-		killTimer.Call(a.hwnd, timerShortcut)
-		a.shortcutDeadline = time.Time{}
-	}
 	a.queuedCommand, a.queuedShortcut = "", chord{}
 }
 
-// Chat and the bound regex need all modifiers released. A price check can reuse physical Ctrl.
+// Act on the key press. Input helpers lift modifiers that are still held.
 func (a *application) runQueuedShortcut() {
-	cmd := a.queuedCommand
-	keys := a.shortcuts()
-	price := keys.priceCheck(a.queuedShortcut)
-	regex := keys.boundRegex(a.queuedShortcut)
-	expired := !a.shortcutDeadline.IsZero() && time.Now().After(a.shortcutDeadline)
-	blockedByChat := a.chat.guarded() && (!price || a.queuedShortcut.Mods != modCtrl)
-	if !price && !regex && cmd == "" || expired || blockedByChat || a.game == 0 || a.keyHook == 0 ||
-		a.pending || a.demo || foreground() != a.game {
-		a.clearQueuedShortcut()
-		return
-	}
-	if mods := activeModifiers(); mods != 0 && (!price || mods != modCtrl) {
-		if a.shortcutDeadline.IsZero() {
-			a.shortcutDeadline = time.Now().Add(1500 * time.Millisecond)
-			if id, _, _ := setTimer.Call(a.hwnd, timerShortcut, 25, 0); id == 0 {
-				a.clearQueuedShortcut()
-			}
-		}
-		return
-	}
-	instant := a.queuedShortcut == keys.Insta
+	cmd, c := a.queuedCommand, a.queuedShortcut
 	a.clearQueuedShortcut()
+	keys := a.shortcuts()
+	price := keys.priceCheck(c)
+	blockedByChat := a.chat.guarded() && (!price || c.Mods != modCtrl)
+	if blockedByChat || a.game == 0 || a.keyHook == 0 || a.pending || a.demo || foreground() != a.game {
+		return
+	}
 	switch {
 	case price:
-		a.copyItem(instant)
-	case regex:
+		a.copyItem(c == keys.Insta)
+	case keys.boundRegex(c):
 		a.pasteBoundRegex()
-	default:
+	case cmd != "":
 		a.sendCommand(cmd)
 	}
 }

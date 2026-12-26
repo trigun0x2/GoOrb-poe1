@@ -2,8 +2,10 @@ package config
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/ward-sentry/GoOrb/internal/market"
@@ -11,6 +13,10 @@ import (
 )
 
 const LimitStep = 500 * time.Millisecond
+
+const maxCustomLeagues = 16
+
+var ErrCustomLeagues = errors.New("invalid league names")
 
 type DisabledCaches struct {
 	Search   bool `json:"search,omitempty"`
@@ -21,6 +27,7 @@ type DisabledCaches struct {
 
 type Leagues struct {
 	Current               []string          `json:"current"`
+	Custom                []string          `json:"custom,omitempty"` // private leagues
 	Updated               time.Time         `json:"updated"`
 	Selected              string            `json:"selected,omitempty"`
 	Mode                  trade.ListingMode `json:"listingMode,omitempty"`
@@ -53,8 +60,28 @@ func LoadLeagues(path string, extra []string) Leagues {
 			return fallback
 		}
 	}
+	if p.Custom, err = CustomLeagues(p.Custom); err != nil {
+		p.Custom = nil
+	}
 	p.Normalize(extra)
 	return p
+}
+
+// CustomLeagues trims the names and drops blanks and duplicates. Case matters,
+// because the trade site expects the exact name.
+func CustomLeagues(lines []string) ([]string, error) {
+	var names []string
+	for _, line := range lines {
+		name := strings.TrimSpace(line)
+		if name == "" || slices.Contains(names, name) {
+			continue
+		}
+		if trade.ValidateLeague(name) != nil || len(names) == maxCustomLeagues {
+			return nil, ErrCustomLeagues
+		}
+		names = append(names, name)
+	}
+	return names, nil
 }
 
 func (p Leagues) IsPublic(name string) bool {
@@ -63,14 +90,14 @@ func (p Leagues) IsPublic(name string) bool {
 
 func (p *Leagues) Normalize(extra []string) {
 	p.Mode = p.Mode.Normalize()
-	if !p.IsPublic(p.Selected) && !slices.Contains(extra, p.Selected) {
+	if !p.IsPublic(p.Selected) && !slices.Contains(extra, p.Selected) && !slices.Contains(p.Custom, p.Selected) {
 		p.Selected = ""
 	}
 }
 
 func (p Leagues) Options(extra []string) []string {
 	names := slices.Clone(p.Current)
-	for _, list := range [][]string{{"Standard", "Hardcore"}, extra} {
+	for _, list := range [][]string{p.Custom, {"Standard", "Hardcore"}, extra} {
 		for _, name := range list {
 			if !slices.Contains(names, name) {
 				names = append(names, name)

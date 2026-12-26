@@ -313,15 +313,16 @@ func (a *application) cancelCopy() {
 
 func pressed(key uintptr) bool { v, _, _ := keyState.Call(key); return v&0x8000 != 0 }
 
-// Release only a Ctrl key we injected ourselves.
-func copyInput(mods uint8) []keyInput {
-	switch mods {
-	case modCtrl:
-		return []keyInput{{kind: 1, vk: 'C'}, {kind: 1, vk: 'C', flags: 2}}
-	case 0:
-		return []keyInput{{kind: 1, vk: 0x11}, {kind: 1, vk: 'C'}, {kind: 1, vk: 'C', flags: 2}, {kind: 1, vk: 0x11, flags: 2}}
+// A held Ctrl can be reused as is. Other modifiers would change the shortcut.
+func copyInput(mods uint8, held []uint16) []keyInput {
+	c := []keyInput{{kind: 1, vk: 'C'}, {kind: 1, vk: 'C', flags: 2}}
+	switch {
+	case mods&modWin != 0:
+		return nil
+	case mods == modCtrl:
+		return c
 	}
-	return nil
+	return liftModifiers(held, []keyInput{{kind: 1, vk: 0x11}, c[0], c[1], {kind: 1, vk: 0x11, flags: 2}})
 }
 
 func (a *application) copyItem(instant bool) {
@@ -329,7 +330,7 @@ func (a *application) copyItem(instant bool) {
 		return
 	}
 	mods := activeModifiers()
-	keys := copyInput(mods)
+	keys := copyInput(mods, heldModifiers())
 	if len(keys) == 0 {
 		return
 	}
@@ -338,7 +339,7 @@ func (a *application) copyItem(instant bool) {
 		a.showError(a.language().Text("Clipboard notifications unavailable", "Нет уведомлений об изменении буфера обмена"))
 		return
 	}
-	a.pending, a.instantCopy = true, instant
+	a.pending, a.instantCopy, a.copyWithAlt = true, instant, mods&modAlt != 0
 	a.copyOrigin = cursor()
 	a.sequence, _, _ = clipboardSeq.Call()
 	// WM_CLIPBOARDUPDATE is the fast path. Retry a busy clipboard on the
@@ -353,8 +354,7 @@ func (a *application) copyItem(instant bool) {
 		a.cancelCopy()
 		return
 	}
-	n := uintptr(len(keys))
-	if sent, _, _ := sendInput.Call(n, uintptr(unsafe.Pointer(&keys[0])), unsafe.Sizeof(keys[0])); sent != n {
+	if !sendKeys(keys) {
 		a.cancelCopy()
 		a.recordClient(clientCheck{a.lastClient.exe, clientBlocked})
 		a.showError(a.language().Text("Copy blocked • Check game privileges", "Копирование заблокировано. Проверь права игры"))
