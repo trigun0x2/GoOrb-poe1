@@ -30,7 +30,7 @@
 
 ## Your first price check
 
-1. **Pick your league.** Run **GoOrb.exe** and left-click the tray icon. In **Settings**, choose **Trade league**. You can do this before launching the game. For a private league, open the same list and click **+ Add private league…**, then enter its exact name from the trade site, such as `My League (PL12345)`.
+1. **Pick your league.** Run **GoOrb.exe** and left-click the tray icon. In **Settings**, choose **Trade league**. You can do this before launching the game. For a private league, open the same list and click **+ Add private league…**, then enter its exact name from the trade site, such as `My League (PL12345)`. If listings don't load, see [private league sign-in](#private-league-sign-in).
 2. **Check an item.** Set PoE to **Windowed Fullscreen**. Hover over the item, press **Ctrl+D** and release both keys. Select the properties you care about.
 3. **Compare listings.** Hover over the price table for **0.4 seconds** to search. Click a row to compare the seller’s item with yours. Click it again to close the comparison.
 
@@ -171,6 +171,16 @@ If the table is empty, check your league, uncheck some properties, or click **Tr
 When you press **Ctrl+D**, the game replaces your clipboard contents with the item description. GoOrb reads it once and switches to English or Russian to match the item text. It uses GGG for leagues and hourly exchange rates, and poe.ninja for supported price estimates.
 
 GoOrb starts with an empty cookie jar. It keeps cookies issued directly to it by the official trade site in memory until they expire or you exit. Only listing searches and listing details on that site use them. GoOrb never reads browser cookies.
+
+#### Private league sign-in
+
+The trade site can reject private league searches from visitors who aren't signed in. You can optionally give GoOrb your trade site session:
+
+1. Sign in at [pathofexile.com](https://www.pathofexile.com/) in your browser and press **F12**.
+2. Open **Application** (Chrome, Edge) or **Storage** (Firefox), then **Cookies → https://www.pathofexile.com**. Copy the value of `POESESSID`.
+3. In GoOrb, open **Settings → Trade league → Edit private leagues…**, paste it and click **Save**.
+
+**This cookie gives access to your Path of Exile account. Never share it or post it in an issue.** GoOrb encrypts it for your Windows account in `session.dat` and sends it only to the official trade search, only for the private leagues you added. Signed-in searches are linked to your account. Click **Forget cookie** to delete it. Signing out in the browser should also end that session.
 
 Hovering over the table, pinning an empty list or clicking **↻** can send your league and search filters to the trade site. Listing search uses the trade site’s own API, which is outside GGG’s [public API](https://www.pathofexile.com/developer/docs#gettingstarted). GGG has not confirmed permission for this use. See the [terms of use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy).
 

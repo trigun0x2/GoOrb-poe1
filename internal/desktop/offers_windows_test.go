@@ -192,6 +192,10 @@ func TestListingStatus(t *testing.T) {
 	if public.badge != "HTTP 400" || public.title != "Unknown league" || private.title != public.title || private.hint == public.hint {
 		t.Fatal("trade site error hidden", public, private)
 	}
+	a.hasSession = true
+	if s := a.listingStatus(); s.hint == private.hint || s.hint == public.hint {
+		t.Fatal("missing expired session hint", s)
+	}
 	a.clearOffers()
 	a.prices.hover = false
 	if s := a.listingStatus(); s.badge != "Готов к поиску" {

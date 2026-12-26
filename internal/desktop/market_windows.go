@@ -66,6 +66,8 @@ func (a *application) startMarket() func() {
 		a.offerClient = market.New()
 		a.offerClient.DisableFetchCache(a.leagues.DisabledCaches.Fetch)
 	}
+	a.applyPrivateLeagues()
+	a.loadSession()
 	a.marketClient.DisableNinjaCache(a.leagues.DisabledCaches.Ninja)
 	a.applyLimitSettings()
 	if a.configDir != "" && !a.demo {

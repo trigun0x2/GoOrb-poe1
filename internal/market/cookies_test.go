@@ -10,6 +10,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/ward-sentry/GoOrb/internal/version"
@@ -186,5 +187,109 @@ func TestListingCookieScope(t *testing.T) {
 	jar.SetCookies(fetch, []*http.Cookie{ck})
 	if len(jar.Cookies(search)) != 0 {
 		t.Fatal("cookie deletion ignored")
+	}
+}
+
+func TestPrivateLeagueSession(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		const (
+			private = "My League (PL12345)"
+			id      = "0123456789abcdef0123456789abcdef"
+		)
+		var buf bytes.Buffer
+		prev := slog.Default()
+		defer slog.SetDefault(prev)
+		slog.SetDefault(slog.New(slog.NewJSONHandler(&buf, nil)))
+		var sent []string
+		c := New()
+		c.guardDisabled = true
+		c.http.Transport = roundTrip(func(req *http.Request) (*http.Response, error) {
+			sent = append(sent, req.Header.Get("Cookie"))
+			resp := tradeReply(`{"id":"q","result":[]}`)
+			resp.Request = req
+			resp.Header.Add("Set-Cookie", "POESESSID=anonymous; Path=/; Secure; HttpOnly")
+			resp.Header.Add("Set-Cookie", "edge=1; Path=/; Secure")
+			return resp, nil
+		})
+		search := func(base, league string) string {
+			t.Helper()
+			sent = nil
+			if _, err := c.SearchOffers(t.Context(), base, league, nil, nil); err != nil || len(sent) != 1 {
+				t.Fatal(err, sent)
+			}
+			return sent[0]
+		}
+		c.SetPrivateLeagues([]string{private})
+		if got := search(TradeURL, private); got != "" {
+			t.Fatal("cookie without a session", got)
+		}
+		c.SetSession(id)
+		if got := search(TradeURL, private); got != "POESESSID="+id {
+			t.Fatal("session missing or duplicated", got)
+		}
+		if got := search(TradeURL, private); got != "edge=1; POESESSID="+id {
+			t.Fatal("reply replaced the session", got)
+		}
+		for _, league := range []string{"Standard", "Other (PL2)"} {
+			if got := search(TradeURL, league); strings.Contains(got, id) {
+				t.Fatal("session sent for another league", got)
+			}
+		}
+		for _, base := range []string{"https://proxy.example/api/trade", "http://localhost:8080"} {
+			if got := search(base, private); got != "" {
+				t.Fatal("session sent to a custom source", got)
+			}
+		}
+		for _, link := range []string{"http://www.pathofexile.com/api/trade/search/x", "https://www.pathofexile.com/my-account", "https://pathofexile.com/api/trade/search/x", "https://www.pathofexile.com.example/api/trade/search/x"} {
+			u, err := url.Parse(link)
+			if err != nil || len(c.sessionJar(private).Cookies(u)) != 0 {
+				t.Fatal("session outside the trade routes", link, err)
+			}
+		}
+		c.SetSession("")
+		if got := search(TradeURL, private); strings.Contains(got, id) {
+			t.Fatal("forgotten session still sent", got)
+		}
+		if strings.Contains(buf.String(), id) {
+			t.Fatal("session leaked into the log")
+		}
+	})
+}
+
+func TestPrivateLeagueFetchUsesSession(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		const id = "0123456789abcdef0123456789abcdef"
+		c := New()
+		c.SetPrivateLeagues([]string{"L (PL1)"})
+		c.SetSession(id)
+		calls := 0
+		c.http.Transport = roundTrip(func(req *http.Request) (*http.Response, error) {
+			calls++
+			if req.Header.Get("Cookie") != "POESESSID="+id {
+				t.Fatal("missing session", req.Method, req.Header.Get("Cookie"))
+			}
+			body := `{"id":"q","result":["x"]}`
+			if req.Method == http.MethodGet {
+				body = `{"result":[null]}`
+			}
+			return tradeReply(body), nil
+		})
+		if _, err := c.SearchOffers(t.Context(), TradeURL, "L (PL1)", nil, nil); err != nil || calls != 2 {
+			t.Fatal(err, calls)
+		}
+	})
+}
+
+func TestParseSession(t *testing.T) {
+	const id = "0123456789abcdef0123456789ABCDEF"
+	for _, text := range []string{id, " " + id + "\r\n", "POESESSID=" + id, "POESESSID=" + id + ";", `"` + id + `"`} {
+		if got, ok := ParseSession(text); !ok || got != id {
+			t.Fatal(text, got)
+		}
+	}
+	for _, text := range []string{"", "password", id + "0", id[1:], id[:31] + "g", id + "; other=1", id[:31] + "\n"} {
+		if got, ok := ParseSession(text); ok {
+			t.Fatal("accepted", text, got)
+		}
 	}
 }

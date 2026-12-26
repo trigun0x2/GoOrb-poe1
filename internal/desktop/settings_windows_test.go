@@ -4,11 +4,13 @@ import (
 	"errors"
 	"os"
 	"runtime"
+	"strings"
 	"testing"
 	"unsafe"
 
 	"github.com/ward-sentry/GoOrb/internal/config"
 	"github.com/ward-sentry/GoOrb/internal/item"
+	"github.com/ward-sentry/GoOrb/internal/market"
 	"github.com/ward-sentry/GoOrb/internal/version"
 	"golang.org/x/sys/windows"
 )
@@ -101,6 +103,47 @@ func TestPrivateLeagueEditor(t *testing.T) {
 	a.saveLeagueEditor()
 	if a.leagues.Name() != private || len(a.leagues.Custom) != 1 {
 		t.Fatal("removing another league changed the selection", a.leagues)
+	}
+	const id = "0123456789abcdef0123456789abcdef"
+	a.offerClient = market.New()
+	paste := func(text string) *leagueEditor {
+		e := open(private)
+		sendMessage.Call(e.session, wmSetText, 0, uintptr(unsafe.Pointer(wide(text))))
+		a.saveLeagueEditor()
+		return e
+	}
+	if e := paste("not a cookie"); e.err == "" || a.hasSession {
+		t.Fatal("invalid session accepted")
+	}
+	a.settings.closeEditor()
+	paste("POESESSID=" + id)
+	raw, err := os.ReadFile(a.sessionPath())
+	if err != nil || !a.hasSession || a.settings.editing() || strings.Contains(string(raw), id) {
+		t.Fatal("session not saved or not encrypted", err)
+	}
+	restart := application{configDir: a.configDir, offerClient: market.New()}
+	restart.loadSession()
+	if !restart.hasSession {
+		t.Fatal("session not restored")
+	}
+	if e := open(private); editorText(e.session) != "" {
+		t.Fatal("saved session shown")
+	}
+	a.saveLeagueEditor()
+	if !a.hasSession {
+		t.Fatal("empty field removed the session")
+	}
+	open(private)
+	a.clickLeagueEditor(margin+5, leagueButtons+5)
+	if _, err := os.Stat(a.sessionPath()); a.hasSession || !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("session not forgotten", err)
+	}
+	a.settings.closeEditor()
+	if err := os.WriteFile(a.sessionPath(), []byte("damaged"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if restart.loadSession(); restart.hasSession {
+		t.Fatal("damaged session accepted")
 	}
 	open("")
 	a.saveLeagueEditor()

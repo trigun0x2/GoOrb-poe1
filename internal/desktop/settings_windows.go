@@ -132,6 +132,7 @@ func (s *settingsWindow) layout(anchor, work rect, dpi int) rect {
 		}
 		if e := s.leagueEditor; e != nil {
 			u.placeEdit(e.field, settingsWidth, leagueFieldY+7, leagueFieldHeight-14)
+			u.placeEdit(e.session, settingsWidth, sessionFieldY+7, 23)
 		}
 		if e := s.binding; e != nil {
 			u.placeEdit(e.field, settingsWidth, commandFieldY, 23)
