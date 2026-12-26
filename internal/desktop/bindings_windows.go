@@ -39,16 +39,22 @@ const (
 	bindPrice = -2
 	bindRegex = -3
 	bindInsta = -4
+	bindBound = -5
 )
 
 type overlayHotkeys struct {
 	Price chord `json:"priceCheck"`
 	Regex chord `json:"regex"`
 	Insta chord `json:"instaPriceCheck,omitzero"`
+	Bound chord `json:"boundRegex,omitzero"`
 }
 
 func (k overlayHotkeys) priceCheck(c chord) bool {
 	return c.Key != 0 && (c == k.Price || c == k.Insta)
+}
+
+func (k overlayHotkeys) boundRegex(c chord) bool {
+	return c.Key != 0 && c == k.Bound
 }
 
 func (k *overlayHotkeys) binding(index int) *chord {
@@ -59,6 +65,8 @@ func (k *overlayHotkeys) binding(index int) *chord {
 		return &k.Insta
 	case bindRegex:
 		return &k.Regex
+	case bindBound:
+		return &k.Bound
 	}
 	return nil
 }
@@ -97,18 +105,19 @@ func (a *application) loadHotkeys() {
 	if errors.Is(err, os.ErrNotExist) {
 		return
 	}
-	// Older files omit Insta. Explicit zero chords mean unbound, even for all three.
+	// Older files omit Insta and Bound. Explicit zero chords mean unbound, even for all four.
 	var saved struct {
 		Price *chord `json:"priceCheck"`
 		Regex *chord `json:"regex"`
 		Insta chord  `json:"instaPriceCheck"`
+		Bound chord  `json:"boundRegex"`
 	}
 	if err == nil && json.Unmarshal(data, &saved) == nil && saved.Price != nil && saved.Regex != nil {
-		a.hotkeys = &overlayHotkeys{Price: *saved.Price, Regex: *saved.Regex, Insta: saved.Insta}
+		a.hotkeys = &overlayHotkeys{Price: *saved.Price, Regex: *saved.Regex, Insta: saved.Insta, Bound: saved.Bound}
 		valid := func(c chord, index int) bool {
 			return c == (chord{}) || a.chordError(c, index) == ""
 		}
-		if valid(*saved.Price, bindPrice) && valid(*saved.Regex, bindRegex) && valid(saved.Insta, bindInsta) {
+		if valid(*saved.Price, bindPrice) && valid(*saved.Regex, bindRegex) && valid(saved.Insta, bindInsta) && valid(saved.Bound, bindBound) {
 			return
 		}
 	}
@@ -173,7 +182,7 @@ func (a *application) chordError(c chord, index int) string {
 	}
 	used := tr("This shortcut is already in use", "Это сочетание уже занято")
 	keys := a.shortcuts()
-	if index != bindPrice && c == keys.Price || index != bindRegex && c == keys.Regex || index != bindInsta && c == keys.Insta {
+	if index != bindPrice && c == keys.Price || index != bindRegex && c == keys.Regex || index != bindInsta && c == keys.Insta || index != bindBound && c == keys.Bound {
 		return used
 	}
 	if c.Mods == 0 && c.Key >= vkF1 && !a.commands.available(-1, uint8(c.Key-vkF1+1)) {
@@ -219,14 +228,15 @@ func (a *application) clearQueuedShortcut() {
 	a.queuedCommand, a.queuedShortcut = "", chord{}
 }
 
-// Chat needs all modifiers released. A price check can reuse physical Ctrl.
+// Chat and the bound regex need all modifiers released. A price check can reuse physical Ctrl.
 func (a *application) runQueuedShortcut() {
 	cmd := a.queuedCommand
 	keys := a.shortcuts()
 	price := keys.priceCheck(a.queuedShortcut)
+	regex := keys.boundRegex(a.queuedShortcut)
 	expired := !a.shortcutDeadline.IsZero() && time.Now().After(a.shortcutDeadline)
 	blockedByChat := a.chat.guarded() && (!price || a.queuedShortcut.Mods != modCtrl)
-	if !price && cmd == "" || expired || blockedByChat || a.game == 0 || a.keyHook == 0 ||
+	if !price && !regex && cmd == "" || expired || blockedByChat || a.game == 0 || a.keyHook == 0 ||
 		a.pending || a.demo || foreground() != a.game {
 		a.clearQueuedShortcut()
 		return
@@ -242,9 +252,12 @@ func (a *application) runQueuedShortcut() {
 	}
 	instant := a.queuedShortcut == keys.Insta
 	a.clearQueuedShortcut()
-	if price {
+	switch {
+	case price:
 		a.copyItem(instant)
-	} else {
+	case regex:
+		a.pasteBoundRegex()
+	default:
 		a.sendCommand(cmd)
 	}
 }
@@ -264,7 +277,7 @@ type bindingEditor struct {
 }
 
 func (a *application) openBinding(index int) {
-	if index < bindInsta || index >= len(a.custom) || a.customInvalid && index >= -1 {
+	if index < bindBound || index >= len(a.custom) || a.customInvalid && index >= -1 {
 		return
 	}
 	s := &a.settings
@@ -462,6 +475,8 @@ func (a *application) drawBinding() {
 		title = tr("Insta price check", "Мгновенная проверка цены")
 	} else if e.index == bindRegex {
 		title = "Regex"
+	} else if e.index == bindBound {
+		title = tr("Paste bound regex", "Вставка выбранного regex")
 	} else if e.index >= 0 {
 		title = tr("Edit chat command", "Изменить команду чата")
 	}

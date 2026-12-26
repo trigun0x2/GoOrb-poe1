@@ -19,13 +19,23 @@ func TestSavedSearches(t *testing.T) {
 		t.Fatal(entries, err)
 	}
 	const pattern = `"\d+% (огн|cold)"`
-	entries := []stashEntry{{"Огонь и холод", pattern}, {"", pattern}, {"   ", "  jewel "}}
+	entries := []stashEntry{{Title: "Огонь и холод", Regex: pattern}, {Regex: pattern, Bound: true}, {Title: "   ", Regex: "  jewel "}}
 	if err := localfile.WriteJSON(path, entries); err != nil {
 		t.Fatal(err)
 	}
 	got, err := loadStash(path)
 	if err != nil || !slices.Equal(got, entries) || got[0].label() != "Огонь и холод" || got[1].label() != pattern || got[2].label() != "  jewel " {
 		t.Fatal(got, err)
+	}
+	if e, ok := boundStash(got); !ok || e != entries[1] {
+		t.Fatal("bound search not restored", e)
+	}
+	entries[2].Bound = true
+	if err := localfile.WriteJSON(path, entries); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := loadStash(path); err != nil || !got[1].Bound || got[2].Bound {
+		t.Fatal("expected a single bound search", got, err)
 	}
 	for _, invalid := range []string{"", " ", "a\nb", "a\x00b", "a\tb", strings.Repeat("x", 2049)} {
 		if (stashEntry{Regex: invalid}).valid() {
@@ -113,6 +123,34 @@ func checkStashEditor(t *testing.T) {
 	if !app.stashEditorKey(p.fields[0], 13) || p.entries[0].label() != "Название" || p.entries[0].Regex != pattern {
 		t.Fatal(p)
 	}
+	click(stashBind+8, stashTop+8)
+	if entries, err := loadStash(app.stashPath()); err != nil || !entries[0].Bound {
+		t.Fatal("search was not bound", entries, err)
+	}
+	click(stashEdit+8, stashTop+8)
+	click(stashAction+8, stashButtons+8)
+	if !p.entries[0].Bound {
+		t.Fatal("editing released the bound search")
+	}
+	click(stashAction+8, 60)
+	set(1, "second")
+	click(stashAction+8, stashButtons+8)
+	click(stashBind+8, stashTop+stashRow+8)
+	if p.entries[0].Bound || !p.entries[1].Bound {
+		t.Fatal("binding must move to the new search", p.entries)
+	}
+	click(stashBind+8, stashTop+stashRow+8)
+	if _, ok := boundStash(p.entries); ok {
+		t.Fatal("second click must unbind", p.entries)
+	}
+	app.explainBoundRegex(true)
+	p = u.stash
+	if !u.visible || p.err == "" || len(p.entries) != 2 {
+		t.Fatal("missing hint without a bound search", p)
+	}
+	click(stashEdit+8, stashTop+stashRow+8)
+	click(margin+8, stashButtons+8)
+	click(margin+8, stashButtons+8)
 	click(stashEdit+8, stashTop+8)
 	set(1, "draft")
 	app.stashEditorKey(p.fields[1], 27)

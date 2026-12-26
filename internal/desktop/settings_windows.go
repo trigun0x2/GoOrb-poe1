@@ -22,7 +22,7 @@ type settingsWindow struct {
 
 const (
 	settingsWidth  = 568
-	settingsHeight = 618
+	settingsHeight = 656
 	settingsAction = settingsWidth - margin - 134
 	settingsStyle  = 0x02c80000 // WS_CLIPCHILDREN | WS_CAPTION | WS_SYSMENU
 )
@@ -33,6 +33,7 @@ const (
 	settingPrice
 	settingInsta
 	settingRegex
+	settingBound
 	settingChat
 	settingLimits
 	settingGuard
@@ -330,6 +331,8 @@ func (a *application) activateSetting(id int) {
 		a.openBinding(bindInsta)
 	case settingRegex:
 		a.openBinding(bindRegex)
+	case settingBound:
+		a.openBinding(bindBound)
 	case settingLimits:
 		a.setLimitMode(!a.leagues.ShowRateLimit)
 	case settingGuard:
@@ -428,6 +431,11 @@ func (a *application) drawSettings() {
 	row(settingPrice, tr("Price check", "Проверка цены"), keys.Price.String(), chevronRight)
 	row(settingInsta, tr("Insta price check", "Мгновенная проверка цены"), keys.Insta.String(), chevronRight)
 	row(settingRegex, "Regex", keys.Regex.String(), chevronRight)
+	bound := keys.Bound.String()
+	if bound == "" {
+		bound = tr("Not assigned", "Не назначено")
+	}
+	row(settingBound, tr("Paste bound regex", "Вставка выбранного regex"), bound, chevronRight)
 	row(settingChat, tr("Chat commands", "Команды чата"), tr("Configure", "Настроить"), chevronRight)
 	limit := tr("Off", "Выкл.")
 	if a.leagues.ShowRateLimit {

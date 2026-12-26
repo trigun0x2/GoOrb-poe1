@@ -52,7 +52,7 @@ In **Settings**, open **Default search mode**. Choose **Online**, **Instant buyo
 
 | Goal | Action |
 | --- | --- |
-| Change shortcuts | In **Settings**, open **Price check** (Ctrl+D) or **Regex** (Shift+Space). Press the new shortcut and select **Save**. |
+| Change shortcuts | In **Settings**, open **Price check** (Ctrl+D) or **Regex** (Shift+Space), or set a key for **Paste bound regex**. Press the new shortcut and select **Save**. |
 | Check a Normal item | GoOrb selects **Normal** and uses the item's level, sockets and links as minimums when available. |
 | Narrow the search | Select **Same base** or **iLvl**. Click **Corrupted** to cycle through the options. |
 | Filter by rarity | Pick **Normal**, **Magic**, **Rare** or **Unique** below **iLvl**. **Non-unique** excludes uniques. **Any** clears the rarity filter. |
@@ -75,6 +75,8 @@ In **Settings**, open **Default search mode**. Choose **Online**, **Instant buyo
 Open your stash or a vendor with chat closed. Press **Shift+Space** and click **+ Add regex**. Enter the search exactly as you would in PoE, including any quotes. A title is optional. The list shows the title when provided, otherwise the search itself.
 
 Click a row to enter it in the game's search box. Use the pencil to edit or delete a search. GoOrb saves your list locally across restarts.
+
+To use one search without opening the list, click ⚡ next to it, then set a key in **Settings → Paste bound regex**. Pressing that key replaces the text in the game's search box. Only one search can be bound at a time; click ⚡ again to unbind it. Have the stash or vendor open first, because GoOrb can't see whether a search box is available. The key does nothing while you type in chat.
 
 The list opens beside the left inventory panel. Click the pin to keep it open while applying searches or checking items with **Ctrl+D**. Drag the title bar to move it.
 

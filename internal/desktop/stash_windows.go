@@ -22,6 +22,7 @@ const (
 	stashRows    = 6
 	stashRow     = 38
 	stashEdit    = width - margin - 44
+	stashBind    = stashEdit - 48
 	stashAction  = width - margin - 134
 	stashButtons = 331
 )
@@ -29,6 +30,8 @@ const (
 type stashEntry struct {
 	Title string `json:"title,omitempty"`
 	Regex string `json:"regex"`
+	// At most one entry is entered by the bound regex shortcut.
+	Bound bool `json:"bound,omitempty"`
 }
 
 func (e stashEntry) label() string {
@@ -79,10 +82,13 @@ func loadStash(path string) ([]stashEntry, error) {
 	if err := json.Unmarshal(b, &entries); err != nil {
 		return nil, err
 	}
-	for _, entry := range entries {
+	bound := false
+	for i, entry := range entries {
 		if !entry.valid() {
 			return nil, errors.New("invalid stash entry")
 		}
+		entries[i].Bound = entry.Bound && !bound
+		bound = bound || entry.Bound
 	}
 	return entries, nil
 }
@@ -142,6 +148,88 @@ func stashInput(text string) []keyInput {
 	}, text)
 }
 
+func (e stashEntry) send() bool {
+	keys := stashInput(e.Regex)
+	n, _, _ := sendInput.Call(uintptr(len(keys)), uintptr(unsafe.Pointer(&keys[0])), unsafe.Sizeof(keys[0]))
+	return n == uintptr(len(keys))
+}
+
+func boundStash(entries []stashEntry) (stashEntry, bool) {
+	i := slices.IndexFunc(entries, func(e stashEntry) bool { return e.Bound })
+	if i < 0 {
+		return stashEntry{}, false
+	}
+	return entries[i], true
+}
+
+// Enter the bound search without opening the list. The game window may have no
+// search field open. GoOrb cannot see that, so the keys are sent regardless.
+func (a *application) pasteBoundRegex() {
+	if a.demo || a.pending || a.chat.guarded() || a.ui.edit != 0 || a.game == 0 || foreground() != a.game || !isGame(a.game) {
+		slog.Info("bound regex ignored")
+		return
+	}
+	entries, err := loadStash(a.stashPath())
+	e, ok := boundStash(entries)
+	if err != nil || !ok {
+		a.explainBoundRegex(err == nil)
+		return
+	}
+	if activeModifiers() != 0 || pressed(13) {
+		return
+	}
+	if !e.send() {
+		slog.Warn("bound regex blocked")
+		a.showError(a.language().Text("Could not enter the search • Check game privileges", "Не удалось ввести строку поиска • Проверь права игры"))
+		return
+	}
+	if a.ui.stash != nil {
+		a.hide()
+	}
+	slog.Info("bound regex delivered to Windows")
+}
+
+// Show the list where a regex can be bound. A pinned list is already on screen.
+func (a *application) explainBoundRegex(loaded bool) {
+	target := a.stashPin()
+	if target == nil {
+		a.openStash()
+		target = a
+	}
+	if loaded {
+		p := target.ui.stash
+		p.err = target.language().Text("No bound regex. Click a lightning bolt.", "Regex не выбран. Нажми на молнию в списке.")
+	}
+	target.redraw()
+}
+
+// Binding one search releases the previous one. Clicking it again unbinds it.
+func (a *application) bindStash(index int) {
+	p := a.ui.stash
+	next := slices.Clone(p.entries)
+	for i := range next {
+		next[i].Bound = i == index && !p.entries[i].Bound
+	}
+	if err := localfile.WriteJSON(a.stashPath(), next); err != nil {
+		p.err = a.language().Text("Could not save regex.json", "Не удалось сохранить regex.json")
+	} else {
+		p.entries = next
+	}
+	a.redraw()
+}
+
+func (a *application) stashHint() string {
+	tr := a.language().Text
+	if _, ok := boundStash(a.ui.stash.entries); !ok {
+		return tr("Open the stash or a vendor, then select a search.", "Открой тайник или торговца и выбери запрос.")
+	}
+	key := a.root().shortcuts().Bound.String()
+	if key == "" {
+		return tr("Set its key in Settings: Paste bound regex.", "Назначь клавишу вставки в настройках.")
+	}
+	return fmt.Sprintf(tr("%s enters the bound search.", "%s вводит выбранный запрос."), key)
+}
+
 func (a *application) applyStash(e stashEntry) {
 	p := a.ui.stash
 	root := a.root()
@@ -157,12 +245,11 @@ func (a *application) applyStash(e stashEntry) {
 		p.err = tr("Focus PoE first", "Вернись в PoE")
 		return
 	}
-	keys := stashInput(e.Regex)
 	if activeModifiers() != 0 || pressed(13) {
 		p.err = tr("Release modifier keys and try again", "Отпусти клавиши и повтори выбор")
 		return
 	}
-	if n, _, _ := sendInput.Call(uintptr(len(keys)), uintptr(unsafe.Pointer(&keys[0])), unsafe.Sizeof(keys[0])); n != uintptr(len(keys)) {
+	if !e.send() {
 		p.err = tr("Could not enter the search", "Не удалось ввести строку поиска")
 		return
 	}
@@ -235,6 +322,7 @@ func (a *application) saveStash(remove bool) {
 		if p.index < 0 {
 			next = append(next, e)
 		} else {
+			e.Bound = next[p.index].Bound
 			next[p.index] = e
 		}
 	}
@@ -325,9 +413,12 @@ func (a *application) clickStash(x, y int) {
 		}
 	default:
 		if i := p.rowAt(x, y); i >= 0 {
-			if x >= stashEdit {
+			switch {
+			case x >= stashEdit:
 				a.editStash(i)
-			} else {
+			case x >= stashBind:
+				a.bindStash(i)
+			default:
 				a.applyStash(p.entries[i])
 			}
 		}
@@ -369,7 +460,7 @@ func (a *application) drawStash() {
 	if !p.loadFailed {
 		button(stashAction, 48, 134, 32, tr("+  Add regex", "+  Добавить"), mint, dark)
 	}
-	u.text(margin, 83, width-2*margin, 24, 5, dim, tr("Open the stash or a vendor, then select a search.", "Открой тайник или торговца и выбери запрос."), false)
+	u.text(margin, 83, width-2*margin, 24, 5, dim, a.stashHint(), false)
 	if len(p.entries) == 0 && !p.loadFailed {
 		u.text(margin, 184, width-2*margin, 32, 3, white, tr("No saved searches", "Сохранённых запросов пока нет"), true)
 		u.text(margin, 219, width-2*margin, 24, 5, dim, tr("Add a regex or plain search text.", "Добавь regex или обычную строку поиска."), true)
@@ -381,8 +472,14 @@ func (a *application) drawStash() {
 		if p.offset+i == p.hovered {
 			bg, fg = selected, mint
 		}
-		u.rounded(margin, y, stashEdit-margin-4, stashRow-4, bg)
-		u.text(margin+11, y, stashEdit-margin-24, stashRow-4, 0, fg, e.label(), false)
+		u.rounded(margin, y, stashBind-margin-4, stashRow-4, bg)
+		u.text(margin+11, y, stashBind-margin-24, stashRow-4, 0, fg, e.label(), false)
+		bg, fg = panel, dim
+		if e.Bound {
+			bg, fg = mint, dark
+		}
+		u.rounded(stashBind, y, 44, stashRow-4, bg)
+		u.text(stashBind, y, 44, stashRow-4, actionFont, fg, "\ue945", true)
 		u.rounded(stashEdit, y, 44, stashRow-4, panel)
 		u.text(stashEdit, y, 44, stashRow-4, actionFont, mint, "\ue70f", true)
 	}

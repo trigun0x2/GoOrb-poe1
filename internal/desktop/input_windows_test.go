@@ -262,6 +262,32 @@ func TestRegexCtrlR(t *testing.T) {
 	}
 }
 
+func TestBoundRegexShortcut(t *testing.T) {
+	bound := chord{'R', modCtrl}
+	a := application{configDir: t.TempDir(), hotkeys: &overlayHotkeys{Bound: bound}, game: 1, keyHook: 1}
+	a.bindOverlayKeys()
+	if s := a.shortcutFor('R'); s != &a.boundShortcut {
+		t.Fatal("bound regex shortcut not installed")
+	}
+	if cmd, ok := a.shortcutAction('R', modCtrl); !ok || cmd != "" {
+		t.Fatal("bound regex shortcut ignored")
+	}
+	if _, ok := a.shortcutAction('R', 0); ok {
+		t.Fatal("plain R was intercepted")
+	}
+	// The search text must never land in an open chat, even with Ctrl held.
+	for _, state := range []chatState{chatOpened, chatDraft, chatUncertain} {
+		a.chat = state
+		if _, ok := a.shortcutAction('R', modCtrl); ok {
+			t.Fatal("bound regex during chat", state)
+		}
+	}
+	a.unbind()
+	if a.boundShortcut != (keyShortcut{}) {
+		t.Fatal("bound shortcut survived focus change")
+	}
+}
+
 func TestNativeShortcut(t *testing.T) {
 	if os.Getenv("GOORB_UI_TEST") != "1" {
 		t.Skip("requires interactive desktop")
