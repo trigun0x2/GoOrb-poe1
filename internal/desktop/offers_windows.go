@@ -3,6 +3,7 @@ package desktop
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"time"
 
 	"github.com/ward-sentry/GoOrb/internal/market"
@@ -193,6 +194,10 @@ func (a *application) finishOffers(r marketResult) {
 	p := &a.prices
 	p.offerError = r.err
 	if r.err != nil {
+		// Network errors contain the full request address, so log only replies.
+		if failed, ok := errors.AsType[*market.StatusError](r.err); ok {
+			slog.Warn("listings unavailable", "error", failed)
+		}
 		if errors.Is(r.err, market.ErrLimited) {
 			p.blockedHover = p.hover && a.parent == nil
 			if p.offers.Fetched.IsZero() {

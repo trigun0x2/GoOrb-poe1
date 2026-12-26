@@ -137,6 +137,17 @@ func (a *application) listingStatus() listingStatus {
 		case errors.Is(p.offerError, market.ErrDenied):
 			return listingStatus{tr("Access denied", "Нет доступа"), tr("The trade service denied the request", "Сервис отклонил запрос"), tr("Open Trade ↗ in your browser.", "Открой лоты в браузере через «Трейд» ↗"), red}
 		}
+		if failed, ok := errors.AsType[*market.StatusError](p.offerError); ok {
+			message := failed.Message
+			if message == "" {
+				message = tr("The trade site returned an error", "Сайт торговли вернул ошибку")
+			}
+			hint := tr("Click Refresh to try again.", "Нажми «Обновить», чтобы повторить")
+			if a.root().leagues.IsPrivate(a.leagues.Name()) {
+				hint = tr("Private league: try Trade ↗ in a signed-in browser.", "Частная лига: открой «Трейд» ↗ в браузере со входом")
+			}
+			return listingStatus{fmt.Sprintf("HTTP %d", failed.Code), message, hint, red}
+		}
 		if a.parent != nil {
 			return listingStatus{tr("Loading failed", "Ошибка загрузки"), tr("Could not update prices", "Не удалось обновить цены"), tr("Click Refresh to try again.", "Нажми «Обновить», чтобы повторить"), red}
 		}

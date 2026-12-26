@@ -184,6 +184,14 @@ func TestListingStatus(t *testing.T) {
 			t.Fatal(s)
 		}
 	}
+	a.leagues.Custom = []string{"My League (PL12345)"}
+	a.prices.offerError = &market.StatusError{Code: 400, Message: "Unknown league"}
+	public := a.listingStatus()
+	a.leagues.Selected = "My League (PL12345)"
+	private := a.listingStatus()
+	if public.badge != "HTTP 400" || public.title != "Unknown league" || private.title != public.title || private.hint == public.hint {
+		t.Fatal("trade site error hidden", public, private)
+	}
 	a.clearOffers()
 	a.prices.hover = false
 	if s := a.listingStatus(); s.badge != "Готов к поиску" {

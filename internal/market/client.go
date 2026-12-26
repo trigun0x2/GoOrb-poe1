@@ -12,8 +12,10 @@ import (
 	"net/http/cookiejar"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
+	"unicode"
 
 	"github.com/ward-sentry/GoOrb/internal/trade"
 	"github.com/ward-sentry/GoOrb/internal/version"
@@ -24,6 +26,36 @@ const leaguesURL = "https://www.pathofexile.com/api/leagues?type=main&realm=pc"
 var ErrLimited = errors.New("market rate limit")
 var ErrDenied = errors.New("market access denied")
 var ErrNoPrice = errors.New("no matching market price")
+
+// StatusError keeps the explanation the trade site sends with a failed request.
+type StatusError struct {
+	Code    int
+	Message string
+}
+
+func (e *StatusError) Error() string {
+	if e.Message == "" {
+		return fmt.Sprintf("market HTTP %d", e.Code)
+	}
+	return fmt.Sprintf("market HTTP %d: %s", e.Code, e.Message)
+}
+
+func readStatusError(resp *http.Response) error {
+	e := &StatusError{Code: resp.StatusCode}
+	var body struct{ Error struct{ Message string } }
+	data, err := io.ReadAll(io.LimitReader(resp.Body, 16<<10))
+	if err != nil || json.Unmarshal(data, &body) != nil {
+		return e
+	}
+	text := []rune(strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) {
+			return ' '
+		}
+		return r
+	}, body.Error.Message))
+	e.Message = strings.TrimSpace(string(text[:min(len(text), 160)]))
+	return e
+}
 
 type Client struct {
 	http                            http.Client
@@ -118,7 +150,7 @@ func (c *Client) do(req *http.Request, endpoint RateEndpoint, policy requestPoli
 		return ErrLimited
 	}
 	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("market HTTP %d", resp.StatusCode)
+		return readStatusError(resp)
 	}
 	started := time.Now()
 	data, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))

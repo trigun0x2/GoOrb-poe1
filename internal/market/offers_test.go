@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -127,5 +128,24 @@ func TestDirectOfferRows(t *testing.T) {
 	o, err := c.SearchOffers(t.Context(), "https://example.invalid", "Standard", nil, nil)
 	if err != nil || len(o.Rows) != 1 || o.Rows[0].Amount != 7 || o.More() {
 		t.Fatal(o, err)
+	}
+}
+
+func TestStatusErrorMessage(t *testing.T) {
+	for body, want := range map[string]string{
+		`{"error":{"code":2,"message":"Unknown\nleague"}}`:         "Unknown league",
+		`<html>Bad gateway</html>`:                                 "",
+		`{"error":{"message":"` + strings.Repeat("я", 500) + `"}}`: strings.Repeat("я", 160),
+	} {
+		s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = w.Write([]byte(body))
+		}))
+		_, err := New().SearchOffers(context.Background(), s.URL, "My League (PL12345)", []byte("{}"), nil)
+		s.Close()
+		failed, ok := errors.AsType[*StatusError](err)
+		if !ok || failed.Code != http.StatusBadRequest || failed.Message != want {
+			t.Fatal(body, err)
+		}
 	}
 }
