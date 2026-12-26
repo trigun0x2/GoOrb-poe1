@@ -11,7 +11,6 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf16"
-	"unsafe"
 
 	"github.com/ward-sentry/GoOrb/internal/localfile"
 )
@@ -149,9 +148,7 @@ func stashInput(text string) []keyInput {
 }
 
 func (e stashEntry) send() bool {
-	keys := stashInput(e.Regex)
-	n, _, _ := sendInput.Call(uintptr(len(keys)), uintptr(unsafe.Pointer(&keys[0])), unsafe.Sizeof(keys[0]))
-	return n == uintptr(len(keys))
+	return sendKeys(liftModifiers(heldModifiers(), stashInput(e.Regex)))
 }
 
 func boundStash(entries []stashEntry) (stashEntry, bool) {
@@ -175,7 +172,7 @@ func (a *application) pasteBoundRegex() {
 		a.explainBoundRegex(err == nil)
 		return
 	}
-	if activeModifiers() != 0 || pressed(13) {
+	if activeModifiers()&modWin != 0 || pressed(13) {
 		return
 	}
 	if !e.send() {

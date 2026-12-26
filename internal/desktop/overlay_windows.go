@@ -169,8 +169,9 @@ func (a *application) present(text string) {
 	a.display(search, idleStatus)
 	if a.ui.visible && a.game != 0 && !a.demo {
 		a.marker.show(a.hwnd, a.copyOrigin, a.ui.px(10))
-		// Alt may have gone down while waiting for the game clipboard.
-		if pressed(vkAlt) && foreground() == a.game {
+		// Alt may have gone down while waiting for the game clipboard. Ignore
+		// it if it belongs to the shortcut that opened this panel.
+		if !a.copyWithAlt && pressed(vkAlt) && foreground() == a.game {
 			a.setAltHidden(true)
 		}
 	}

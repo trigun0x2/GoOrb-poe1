@@ -148,17 +148,61 @@ func TestUnboundPriceCheck(t *testing.T) {
 
 func TestCopyInput(t *testing.T) {
 	c := []keyInput{{kind: 1, vk: 'C'}, {kind: 1, vk: 'C', flags: 2}}
-	if !slices.Equal(copyInput(modCtrl), c) {
+	if !slices.Equal(copyInput(modCtrl, []uint16{0xa2}), c) {
 		t.Fatal("must not release physical Ctrl")
 	}
-	full := copyInput(0)
+	full := copyInput(0, nil)
 	if len(full) != 4 || full[0].vk != 0x11 || full[0].flags != 0 || !slices.Equal(full[1:3], c) ||
 		full[3].vk != 0x11 || full[3].flags != 2 {
 		t.Fatal(full)
 	}
-	for _, mods := range []uint8{modAlt, modShift, modCtrl | modShift, modWin} {
-		if copyInput(mods) != nil {
-			t.Fatal("copy with incompatible modifiers", mods)
+	if copyInput(modWin, nil) != nil {
+		t.Fatal("copy with the Windows key")
+	}
+	if got := copyInput(modCtrl|modShift, []uint16{0xa2, 0xa0}); !slices.Equal(got, liftModifiers([]uint16{0xa2, 0xa0}, full)) {
+		t.Fatal("held modifiers would change Ctrl+C", got)
+	}
+}
+
+func TestLiftModifiers(t *testing.T) {
+	keys := []keyInput{{kind: 1, vk: 'X'}, {kind: 1, vk: 'X', flags: 2}}
+	if !slices.Equal(liftModifiers(nil, keys), keys) {
+		t.Fatal("unexpected input without modifiers")
+	}
+	for _, held := range [][]uint16{{0xa2}, {0xa3}, {0xa0}, {vkLAlt}, {vkRAlt}, {vkLAlt, vkRAlt}, {vkLAlt, 0xa2, 0xa0}} {
+		down := map[uint16]bool{}
+		for _, vk := range held {
+			down[vk] = true
+		}
+		var typed int
+		for i, k := range liftModifiers(held, keys) {
+			up := k.flags&2 != 0
+			if (k.flags&1 != 0) != (k.vk == 0xa3 || k.vk == vkRAlt) {
+				t.Fatal("wrong side of the keyboard", held, i, k)
+			}
+			if k.vk == 'X' {
+				if len(down) != 0 {
+					t.Fatal("modifier still down while typing", held, down)
+				}
+				typed++
+				continue
+			}
+			if up && (k.vk == vkLAlt || k.vk == vkRAlt) && !down[0x11] {
+				t.Fatal("Alt released on its own opens the window menu", held)
+			}
+			if up {
+				delete(down, k.vk)
+			} else {
+				down[k.vk] = true
+			}
+		}
+		if typed != 2 || len(down) != len(held) {
+			t.Fatal("modifiers not restored", held, down)
+		}
+		for _, vk := range held {
+			if !down[vk] {
+				t.Fatal("wrong modifier restored", held, down)
+			}
 		}
 	}
 }

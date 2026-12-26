@@ -64,13 +64,13 @@ type application struct {
 	customKeys       map[uint32]*keyShortcut
 	customActions    map[chord]string
 	queuedCommand    string
-	shortcutDeadline time.Time
 	chat             chatState
 	chatWindow       uintptr
 	queuedShortcut   chord
 
 	pending      bool
 	instantCopy  bool
+	copyWithAlt  bool
 	sequence     uintptr
 	copyOrigin   point
 	copyDeadline time.Time

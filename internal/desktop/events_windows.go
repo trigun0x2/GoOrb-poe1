@@ -49,7 +49,6 @@ const (
 	timerCopy           = 1
 	timerClient         = 5
 	timerBlur           = 6
-	timerShortcut       = 7
 )
 
 func wndProc(h, msg, w, l uintptr) uintptr {
@@ -188,9 +187,6 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 	case 0x31d:
 		a.received()
 	case 0x113:
-		if w == timerShortcut && !a.shortcutDeadline.IsZero() {
-			a.runQueuedShortcut()
-		}
 		if w == timerBlur && a.blurPending {
 			a.updateFocus(foreground(), true)
 		}

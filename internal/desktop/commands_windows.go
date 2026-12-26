@@ -7,7 +7,6 @@ import (
 	"os"
 	"path/filepath"
 	"unicode/utf16"
-	"unsafe"
 
 	"github.com/ward-sentry/GoOrb/internal/localfile"
 )
@@ -213,16 +212,15 @@ func (a *application) sendCommand(command string) {
 	if game == 0 || a.demo || a.pending || a.chat.guarded() || a.ui.edit != 0 || foreground() != game || !isGame(game) {
 		return
 	}
-	keys := commandInput(command)
-	if a.game != game || activeModifiers() != 0 || pressed(13) || foreground() != game {
+	keys := liftModifiers(heldModifiers(), commandInput(command))
+	if a.game != game || activeModifiers()&modWin != 0 || pressed(13) || foreground() != game {
 		return
 	}
 	// The command's own injected text is not a user draft.
 	a.chat, a.chatWindow = chatClosed, 0
-	if n, _, err := sendInput.Call(uintptr(len(keys)), uintptr(unsafe.Pointer(&keys[0])), unsafe.Sizeof(keys[0])); n != uintptr(len(keys)) {
+	if !sendKeys(keys) {
 		a.chat, a.chatWindow = chatDraft, game
 		a.recordClient(clientCheck{a.lastClient.exe, clientBlocked})
-		slog.Warn("chat shortcut blocked", "sent", n, "error", err)
 		a.showError(a.language().Text("Chat command blocked • Check game privileges", "Команда заблокирована • Проверь права игры"))
 		return
 	}
