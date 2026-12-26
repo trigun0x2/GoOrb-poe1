@@ -248,7 +248,7 @@ func (a *application) commandAvailable(index int, key uint8) bool {
 		return true
 	}
 	c := chord{Key: vkF1 + uint32(key) - 1}
-	if keys := a.shortcuts(); keys.priceCheck(c) || c == keys.Regex {
+	if keys := a.shortcuts(); keys.priceCheck(c) || c == keys.Regex || c == keys.Bound {
 		return false
 	}
 	for _, b := range a.custom {

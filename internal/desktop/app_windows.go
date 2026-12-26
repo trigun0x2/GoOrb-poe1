@@ -58,6 +58,7 @@ type application struct {
 	shortcut         keyShortcut
 	instaShortcut    keyShortcut
 	stashShortcut    keyShortcut
+	boundShortcut    keyShortcut
 	escapeShortcut   keyShortcut
 	commandShortcuts [len(chatCommands)]keyShortcut
 	customKeys       map[uint32]*keyShortcut

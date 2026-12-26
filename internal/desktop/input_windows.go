@@ -60,6 +60,9 @@ func (a *application) shortcutFor(key uint32) *keyShortcut {
 	if key == a.stashShortcut.key {
 		return &a.stashShortcut
 	}
+	if key == a.boundShortcut.key {
+		return &a.boundShortcut
+	}
 	for i := range a.commandShortcuts {
 		if a.commandShortcuts[i].key == key {
 			return &a.commandShortcuts[i]
@@ -81,6 +84,9 @@ func (a *application) shortcutAction(key uint32, mods uint8) (string, bool) {
 	}
 	if guarded {
 		return "", false
+	}
+	if keys.boundRegex(c) {
+		return "", true
 	}
 	if mods == 0 {
 		for i, s := range a.commandShortcuts {
@@ -195,6 +201,7 @@ func (a *application) unbind() {
 	a.shortcut = keyShortcut{}
 	a.instaShortcut = keyShortcut{}
 	a.stashShortcut = keyShortcut{}
+	a.boundShortcut = keyShortcut{}
 	a.escapeShortcut = keyShortcut{}
 	a.commandShortcuts = [len(chatCommands)]keyShortcut{}
 }
@@ -216,6 +223,7 @@ func (a *application) bindOverlayKeys() {
 	a.shortcut = keyShortcut{key: keys.Price.Key, held: keys.Price.Key != 0 && pressed(uintptr(keys.Price.Key))}
 	a.instaShortcut = keyShortcut{key: keys.Insta.Key, held: keys.Insta.Key != 0 && pressed(uintptr(keys.Insta.Key))}
 	a.stashShortcut = keyShortcut{key: keys.Regex.Key, held: keys.Regex.Key != 0 && pressed(uintptr(keys.Regex.Key))}
+	a.boundShortcut = keyShortcut{key: keys.Bound.Key, held: keys.Bound.Key != 0 && pressed(uintptr(keys.Bound.Key))}
 }
 
 func (a *application) bindShortcut() error {

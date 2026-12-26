@@ -94,6 +94,7 @@ func TestOverlayHotkeys(t *testing.T) {
 	for _, invalid := range []overlayHotkeys{
 		{Price: old.Regex, Regex: old.Regex}, {Price: old.Price, Regex: chord{'C', modCtrl}}, {Price: chord{vkF1 + 4, 0}, Regex: old.Regex},
 		{Price: old.Price, Regex: old.Regex, Insta: old.Price}, {Price: old.Price, Regex: old.Regex, Insta: old.Regex},
+		{Price: old.Price, Regex: old.Regex, Bound: old.Price}, {Price: old.Price, Regex: old.Regex, Bound: chord{vkF1 + 4, 0}},
 	} {
 		if err := localfile.WriteJSON(a.hotkeyPath(), invalid); err != nil {
 			t.Fatal(err)
@@ -103,7 +104,7 @@ func TestOverlayHotkeys(t *testing.T) {
 			t.Fatal("invalid shortcut accepted", invalid)
 		}
 	}
-	keys := overlayHotkeys{Price: chord{'Q', modCtrl}, Regex: chord{'Q', modShift}, Insta: chord{'Q', modCtrl | modShift}}
+	keys := overlayHotkeys{Price: chord{'Q', modCtrl}, Regex: chord{'Q', modShift}, Insta: chord{'Q', modCtrl | modShift}, Bound: chord{'Q', modAlt}}
 	if err := localfile.WriteJSON(a.hotkeyPath(), keys); err != nil {
 		t.Fatal(err)
 	}
@@ -112,7 +113,7 @@ func TestOverlayHotkeys(t *testing.T) {
 	if a.shortcuts() != keys || a.shortcutFor('G') != nil || a.shortcutFor(0x20) != nil {
 		t.Fatal("incorrect keys after reload", a.shortcuts())
 	}
-	for _, c := range []chord{keys.Price, keys.Regex, keys.Insta} {
+	for _, c := range []chord{keys.Price, keys.Regex, keys.Insta, keys.Bound} {
 		if _, ok := a.shortcutAction(c.Key, c.Mods); !ok || a.shortcutFor(c.Key) == nil || a.chordError(c, -1) == "" {
 			t.Fatal("key not bound or available for chat", c)
 		}
