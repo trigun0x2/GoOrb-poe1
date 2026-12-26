@@ -80,7 +80,7 @@ func wndProc(h, msg, w, l uintptr) uintptr {
 	case 0x10: // WM_CLOSE
 		if a.parent != nil {
 			a.closePin()
-		} else if a.settings.binding != nil || a.settings.sellerEditor != nil {
+		} else if a.settings.editing() {
 			// A dev restart can arrive while recording a shortcut without an EDIT control.
 			setForeground.Call(a.settings.hwnd)
 		} else {

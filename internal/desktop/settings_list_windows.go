@@ -21,6 +21,7 @@ const (
 	firstExtra        = forgetProfileMenu + 1
 	firstMode         = firstExtra + uintptr((market.MaxLimitExtra-market.MinLimitExtra)/config.LimitStep+1)
 	firstLeague       = firstMode + uintptr(len(listingModes))
+	privateLeagueMenu = customCommandMenu - 1
 )
 
 func extraForMenu(id uintptr) time.Duration {
@@ -93,6 +94,11 @@ func (a *application) openList(id, command int) {
 	switch id {
 	case settingLeague:
 		d.names = a.leagues.Options(a.cfg.Leagues)
+		label := tr("+ Add private league…", "+ Добавить частную лигу…")
+		if len(a.leagues.Custom) != 0 {
+			label = tr("Edit private leagues…", "Изменить частные лиги…")
+		}
+		add(privateLeagueMenu, label, false, false)
 		for i, name := range d.names {
 			add(firstLeague+uintptr(i), name, name == a.leagues.Name(), false)
 		}
@@ -209,7 +215,9 @@ func (d *settingsList) draw(u *canvas) {
 			tint = mint
 			u.text(choiceLeft+4, y, 24, choiceHeight, symbolFont, mint, "✓", true)
 		}
-		if c.disabled {
+		if c.id == privateLeagueMenu {
+			tint = mint
+		} else if c.disabled {
 			tint = dim
 		}
 		u.text(choiceLeft+32, y, choiceWidth-46, choiceHeight, 5, tint, c.label, false)
@@ -295,6 +303,10 @@ func (a *application) chooseSetting() {
 		d.choices[d.index].selected = *flag
 		s.list = d
 	case settingLeague:
+		if c.id == privateLeagueMenu {
+			a.openLeagueEditor()
+			return
+		}
 		if !slices.Contains(prefs.Options(a.cfg.Leagues), c.label) {
 			return
 		}
@@ -377,7 +389,7 @@ func (a *application) listKey(key uintptr) {
 func (a *application) settingsPointer(pt point, click bool) {
 	s := &a.settings
 	u := &s.canvas
-	if s.binding != nil || s.sellerEditor != nil {
+	if s.editing() {
 		if !click {
 			return
 		}
@@ -387,6 +399,8 @@ func (a *application) settingsPointer(pt point, click bool) {
 			s.closeEditor()
 		case s.binding != nil:
 			a.clickBinding(x, y)
+		case s.leagueEditor != nil:
+			a.clickLeagueEditor(x, y)
 		default:
 			a.clickSellers(x, y)
 		}
@@ -441,6 +455,10 @@ func (s *settingsWindow) closeEditor() {
 	if e := s.sellerEditor; e != nil {
 		fields = []uintptr{e.self, e.friends, e.enemies}
 		s.sellerEditor = nil
+	}
+	if e := s.leagueEditor; e != nil {
+		fields = append(fields, e.field)
+		s.leagueEditor = nil
 	}
 	if e := s.binding; e != nil {
 		fields = append(fields, e.field)

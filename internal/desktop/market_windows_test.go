@@ -68,11 +68,12 @@ func TestLeagueMenu(t *testing.T) {
 	a := application{leagueOffline: true, leagues: config.Leagues{Selected: "Hardcore"}}
 	a.openList(settingLeague, -1)
 	d := a.settings.list
-	if len(d.choices) != len(d.names)+1 || !d.choices[len(d.names)].disabled {
+	// The private league entry comes first and the status last.
+	if len(d.choices) != len(d.names)+2 || d.choices[0].id != privateLeagueMenu || !d.choices[len(d.names)+1].disabled {
 		t.Fatal("missing offline status")
 	}
 	for i, name := range d.names {
-		c := d.choices[i]
+		c := d.choices[i+1]
 		if c.id != firstLeague+uintptr(i) || c.selected != (name == "Hardcore") || c.label != name {
 			t.Fatal(name, c)
 		}

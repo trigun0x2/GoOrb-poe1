@@ -17,6 +17,7 @@ type settingsWindow struct {
 	focus        int
 	binding      *bindingEditor
 	sellerEditor *sellerEditor
+	leagueEditor *leagueEditor
 	list         *settingsList
 }
 
@@ -129,6 +130,9 @@ func (s *settingsWindow) layout(anchor, work rect, dpi int) rect {
 			u.placeEdit(e.friends, settingsWidth, friendsY+31, listHeight-14)
 			u.placeEdit(e.enemies, settingsWidth, enemiesY+31, listHeight-14)
 		}
+		if e := s.leagueEditor; e != nil {
+			u.placeEdit(e.field, settingsWidth, leagueFieldY+7, leagueFieldHeight-14)
+		}
 		if e := s.binding; e != nil {
 			u.placeEdit(e.field, settingsWidth, commandFieldY, 23)
 		}
@@ -152,7 +156,14 @@ func (a *application) editorKey(msg message) bool {
 		}
 		return a.bindingKey(msg.hwnd, uint32(msg.w))
 	}
+	if s.leagueEditor != nil {
+		return msg.msg == wmKeyDown && a.leagueKey(msg.hwnd, msg.w)
+	}
 	return s.sellerEditor != nil && msg.msg == wmKeyDown && a.sellerKey(msg.hwnd, msg.w)
+}
+
+func (s *settingsWindow) editing() bool {
+	return s.binding != nil || s.sellerEditor != nil || s.leagueEditor != nil
 }
 
 func (s *settingsWindow) redraw() {
@@ -184,7 +195,7 @@ func (a *application) settingsKey(key uintptr, repeat bool) bool {
 	if repeat && (key == vkEnter || key == vkSpace || key == vkEscape) {
 		return true
 	}
-	if s.binding != nil || s.sellerEditor != nil {
+	if s.editing() {
 		return true
 	}
 	if s.list != nil {
@@ -236,6 +247,10 @@ func settingsProc(h, msg, w, l uintptr) uintptr {
 			brush, _, _ := stockObject.Call(18)
 			return brush
 		case wmCommand:
+			if e := s.leagueEditor; e != nil && w>>16 == enChange {
+				e.err = ""
+				s.redraw()
+			}
 			if e := s.sellerEditor; e != nil && w>>16 == enChange {
 				e.err = ""
 				s.redraw()
@@ -376,7 +391,7 @@ func (a *application) drawSettings() {
 	u.fill(0, 0, settingsWidth, settingsHeight, dark)
 	chat := s.list != nil && s.list.id == settingChat
 	cache := s.list != nil && s.list.id == settingCache
-	if s.binding != nil || s.sellerEditor != nil || chat || cache {
+	if s.editing() || chat || cache {
 		back := tr("‹  Settings", "‹  Настройки")
 		if chat && (s.binding != nil || s.list.command >= 0) {
 			back = tr("‹  Chat commands", "‹  Команды чата")
@@ -385,6 +400,8 @@ func (a *application) drawSettings() {
 		switch {
 		case s.binding != nil:
 			a.drawBinding()
+		case s.leagueEditor != nil:
+			a.drawLeagueEditor()
 		case chat:
 			a.drawChatCommands()
 		case cache:

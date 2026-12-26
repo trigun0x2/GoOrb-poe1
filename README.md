@@ -30,7 +30,7 @@
 
 ## Your first price check
 
-1. **Pick your league.** Run **GoOrb.exe** and left-click the tray icon. In **Settings**, choose **Trade league**. You can do this before launching the game.
+1. **Pick your league.** Run **GoOrb.exe** and left-click the tray icon. In **Settings**, choose **Trade league**. You can do this before launching the game. For a private league, open the same list and click **+ Add private league…**, then enter its exact name from the trade site, such as `My League (PL12345)`.
 2. **Check an item.** Set PoE to **Windowed Fullscreen**. Hover over the item, press **Ctrl+D** and release both keys. Select the properties you care about.
 3. **Compare listings.** Hover over the price table for **0.4 seconds** to search. Click a row to compare the seller’s item with yours. Click it again to close the comparison.
 

@@ -7,6 +7,7 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/ward-sentry/GoOrb/internal/config"
 	"github.com/ward-sentry/GoOrb/internal/item"
 	"github.com/ward-sentry/GoOrb/internal/version"
 	"golang.org/x/sys/windows"
@@ -50,6 +51,61 @@ func TestSettingsLayout(t *testing.T) {
 				t.Fatal(id, dpi)
 			}
 		}
+	}
+}
+
+func TestPrivateLeagueEditor(t *testing.T) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	h, _, err := createWindow.Call(0, uintptr(unsafe.Pointer(wide("STATIC"))), 0, 0x80000000, 0, 0, 0, 0, 0, 0, 0, 0)
+	if h == 0 {
+		t.Fatal(err)
+	}
+	defer destroyWindow.Call(h)
+	a := application{hwnd: h, configDir: t.TempDir(), leagues: config.Leagues{Current: []string{"Season"}}}
+	a.settings.hwnd = h
+	a.settings.canvas.init(96)
+	defer a.settings.canvas.release()
+	open := func(text string) *leagueEditor {
+		a.activateSetting(settingLeague)
+		d := a.settings.list
+		if d == nil || d.choices[0].id != privateLeagueMenu {
+			t.Fatal("missing private league entry", d)
+		}
+		d.index = 0
+		a.chooseSetting()
+		e := a.settings.leagueEditor
+		if e == nil || e.field == 0 {
+			t.Fatal("editor unavailable")
+		}
+		sendMessage.Call(e.field, wmSetText, 0, uintptr(unsafe.Pointer(wide(text))))
+		return e
+	}
+	const private = "My League (PL12345)"
+	e := open("bad/name")
+	a.saveLeagueEditor()
+	if e.err == "" || a.settings.leagueEditor != e {
+		t.Fatal("invalid name accepted")
+	}
+	a.leagueKey(e.field, vkEscape)
+	if a.settings.editing() || a.leagues.Name() != "Season" {
+		t.Fatal("cancel changed the league")
+	}
+	open(private + "\r\nOther (PL2)\r\n")
+	a.clickLeagueEditor(settingsAction+5, leagueButtons+5)
+	saved := config.LoadLeagues(a.leaguePath(), nil)
+	if a.settings.editing() || saved.Name() != private || len(saved.Custom) != 2 {
+		t.Fatal("private league not saved", saved)
+	}
+	open(private)
+	a.saveLeagueEditor()
+	if a.leagues.Name() != private || len(a.leagues.Custom) != 1 {
+		t.Fatal("removing another league changed the selection", a.leagues)
+	}
+	open("")
+	a.saveLeagueEditor()
+	if a.leagues.Name() != "Season" || len(a.leagues.Custom) != 0 {
+		t.Fatal("removed league still selected", a.leagues)
 	}
 }
 
@@ -123,7 +179,7 @@ func TestLeagueRefreshDuringSelection(t *testing.T) {
 	a.leagues.Selected = "Standard"
 	a.activateSetting(settingLeague)
 	old := a.settings.list
-	old.index = 1
+	old.index = 2
 	a.marketResult(marketResult{leagues: []string{"Season B", "HC Season B"}})
 	if a.settings.list != nil || a.leagues.Name() != "Standard" {
 		t.Fatal("league rows replaced during selection")
@@ -135,7 +191,7 @@ func TestLeagueRefreshDuringSelection(t *testing.T) {
 		t.Fatal("stale selection changed league")
 	}
 	a.activateSetting(settingLeague)
-	a.settings.list.index = 1
+	a.settings.list.index = 2
 	a.chooseSetting()
 	if a.leagues.Name() != "HC Season B" {
 		t.Fatal("new league unavailable")
