@@ -88,6 +88,11 @@ func (p Leagues) IsPublic(name string) bool {
 	return name == "Standard" || name == "Hardcore" || slices.Contains(p.Current, name)
 }
 
+// IsPrivate reports a league the user added by name.
+func (p Leagues) IsPrivate(name string) bool {
+	return !p.IsPublic(name) && slices.Contains(p.Custom, name)
+}
+
 func (p *Leagues) Normalize(extra []string) {
 	p.Mode = p.Mode.Normalize()
 	if !p.IsPublic(p.Selected) && !slices.Contains(extra, p.Selected) && !slices.Contains(p.Custom, p.Selected) {
