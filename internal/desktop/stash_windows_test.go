@@ -119,6 +119,19 @@ func checkStashEditor(t *testing.T) {
 		t.Fatal(p)
 	}
 	click(stashEdit+8, stashTop+8)
+	regex := p.fields[1]
+	sendMessage.Call(regex, 0xb1, 2, 2)
+	for _, mods := range []uint8{0, modCtrl | modAlt, modCtrl | modShift} {
+		if selectAll(regex, 'A', mods) {
+			t.Fatal("consumed a typed character", mods)
+		}
+	}
+	if selectAll(app.hwnd, 'A', modCtrl) || selectAll(regex, 'C', modCtrl) || !selectAll(regex, 'A', modCtrl) {
+		t.Fatal("Ctrl+A should only affect text fields")
+	}
+	if sel, _, _ := sendMessage.Call(regex, 0xb0, 0, 0); int(sel&0xffff) != 0 || int(sel>>16) != utf16Len(pattern) {
+		t.Fatal("text not selected", sel)
+	}
 	set(0, "Название")
 	if !app.stashEditorKey(p.fields[0], 13) || p.entries[0].label() != "Название" || p.entries[0].Regex != pattern {
 		t.Fatal(p)
