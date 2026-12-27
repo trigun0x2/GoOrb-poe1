@@ -242,3 +242,19 @@ func TestWheelWithoutClick(t *testing.T) {
 		}
 	}
 }
+
+func TestWheelLinks(t *testing.T) {
+	a := application{}
+	a.ui.search = trade.New(item.Item{Class: "Body Armours", Base: "Astral Plate", Rarity: "Rare", Sockets: 6, Links: 4})
+	for i := range a.ui.search.Rows {
+		r := &a.ui.search.Rows[i]
+		if r.ColumnKey() != "links" {
+			continue
+		}
+		if up, down := a.ui.steppedBound(r, r.Min, false, 5), a.ui.steppedBound(r, r.Min, false, -9); up != "6" || down != "1" {
+			t.Fatal("impossible number of links", up, down)
+		}
+		return
+	}
+	t.Fatal("no links filter")
+}

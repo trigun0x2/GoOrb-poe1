@@ -3,6 +3,7 @@ package trade
 import (
 	"encoding/json"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -156,6 +157,45 @@ func TestLinks(t *testing.T) {
 	}
 	if hits := s.Match(lots); len(hits) != 1 || *hits[0].values["links"] != 6 {
 		t.Fatal(hits)
+	}
+}
+
+func TestLinksOption(t *testing.T) {
+	for _, tc := range []struct {
+		class         string
+		links, limit  float64
+		sockets       int
+		secondary, on bool
+	}{
+		{"Body Armours", 1, 6, 1, false, false},
+		{"Body Armours", 4, 6, 6, false, false},
+		{"Body Armours", 6, 6, 6, false, true},
+		{"Bows", 3, 6, 5, false, false},
+		{"Helmets", 4, 4, 4, true, false},
+		{"Wands", 2, 3, 3, true, false},
+	} {
+		s := New(item.Item{Class: tc.class, Base: "Base", Name: "Name", Rarity: "Rare", Sockets: tc.sockets, Links: int(tc.links)})
+		i := slices.IndexFunc(s.Rows, func(r Row) bool { return r.key == "links" })
+		if i < 0 {
+			t.Fatal("no links filter", tc)
+		}
+		r := &s.Rows[i]
+		if low, high, ok := r.Limits(); !ok || low != 1 || high != tc.limit || r.Secondary() != tc.secondary || r.Enabled != tc.on || r.Original() != tc.links {
+			t.Fatal(tc, *r)
+		}
+		s.SetBounds(BoundSuggested)
+		if r.Min != format(tc.links) || r.Max != "" {
+			t.Fatal("tolerance applied to links", *r)
+		}
+		r.Enabled, r.Min = true, format(tc.limit)
+		if q := payload(t, s); q.filter("socket_filters", "links").(map[string]any)["min"] != tc.limit {
+			t.Fatal(q)
+		}
+	}
+	for _, r := range New(item.Item{Class: "Rings", Base: "Ruby Ring", Rarity: "Rare"}).Rows {
+		if r.key == "links" {
+			t.Fatal("links on an item without sockets")
+		}
 	}
 }
 

@@ -201,10 +201,18 @@ func (s *Search) addBaseFields() {
 	}
 	add("Item level", "misc_filters", "ilvl", float64(it.Level), s.exactSearch() && it.Rarity != "Unique" && levelCap(category) > 1)
 	add("Quality", "misc_filters", "quality", float64(it.Quality), qualitySelected(it))
-	// Six links decide the price of an item. Fewer can be added for a few fusings.
-	if it.Links >= 5 {
-		add("Links", "socket_filters", "links", float64(it.Links), it.Links == 6)
-	} else if it.Sockets == 6 {
+	// Six links decide the price of an item. Fewer can be added for a few
+	// fusings, but the user can still search for a linked copy.
+	if it.Links > 0 {
+		limit := max(it.Links, maxLinks(category))
+		r := s.property("Links", "socket_filters", "links", float64(it.Links), it.Links == 6)
+		r.Range = &[2]float64{1, float64(limit)}
+		if limit < 6 {
+			r.HiddenBy = SecondaryProperty
+		}
+		s.Rows = append(s.Rows, r)
+	}
+	if it.Sockets == 6 && it.Links < 5 {
 		add("Sockets", "socket_filters", "sockets", float64(it.Sockets), false)
 	}
 	for _, influence := range it.Influences {
@@ -212,6 +220,16 @@ func (s *Search) addBaseFields() {
 			s.Rows = append(s.Rows, Row{Label: it.Language.Text(name[0], name[1]), Kind: "pseudo", ids: []string{influenceID(influence)}, Better: 1, Enabled: s.exactSearch()})
 		}
 	}
+}
+
+func maxLinks(category string) int {
+	switch category {
+	case "armour.chest", "weapon.twosword", "weapon.twomace", "weapon.twoaxe", "weapon.bow", "weapon.staff", "weapon.warstaff":
+		return 6
+	case "armour.helmet", "armour.gloves", "armour.boots", "weapon.rod":
+		return 4
+	}
+	return 3
 }
 
 func influenceID(name string) string { return "pseudo.pseudo_has_" + name + "_influence" }
