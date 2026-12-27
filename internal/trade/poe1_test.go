@@ -254,3 +254,20 @@ func TestPropertyTypes(t *testing.T) {
 		t.Fatal("multi-line modifier lost", x.values)
 	}
 }
+
+func TestViscera(t *testing.T) {
+	s := clipboardSample(t, "viscera")
+	raw, err := s.Payload()
+	if err != nil {
+		t.Fatal(err)
+	}
+	const want = `{"query":{"filters":{"type_filters":{"filters":{"category":{"option":"viscera.leg"}}}},` +
+		`"stats":[{"filters":[{"id":"implicit.stat_1590183647","value":{"min":-48}},{"id":"implicit.stat_3971521684","value":{"min":20}}],"type":"and"}],` +
+		`"status":{"option":"online"}},"sort":{"price":"asc"}}`
+	if string(raw) != want {
+		t.Fatal(string(raw))
+	}
+	if s.CanFilterBase() || s.CanFilterRarity() || s.SameBase {
+		t.Fatal("unsupported filters offered")
+	}
+}

@@ -20,6 +20,7 @@ type Item struct {
 	AttacksPerSecond, CritChance                       float64
 	Prefixes, Suffixes                                 int
 	VaalOf                                             string // The ordinary skill on a Vaal gem.
+	BodyPart                                           string // Viscera only: head, body, arm or leg.
 	Mods                                               []Mod
 	Map                                                []MapProperty
 }
@@ -106,51 +107,15 @@ func Parse(text string) (Item, error) {
 		}
 		header = append(header[:1], names...)
 	}
-	if len(header) < 2 || len(header) > 3 {
-		return it, errInvalid
-	}
-	field, rarity, ok := strings.Cut(header[0], ": ")
-	if !ok || field != "Rarity" && field != "Редкость" {
-		return it, errInvalid
-	}
-	if field == "Редкость" {
-		it.Language = Russian
-	}
-	it.Rarity = translate(raritiesRU, strings.TrimSpace(rarity))
-	it.Base = strings.TrimSpace(header[len(header)-1])
-	if m := mapTier.FindStringSubmatch(it.Base); m != nil {
-		it.MapTier = integer(m[1])
-		it.Base = strings.Replace(it.Base, m[0], "", 1)
-	}
-	if it.Base == "" || len(it.Base) > 180 || len(header[1]) > 180 {
-		return it, errInvalid
-	}
-	switch it.Rarity {
-	case "Rare", "Unique":
-		if len(header) == 3 {
-			it.Name = header[1]
+	if part := bodyPart(sections[1:]); part != "" && len(header) == 1 {
+		// Viscera have no rarity. Their base names are not trade types either.
+		it.Class, it.BodyPart, it.Base = "Viscera", part, strings.TrimSpace(header[0])
+		if it.Base == "" || len(it.Base) > 180 {
+			return it, errInvalid
 		}
-	case "Magic":
-		it.Name = it.Base
-		it.Base = magicBase(it.Base)
-	case "Currency", "Normal", "Gem", "Divination Card":
-	default:
-		return it, errInvalid
-	}
-	if it.Class == "" && it.Rarity != "Gem" && it.Rarity != "Currency" && it.Rarity != "Divination Card" {
-		return it, errInvalid
-	}
-	it.DisplayName, it.DisplayBase = it.Name, it.Base
-	if it.Rarity == "Unique" {
-		it.Name, it.Foulborn = cutPrefixes(it.Name, foulbornPrefixes)
-		it.Name, it.Vestigial = cutPrefixes(it.Name, vestigialPrefixes)
-		it.Name = canonicalName(it.Name, uniqueNames)
-	}
-	it.Base, it.Synthesised = cutPrefixes(it.Base, synthesisedPrefixes)
-	if it.Rarity == "Divination Card" {
-		it.Base = canonicalName(it.Base, cardNames)
-	} else {
-		it.Base = canonicalBase(it.Base)
+		it.DisplayBase = it.Base
+	} else if err := it.readHeader(header); err != nil {
+		return it, err
 	}
 	var physical, elemental, split, chaos, aps float64
 	for index, section := range sections[1:] {
@@ -360,6 +325,72 @@ func Parse(text string) (Item, error) {
 	it.ElementalDPS = elemental * aps
 	it.DPS = (physical + elemental + chaos) * aps
 	return it, nil
+}
+
+// readHeader reads the rarity and the name below the item class.
+func (it *Item) readHeader(header []string) error {
+	if len(header) < 2 || len(header) > 3 {
+		return errInvalid
+	}
+	field, rarity, ok := strings.Cut(header[0], ": ")
+	if !ok || field != "Rarity" && field != "Редкость" {
+		return errInvalid
+	}
+	if field == "Редкость" {
+		it.Language = Russian
+	}
+	it.Rarity = translate(raritiesRU, strings.TrimSpace(rarity))
+	it.Base = strings.TrimSpace(header[len(header)-1])
+	if m := mapTier.FindStringSubmatch(it.Base); m != nil {
+		it.MapTier = integer(m[1])
+		it.Base = strings.Replace(it.Base, m[0], "", 1)
+	}
+	if it.Base == "" || len(it.Base) > 180 || len(header[1]) > 180 {
+		return errInvalid
+	}
+	switch it.Rarity {
+	case "Rare", "Unique":
+		if len(header) == 3 {
+			it.Name = header[1]
+		}
+	case "Magic":
+		it.Name = it.Base
+		it.Base = magicBase(it.Base)
+	case "Currency", "Normal", "Gem", "Divination Card":
+	default:
+		return errInvalid
+	}
+	if it.Class == "" && it.Rarity != "Gem" && it.Rarity != "Currency" && it.Rarity != "Divination Card" {
+		return errInvalid
+	}
+	it.DisplayName, it.DisplayBase = it.Name, it.Base
+	if it.Rarity == "Unique" {
+		it.Name, it.Foulborn = cutPrefixes(it.Name, foulbornPrefixes)
+		it.Name, it.Vestigial = cutPrefixes(it.Name, vestigialPrefixes)
+		it.Name = canonicalName(it.Name, uniqueNames)
+	}
+	it.Base, it.Synthesised = cutPrefixes(it.Base, synthesisedPrefixes)
+	if it.Rarity == "Divination Card" {
+		it.Base = canonicalName(it.Base, cardNames)
+	} else {
+		it.Base = canonicalBase(it.Base)
+	}
+	return nil
+}
+
+var bodyParts = map[string]string{
+	"Head": "head", "Torso": "body", "Upper Limb": "arm", "Lower Limb": "leg",
+	"Голова": "head", "Туловище": "body", "Верхняя конечность": "arm", "Нижняя конечность": "leg",
+}
+
+// Viscera state their slot in a section of its own.
+func bodyPart(sections []string) string {
+	for _, section := range sections {
+		if part := bodyParts[strings.TrimSpace(section)]; part != "" {
+			return part
+		}
+	}
+	return ""
 }
 
 const maxModLines = 4

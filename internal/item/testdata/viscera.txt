@@ -1,0 +1,12 @@
+Item Class: Viscera
+Greater Scholar's Leg
+--------
+Lower Limb
+--------
+Item Level: 83
+--------
+{ Implicit Modifier }
+48(50-40)% reduced bonuses gained from Equipped Boots
+20(20-30)% increased bonuses gained from Equipped Gloves
+--------
+Take this to the Wickerman in a town or hideout to attach it.

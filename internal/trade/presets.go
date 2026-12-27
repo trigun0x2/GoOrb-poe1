@@ -36,7 +36,7 @@ func (s *Search) initScope() {
 	}
 	s.SameBase = category != "" && (exactPreset(it) || category == "jewel.cluster")
 	switch {
-	case it.Rarity == "Currency" || it.MapTier != 0 || it.Category() == "Map" || it.Rarity == "Divination Card" || it.Rarity == "Normal" && category == "":
+	case it.BodyPart != "", it.Rarity == "Currency" || it.MapTier != 0 || it.Category() == "Map" || it.Rarity == "Divination Card" || it.Rarity == "Normal" && category == "":
 		s.Corruption = AnyCorruption
 	case !it.Corrupted:
 		s.Corruption = Uncorrupted
