@@ -271,6 +271,9 @@ func (a *application) run(demo bool) error {
 		if result == 0 {
 			return nil
 		}
+		if msg.msg == wmKeyDown && selectAll(msg.hwnd, msg.w, activeModifiers()) {
+			continue
+		}
 		if (msg.msg == wmKeyDown || msg.msg == wmSysKeyDown) && a.editorKey(msg) {
 			continue
 		}

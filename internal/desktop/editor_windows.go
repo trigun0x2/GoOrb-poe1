@@ -54,6 +54,21 @@ func (u *canvas) placeEdit(h uintptr, fieldWidth, y, height int) {
 	invalidate.Call(h, 0, 1)
 }
 
+// selectAll adds Ctrl+A, which the classic EDIT control lacks. AltGr reports
+// Ctrl+Alt, so requiring Ctrl alone keeps characters such as ą and @ typable.
+func selectAll(h, key uintptr, mods uint8) bool {
+	if key != 'A' || mods != modCtrl {
+		return false
+	}
+	var name [8]uint16
+	n, err := windows.GetClassName(windows.HWND(h), &name[0], int32(len(name)))
+	if err != nil || !strings.EqualFold(windows.UTF16ToString(name[:n]), "EDIT") {
+		return false
+	}
+	sendMessage.Call(h, 0xb1, 0, ^uintptr(0)) // EM_SETSEL
+	return true
+}
+
 func editorText(h uintptr) string {
 	var b [4097]uint16
 	getText.Call(h, uintptr(unsafe.Pointer(&b[0])), uintptr(len(b)))
