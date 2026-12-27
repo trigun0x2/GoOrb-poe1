@@ -42,7 +42,7 @@ func (u *overlay) drawScope() {
 	if s.UniqueName() != "" {
 		base = tr("By name", "По имени")
 	}
-	button(margin, levelLeft-margin-6, base, s.SameBase, s.Category() == "")
+	button(margin, levelLeft-margin-6, base, s.SameBase, !s.CanFilterBase())
 	r := s.LevelRow()
 	level := tr("iLvl", "Ур.")
 	if r != nil {

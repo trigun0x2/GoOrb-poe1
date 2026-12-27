@@ -5,6 +5,9 @@ import "github.com/ward-sentry/GoOrb/internal/item"
 // The catalogue uses singular names, while clipboard class names are plural.
 // Prefer the catalogue to distinguish shield types and other subclasses.
 func categoryFor(it item.Item) string {
+	if it.BodyPart != "" {
+		return "viscera." + it.BodyPart
+	}
 	kind := it.Category()
 	if kind == "" {
 		kind = it.Class
@@ -94,12 +97,18 @@ func categoryFor(it item.Item) string {
 
 // Unique names and items without a reliable category keep their exact base.
 func (s Search) Category() string {
+	if s.Item.BodyPart != "" {
+		return categoryFor(s.Item)
+	}
 	switch s.Item.Rarity {
 	case "Normal", "Magic", "Rare":
 		return categoryFor(s.Item)
 	}
 	return ""
 }
+
+// The trade site has categories for viscera, but no types for their bases.
+func (s Search) CanFilterBase() bool { return s.Category() != "" && s.Item.BodyPart == "" }
 
 func (s Search) CanFilterRarity() bool {
 	switch s.Item.Rarity {

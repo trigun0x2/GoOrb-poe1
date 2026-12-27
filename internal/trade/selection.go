@@ -8,6 +8,9 @@ func (s Search) selectModifier(m item.Mod, r Row) bool {
 	if !r.Available() || categoryFor(s.Item) == "map" {
 		return false
 	}
+	if s.Item.BodyPart != "" {
+		return r.Available() // The implicit modifiers are the whole item.
+	}
 	if s.exactSearch() {
 		return exactModEnabled(s.Item, m, s.CraftBase)
 	}

@@ -14,6 +14,9 @@ var swordRU string
 //go:embed testdata/chest.txt
 var chestEN string
 
+//go:embed testdata/viscera.txt
+var visceraEN string
+
 //go:embed testdata/map.txt
 var mapEN string
 
@@ -314,5 +317,28 @@ func BenchmarkParse(b *testing.B) {
 				}
 			}
 		})
+	}
+}
+
+func TestViscera(t *testing.T) {
+	raw := visceraEN
+	it, err := Parse(raw)
+	if err != nil || it.Class != "Viscera" || it.Base != "Greater Scholar's Leg" || it.DisplayBase != it.Base || it.BodyPart != "leg" || it.Level != 83 || it.Rarity != "" || len(it.Mods) != 2 {
+		t.Fatalf("%+v %v", it, err)
+	}
+	boots, gloves := it.Mods[0], it.Mods[1]
+	if boots.Kind != "implicit" || !slices.Equal(boots.IDs, []string{"implicit.stat_1590183647"}) || !boots.Invert || boots.Better != -1 || *boots.Value != 48 ||
+		!slices.Equal(gloves.IDs, []string{"implicit.stat_3971521684"}) || gloves.Invert || *gloves.Value != 20 {
+		t.Fatalf("%+v %+v", boots, gloves)
+	}
+	for text, part := range map[string]string{"Head": "head", "Torso": "body", "Upper Limb": "arm", "Нижняя конечность": "leg"} {
+		if it, err := Parse(strings.Replace(raw, "Lower Limb", text, 1)); err != nil || it.BodyPart != part {
+			t.Fatal(text, it.BodyPart, err)
+		}
+	}
+	for _, text := range []string{strings.Replace(raw, "Lower Limb", "Tail", 1), "Item Class: Viscera\nHead", "Item Class: Viscera\n--------\nHead"} {
+		if _, err := Parse(text); err == nil {
+			t.Fatal("accepted an unknown item", text)
+		}
 	}
 }

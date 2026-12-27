@@ -273,7 +273,7 @@ func (a *application) clickScope(x int) {
 	u := &a.ui
 	s := &u.search
 	switch {
-	case x >= margin && x < levelLeft-6 && s.Category() != "":
+	case x >= margin && x < levelLeft-6 && s.CanFilterBase():
 		s.SameBase = !s.SameBase
 	case x >= levelLeft && x < corruptionLeft-6:
 		r := s.LevelRow()

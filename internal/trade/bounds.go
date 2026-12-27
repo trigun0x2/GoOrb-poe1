@@ -72,6 +72,10 @@ func (s *Search) SetBounds(mode BoundMode) {
 		case mode == BoundExact || r.Fixed:
 			r.Min, r.Max = r.autoMin, r.autoMax
 			continue
+		case mode == BoundMin && r.Better < 0 && s.Item.BodyPart != "":
+			// A drawback is selected by default. Accept the same or a smaller one.
+			r.Min, r.Max = "", r.autoMax
+			continue
 		case mode == BoundMin:
 			r.Min, r.Max = r.autoMin, ""
 			continue
