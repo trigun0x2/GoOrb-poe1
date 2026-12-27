@@ -8,6 +8,7 @@ import (
 
 	"github.com/ward-sentry/GoOrb/internal/config"
 	"github.com/ward-sentry/GoOrb/internal/localfile"
+	"github.com/ward-sentry/GoOrb/internal/market"
 )
 
 func (a *application) leaguePath() string {
@@ -27,6 +28,21 @@ func (a *application) applyLimitSettings() {
 	}
 }
 
+// Discard results that belong to another league or session.
+func (a *application) restartSearch() {
+	a.ui.finishEdit(false)
+	a.generation++
+	a.resetQuery()
+	a.ui.status = idleStatus
+	a.redraw()
+}
+
+func (a *application) applyPrivateLeagues() {
+	if a.offerClient != nil {
+		a.offerClient.SetPrivateLeagues(slices.DeleteFunc(slices.Clone(a.leagues.Custom), a.leagues.IsPublic))
+	}
+}
+
 func (a *application) applyLeagues(p config.Leagues) {
 	previous := a.leagues.Name()
 	previousMode := a.leagues.Mode
@@ -37,6 +53,7 @@ func (a *application) applyLeagues(p config.Leagues) {
 	customChanged := !slices.Equal(a.leagues.Custom, p.Custom)
 	p.Normalize(a.cfg.Leagues)
 	a.leagues = p
+	a.applyPrivateLeagues()
 	if next := p.DisabledCaches; next != oldCache {
 		if next.Search {
 			a.offerCache = nil
@@ -60,11 +77,7 @@ func (a *application) applyLeagues(p config.Leagues) {
 		a.redraw()
 	}
 	if previous != a.leagues.Name() {
-		a.ui.finishEdit(false)
-		a.generation++
-		a.resetQuery()
-		a.ui.status = idleStatus
-		a.redraw()
+		a.restartSearch()
 	}
 	if a.configDir == "" {
 		return
@@ -90,14 +103,15 @@ func (a *application) applyLeagues(p config.Leagues) {
 }
 
 const (
-	leagueFieldY      = 150
-	leagueFieldHeight = 210
-	leagueButtons     = leagueFieldY + leagueFieldHeight + 44
+	leagueFieldY      = 142
+	leagueFieldHeight = 130
+	sessionFieldY     = 318
+	leagueButtons     = 484
 )
 
 type leagueEditor struct {
-	field uintptr
-	err   string
+	field, session uintptr
+	err            string
 }
 
 func (a *application) openLeagueEditor() {
@@ -110,7 +124,9 @@ func (a *application) openLeagueEditor() {
 		value += "\r\n" // ready for another name
 	}
 	e.field = s.canvas.editField(s.hwnd, settingsWidth, value, leagueFieldY+7, leagueFieldHeight-14, accountListLimit, 0x50201044)
-	if e.field == 0 {
+	// ES_PASSWORD. Never put the saved session back on screen.
+	e.session = s.canvas.editField(s.hwnd, settingsWidth, "", sessionFieldY+7, 23, 128, 0x500000a0)
+	if e.field == 0 || e.session == 0 {
 		s.closeEditor()
 		showMessage("GoOrb", a.language().Text("Editor unavailable", "Не удалось открыть редактор"), 0x30)
 		return
@@ -120,14 +136,28 @@ func (a *application) openLeagueEditor() {
 	sendMessage.Call(e.field, 0xb1, end, end)
 }
 
-// Save the list and switch to the first added league.
+// Save the list and switch to the first added league. An empty session field
+// keeps the saved session.
 func (a *application) saveLeagueEditor() {
 	e := a.settings.leagueEditor
+	tr := a.language().Text
+	defer a.settings.redraw()
 	names, err := config.CustomLeagues(strings.Split(editorText(e.field), "\n"))
 	if err != nil {
-		e.err = a.language().Text("Up to 16 names, 100 characters each, without / \\ ? #", "До 16 названий, каждое до 100 знаков, без / \\ ? #")
-		a.settings.redraw()
+		e.err = tr("Up to 16 names, 100 characters each, without / \\ ? #", "До 16 названий, каждое до 100 знаков, без / \\ ? #")
 		return
+	}
+	if text := strings.TrimSpace(editorText(e.session)); text != "" {
+		id, ok := market.ParseSession(text)
+		if !ok {
+			e.err = tr("POESESSID should be 32 characters: 0–9 and a–f", "POESESSID состоит из 32 знаков: 0–9 и a–f")
+			return
+		}
+		if err := a.saveSession(id); err != nil {
+			slog.Warn("trade session not saved", "error", err)
+			e.err = tr("Could not save the session", "Не удалось сохранить сессию")
+			return
+		}
 	}
 	p := a.leagues
 	for _, name := range names {
@@ -143,16 +173,19 @@ func (a *application) saveLeagueEditor() {
 }
 
 func (a *application) leagueKey(h, key uintptr) bool {
-	if h != a.settings.leagueEditor.field && h != a.settings.hwnd {
+	e := a.settings.leagueEditor
+	if h != e.field && h != e.session && h != a.settings.hwnd {
 		return false
 	}
 	switch {
 	case key == vkEscape:
 		a.settings.closeEditor()
-	case key == vkEnter && pressed(0x11):
+	case key == vkEnter && (h == e.session || pressed(0x11)):
 		a.saveLeagueEditor()
+	case key == vkTab && h == e.field:
+		setFocus.Call(e.session)
 	case key == vkTab:
-		setFocus.Call(a.settings.leagueEditor.field)
+		setFocus.Call(e.field)
 	default:
 		return false
 	}
@@ -160,15 +193,25 @@ func (a *application) leagueKey(h, key uintptr) bool {
 }
 
 func (a *application) clickLeagueEditor(x, y int) {
+	e := a.settings.leagueEditor
 	switch {
 	case x < margin || x >= settingsWidth-margin:
 	case y >= leagueFieldY && y < leagueFieldY+leagueFieldHeight:
-		setFocus.Call(a.settings.leagueEditor.field)
+		setFocus.Call(e.field)
+	case y >= sessionFieldY && y < sessionFieldY+36:
+		setFocus.Call(e.session)
 	case y < leagueButtons || y >= leagueButtons+34:
 	case x >= settingsAction:
 		a.saveLeagueEditor()
 	case x >= settingsAction-110 && x < settingsAction-10:
 		a.settings.closeEditor()
+	case x < margin+150 && a.hasSession:
+		e.err = ""
+		if err := a.forgetSession(); err != nil {
+			slog.Warn("trade session file not deleted", "error", err)
+			e.err = a.language().Text("Session no longer used, but session.dat could not be deleted", "Сессия отключена, но удалить session.dat не удалось")
+		}
+		a.settings.redraw()
 	}
 }
 
@@ -176,18 +219,40 @@ func (a *application) drawLeagueEditor() {
 	u := &a.settings.canvas
 	tr := a.language().Text
 	w := settingsWidth - 2*margin
+	field := func(y, height int) {
+		u.rounded(margin, y, w, height, lineColor)
+		u.rounded(margin+1, y+1, w-2, height-2, panel)
+	}
 	u.text(margin, 43, w, 32, 1, gold, tr("Private leagues", "Частные лиги"), false)
-	u.text(margin, 79, w, 24, 5, dim, tr("Copy the exact name from the trade site, e.g. My League (PL12345).", "Точное название с сайта торговли, например My League (PL12345)."), false)
-	u.text(margin, 120, w, 24, 3, dim, tr("League names  ·  one per line", "Названия лиг  ·  по одному на строку"), false)
-	u.rounded(margin, leagueFieldY, w, leagueFieldHeight, lineColor)
-	u.rounded(margin+1, leagueFieldY+1, w-2, leagueFieldHeight-2, panel)
-	hint, tint := tr("A new league is selected when you save  ·  Ctrl+Enter", "Новая лига выбирается при сохранении  ·  Ctrl+Enter"), uintptr(dim)
+	u.text(margin, 77, w, 24, 5, dim, tr("Copy the exact name from the trade site, e.g. My League (PL12345).", "Точное название с сайта торговли, например My League (PL12345)."), false)
+	u.text(margin, 114, w, 24, 3, dim, tr("League names  ·  one per line", "Названия лиг  ·  по одному на строку"), false)
+	field(leagueFieldY, leagueFieldHeight)
+	label, tint := tr("POESESSID cookie  ·  optional", "Cookie POESESSID  ·  необязательно"), uintptr(dim)
+	if a.hasSession {
+		label, tint = tr("POESESSID saved  ·  paste a new one to replace it", "POESESSID сохранён  ·  вставь новый для замены"), mint
+	}
+	u.text(margin, sessionFieldY-28, w, 24, 3, tint, label, false)
+	field(sessionFieldY, 36)
+	for i, line := range []string{
+		tr("The trade site may need it to show private leagues you have joined.", "Может понадобиться сайту, чтобы показать лоты твоей частной лиги."),
+		tr("It gives access to your account, so never share it. GoOrb encrypts it on", "Он даёт доступ к аккаунту, никому его не передавай. GoOrb шифрует его на"),
+		tr("this PC and sends it only to pathofexile.com for these leagues.", "этом ПК и отправляет только на pathofexile.com для этих лиг."),
+	} {
+		u.text(margin, sessionFieldY+42+i*22, w, 22, 5, dim, line, false)
+	}
+	var hint string
+	hint, tint = tr("A new league is selected when you save", "Новая лига выбирается при сохранении"), uintptr(dim)
 	if e := a.settings.leagueEditor; e.err != "" {
 		hint, tint = e.err, red
 	}
-	u.text(margin, leagueButtons-37, w, 28, 5, tint, hint, false)
-	u.rounded(settingsAction-110, leagueButtons, 100, 34, panel)
-	u.text(settingsAction-110, leagueButtons, 100, 34, 3, white, tr("Cancel", "Отмена"), true)
-	u.rounded(settingsAction, leagueButtons, 134, 34, mint)
-	u.text(settingsAction, leagueButtons, 134, 34, 3, dark, tr("Save", "Сохранить"), true)
+	u.text(margin, leagueButtons-40, w, 28, 5, tint, hint, false)
+	button := func(x, w int, label string, bg, fg uintptr) {
+		u.rounded(x, leagueButtons, w, 34, bg)
+		u.text(x, leagueButtons, w, 34, 3, fg, label, true)
+	}
+	if a.hasSession {
+		button(margin, 150, tr("Forget cookie", "Забыть cookie"), panel, red)
+	}
+	button(settingsAction-110, 100, tr("Cancel", "Отмена"), panel, white)
+	button(settingsAction, 134, tr("Save", "Сохранить"), mint, dark)
 }

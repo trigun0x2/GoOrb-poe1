@@ -78,6 +78,7 @@ type application struct {
 	marketContext             context.Context
 	marketClient              *market.Client
 	offerClient               *market.Client
+	hasSession                bool // saved trade site session for private leagues
 	inbox                     chan marketResult
 	refreshing, leagueOffline bool
 	retryLeagues              time.Time

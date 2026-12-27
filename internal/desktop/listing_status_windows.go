@@ -135,7 +135,7 @@ func (a *application) listingStatus() listingStatus {
 		case errors.Is(p.offerError, market.ErrLimited):
 			return listingStatus{tr("Retry", "Повторить"), tr("Search available again", "Поиск снова доступен"), tr("Click Refresh to try again.", "Нажми «Обновить», чтобы повторить"), dim}
 		case errors.Is(p.offerError, market.ErrDenied):
-			return listingStatus{tr("Access denied", "Нет доступа"), tr("The trade service denied the request", "Сервис отклонил запрос"), tr("Open Trade ↗ in your browser.", "Открой лоты в браузере через «Трейд» ↗"), red}
+			return listingStatus{tr("Access denied", "Нет доступа"), tr("The trade service denied the request", "Сервис отклонил запрос"), a.sessionHint(tr("Open Trade ↗ in your browser.", "Открой лоты в браузере через «Трейд» ↗")), red}
 		}
 		if failed, ok := errors.AsType[*market.StatusError](p.offerError); ok {
 			message := failed.Message
@@ -143,8 +143,8 @@ func (a *application) listingStatus() listingStatus {
 				message = tr("The trade site returned an error", "Сайт торговли вернул ошибку")
 			}
 			hint := tr("Click Refresh to try again.", "Нажми «Обновить», чтобы повторить")
-			if a.root().leagues.IsPrivate(a.leagues.Name()) {
-				hint = tr("Private league: try Trade ↗ in a signed-in browser.", "Частная лига: открой «Трейд» ↗ в браузере со входом")
+			if failed.Code < 500 {
+				hint = a.sessionHint(hint)
 			}
 			return listingStatus{fmt.Sprintf("HTTP %d", failed.Code), message, hint, red}
 		}
@@ -183,4 +183,15 @@ func (a *application) listingStatus() listingStatus {
 		return listingStatus{tr("No listings", "Нет лотов"), tr("No matching listings found", "Поиск завершён, совпадений нет"), tr("Try a wider range or remove a filter.", "Попробуй расширить диапазон или снять фильтр"), dim}
 	}
 	return listingStatus{fmt.Sprintf(tr("Loaded · %d", "Загружено · %d"), len(p.hits)), "", "", listingGreen}
+}
+
+func (a *application) sessionHint(public string) string {
+	root, tr := a.root(), a.language().Text
+	switch {
+	case !root.leagues.IsPrivate(a.leagues.Name()):
+		return public
+	case root.hasSession:
+		return tr("Your POESESSID may have expired. Update it in Settings.", "POESESSID мог устареть. Обнови его в настройках")
+	}
+	return tr("Private league: add POESESSID in Settings, Trade league.", "Частная лига: добавь POESESSID в настройках лиги")
 }

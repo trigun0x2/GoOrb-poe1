@@ -17,6 +17,7 @@
 /client.json
 /exchange.json
 /leagues.json
+/session.dat
 .env
 .env.*
 !.env.example

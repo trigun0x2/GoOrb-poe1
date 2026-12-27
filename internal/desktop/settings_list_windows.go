@@ -457,7 +457,7 @@ func (s *settingsWindow) closeEditor() {
 		s.sellerEditor = nil
 	}
 	if e := s.leagueEditor; e != nil {
-		fields = append(fields, e.field)
+		fields = append(fields, e.field, e.session)
 		s.leagueEditor = nil
 	}
 	if e := s.binding; e != nil {

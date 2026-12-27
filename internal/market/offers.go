@@ -202,6 +202,7 @@ func (c *Client) searchOffers(ctx context.Context, base, league string, payload 
 	if err := c.waitOffer(ctx, RateSearch, deadline); err != nil {
 		return Offers{}, err
 	}
+	policy.jar = c.sessionJar(league)
 	if err := c.do(req, RateSearch, policy, 2<<20, &data); err != nil {
 		return Offers{}, err
 	}
@@ -335,7 +336,7 @@ func (c *Client) fetchRows(ctx context.Context, base, league, token string, ids 
 		return nil, err
 	}
 	var page struct{ Result []json.RawMessage }
-	if err := c.do(req, RateFetch, requestPolicy{onOffer: onRequest, count: len(ids)}, 2<<20, &page); err != nil {
+	if err := c.do(req, RateFetch, requestPolicy{onOffer: onRequest, count: len(ids), jar: c.sessionJar(league)}, 2<<20, &page); err != nil {
 		return nil, err
 	}
 	if page.Result == nil || len(page.Result) > len(ids) {

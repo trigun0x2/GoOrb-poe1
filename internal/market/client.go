@@ -69,6 +69,8 @@ type Client struct {
 	limits                          [rateEndpoints]rateState
 	limitExtra                      time.Duration
 	guardDisabled                   bool
+	session                         *sessionCookies
+	privateLeagues                  []string
 }
 
 func New() *Client {
@@ -95,6 +97,7 @@ type requestPolicy struct {
 	onOffer  func(OfferRequest)
 	ping     *RequestTiming
 	count    int
+	jar      http.CookieJar // nil uses the anonymous jar
 }
 
 // Each provider has its own client and rate limit. Allow the first page
@@ -123,10 +126,17 @@ func (c *Client) do(req *http.Request, endpoint RateEndpoint, policy requestPoli
 	var err error
 	if policy.ping != nil {
 		client := c.pingClient()
+		if policy.jar != nil {
+			client.Jar = policy.jar
+		}
 		defer client.CloseIdleConnections()
 		resp, err = policy.ping.send(&client, req)
 	} else {
-		resp, err = c.http.Do(req)
+		client := c.http
+		if policy.jar != nil {
+			client.Jar = policy.jar
+		}
+		resp, err = client.Do(req)
 	}
 	if err != nil {
 		if endpoint != ninja {
