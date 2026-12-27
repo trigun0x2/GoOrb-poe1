@@ -46,7 +46,7 @@ func levelCap(category string) int {
 
 func (s Search) CanCraftBase() bool {
 	it, c := s.Item, s.Category()
-	if (it.Rarity != "Rare" && it.Rarity != "Magic") || c == "" || exactPreset(it) || !modifiable(it) || it.Quality == 20 {
+	if (it.Rarity != "Rare" && it.Rarity != "Magic") || c == "" || exactPreset(it) || !modifiable(it) || it.Quality == 20 && !it.Fractured {
 		return false
 	}
 	return it.Fractured || it.Synthesised || len(it.Influences) > 0 || it.Quality > 20 || c == "jewel" && it.Rarity == "Magic" ||
@@ -86,7 +86,8 @@ func (s *Search) addCraftFilters() {
 		if count == 0 {
 			return
 		}
-		active := primary && s.exactSearch()
+		// The other modifiers of a fractured base are replaced anyway.
+		active := primary && s.exactSearch() && !it.Fractured
 		reason := ExtraAffix
 		if active {
 			reason = Visible

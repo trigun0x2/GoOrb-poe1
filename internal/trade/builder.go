@@ -33,6 +33,10 @@ func (s *Search) addModifiers(used []HideReason) {
 		source := modifierSource(m)
 		j := len(s.Rows)
 		r := modifierRow(it, m, source)
+		if r.Kind == "fractured" && s.exactSearch() {
+			// An ordinary roll would be lost when the base is crafted.
+			r.anySource = false
+		}
 		r.HiddenBy = s.modifierVisibility(m, r, used[i])
 		r.Enabled = s.selectModifier(m, r)
 		s.Rows = append(s.Rows, r)

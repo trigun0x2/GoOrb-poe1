@@ -55,6 +55,7 @@ In **Settings**, open **Default search mode**. Choose **Online**, **Instant buyo
 | Change shortcuts | In **Settings**, open **Price check** (Ctrl+D) or **Regex** (Shift+Space), or set a key for **Paste bound regex**. Press the new shortcut and select **Save**. |
 | Check a Normal item | GoOrb selects **Normal** and uses the item's level as a minimum. |
 | Check Viscera | GoOrb searches the same body part and selects its modifiers. Drawbacks accept the same or a smaller penalty. |
+| Price a fractured base | Turn on **Craft** below the filters. GoOrb searches the same base with your fractured modifier and ignores the ordinary ones. |
 | Search by number of links | Set **Links** on any item with sockets, for example **6** to price a six-linked copy. On items that can't have six links, it is under the extra filters. |
 | Narrow the search | Select **Same base** or **iLvl**. Click **Corrupted** to cycle through the options. |
 | Filter by rarity | Pick **Normal**, **Magic**, **Rare** or **Unique** below **iLvl**. **Non-unique** excludes uniques. **Any** clears the rarity filter. |
