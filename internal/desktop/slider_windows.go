@@ -130,7 +130,7 @@ func (u *overlay) steppedBound(r *trade.Row, raw string, upper bool, steps int) 
 	if r.AllowZeroMin {
 		v = max(0, v)
 	}
-	if lo, hi, ok := r.Limits(); ok && u.search.Item.Rarity == "Unique" {
+	if lo, hi, ok := r.Limits(); ok && (u.search.Item.Rarity == "Unique" || r.ColumnKey() == "links") {
 		v = max(lo, min(hi, v))
 	}
 	if u.search.Bounds != trade.BoundExact {

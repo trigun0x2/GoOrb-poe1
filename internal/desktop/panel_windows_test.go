@@ -216,7 +216,7 @@ func TestCompactFilterControls(t *testing.T) {
 		}
 		u.box = rect{Bottom: int32(u.px(1100)), Right: int32(u.px(width))}
 		u.arrangeFilters()
-		if len(u.lines) != 3 || !u.extra || !u.lines[0].slider || !u.lines[2].slider || !u.lines[2].fields || u.lines[2].index != 2 {
+		if len(u.lines) != 4 || u.search.Rows[u.lines[3].index].ColumnKey() != "links" || !u.extra || !u.lines[0].slider || !u.lines[2].slider || !u.lines[2].fields || u.lines[2].index != 2 {
 			t.Fatalf("bad default layout %+v", u.lines)
 		}
 		for _, l := range u.lines {
@@ -267,7 +267,7 @@ func TestCompactFilterControls(t *testing.T) {
 		for n := 0; n < 10 && u.more; n++ {
 			a.scroll(-120)
 		}
-		if u.more || u.lines[len(u.lines)-1].index != 3 {
+		if u.more || u.search.Rows[u.lines[len(u.lines)-1].index].ColumnKey() != "links" {
 			t.Fatal("last page unreachable", u.lines)
 		}
 		for u.offset > 0 {
