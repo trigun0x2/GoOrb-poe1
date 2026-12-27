@@ -104,3 +104,34 @@ func TestEquipmentCoverage(t *testing.T) {
 		t.Fatal(s)
 	}
 }
+
+func TestFracturedBaseSearch(t *testing.T) {
+	it := item.Item{Class: "Body Armours", Base: "Astral Plate", Rarity: "Rare", Level: 86, Quality: 20, Fractured: true, Prefixes: 1, Suffixes: 1,
+		Mods: []item.Mod{
+			item.ParseMod("+118(115-129) to maximum Life", item.Mod{Kind: "fractured", Affix: "Prefix", Tier: 1}),
+			item.ParseMod("+45(42-45)% to Fire Resistance", item.Mod{Kind: "explicit", Affix: "Suffix", Tier: 1}),
+		}}
+	s := New(it)
+	if !s.CanCraftBase() {
+		t.Fatal("quality hides the base search")
+	}
+	raw, err := s.BaseSearch().Payload()
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := string(raw)
+	for _, want := range []string{`"type":"Astral Plate"`, `"fractured_item":{"option":"true"}`, `"ilvl":{"min":86}`, `{"filters":[{"id":"fractured.stat_3299347043","value":{"min":118}}],"type":"and"}`} {
+		if !strings.Contains(body, want) {
+			t.Fatal(want, body)
+		}
+	}
+	for _, unwanted := range []string{"explicit.", "crafted.", "empty", "count"} {
+		if strings.Contains(body, unwanted) {
+			t.Fatal(unwanted, body)
+		}
+	}
+	it.Fractured, it.Mods = false, it.Mods[1:]
+	if New(it).CanCraftBase() {
+		t.Fatal("offered a finished item as a base")
+	}
+}
